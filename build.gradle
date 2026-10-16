@@ -4,7 +4,9 @@ plugins {
     id("maven-publish")
     id("net.kyori.blossom") version "2.2.0" // https://github.com/KyoriPowered/blossom
     id("dev.ithundxr.silk") version "1.0.1" // https://github.com/ithundxr/silk
-    id("net.neoforged.moddev") version "2.0.141" // https://projects.neoforged.net/neoforged/ModDevGradle
+    // TODO(26.3): pin once the 26.3 toolchain settles. "2.0.+" matches the
+    // version Flywheel's 26.1.2 branch builds against successfully.
+    id("net.neoforged.moddev") version "2.0.+" // https://projects.neoforged.net/neoforged/ModDevGradle
     id("me.modmuss50.mod-publish-plugin") version "1.1.0" // https://github.com/modmuss50/mod-publish-plugin
 }
 
@@ -16,7 +18,8 @@ group = "com.simibubi.create"
 version = mod_version + (dev && buildNumber != null ? "-${buildNumber}" : "")
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    // MC 1.21.1 shipped on Java 21; MC 26.1+ requires Java 25.
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
     withSourcesJar()
 }
 
@@ -129,28 +132,32 @@ dependencies {
     // Required dependencies
     jarJar(api("com.tterrag.registrate:Registrate:$registrate_version"))
 
-    compileOnlyApi("dev.engine-room.flywheel:flywheel-neoforge-api-$minecraft_version:$flywheel_version")
-    jarJar(runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-$minecraft_version:$flywheel_version") {
+    // NOTE(26.x coordinate change): Flywheel/Ponder artifacts dropped the
+    // "-$minecraft_version" suffix; the MC version now lives inside the version
+    // string instead. Blocker: flywheel-neoforge-api is not published for 26.x.
+    compileOnlyApi("dev.engine-room.flywheel:flywheel-neoforge-api:$flywheel_version")
+    jarJar(runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge:$flywheel_version") {
         version {
             strictly "[${flywheel_version},2.0)"
             prefer flywheel_version
         }
     })
 
-    jarJar(api("net.createmod.ponder:ponder-neoforge:$ponder_version+mc$minecraft_version") {
+    jarJar(api("net.createmod.ponder:ponder-neoforge:$ponder_version") {
         version {
-            strictly "[$ponder_version+mc$minecraft_version,)"
-            prefer "$ponder_version+mc$minecraft_version"
+            strictly "[$ponder_version,)"
+            prefer "$ponder_version"
         }
     })
 
     // Local dependencies - not published to consumers
-    localRuntimeOnly("dev.engine-room.vanillin:vanillin-neoforge-$minecraft_version:$vanillin_version")
+    // BLOCKER: no 26.x artifact exists for Vanillin.
+    localRuntimeOnly("dev.engine-room.vanillin:vanillin-neoforge:$vanillin_version")
 
     localImplementation("mezz.jei:jei-$minecraft_version-neoforge:$jei_version")
 
-    compileOnly("top.theillusivec4.curios:curios-neoforge:$curios_version+$minecraft_version:api")
-    localRuntimeOnly("top.theillusivec4.curios:curios-neoforge:$curios_version+$minecraft_version")
+    compileOnly("top.theillusivec4.curios:curios-neoforge:$curios_version:api")
+    localRuntimeOnly("top.theillusivec4.curios:curios-neoforge:$curios_version")
 
     compileOnly("maven.modrinth:sodium:mc$minecraft_version-$sodium_version-neoforge")
 
@@ -160,23 +167,22 @@ dependencies {
         localRuntimeOnly("cc.tweaked:cc-tweaked-$minecraft_version-forge:$cc_tweaked_version")
     }
 
-    compileOnly("maven.modrinth:farmers-delight:${farmers_delight_version}")
+    // BLOCKER: Farmer's Delight has no 26.3 build; compat module disabled.
     if (farmers_delight_enable.toBoolean()) {
+        compileOnly("maven.modrinth:farmers-delight:${farmers_delight_version}")
         localImplementation("maven.modrinth:farmers-delight:${farmers_delight_version}")
     }
 
-    localRuntimeOnly("dev.architectury:architectury-neoforge:13d.0.8")
-    localImplementation("dev.ftb.mods:ftb-chunks-neoforge:2101.1.1")
-    localImplementation("dev.ftb.mods:ftb-teams-neoforge:2101.1.0")
-    localImplementation("dev.ftb.mods:ftb-library-neoforge:2101.1.3")
-
-    localImplementation("maven.modrinth:journeymap:1.21.1-6.0.0-beta.54+neoforge")
-    localImplementation("info.journeymap:journeymap-api-neoforge:2.0.0-1.21.1-20260205.200232-15") {
-        exclude(group: "curse.maven") // Pulls in a old version of journey map which is for forge
-    }
-
-    compileOnly("xaero.lib:xaerolib-neoforge-1.21:1.0.42")
-    compileOnly("curse.maven:xaeros-world-map-317780:7401095")
+    // TODO(26.3): re-enable once these mods publish 26.3 builds. Kept commented
+    // rather than deleted so the compat modules stay discoverable.
+    // localRuntimeOnly("dev.architectury:architectury-neoforge:13d.0.8")
+    // localImplementation("dev.ftb.mods:ftb-chunks-neoforge:2101.1.1")
+    // localImplementation("dev.ftb.mods:ftb-teams-neoforge:2101.1.0")
+    // localImplementation("dev.ftb.mods:ftb-library-neoforge:2101.1.3")
+    // localImplementation("maven.modrinth:journeymap:1.21.1-6.0.0-beta.54+neoforge")
+    // localImplementation("info.journeymap:journeymap-api-neoforge:2.0.0-1.21.1-20260205.200232-15")
+    // compileOnly("xaero.lib:xaerolib-neoforge-1.21:1.0.42")
+    // compileOnly("curse.maven:xaeros-world-map-317780:7401095")
 }
 
 sourceSets.main {

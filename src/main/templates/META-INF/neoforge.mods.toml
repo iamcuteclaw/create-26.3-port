@@ -44,12 +44,14 @@ versionRange = "[${ponder_version},)"
 ordering = "AFTER"
 side = "BOTH"
 
-# Versions before 0.6.9 do not have sprite util under the api package
+# Sodium 0.9.x is the first line with a 26.3 build. The 0.6.x API surface that
+# Create and Flywheel hook into (SpriteUtil, BlockEntityRenderHandler) was
+# reworked, so this range must be re-validated before shipping.
 [[dependencies."${mod_id}"]]
 modId = "sodium"
 type = "optional"
-reason = "Versions before 0.6.9 do not include the neccesary APIs Create needs to work properly with Sodium."
-versionRange = "[0.6.9,)"
+reason = "Create requires Sodium 0.9.x or newer on this version; earlier releases lack the block-entity render-handler APIs needed for correct visualisation."
+versionRange = "[0.9.0,)"
 ordering = "NONE"
 side = "CLIENT"
 
