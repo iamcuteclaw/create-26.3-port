@@ -34,6 +34,7 @@ import net.createmod.catnip.api.data.Iterate;
 import net.createmod.catnip.api.data.Pair;
 import net.createmod.catnip.api.math.VecHelper;
 import com.simibubi.create.foundation.utility.NBTHelper;
+import com.simibubi.create.foundation.utility.NbtCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -477,15 +478,15 @@ public class Carriage {
 			CarriageContraptionEntity entity = dimensionalCarriageEntity.entity.get();
 			if (entity == null)
 				continue;
-			serialize(entity);
+			serialize(entity, registries);
 			Contraption contraption = entity.getContraption();
 			if (contraption == null)
 				continue;
 			Map<UUID, Integer> mapping = contraption.getSeatMapping();
 			for (Entity passenger : entity.getPassengers())
 				if (mapping.containsKey(passenger.getUUID())) {
-					CompoundTag data = new CompoundTag();
-					if (passenger.saveAsPassenger(data))
+					CompoundTag data = NbtCompat.saveAsPassenger(passenger, registries);
+					if (data != null)
 						passengerMap.put(mapping.get(passenger.getUUID()), data);
 				}
 		}
@@ -507,9 +508,9 @@ public class Carriage {
 		return tag;
 	}
 
-	private void serialize(Entity entity) {
-		serialisedEntity = new CompoundTag();
-		entity.saveAsPassenger(serialisedEntity);
+	private void serialize(Entity entity, HolderLookup.Provider registries) {
+		CompoundTag saved = NbtCompat.saveAsPassenger(entity, registries);
+		serialisedEntity = saved == null ? new CompoundTag() : saved;
 		serialisedEntity.remove("Passengers");
 		serialisedEntity.getCompoundOrEmpty("Contraption")
 			.remove("Passengers");
@@ -766,8 +767,9 @@ public class Carriage {
 					continue;
 				}
 
-				CompoundTag passengerData = new CompoundTag();
-				passenger.saveAsPassenger(passengerData);
+				CompoundTag passengerData = NbtCompat.saveAsPassenger(passenger, sLevel.registryAccess());
+				if (passengerData == null)
+					continue;
 				serialisedPassengers.put(seat, passengerData);
 				passenger.discard();
 			}
@@ -867,9 +869,10 @@ public class Carriage {
 						continue;
 					}
 
-					CompoundTag passengerData = new CompoundTag();
-					passenger.saveAsPassenger(passengerData);
-					serialisedPassengers.put(seat, passengerData);
+					CompoundTag passengerData =
+						NbtCompat.saveAsPassenger(passenger, entity.registryAccess());
+					if (passengerData != null)
+						serialisedPassengers.put(seat, passengerData);
 				}
 			}
 
@@ -877,7 +880,7 @@ public class Carriage {
 				if (!(passenger instanceof Player))
 					passenger.discard();
 
-			serialize(entity);
+			serialize(entity, entity.registryAccess());
 			entity.discard();
 			this.entity.clear();
 		}

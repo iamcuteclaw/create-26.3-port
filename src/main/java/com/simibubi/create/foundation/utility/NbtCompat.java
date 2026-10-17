@@ -1,8 +1,11 @@
 package com.simibubi.create.foundation.utility;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
@@ -27,8 +30,17 @@ public class NbtCompat {
 			.isPresent();
 	}
 
-	public static ValueInput input(HolderLookup.Provider registries, CompoundTag tag) {
-		return TagValueInput.create(ProblemReporter.DISCARDING, registries, tag);
+	public static ValueInput input(HolderLookup.Provider registries, @Nullable CompoundTag tag) {
+		return TagValueInput.create(ProblemReporter.DISCARDING, registries, tag == null ? new CompoundTag() : tag);
+	}
+
+	/**
+	 * 把实体按乘客格式写进一个全新的 {@link CompoundTag}。实体拒绝被写入时返回 {@code null}。
+	 */
+	@Nullable
+	public static CompoundTag saveAsPassenger(Entity entity, HolderLookup.Provider registries) {
+		TagValueOutput output = output(registries);
+		return entity.saveAsPassenger(output) ? output.buildResult() : null;
 	}
 
 }

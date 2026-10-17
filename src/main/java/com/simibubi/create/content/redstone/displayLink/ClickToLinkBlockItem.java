@@ -14,6 +14,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -125,7 +126,8 @@ public abstract class ClickToLinkBlockItem extends BlockItem {
 		CompoundTag beTag = new CompoundTag();
 		beTag.store("TargetOffset", BlockPos.CODEC, selectedPos.subtract(placedPos));
 		NBTHelper.writeResourceLocation(beTag, "TargetDimension", selectedDim);
-		BlockEntity.addEntityType(beTag, ((IBE<?>) this.getBlock()).getBlockEntityType());
+		beTag.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(((IBE<?>) this.getBlock()).getBlockEntityType())
+			.toString());
 		stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(beTag));
 
 		InteractionResult useOn = super.useOn(pContext);

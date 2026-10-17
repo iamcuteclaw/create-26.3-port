@@ -74,7 +74,9 @@ import net.neoforged.neoforge.event.EventHooks;
 import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
 import com.simibubi.create.foundation.transfer.IItemHandler;
 import com.simibubi.create.foundation.transfer.InvWrapper;
+import com.simibubi.create.foundation.utility.NbtCompat;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.level.storage.TagValueOutput;
 
 public class BlueprintEntity extends BlockAttachedEntity
 	implements IEntityWithComplexSpawn, SpecialEntityItemRequirement, ISyncPersistentData, IInteractionChecker {
@@ -317,15 +319,15 @@ public class BlueprintEntity extends BlockAttachedEntity
 
 	@Override
 	public void writeSpawnData(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-		CompoundTag compound = new CompoundTag();
-		addAdditionalSaveData(compound);
-		registryFriendlyByteBuf.writeNbt(compound);
+		TagValueOutput output = NbtCompat.output(registryAccess());
+		addAdditionalSaveData(output);
+		registryFriendlyByteBuf.writeNbt(output.buildResult());
 		registryFriendlyByteBuf.writeNbt(getPersistentData());
 	}
 
 	@Override
 	public void readSpawnData(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-		readAdditionalSaveData(registryFriendlyByteBuf.readNbt());
+		readAdditionalSaveData(NbtCompat.input(registryAccess(), registryFriendlyByteBuf.readNbt()));
 		getPersistentData().merge(registryFriendlyByteBuf.readNbt());
 	}
 

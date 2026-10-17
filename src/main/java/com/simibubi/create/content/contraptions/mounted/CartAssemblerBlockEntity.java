@@ -20,6 +20,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.INamedIc
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.utility.CreateLang;
+import com.simibubi.create.foundation.utility.NbtCompat;
 
 import net.createmod.catnip.api.data.Couple;
 import net.createmod.catnip.api.data.Iterate;
@@ -39,6 +40,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class CartAssemblerBlockEntity extends SmartBlockEntity implements IDisplayAssemblyExceptions {
@@ -164,11 +166,12 @@ public class CartAssemblerBlockEntity extends SmartBlockEntity implements IDispl
 		entity.startRiding(cart);
 
 		if (cart instanceof MinecartFurnace) {
-			CompoundTag nbt = new CompoundTag();
-			if (cart.save(nbt)) {
+			TagValueOutput output = NbtCompat.output(world.registryAccess());
+			if (cart.save(output)) {
+				CompoundTag nbt = output.buildResult();
 				nbt.putDouble("PushZ", 0);
 				nbt.putDouble("PushX", 0);
-				cart.load(nbt);
+				cart.load(NbtCompat.input(world.registryAccess(), nbt));
 			}
 		}
 
@@ -221,11 +224,13 @@ public class CartAssemblerBlockEntity extends SmartBlockEntity implements IDispl
 	protected void disassembleCart(AbstractMinecart cart) {
 		cart.ejectPassengers();
 		if (cart instanceof MinecartFurnace) {
-			CompoundTag nbt = new CompoundTag();
-			cart.saveAsPassenger(nbt);
-			nbt.putDouble("PushZ", cart.getDeltaMovement().x);
-			nbt.putDouble("PushX", cart.getDeltaMovement().z);
-			cart.load(nbt);
+			TagValueOutput output = NbtCompat.output(cart.registryAccess());
+			if (cart.saveAsPassenger(output)) {
+				CompoundTag nbt = output.buildResult();
+				nbt.putDouble("PushZ", cart.getDeltaMovement().x);
+				nbt.putDouble("PushX", cart.getDeltaMovement().z);
+				cart.load(NbtCompat.input(cart.registryAccess(), nbt));
+			}
 		}
 	}
 

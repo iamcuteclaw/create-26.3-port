@@ -9,6 +9,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllTags.AllEntityTags;
+import com.simibubi.create.foundation.utility.NbtCompat;
 
 import net.createmod.catnip.api.math.VecHelper;
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
@@ -92,7 +93,8 @@ public class BlazeBurnerBlockItem extends BlockItem {
 		}
 
 		for (SpawnData e : possibleSpawns) {
-			Optional<EntityType<?>> optionalEntity = EntityType.by(e.entityToSpawn());
+			Optional<EntityType<?>> optionalEntity =
+				EntityType.by(NbtCompat.input(world.registryAccess(), e.entityToSpawn()));
 			if (optionalEntity.isEmpty() || !AllEntityTags.BLAZE_BURNER_CAPTURABLE.matches(optionalEntity.get()))
 				continue;
 

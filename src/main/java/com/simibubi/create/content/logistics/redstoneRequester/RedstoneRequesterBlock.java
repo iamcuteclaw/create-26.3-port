@@ -42,6 +42,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.redstone.Orientation;
 
 public class RedstoneRequesterBlock extends Block implements IBE<RedstoneRequesterBlockEntity>, IWrenchable {
@@ -110,7 +111,8 @@ public class RedstoneRequesterBlock extends Block implements IBE<RedstoneRequest
 		if (isRequester) {
 			CompoundTag beTag = stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
 			beTag.store("Freq", UUIDUtil.CODEC, be.behaviour.freqId);
-			BlockEntity.addEntityType(beTag, AllBlockEntityTypes.REDSTONE_REQUESTER.get());
+			beTag.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(AllBlockEntityTypes.REDSTONE_REQUESTER.get())
+				.toString());
 			stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(beTag));
 		}
 

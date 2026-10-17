@@ -18,6 +18,7 @@ import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.burner.LitBlazeBurnerBlock;
 import com.simibubi.create.foundation.damageTypes.CreateDamageSources;
 import com.simibubi.create.foundation.recipe.RecipeApplier;
+import com.simibubi.create.foundation.utility.NbtCompat;
 
 import it.unimi.dsi.fastutil.objects.Object2ReferenceOpenHashMap;
 import net.createmod.catnip.api.math.VecHelper;
@@ -57,6 +58,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class AllFanProcessingTypes {
@@ -295,7 +297,9 @@ public class AllFanProcessingTypes {
 					SoundSource.NEUTRAL, 1.25f, 0.65f);
 
 				SkeletonHorse skeletonHorse = EntityTypes.SKELETON_HORSE.create(level);
-				CompoundTag serializeNBT = horse.saveWithoutId(new CompoundTag());
+				TagValueOutput serializeOutput = NbtCompat.output(entity.registryAccess());
+				horse.saveWithoutId(serializeOutput);
+				CompoundTag serializeNBT = serializeOutput.buildResult();
 				serializeNBT.remove("UUID");
 				if (!horse.getBodyArmorItem()
 					.isEmpty())
