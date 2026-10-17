@@ -525,8 +525,8 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			int entityX = x - 35;
 			int entityY = y + windowHeight - 43;
 			ms.translate(entityX, entityY, -0);
-			ms.mulPose(Axis.XP.rotationDegrees(-22.5f));
-			ms.mulPose(Axis.YP.rotationDegrees(-45));
+			ms.rotate(Axis.XP.rotationDegrees(-22.5f));
+			ms.rotate(Axis.YP.rotationDegrees(-45));
 			ms.scale(48, -48, 48);
 			float animation = keeperBE.headAnimation.getValue(AnimationTickHolder.getPartialTicks()) * .175f;
 			float horizontalAngle = AngleHelper.rad(270);

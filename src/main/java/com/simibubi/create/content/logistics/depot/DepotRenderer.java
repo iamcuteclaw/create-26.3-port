@@ -112,7 +112,7 @@ public class DepotRenderer extends SafeBlockEntityRenderer<DepotBlockEntity> {
 			Vec3 cameraPosition = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
 			Vec3 diff = itemPosition.subtract(cameraPosition);
 			float yRot = (float) (Mth.atan2(diff.x, diff.z) + Math.PI);
-			ms.mulPose(Axis.YP.rotation(yRot));
+			ms.rotate(Axis.YP.rotation(yRot));
 			ms.translate(0, 3 / 32d, -1 / 16f);
 		}
 

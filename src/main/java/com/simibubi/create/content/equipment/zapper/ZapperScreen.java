@@ -129,8 +129,8 @@ public abstract class ZapperScreen extends CreateSimiScreen {
 		PoseStack ms = graphics.pose();
 		ms.pushPose();
 		ms.translate(x + 32, y + 42, 120);
-		ms.mulPose(Axis.XP.rotationDegrees(-25f));
-		ms.mulPose(Axis.YP.rotationDegrees(-45f));
+		ms.rotate(Axis.XP.rotationDegrees(-25f));
+		ms.rotate(Axis.YP.rotationDegrees(-45f));
 		ms.scale(20, 20, 20);
 
 		BlockState state = zapper.getOrDefault(AllDataComponents.SHAPER_BLOCK_USED, Blocks.AIR.defaultBlockState());;

@@ -17,8 +17,8 @@ public class AnimatedSaw extends AnimatedKinetics {
 		matrixStack.translate(xOffset, yOffset, 0);
 		matrixStack.translate(0, 0, 200);
 		matrixStack.translate(2, 22, 0);
-		matrixStack.mulPose(Axis.XP.rotationDegrees(-15.5f));
-		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5f + 90));
+		matrixStack.rotate(Axis.XP.rotationDegrees(-15.5f));
+		matrixStack.rotate(Axis.YP.rotationDegrees(22.5f + 90));
 		int scale = 25;
 
 		blockElement(shaft(Direction.Axis.X))

@@ -22,8 +22,8 @@ public class AnimatedPress extends AnimatedKinetics {
 		PoseStack matrixStack = graphics.pose();
 		matrixStack.pushPose();
 		matrixStack.translate(xOffset, yOffset, 200);
-		matrixStack.mulPose(Axis.XP.rotationDegrees(-15.5f));
-		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5f));
+		matrixStack.rotate(Axis.XP.rotationDegrees(-15.5f));
+		matrixStack.rotate(Axis.YP.rotationDegrees(22.5f));
 		int scale = basin ? 23 : 24;
 
 		blockElement(shaft(Direction.Axis.Z))

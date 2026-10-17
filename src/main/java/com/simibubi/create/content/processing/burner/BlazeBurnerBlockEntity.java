@@ -305,25 +305,6 @@ public class BlazeBurnerBlockEntity extends SmartBlockEntity {
 			return true;
 		}
 
-		private int getItemBurnTime(ItemStack itemStack) {
-			if (!(level instanceof ServerLevel serverLevel)) {
-				CookingFuel fuel = itemStack.get(DataComponents.COOKING_FUEL);
-				return fuel != null && fuel.burnTime() instanceof ResolvableInt.Constant constant
-					? constant.value()
-					: 0;
-			}
-
-			LootContext context = new LootContext.Builder(new LootParams.Builder(serverLevel)
-				.withParameter(LootContextParams.BLOCK_STATE, getBlockState())
-				.withParameter(LootContextParams.BLOCK_ENTITY, this)
-				.withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(worldPosition))
-				.withParameter(LootContextParams.CONTAINER, new SimpleContainer(itemStack.copy()))
-				.withOptionalParameter(NeoForgeLootContextParams.QUERIED_STACK, itemStack)
-				.create(LootContextParamSets.CONTAINER_PROCESS))
-				.create(Optional.empty());
-			return ResolvableInt.getFromItem(itemStack, DataComponents.COOKING_FUEL, CookingFuel::burnTime, context, 0);
-		}
-
 		HeatLevel prev = getHeatLevelFromBlock();
 		playSound();
 		updateBlockState();
@@ -333,6 +314,25 @@ public class BlazeBurnerBlockEntity extends SmartBlockEntity {
 				.125f + level.getRandom().nextFloat() * .125f, 1.15f - level.getRandom().nextFloat() * .25f);
 
 		return true;
+	}
+
+	private int getItemBurnTime(ItemStack itemStack) {
+		if (!(level instanceof ServerLevel serverLevel)) {
+			CookingFuel fuel = itemStack.get(DataComponents.COOKING_FUEL);
+			return fuel != null && fuel.burnTime() instanceof ResolvableInt.Constant constant
+				? constant.value()
+				: 0;
+		}
+
+		LootContext context = new LootContext.Builder(new LootParams.Builder(serverLevel)
+			.withParameter(LootContextParams.BLOCK_STATE, getBlockState())
+			.withParameter(LootContextParams.BLOCK_ENTITY, this)
+			.withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(worldPosition))
+			.withParameter(LootContextParams.CONTAINER, new SimpleContainer(itemStack.copy()))
+			.withOptionalParameter(NeoForgeLootContextParams.QUERIED_STACK, itemStack)
+			.create(LootContextParamSets.CONTAINER_PROCESS))
+			.create(Optional.empty());
+		return ResolvableInt.getFromItem(itemStack, DataComponents.COOKING_FUEL, CookingFuel::burnTime, context, 0);
 	}
 
 	protected void applyCreativeFuel() {

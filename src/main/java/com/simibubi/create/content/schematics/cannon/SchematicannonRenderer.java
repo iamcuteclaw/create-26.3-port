@@ -164,8 +164,8 @@ public class SchematicannonRenderer extends SafeBlockEntityRenderer<Schematicann
 			ms.translate(blockLocation.x, blockLocation.y, blockLocation.z);
 
 			ms.translate(.125f, .125f, .125f);
-			ms.mulPose(Axis.YP.rotationDegrees(360 * t));
-			ms.mulPose(Axis.XP.rotationDegrees(360 * t));
+			ms.rotate(Axis.YP.rotationDegrees(360 * t));
+			ms.rotate(Axis.XP.rotationDegrees(360 * t));
 			ms.translate(-.125f, -.125f, -.125f);
 
 			if (launched instanceof ForBlockState) {

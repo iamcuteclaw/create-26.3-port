@@ -60,7 +60,7 @@ public class MechanicalCrafterRenderer extends SafeBlockEntityRenderer<Mechanica
 		ms.translate(vec.x, vec.y, vec.z);
 		ms.scale(1 / 2f, 1 / 2f, 1 / 2f);
 		float yRot = AngleHelper.horizontalAngle(facing);
-		ms.mulPose(Axis.YP.rotationDegrees(yRot));
+		ms.rotate(Axis.YP.rotationDegrees(yRot));
 		renderItems(be, partialTicks, ms, buffer, light, overlay);
 		ms.popPose();
 
@@ -75,7 +75,7 @@ public class MechanicalCrafterRenderer extends SafeBlockEntityRenderer<Mechanica
 			if (!stack.isEmpty()) {
 				ms.pushPose();
 				ms.translate(0, 0, -1 / 256f);
-				ms.mulPose(Axis.YP.rotationDegrees(180));
+				ms.rotate(Axis.YP.rotationDegrees(180));
 				ItemRenderHelper.render(stack, ItemDisplayContext.FIXED, ms, buffer, light, overlay, be.getLevel());
 				ms.popPose();
 			}
@@ -138,7 +138,7 @@ public class MechanicalCrafterRenderer extends SafeBlockEntityRenderer<Mechanica
 				float earlyProgress = Mth.clamp(progress * 2, 0, 1);
 				float lateProgress = Mth.clamp(progress * 2 - 1, 0, 1);
 
-				ms.mulPose(Axis.ZP.rotationDegrees(earlyProgress * 2 * 360));
+				ms.rotate(Axis.ZP.rotationDegrees(earlyProgress * 2 * 360));
 				float upScaling = earlyProgress * 1.125f;
 				float downScaling = 1 + (1 - lateProgress) * .125f;
 				ms.scale(upScaling, upScaling, upScaling);
@@ -151,7 +151,7 @@ public class MechanicalCrafterRenderer extends SafeBlockEntityRenderer<Mechanica
 							.intValue() != 0)
 						return;
 					ms.pushPose();
-					ms.mulPose(Axis.YP.rotationDegrees(180));
+					ms.rotate(Axis.YP.rotationDegrees(180));
 					ItemRenderHelper.render(stack, ItemDisplayContext.FIXED, ms, buffer, light, overlay, be.getLevel());
 					ms.popPose();
 				});

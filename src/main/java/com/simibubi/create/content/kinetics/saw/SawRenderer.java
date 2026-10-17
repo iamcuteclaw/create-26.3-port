@@ -132,7 +132,7 @@ public class SawRenderer extends SafeBlockEntityRenderer<SawBlockEntity> {
 
 		ms.pushPose();
 		if (alongZ)
-			ms.mulPose(Axis.YP.rotationDegrees(90));
+			ms.rotate(Axis.YP.rotationDegrees(90));
 		ms.translate(outputs <= 1 ? .5 : .25, 0, offset);
 		ms.translate(alongZ ? -1 : 0, 0, 0);
 
@@ -161,7 +161,7 @@ public class SawRenderer extends SafeBlockEntityRenderer<SawBlockEntity> {
 				ms.scale(.5f, .5f, .5f);
 
 			if (!box)
-				ms.mulPose(Axis.XP.rotationDegrees(90));
+				ms.rotate(Axis.XP.rotationDegrees(90));
 
 			ItemRenderHelper.render(stack, ItemDisplayContext.FIXED, ms, buffer, light, overlay);
 			renderedI++;

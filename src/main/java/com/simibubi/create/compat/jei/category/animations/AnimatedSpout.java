@@ -31,8 +31,8 @@ public class AnimatedSpout extends AnimatedKinetics {
 		PoseStack matrixStack = graphics.pose();
 		matrixStack.pushPose();
 		matrixStack.translate(xOffset, yOffset, 100);
-		matrixStack.mulPose(Axis.XP.rotationDegrees(-15.5f));
-		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5f));
+		matrixStack.rotate(Axis.XP.rotationDegrees(-15.5f));
+		matrixStack.rotate(Axis.YP.rotationDegrees(22.5f));
 		int scale = 20;
 
 		blockElement(AllBlocks.SPOUT.getDefaultState())

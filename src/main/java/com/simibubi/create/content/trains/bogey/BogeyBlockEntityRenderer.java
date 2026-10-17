@@ -27,7 +27,7 @@ public class BogeyBlockEntityRenderer<T extends AbstractBogeyBlockEntity> extend
 		ms.pushPose();
 		ms.translate(.5f, .5f, .5f);
 		if (blockState.getValue(AbstractBogeyBlock.AXIS) == Direction.Axis.X)
-			ms.mulPose(Axis.YP.rotationDegrees(90));
+			ms.rotate(Axis.YP.rotationDegrees(90));
 		be.getStyle().render(bogey.getSize(), partialTicks, ms, buffer, light, overlay, angle, be.getBogeyData(), false);
 		ms.popPose();
 	}

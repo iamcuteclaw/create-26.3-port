@@ -60,8 +60,8 @@ public abstract class ProcessingViaFanCategory<T extends Recipe<?>> extends Crea
 
 		matrixStack.pushPose();
 		translateFan(matrixStack);
-		matrixStack.mulPose(Axis.XP.rotationDegrees(-12.5f));
-		matrixStack.mulPose(Axis.YP.rotationDegrees(22.5f));
+		matrixStack.rotate(Axis.XP.rotationDegrees(-12.5f));
+		matrixStack.rotate(Axis.YP.rotationDegrees(22.5f));
 
 		AnimatedKinetics.defaultBlockElement(AllPartialModels.ENCASED_FAN_INNER)
 			.rotateBlock(180, 0, AnimatedKinetics.getCurrentAngle() * 16)

@@ -298,7 +298,7 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 		if (slopeShadowOnly)
 			ms.pushPose();
 		if (!renderUpright || slopeShadowOnly)
-			ms.mulPose((slopeAlongX ? Axis.ZP : Axis.XP).rotationDegrees(slopeAngle));
+			ms.rotate((slopeAlongX ? Axis.ZP : Axis.XP).rotationDegrees(slopeAngle));
 		if (onSlope)
 			ms.translate(0, slopeOffset, 0);
 		ms.pushPose();
@@ -315,7 +315,7 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 			Vec3 vectorForOffset = BeltHelper.getVectorForOffset(be, offset);
 			Vec3 diff = vectorForOffset.subtract(cameraPosition);
 			float yRot = (float) (Mth.atan2(diff.x, diff.z) + Math.PI);
-			ms.mulPose(Axis.YP.rotation(yRot));
+			ms.rotate(Axis.YP.rotation(yRot));
 			ms.translate(0, 3 / 32d, 1 / 16f);
 		}
 
@@ -323,10 +323,10 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 			ms.pushPose();
 
 			boolean box = PackageItem.isPackage(transported.stack);
-			ms.mulPose(Axis.YP.rotationDegrees(transported.angle));
+			ms.rotate(Axis.YP.rotationDegrees(transported.angle));
 			if (!blockItem && !renderUpright) {
 				ms.translate(0, -.09375, 0);
-				ms.mulPose(Axis.XP.rotationDegrees(90));
+				ms.rotate(Axis.XP.rotationDegrees(90));
 			}
 
 			if (blockItem && !box)
@@ -344,7 +344,7 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 
 			if (!renderUpright) {
 				if (!blockItem)
-					ms.mulPose(Axis.YP.rotationDegrees(10));
+					ms.rotate(Axis.YP.rotationDegrees(10));
 				ms.translate(0, blockItem ? 1 / 64d : 1 / 16d, 0);
 			} else
 				ms.translate(0, 0, -1 / 16f);

@@ -78,9 +78,9 @@ public class DeployerRenderer extends SafeBlockEntityRenderer<DeployerBlockEntit
 		float xRot = facing == Direction.UP ? 90 : facing == Direction.DOWN ? 270 : 0;
 		boolean displayMode = facing == Direction.UP && be.getSpeed() == 0 && !punching;
 
-		ms.mulPose(Axis.YP.rotationDegrees(yRot));
+		ms.rotate(Axis.YP.rotationDegrees(yRot));
 		if (!displayMode) {
-			ms.mulPose(Axis.XP.rotationDegrees(xRot));
+			ms.rotate(Axis.XP.rotationDegrees(xRot));
 			ms.translate(0, 0, -11 / 16f);
 		}
 
@@ -96,7 +96,7 @@ public class DeployerRenderer extends SafeBlockEntityRenderer<DeployerBlockEntit
 			ms.translate(0, isBlockItem ? 9 / 16f : 11 / 16f, 0);
 			ms.scale(scale, scale, scale);
 			transform = ItemDisplayContext.GROUND;
-			ms.mulPose(Axis.YP.rotationDegrees(AnimationTickHolder.getRenderTime()));
+			ms.rotate(Axis.YP.rotationDegrees(AnimationTickHolder.getRenderTime()));
 
 		} else {
 			float scale = punching ? .75f : isBlockItem ? .75f - 1 / 64f : .5f;

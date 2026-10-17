@@ -291,7 +291,7 @@ public class TrainMapManager {
 				pose.translate(x - 2, y - 2, 5);
 
 				pose.translate(sprite.getWidth() / 2.0, sprite.getHeight() / 2.0, 0);
-				pose.mulPose(Axis.ZP.rotationDegrees(90 * (rotation / 2)));
+				pose.rotate(Axis.ZP.rotationDegrees(90 * (rotation / 2)));
 				pose.translate(-sprite.getWidth() / 2.0, -sprite.getHeight() / 2.0, 0);
 
 				sprite.render(graphics, 0, 0);

@@ -54,9 +54,9 @@ public class TableClothRenderer extends SmartBlockEntityRenderer<TableClothBlock
 			ms.translate(0.5f, 3 / 16f, 0.5f);
 
 			if (stacks.size() > 1) {
-				ms.mulPose(Axis.YP.rotationDegrees(i * (360f / stacks.size()) + 45f));
+				ms.rotate(Axis.YP.rotationDegrees(i * (360f / stacks.size()) + 45f));
 				ms.translate(0, i % 2 == 0 ? -0.005 : 0, 5 / 16f);
-				ms.mulPose(Axis.YP.rotationDegrees(-i * (360f / stacks.size()) - 45f));
+				ms.rotate(Axis.YP.rotationDegrees(-i * (360f / stacks.size()) - 45f));
 			}
 
 			boolean blockItem = ItemRenderHelper.isGui3d(entry);

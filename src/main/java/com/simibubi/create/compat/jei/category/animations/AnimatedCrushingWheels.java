@@ -18,7 +18,7 @@ public class AnimatedCrushingWheels extends AnimatedKinetics {
 		PoseStack matrixStack = graphics.pose();
 		matrixStack.pushPose();
 		matrixStack.translate(xOffset, yOffset, 100);
-		matrixStack.mulPose(Axis.YP.rotationDegrees(-22.5f));
+		matrixStack.rotate(Axis.YP.rotationDegrees(-22.5f));
 		int scale = 22;
 
 		blockElement(wheel)
