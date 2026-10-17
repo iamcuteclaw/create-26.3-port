@@ -2,7 +2,7 @@ package com.simibubi.create.content.schematics.client.tools;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
-import net.createmod.catnip.render.SuperRenderTypeBuffer;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.client.outliner.LineOutline;
 import net.minecraft.world.phys.AABB;
@@ -21,7 +21,7 @@ public class RotateTool extends PlacementToolBase {
 	}
 
 	@Override
-	public void renderOnSchematic(PoseStack ms, SuperRenderTypeBuffer buffer) {
+	public void renderOnSchematic(PoseStack ms, DeferredBufferSource buffer) {
 		AABB bounds = schematicHandler.getBounds();
 		double height = bounds.getYsize() + Math.max(20, bounds.getYsize());
 		Vec3 center = bounds.getCenter()
@@ -36,7 +36,7 @@ public class RotateTool extends PlacementToolBase {
 			.colored(0xdddddd)
 			.lineWidth(1 / 16f);
 		line.set(start, end)
-			.render(ms, buffer, Vec3.ZERO, AnimationTickHolder.getPartialTicks());
+			.render(ms, buffer.collector(), Vec3.ZERO, AnimationTickHolder.getPartialTicks());
 
 		super.renderOnSchematic(ms, buffer);
 	}

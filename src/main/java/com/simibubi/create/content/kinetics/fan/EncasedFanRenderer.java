@@ -18,6 +18,7 @@ import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import com.simibubi.create.foundation.render.LightHelper;
 
 public class EncasedFanRenderer extends KineticBlockEntityRenderer<EncasedFanBlockEntity> {
 
@@ -34,8 +35,8 @@ public class EncasedFanRenderer extends KineticBlockEntityRenderer<EncasedFanBlo
 				.getValue(FACING);
 		VertexConsumer vb = buffer.getBuffer(RenderTypes.cutoutMipped());
 
-		int lightBehind = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().relative(direction.getOpposite()));
-		int lightInFront = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().relative(direction));
+		int lightBehind = LightHelper.getLightColor(be.getLevel(), be.getBlockPos().relative(direction.getOpposite()));
+		int lightInFront = LightHelper.getLightColor(be.getLevel(), be.getBlockPos().relative(direction));
 
 		CreateBuffer shaftHalf =
 				CreateBuffers.partialFacing(AllPartialModels.SHAFT_HALF, be.getBlockState(), direction.getOpposite());

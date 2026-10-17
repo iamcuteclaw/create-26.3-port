@@ -9,15 +9,13 @@ import com.simibubi.create.content.equipment.symmetryWand.mirror.EmptyMirror;
 import com.simibubi.create.content.equipment.symmetryWand.mirror.SymmetryMirror;
 
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import com.simibubi.create.foundation.render.BlockModelBufferer;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import com.simibubi.create.foundation.render.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -35,9 +33,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
-import net.neoforged.neoforge.model.data.ModelData;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent;
 
@@ -75,13 +71,16 @@ public class SymmetryHandler {
 
 	@OnlyIn(Dist.CLIENT)
 	@SubscribeEvent
-	public static void onRenderWorld(RenderLevelStageEvent event) {
-		if (event.getStage() != Stage.AFTER_PARTICLES)
-			return;
-
+	public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
-		RandomSource random = RandomSource.create();
+		if (player == null || mc.level == null)
+			return;
+
+		PoseStack ms = event.getPoseStack();
+		Vec3 view = event.getLevelRenderState().cameraRenderState.pos;
+		DeferredBufferSource buffer = new DeferredBufferSource(event.getSubmitNodeCollector());
+		VertexConsumer builder = buffer.getBuffer(RenderTypes.solid());
 
 		for (int i = 0; i < Inventory.getSelectionSize(); i++) {
 			ItemStack stackInSlot = player.getInventory()
@@ -96,32 +95,21 @@ public class SymmetryHandler {
 
 			BlockPos pos = BlockPos.containing(mirror.getPosition());
 
-			float yShift = 0;
 			double speed = 1 / 16d;
-			yShift = Mth.sin((float) (AnimationTickHolder.getRenderTime() * speed)) / 5f;
+			float yShift = Mth.sin((float) (AnimationTickHolder.getRenderTime() * speed)) / 5f;
 
-			DeferredBufferSource.BufferSource buffer = mc.renderBuffers()
-				.bufferSource();
-			Camera info = mc.gameRenderer.getMainCamera();
-			Vec3 view = info.getPosition();
-
-			PoseStack ms = event.getPoseStack();
 			ms.pushPose();
 			ms.translate(pos.getX() - view.x(), pos.getY() - view.y(), pos.getZ() - view.z());
 			ms.translate(0, yShift + .2f, 0);
 			mirror.applyModelTransform(ms);
-			BakedModel model = mirror.getModel()
-				.get();
-			VertexConsumer builder = buffer.getBuffer(RenderTypes.solid());
 
-			mc.getBlockRenderer()
-				.getModelRenderer()
-				.tesselateBlock(player.level(), model, Blocks.AIR.defaultBlockState(), pos, ms, builder, true,
-					random, Mth.getSeed(pos), OverlayTexture.NO_OVERLAY, ModelData.EMPTY, RenderTypes.solid());
+			BlockModelBufferer.bufferBlock(player.level(), pos, Blocks.AIR.defaultBlockState(),
+				mirror.getModel().get(), ms, builder, null, Mth.getSeed(pos));
 
 			ms.popPose();
-			buffer.endBatch();
 		}
+
+		buffer.submit(event.getSubmitNodeCollector(), ms);
 	}
 
 	@OnlyIn(Dist.CLIENT)
@@ -182,7 +170,7 @@ public class SymmetryHandler {
 			Vec3 pos = start.add(step.scale(i));
 			Vec3 speed = new Vec3(0, random.nextDouble() * -40f, 0);
 
-			level.addParticle(new DustParticleOptions(new Vector3f(1, 1, 1), 1), pos.x, pos.y,
+			level.addParticle(new DustParticleOptions(0xFFFFFF, 1), pos.x, pos.y,
 				pos.z, speed.x, speed.y, speed.z);
 		}
 

@@ -43,6 +43,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import com.simibubi.create.foundation.render.LightHelper;
 
 public class DeployerRenderer extends SafeBlockEntityRenderer<DeployerBlockEntity> {
 
@@ -210,13 +211,13 @@ public class DeployerRenderer extends SafeBlockEntityRenderer<DeployerBlockEntit
 		transform(pole, blockState, true);
 		transform(hand, blockState, false);
 
-		shaft.light(LevelRenderer.getLightColor(renderWorld, context.localPos))
+		shaft.light(LightHelper.getLightColor(renderWorld, context.localPos))
 			.useLevelLight(context.world, matrices.getWorld())
 			.renderInto(matrices.getViewProjection(), builder);
-		pole.light(LevelRenderer.getLightColor(renderWorld, context.localPos))
+		pole.light(LightHelper.getLightColor(renderWorld, context.localPos))
 			.useLevelLight(context.world, matrices.getWorld())
 			.renderInto(matrices.getViewProjection(), builder);
-		hand.light(LevelRenderer.getLightColor(renderWorld, context.localPos))
+		hand.light(LightHelper.getLightColor(renderWorld, context.localPos))
 			.useLevelLight(context.world, matrices.getWorld())
 			.renderInto(matrices.getViewProjection(), builder);
 

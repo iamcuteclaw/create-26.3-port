@@ -31,10 +31,10 @@ import net.createmod.ponder.impl.client.element.ParrotElementImpl;
 import net.createmod.ponder.impl.client.instruction.CreateParrotInstruction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -357,13 +357,8 @@ public class FrogAndConveyorScenes {
 			poseStack.mulPose(Axis.ZP.rotationDegrees(90));
 			poseStack.scale(1.5f, 1.5f, 1.5f);
 			poseStack.translate(-0.1, 0.2, -0.6);
-			BakedModel bakedmodel = Minecraft.getInstance()
-				.getItemRenderer()
-				.getModel(wrench.getItem(), world, null, 0);
-			Minecraft.getInstance()
-				.getItemRenderer()
-				.render(wrench.getItem(), ItemDisplayContext.GROUND, false, poseStack, buffer,
-					lightCoordsFromFade(fade), OverlayTexture.NO_OVERLAY, bakedmodel);
+			ItemRenderHelper.render(wrench.getItem(), ItemDisplayContext.GROUND, poseStack, buffer,
+				lightCoordsFromFade(fade), OverlayTexture.NO_OVERLAY);
 			poseStack.popPose();
 
 			entity.flapSpeed = 2;

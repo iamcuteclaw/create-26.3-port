@@ -19,25 +19,24 @@ import net.createmod.catnip.api.client.render.ShadedBlockSbbBuilder;
 import com.simibubi.create.foundation.render.CreateBuffer;
 import net.createmod.catnip.api.client.render.SuperByteBufferCache;
 import net.minecraft.client.Minecraft;
+import com.simibubi.create.foundation.render.BlockModelBufferer;
+import com.simibubi.create.foundation.render.CreateBuffers;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
+import com.simibubi.create.foundation.render.RenderTypes;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
 import com.simibubi.create.foundation.entity.renderer.SafeEntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
-import net.neoforged.neoforge.model.data.ModelData;
 
 public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> extends SafeEntityRenderer<C> {
 	public static final SuperByteBufferCache.Compartment<Pair<Contraption, RenderType>> CONTRAPTION = new SuperByteBufferCache.Compartment<>();
@@ -48,42 +47,35 @@ public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> exte
 	}
 
 	public static CreateBuffer getBuffer(Contraption contraption, VirtualRenderWorld renderWorld, RenderType renderType) {
-		return SuperByteBufferCache.getInstance().get(CONTRAPTION, Pair.of(contraption, renderType), () -> buildStructureBuffer(contraption, renderWorld, renderType));
+		return CreateBuffers.wrap(SuperByteBufferCache.getInstance()
+			.get(CONTRAPTION, Pair.of(contraption, renderType),
+				() -> buildStructureBuffer(contraption, renderWorld, renderType)));
 	}
 
 	private static CreateBuffer buildStructureBuffer(Contraption contraption, VirtualRenderWorld renderWorld, RenderType layer) {
-		BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
-		ModelBlockRenderer renderer = dispatcher.getModelRenderer();
 		ThreadLocalObjects objects = THREAD_LOCAL_OBJECTS.get();
 
 		PoseStack poseStack = objects.poseStack;
-		RandomSource random = objects.getRandom();
 		var clientContraption = contraption.getOrCreateClientContraptionLazy();
 		RenderedBlocks blocks = clientContraption.getRenderedBlocks();
 
 		ShadedBlockSbbBuilder sbbBuilder = objects.sbbBuilder;
 		sbbBuilder.begin();
 
-		ModelBlockRenderer.enableCaching();
+		ChunkSectionLayer sectionLayer = RenderTypes.sectionLayer(layer);
 		for (BlockPos pos : blocks.positions()) {
 			BlockState state = blocks.lookup().apply(pos);
-			if (state.getRenderShape() == RenderShape.MODEL) {
-				BakedModel model = dispatcher.getBlockModel(state);
-				ModelData modelData = renderWorld.getModelData(pos);
-				modelData = model.getModelData(renderWorld, pos, state, modelData);
-				long randomSeed = state.getSeed(pos);
-				random.setSeed(randomSeed);
-				if (model.getRenderTypes(state, random, modelData).contains(layer)) {
-					poseStack.pushPose();
-					poseStack.translate(pos.getX(), pos.getY(), pos.getZ());
-					renderer.tesselateBlock(renderWorld, model, state, pos, poseStack, sbbBuilder, true, random, randomSeed, OverlayTexture.NO_OVERLAY, modelData, layer);
-					poseStack.popPose();
-				}
-			}
+			if (state.getRenderShape() != RenderShape.MODEL)
+				continue;
+			long randomSeed = state.getSeed(pos);
+			poseStack.pushPose();
+			poseStack.translate(pos.getX(), pos.getY(), pos.getZ());
+			BlockModelBufferer.bufferBlock(renderWorld, pos, state, BlockModelBufferer.model(state), poseStack,
+				sbbBuilder, sectionLayer, randomSeed);
+			poseStack.popPose();
 		}
-		ModelBlockRenderer.clearCache();
 
-		return sbbBuilder.end();
+		return CreateBuffers.wrap(sbbBuilder.end());
 	}
 
 
@@ -116,7 +108,7 @@ public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> exte
 		matrices.setup(poseStack, entity);
 
 		if (!VisualizationManager.supportsVisualization(level)) {
-			for (RenderType renderType : RenderType.chunkBufferLayers()) {
+			for (RenderType renderType : RenderTypes.blockLayers()) {
 				CreateBuffer sbb = getBuffer(contraption, renderWorld, renderType);
 				if (!sbb.isEmpty()) {
 					VertexConsumer vc = buffers.getBuffer(renderType);
@@ -166,7 +158,6 @@ public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> exte
 
 	private static class ThreadLocalObjects {
 		public final PoseStack poseStack = new PoseStack();
-		public final RandomSource random = RandomSource.createNewThreadLocalInstance();
 		public final ShadedBlockSbbBuilder sbbBuilder = ShadedBlockSbbBuilder.create();
 	}
 }

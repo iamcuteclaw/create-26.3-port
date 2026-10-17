@@ -23,6 +23,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Con
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import com.simibubi.create.foundation.render.LightHelper;
 
 public class RollerRenderer extends SmartBlockEntityRenderer<RollerBlockEntity> {
 
@@ -77,7 +78,7 @@ public class RollerRenderer extends SmartBlockEntityRenderer<RollerBlockEntity> 
 		PoseStack viewProjection = matrices.getViewProjection();
 		viewProjection.pushPose();
 		viewProjection.translate(0, -.25, 0);
-		int contraptionWorldLight = LevelRenderer.getLightColor(renderWorld, context.localPos);
+		int contraptionWorldLight = LightHelper.getLightColor(renderWorld, context.localPos);
 		superBuffer.translate(0, -.5, .5)
 			.rotateYDegrees(90)
 			.light(contraptionWorldLight)

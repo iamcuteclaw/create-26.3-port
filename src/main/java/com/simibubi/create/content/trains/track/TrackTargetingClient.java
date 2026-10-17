@@ -11,7 +11,7 @@ import com.simibubi.create.content.trains.track.TrackTargetingBehaviour.Rendered
 import com.simibubi.create.content.trains.track.TrackTargetingBlockItem.OverlapResult;
 
 import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.render.SuperRenderTypeBuffer;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -24,6 +24,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
+import com.simibubi.create.foundation.render.LightHelper;
 
 public class TrackTargetingClient {
 
@@ -110,13 +111,13 @@ public class TrackTargetingClient {
 			});
 	}
 
-	public static void render(PoseStack ms, SuperRenderTypeBuffer buffer, Vec3 camera) {
+	public static void render(PoseStack ms, DeferredBufferSource buffer, Vec3 camera) {
 		if (lastLocation == null || lastResult.feedback != null)
 			return;
 
 		Minecraft mc = Minecraft.getInstance();
 		BlockPos pos = lastHovered;
-		int light = LevelRenderer.getLightColor(mc.level, pos);
+		int light = LightHelper.getLightColor(mc.level, pos);
 		AxisDirection direction = lastDirection ? AxisDirection.POSITIVE : AxisDirection.NEGATIVE;
 
 		RenderedTrackOverlayType type = lastType == EdgePointType.SIGNAL ? RenderedTrackOverlayType.SIGNAL

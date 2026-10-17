@@ -1,11 +1,13 @@
 package com.simibubi.create.compat.jei;
 
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.AllTags;
 import com.simibubi.create.Create;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
@@ -14,6 +16,8 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.block.Block;
+
+import net.neoforged.neoforge.common.crafting.CompoundIngredient;
 
 import java.util.Arrays;
 import java.util.stream.Stream;
@@ -25,18 +29,15 @@ public final class ToolboxColoringRecipeMaker {
 		String group = "create.toolbox.color";
 		ItemStack baseShulkerStack = AllBlocks.TOOLBOXES.get(DyeColor.BROWN)
 			.asStack();
-		Ingredient baseShulkerIngredient = Ingredient.of(baseShulkerStack);
+		Ingredient baseShulkerIngredient = Ingredient.of(baseShulkerStack.getItem());
 
 		return Arrays.stream(DyeColor.values())
 			.filter(dc -> dc != DyeColor.BROWN)
 			.map(color -> {
-				DyeItem dye = DyeItem.byColor(color);
-				ItemStack dyeStack = new ItemStack(dye);
+				ItemStack dyeStack = dyeStackFor(color);
 				TagKey<Item> colorTag = color.getTag();
-				Ingredient.Value dyeList = new Ingredient.ItemValue(dyeStack);
-				Ingredient.Value colorList = new Ingredient.TagValue(colorTag);
-				Stream<Ingredient.Value> colorIngredientStream = Stream.of(dyeList, colorList);
-				Ingredient colorIngredient = Ingredient.fromValues(colorIngredientStream);
+				Ingredient colorIngredient = CompoundIngredient.of(Ingredient.of(dyeStack.getItem()),
+					Ingredient.of(AllTags.namedItems(colorTag)));
 				NonNullList<Ingredient> inputs =
 					NonNullList.of(Ingredient.EMPTY, baseShulkerIngredient, colorIngredient);
 				Block coloredShulkerBox = AllBlocks.TOOLBOXES.get(color)
@@ -49,4 +50,14 @@ public final class ToolboxColoringRecipeMaker {
 
 	private ToolboxColoringRecipeMaker() {}
 
+
+	/// 26.3 的染料颜色改为数据组件（DataComponents.DYE），不再有 DyeItem.byColor。
+	private static ItemStack dyeStackFor(DyeColor color) {
+		for (Item item : BuiltInRegistries.ITEM) {
+			if (item.components()
+				.get(DataComponents.DYE) == color)
+				return new ItemStack(item);
+		}
+		return ItemStack.EMPTY;
+	}
 }

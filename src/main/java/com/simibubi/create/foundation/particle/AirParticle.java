@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import com.simibubi.create.foundation.render.LightHelper;
 
 public class AirParticle extends SimpleAnimatedParticle {
 
@@ -85,9 +86,9 @@ public class AirParticle extends SimpleAnimatedParticle {
 		this.move(this.xd, this.yd, this.zd);
 	}
 
-	public int getLightColor(float partialTick) {
+	public int getLightCoords(float partialTick) {
 		BlockPos blockpos = BlockPos.containing(this.x, this.y, this.z);
-		return this.level.isLoaded(blockpos) ? LevelRenderer.getLightColor(level, blockpos) : 0;
+		return this.level.isLoaded(blockpos) ? LightHelper.getLightColor(level, blockpos) : 0;
 	}
 
 	private void selectSprite(int index) {

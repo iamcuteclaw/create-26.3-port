@@ -9,9 +9,9 @@ import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.INamedIc
 import com.simibubi.create.foundation.gui.AllIcons;
 
 import net.createmod.catnip.api.client.outliner.ChasingAABBOutline;
-import net.createmod.catnip.render.SuperRenderTypeBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.util.LightCoordsUtil;
 import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
@@ -71,7 +71,8 @@ public class ValueBox extends ChasingAABBOutline {
 	}
 
 	@Override
-	public void render(PoseStack ms, SuperRenderTypeBuffer buffer, Vec3 camera, float pt) {
+	public void render(PoseStack ms, SubmitNodeCollector collector, Vec3 camera, float pt) {
+		DeferredBufferSource buffer = new DeferredBufferSource();
 		boolean hasTransform = transform != null;
 		if (transform instanceof Sided && params.getHighlightedFace() != null)
 			((Sided) transform).fromSide(params.getHighlightedFace());
@@ -98,6 +99,7 @@ public class ValueBox extends ChasingAABBOutline {
 		renderContents(ms, buffer);
 
 		ms.popPose();
+		buffer.submit(collector, ms);
 	}
 
 	public AllIcons getOutline() {
@@ -222,14 +224,21 @@ public class ValueBox extends ChasingAABBOutline {
 
 	private static void drawString(PoseStack ms, DeferredBufferSource buffer, Component text, float x, float y,
 								   int color) {
-		Minecraft.getInstance().font.drawInBatch(text, x, y, color, false, ms.last()
-			.pose(), buffer, Font.DisplayMode.NORMAL, 0, LightCoordsUtil.FULL_BRIGHT);
+		SubmitNodeCollector collector = buffer.collector();
+		if (collector == null)
+			return;
+		collector.submitText(ms, x, y, text.getVisualOrderText(), false, Font.DisplayMode.NORMAL,
+			LightCoordsUtil.FULL_BRIGHT, color, 0, 0);
 	}
 
 	private static void drawString8x(PoseStack ms, DeferredBufferSource buffer, Component text, float x, float y,
 									 int color) {
-		Minecraft.getInstance().font.drawInBatch8xOutline(text.getVisualOrderText(), x, y, color, 0xff333333, ms.last()
-			.pose(), buffer, LightCoordsUtil.FULL_BRIGHT);
+		SubmitNodeCollector collector = buffer.collector();
+		if (collector == null)
+			return;
+		// 26.3：outlineColor != 0 时内部走 prepare8xTextOutline + 正常文字两层
+		collector.submitText(ms, x, y, text.getVisualOrderText(), false, Font.DisplayMode.NORMAL,
+			LightCoordsUtil.FULL_BRIGHT, color, 0, 0xff333333);
 	}
 
 }

@@ -29,6 +29,7 @@ import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import com.simibubi.create.foundation.render.LightHelper;
 
 public class CouplingRenderer {
 
@@ -53,7 +54,7 @@ public class CouplingRenderer {
 			return;
 
 		Couple<Integer> lightValues =
-			carts.map(c -> LevelRenderer.getLightColor(world, BlockPos.containing(c.getBoundingBox()
+			carts.map(c -> LightHelper.getLightColor(world, BlockPos.containing(c.getBoundingBox()
 				.getCenter())));
 
 		Vec3 center = carts.getFirst()

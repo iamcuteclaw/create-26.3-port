@@ -24,6 +24,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import com.simibubi.create.foundation.render.LightHelper;
 
 public class BlockEntityRenderHelper {
 	/**
@@ -56,12 +57,12 @@ public class BlockEntityRenderHelper {
 				.translate(pos);
 
 			try {
-				int realLevelLight = LevelRenderer.getLightColor(realLevel, getLightPos(lightTransform, pos));
+				int realLevelLight = LightHelper.getLightColor(realLevel, getLightPos(lightTransform, pos));
 
 				int light;
 				if (renderLevel != null) {
 					renderLevel.setExternalLight(realLevelLight);
-					light = LevelRenderer.getLightColor(renderLevel, pos);
+					light = LightHelper.getLightColor(renderLevel, pos);
 				} else {
 					light = realLevelLight;
 				}

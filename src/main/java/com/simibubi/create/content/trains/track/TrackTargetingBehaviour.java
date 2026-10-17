@@ -53,6 +53,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.core.UUIDUtil;
+import com.simibubi.create.foundation.render.LightHelper;
 
 public class TrackTargetingBehaviour<T extends TrackEdgePoint> extends BlockEntityBehaviour {
 
@@ -335,7 +336,7 @@ public class TrackTargetingBehaviour<T extends TrackEdgePoint> extends BlockEnti
 				.translate(.5, 0, .5)
 				.scale(scale)
 				.translate(-.5, 0, -.5)
-				.light(LevelRenderer.getLightColor(level, pos))
+				.light(LightHelper.getLightColor(level, pos))
 				.renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMipped()));
 		ms.popPose();
 	}

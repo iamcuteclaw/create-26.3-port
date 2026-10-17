@@ -207,6 +207,12 @@ sourceSets.main {
         // 26.3 移除了 @GameTest 注解，改用数据驱动的 GeneratedTest / BlockBasedTestInstance 体系。
         // 内置测试需要整体重写，且不参与运行时逻辑，先移出编译范围，等运行时代码收敛后再单独处理。
         exclude("com/simibubi/create/infrastructure/gametest/**")
+        // 地图联动（JourneyMap / FTB Chunks / Xaero）的依赖在上面整段被注释掉了，
+        // 没有对应 API jar 无法编译；等恢复 localImplementation 后再迁移这三个文件。
+        exclude("com/simibubi/create/compat/trainmap/**")
+        // Sodium 26.3 的 api 包整体重排（net.caffeinemc.mods.sodium.api.texture.SpriteUtil 已不存在），
+        // 该文件只是给锯齿/工厂面板贴图做 sprite 保活，属可选优化，先移出编译。
+        exclude("com/simibubi/create/compat/sodium/**")
     }
 
     resources {

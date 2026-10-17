@@ -23,6 +23,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import com.simibubi.create.foundation.render.LightHelper;
 
 public class HarvesterRenderer extends SafeBlockEntityRenderer<HarvesterBlockEntity> {
 
@@ -54,7 +55,7 @@ public class HarvesterRenderer extends SafeBlockEntityRenderer<HarvesterBlockEnt
 		superBuffer.transform(matrices.getModel());
 		transform(context.world, facing, superBuffer, speed, PIVOT);
 
-		superBuffer.light(LevelRenderer.getLightColor(renderWorld, context.localPos))
+		superBuffer.light(LightHelper.getLightColor(renderWorld, context.localPos))
 			.useLevelLight(context.world, matrices.getWorld())
 			.renderInto(matrices.getViewProjection(), buffers.getBuffer(RenderTypes.cutoutMipped()));
 	}

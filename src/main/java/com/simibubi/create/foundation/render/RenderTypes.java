@@ -46,7 +46,7 @@ public class RenderTypes {
 	private static final RenderType ITEM_GLOWING_TRANSLUCENT =
 		entityType(RenderPipelines.ENTITY_TRANSLUCENT, "item_glowing_translucent", true);
 
-	private static final RenderType ADDITIVE = additive();
+	private static final RenderType ADDITIVE = createAdditive();
 
 	private static final Function<Identifier, RenderType> CHAIN = Util.memoize(location -> blockType(
 		RenderPipelines.CUTOUT_BLOCK, "chain_conveyor_chain", false, true));
@@ -67,6 +67,20 @@ public class RenderTypes {
 
 	public static RenderType translucent() {
 		return TRANSLUCENT;
+	}
+
+	/// 替代已删除的 {@code RenderType.chunkBufferLayers()}：方块层只剩三档。
+	public static java.util.List<RenderType> blockLayers() {
+		return java.util.List.of(SOLID, CUTOUT_MIPPED, TRANSLUCENT);
+	}
+
+	/// 方块模型四边形的 {@link net.minecraft.client.renderer.chunk.ChunkSectionLayer} 与实际 RenderType 的映射。
+	public static net.minecraft.client.renderer.chunk.ChunkSectionLayer sectionLayer(RenderType type) {
+		if (type == TRANSLUCENT)
+			return net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT;
+		if (type == CUTOUT || type == CUTOUT_MIPPED)
+			return net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT;
+		return net.minecraft.client.renderer.chunk.ChunkSectionLayer.SOLID;
 	}
 
 	public static RenderType entitySolidBlockMipped() {
@@ -129,7 +143,7 @@ public class RenderTypes {
 	}
 
 	// TODO(mc26.3): 26.3 的 additive 混合需要注册一条自定义 RenderPipeline，这里先退化为半透明方块管线。
-	private static RenderType additive() {
+	private static RenderType createAdditive() {
 		return blockType(RenderPipelines.TRANSLUCENT_BLOCK, "additive", true, false);
 	}
 

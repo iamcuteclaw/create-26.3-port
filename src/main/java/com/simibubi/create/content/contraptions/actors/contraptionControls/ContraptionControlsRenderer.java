@@ -32,6 +32,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import com.simibubi.create.foundation.render.LightHelper;
 
 public class ContraptionControlsRenderer extends SmartBlockEntityRenderer<ContraptionControlsBlockEntity> {
 	public ContraptionControlsRenderer(Context context) {
@@ -101,7 +102,7 @@ public class ContraptionControlsRenderer extends SmartBlockEntityRenderer<Contra
 		ms.translate(0, buttondepth, 0);
 		VertexConsumer vc = buffer.getBuffer(RenderTypes.solid());
 		CreateBuffers.partialFacing(AllPartialModels.CONTRAPTION_CONTROLS_BUTTON, ctx.state, ctx.state.getValue(ContraptionControlsBlock.FACING).getOpposite())
-			.light(LevelRenderer.getLightColor(renderWorld, ctx.localPos))
+			.light(LightHelper.getLightColor(renderWorld, ctx.localPos))
 			.useLevelLight(ctx.world, matrices.getWorld())
 			.renderInto(ms, vc);
 		ms.popPose();

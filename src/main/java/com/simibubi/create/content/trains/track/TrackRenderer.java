@@ -28,6 +28,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import com.simibubi.create.foundation.render.LightHelper;
 
 public class TrackRenderer extends SafeBlockEntityRenderer<TrackBlockEntity> {
 
@@ -56,7 +57,7 @@ public class TrackRenderer extends SafeBlockEntityRenderer<TrackBlockEntity> {
 		renderGirder(level, bc, ms, vb, bePosition);
 
 		for (int i = 1; i < segment.length; i++) {
-			int light = LevelRenderer.getLightColor(level, segment.lightPosition[i].offset(bePosition));
+			int light = LightHelper.getLightColor(level, segment.lightPosition[i].offset(bePosition));
 
 			TrackMaterial.TrackModelHolder modelHolder = bc.getMaterial().getModelHolder();
 
@@ -88,7 +89,7 @@ public class TrackRenderer extends SafeBlockEntityRenderer<TrackBlockEntity> {
 		GirderAngles segment = bc.getBakedGirders();
 
 		for (int i = 1; i < segment.length; i++) {
-			int light = LevelRenderer.getLightColor(level, segment.lightPosition[i].offset(tePosition));
+			int light = LightHelper.getLightColor(level, segment.lightPosition[i].offset(tePosition));
 
 			for (boolean first : Iterate.trueAndFalse) {
 				Pose beamTransform = segment.beams[i].get(first);

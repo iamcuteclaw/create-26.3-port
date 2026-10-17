@@ -2,7 +2,7 @@ package com.simibubi.create.content.schematics.client.tools;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
-import net.createmod.catnip.render.SuperRenderTypeBuffer;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.phys.Vec3;
@@ -20,7 +20,7 @@ public abstract class PlacementToolBase extends SchematicToolBase {
 	}
 
 	@Override
-	public void renderTool(PoseStack ms, SuperRenderTypeBuffer buffer, Vec3 camera) {
+	public void renderTool(PoseStack ms, DeferredBufferSource buffer, Vec3 camera) {
 		super.renderTool(ms, buffer, camera);
 	}
 

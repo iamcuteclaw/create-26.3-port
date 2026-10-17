@@ -5,6 +5,7 @@ import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.AllItems;
@@ -19,6 +20,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.HangingEntity;
@@ -28,14 +30,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Ingredient.ItemValue;
-import net.minecraft.world.item.crafting.Ingredient.TagValue;
-import net.minecraft.world.item.crafting.Ingredient.Value;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
 
-import net.neoforged.neoforge.common.crafting.CompoundIngredient;
 import com.simibubi.create.foundation.transfer.IItemHandler;
 
 public class BlueprintItem extends Item {
@@ -92,55 +90,48 @@ public class BlueprintItem extends Item {
 	}
 
 	private static ItemStack convertIngredientToFilter(Ingredient ingredient) {
-		boolean isCompoundIngredient = ingredient.getCustomIngredient() instanceof CompoundIngredient;
-		Value[] acceptedItems = ingredient.values;
-		if (acceptedItems == null || acceptedItems.length > 18)
-			return ItemStack.EMPTY;
-		if (acceptedItems.length == 0)
-			return ItemStack.EMPTY;
-		if (acceptedItems.length == 1)
-			return convertIItemListToFilter(acceptedItems[0], isCompoundIngredient);
+		// NeoForge 自定义/复合成分（CompoundIngredient 等）：展开成物品列表
+		if (ingredient.isCustom())
+			return filterOf(RecipeCompat.stacks(ingredient), true);
 
-		ItemStack result = AllItems.FILTER.asStack();
-		ItemStackHandler filterItems = AllItems.FILTER.get().getFilterItemHandler(result);
-		for (int i = 0; i < acceptedItems.length; i++)
-			filterItems.setStackInSlot(i, convertIItemListToFilter(acceptedItems[i], isCompoundIngredient));
-		result.set(AllDataComponents.FILTER_ITEMS, ItemHelper.containerContentsFromHandler(filterItems));
-		return result;
+		// 26.3 的 Ingredient 只剩 HolderSet<Item>：标签直接做属性过滤，具体物品逐项写入过滤列表
+		Optional<TagKey<Item>> tag = ingredient.getValues()
+			.unwrapKey();
+		if (tag.isPresent())
+			return attributeFilter(tag.get());
+
+		List<ItemStack> stacks = ingredient.getValues()
+			.stream()
+			.map(holder -> new ItemStack(holder.value()))
+			.toList();
+		if (stacks.isEmpty() || stacks.size() > 18)
+			return ItemStack.EMPTY;
+		if (stacks.size() == 1)
+			return stacks.get(0);
+		return filterOf(stacks.toArray(ItemStack[]::new), false);
 	}
 
-	private static ItemStack convertIItemListToFilter(Value itemList, boolean isCompoundIngredient) {
-		Collection<ItemStack> stacks = itemList.getItems();
-		if (itemList instanceof ItemValue) {
-			for (ItemStack itemStack : stacks)
-				return itemStack;
-		}
+	private static ItemStack attributeFilter(TagKey<Item> tag) {
+		ItemStack filterItem = AllItems.ATTRIBUTE_FILTER.asStack();
+		filterItem.set(AllDataComponents.ATTRIBUTE_FILTER_WHITELIST_MODE, AttributeFilterWhitelistMode.WHITELIST_DISJ);
+		ItemAttribute at = new InTagAttribute(tag);
+		filterItem.set(AllDataComponents.ATTRIBUTE_FILTER_MATCHED_ATTRIBUTES,
+			List.of(new ItemAttribute.ItemAttributeEntry(at, false)));
+		return filterItem;
+	}
 
-		if (itemList instanceof TagValue tagValue) {
-			ItemStack filterItem = AllItems.ATTRIBUTE_FILTER.asStack();
-			filterItem.set(AllDataComponents.ATTRIBUTE_FILTER_WHITELIST_MODE, AttributeFilterWhitelistMode.WHITELIST_DISJ);
-			List<ItemAttributeEntry> attributes = new ArrayList<>();
-			ItemAttribute at = new InTagAttribute(ItemTags.create(tagValue.tag().location()));
-			attributes.add(new ItemAttribute.ItemAttributeEntry(at, false));
-			filterItem.set(AllDataComponents.ATTRIBUTE_FILTER_MATCHED_ATTRIBUTES, attributes);
-			return filterItem;
-		}
-
-		if (isCompoundIngredient) {
-			ItemStack result = AllItems.FILTER.asStack();
-			ItemStackHandler filterItems = AllItems.FILTER.get().getFilterItemHandler(result);
-			int i = 0;
-			for (ItemStack itemStack : stacks) {
-				if (i >= 18)
-					break;
-				filterItems.setStackInSlot(i++, itemStack);
-			}
-			result.set(AllDataComponents.FILTER_ITEMS, ItemHelper.containerContentsFromHandler(filterItems));
+	private static ItemStack filterOf(ItemStack[] stacks, boolean respectNbt) {
+		if (stacks.length == 0 || stacks.length > 18)
+			return ItemStack.EMPTY;
+		ItemStack result = AllItems.FILTER.asStack();
+		ItemStackHandler filterItems = AllItems.FILTER.get()
+			.getFilterItemHandler(result);
+		for (int i = 0; i < stacks.length; i++)
+			filterItems.setStackInSlot(i, stacks[i]);
+		result.set(AllDataComponents.FILTER_ITEMS, ItemHelper.containerContentsFromHandler(filterItems));
+		if (respectNbt)
 			result.set(AllDataComponents.FILTER_ITEMS_RESPECT_NBT, true);
-			return result;
-		}
-
-		return ItemStack.EMPTY;
+		return result;
 	}
 
 }

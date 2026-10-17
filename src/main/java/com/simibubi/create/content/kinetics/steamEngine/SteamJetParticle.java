@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import com.simibubi.create.foundation.render.LightHelper;
 
 public class SteamJetParticle extends SimpleAnimatedParticle {
 
@@ -72,7 +73,7 @@ public class SteamJetParticle extends SimpleAnimatedParticle {
 				vector3f.add(f, f1, f2);
 			}
 
-			int j = this.getLightColor(pPartialTicks);
+			int j = this.getLightCoords(pPartialTicks);
 			pBuffer.addVertex(avector3f[0].x(), avector3f[0].y(), avector3f[0].z())
 				.setUv(f8, f6)
 				.setColor(this.rCol, this.gCol, this.bCol, this.alpha)
@@ -94,9 +95,9 @@ public class SteamJetParticle extends SimpleAnimatedParticle {
 	}
 
 	@Override
-	public int getLightColor(float partialTick) {
+	public int getLightCoords(float partialTick) {
 		BlockPos blockpos = BlockPos.containing(this.x, this.y, this.z);
-		return this.level.isLoaded(blockpos) ? LevelRenderer.getLightColor(level, blockpos) : 0;
+		return this.level.isLoaded(blockpos) ? LightHelper.getLightColor(level, blockpos) : 0;
 	}
 
 	public static class Factory implements ParticleProvider<SteamJetParticleData> {

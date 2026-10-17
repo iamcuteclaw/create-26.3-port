@@ -19,6 +19,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import com.simibubi.create.foundation.render.LightHelper;
 
 public class SpeedControllerRenderer extends SmartBlockEntityRenderer<SpeedControllerBlockEntity> {
 
@@ -48,7 +49,7 @@ public class SpeedControllerRenderer extends SmartBlockEntityRenderer<SpeedContr
 		bracket.translate(0, 1, 0);
 		bracket.rotateCentered(
 				(float) (alongX ? Math.PI : Math.PI / 2), Direction.UP);
-		bracket.light(LevelRenderer.getLightColor(world, pos.above()));
+		bracket.light(LightHelper.getLightColor(world, pos.above()));
 		bracket.renderInto(ms, builder);
 	}
 

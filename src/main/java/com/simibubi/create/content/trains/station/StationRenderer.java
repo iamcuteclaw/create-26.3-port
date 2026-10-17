@@ -26,6 +26,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import com.simibubi.create.foundation.render.LightHelper;
 
 public class StationRenderer extends SafeBlockEntityRenderer<StationBlockEntity> {
 
@@ -99,7 +100,7 @@ public class StationRenderer extends SafeBlockEntityRenderer<StationBlockEntity>
 				}
 
 			if (valid != -1) {
-				int lightColor = LevelRenderer.getLightColor(level, currentPos);
+				int lightColor = LightHelper.getLightColor(level, currentPos);
 				CreateBuffer sbb = CreateBuffers.partial(assemblyOverlay, trackState);
 				sbb.color(valid);
 				sbb.light(lightColor);

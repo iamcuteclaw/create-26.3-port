@@ -80,10 +80,10 @@ import net.createmod.catnip.api.network.NetworkHelper;
 import net.createmod.catnip.api.client.network.ClientNetworkHelper;
 import net.createmod.catnip.impl.client.gui.config.ConfigScreen;
 import net.createmod.catnip.api.client.level.wrapper.WrappedClientLevel;
-import net.createmod.catnip.render.DefaultSuperRenderTypeBuffer;
-import net.createmod.catnip.render.SuperRenderTypeBuffer;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.core.BlockPos;
@@ -110,8 +110,7 @@ import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -235,15 +234,12 @@ public class ClientEvents {
 	}
 
 	@SubscribeEvent
-	public static void onRenderWorld(RenderLevelStageEvent event) {
-		if (event.getStage() != Stage.AFTER_PARTICLES)
-			return;
-
+	public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
 		PoseStack ms = event.getPoseStack();
+		SubmitNodeCollector collector = event.getSubmitNodeCollector();
 		ms.pushPose();
-		SuperRenderTypeBuffer buffer = DefaultSuperRenderTypeBuffer.getInstance();
-		Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera()
-			.getPosition();
+		DeferredBufferSource buffer = new DeferredBufferSource(collector);
+		Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
 
 		TrackBlockOutline.drawCurveSelection(ms, buffer, camera);
 		TrackTargetingClient.render(ms, buffer, camera);
@@ -252,7 +248,7 @@ public class ClientEvents {
 		CreateClient.SCHEMATIC_HANDLER.render(ms, buffer, camera);
 		ChainConveyorInteractionHandler.drawCustomBlockSelection(ms, buffer, camera);
 
-		buffer.draw();
+		buffer.submit(collector, ms);
 		GlStates.enableCull();
 		ms.popPose();
 

@@ -18,6 +18,7 @@ import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
+import com.simibubi.create.foundation.render.LightHelper;
 
 public class ControlsRenderer {
 
@@ -33,7 +34,7 @@ public class ControlsRenderer {
 			.center()
 			.rotateYDegrees(hAngle)
 			.uncenter()
-			.light(LevelRenderer.getLightColor(renderWorld, context.localPos))
+			.light(LightHelper.getLightColor(renderWorld, context.localPos))
 			.useLevelLight(context.world, matrices.getWorld())
 			.renderInto(matrices.getViewProjection(), buffer.getBuffer(RenderTypes.cutoutMipped()));
 
@@ -54,7 +55,7 @@ public class ControlsRenderer {
 				.translate(0, -6 / 16f, -3 / 16f)
 				.translate(first ? 0 : 6 / 16f, 0, 0);
 			lever.transform(ms)
-				.light(LevelRenderer.getLightColor(renderWorld, context.localPos))
+				.light(LightHelper.getLightColor(renderWorld, context.localPos))
 				.useLevelLight(context.world, matrices.getWorld())
 				.renderInto(matrices.getViewProjection(), buffer.getBuffer(RenderTypes.solid()));
 			ms.popPose();

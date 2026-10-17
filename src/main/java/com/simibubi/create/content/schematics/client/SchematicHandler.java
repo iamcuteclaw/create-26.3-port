@@ -24,7 +24,7 @@ import net.createmod.catnip.api.network.NetworkHelper;
 import net.createmod.catnip.api.client.network.ClientNetworkHelper;
 import net.createmod.catnip.api.level.wrapper.SchematicLevel;
 import net.createmod.catnip.api.client.outliner.AABBOutline;
-import net.createmod.catnip.render.SuperRenderTypeBuffer;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -207,7 +207,7 @@ public class SchematicHandler implements GuiLayer {
 		}
 	}
 
-	public void render(PoseStack ms, SuperRenderTypeBuffer buffer, Vec3 camera) {
+	public void render(PoseStack ms, DeferredBufferSource buffer, Vec3 camera) {
 		if (!active) {
 			return;
 		}
