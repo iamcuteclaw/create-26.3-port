@@ -78,6 +78,15 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClick
 import net.minecraft.util.Prediction;
 
 public class DeployerHandler {
+	/**
+	 * 26.3 的 {@code InteractionResult} 变成密封接口，结果物品挂在
+	 * {@code Success#heldItemTransformedTo()} 上；没有结果时回退到原始手持物。
+	 */
+	private static ItemStack resultStackOf(InteractionResult result, ItemStack fallback) {
+		return result instanceof InteractionResult.Success success && success.heldItemTransformedTo() != null
+			? success.heldItemTransformedTo() : fallback;
+	}
+
 	private static final Map<BlockPos, List<ItemEntity>> CAPTURED_BLOCK_DROPS = new HashMap<>();
 	public static final Map<BlockPos, List<ItemEntity>> CAPTURED_BLOCK_DROPS_VIEW = Collections.unmodifiableMap(CAPTURED_BLOCK_DROPS);
 
@@ -354,10 +363,10 @@ public class DeployerHandler {
 		if (onItemRightClick.consumesAction() && item instanceof MobBucketItem bucketItem)
 			bucketItem.checkExtraContent(player, level, stack, clickedPos);
 
-		ItemStack resultStack = onItemRightClick.getObject();
+		ItemStack resultStack = resultStackOf(onItemRightClick, stack);
 		if (resultStack != stack || resultStack.getCount() != stack.getCount() || resultStack.getUseDuration(player) > 0
 			|| resultStack.getDamageValue() != stack.getDamageValue()) {
-			player.setItemInHand(hand, onItemRightClick.getObject());
+			player.setItemInHand(hand, resultStack);
 		}
 
 		if (stack.getItem() instanceof SandPaperItem && stack.has(AllDataComponents.SAND_PAPER_POLISHING)) {

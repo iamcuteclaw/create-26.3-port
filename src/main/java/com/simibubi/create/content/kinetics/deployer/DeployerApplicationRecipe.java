@@ -60,7 +60,9 @@ public class DeployerApplicationRecipe extends ItemApplicationRecipe implements 
 	@OnlyIn(Dist.CLIENT)
 	public Component getDescriptionForAssembly() {
 		ItemStack[] matchingStacks = ingredients.get(1)
-			.getItems();
+			.items()
+			.map(holder -> new ItemStack(holder))
+			.toArray(ItemStack[]::new);
 		if (matchingStacks.length == 0) {
             return Component.literal("Invalid");
         }

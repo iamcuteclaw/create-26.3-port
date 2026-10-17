@@ -466,7 +466,9 @@ public class CreateJEI implements IModPlugin {
 		}
 		ItemStack[] matchingStacks = RecipeCompat.ingredients(recipe1)
 			.getFirst()
-			.getItems();
+			.items()
+			.map(ItemStack::new)
+			.toArray(ItemStack[]::new);
 		if (matchingStacks.length == 0) {
 			return false;
 		}

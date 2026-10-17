@@ -52,7 +52,9 @@ public class PolishingCategory extends CreateRecipeCategory<SandPaperPolishingRe
 
 		NonNullList<Ingredient> ingredients = RecipeCompat.ingredients(recipe);
 		ItemStack[] matchingStacks = ingredients.get(0)
-			.getItems();
+			.items()
+			.map(ItemStack::new)
+			.toArray(ItemStack[]::new);
 		if (matchingStacks.length == 0)
 			return;
 
