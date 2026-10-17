@@ -22,7 +22,9 @@ public class SimpleCreateTrigger extends CriterionTriggerBase<SimpleCreateTrigge
 	}
 
 	public void trigger(ServerPlayer player) {
-		super.trigger(player, null);
+		// 26.3: CriterionTriggerBase#trigger(ServerPlayer, List) and SimpleCriterionTrigger#trigger(
+		// ServerPlayer, Predicate) are both visible here and both accept null - disambiguate.
+		super.trigger(player, (List<Supplier<Object>>) null);
 	}
 
 	public SimpleCreateTrigger.Instance instance() {

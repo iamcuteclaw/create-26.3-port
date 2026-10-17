@@ -29,11 +29,15 @@ import net.createmod.ponder.api.client.scene.Selection;
 import net.createmod.ponder.impl.client.element.ElementLinkImpl;
 import net.createmod.ponder.impl.client.element.ParrotElementImpl;
 import net.createmod.ponder.impl.client.instruction.CreateParrotInstruction;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -321,9 +325,8 @@ public class FrogAndConveyorScenes {
 		}
 
 		@Override
-		protected void renderLast(PonderLevel world, DeferredBufferSource buffer, GuiGraphicsExtractor graphics, float fade,
-								  float pt) {
-			PoseStack poseStack = new PoseStack();
+		protected void renderLast(PonderLevel world, SubmitNodeCollector queue, Camera camera,
+								  CameraRenderState cameraRenderState, PoseStack poseStack, float fade, float pt) {
 			EntityRenderDispatcher entityrenderermanager = Minecraft.getInstance()
 				.getEntityRenderDispatcher();
 
@@ -345,24 +348,27 @@ public class FrogAndConveyorScenes {
 			poseStack.pushPose();
 			poseStack.translate(location.x, location.y, location.z);
 			poseStack.translate(lx, ly, lz);
-			poseStack.rotate(Axis.YP.rotationDegrees(angle));
+			poseStack.rotateDegrees(Axis.YP, angle);
 
 			poseStack.translate(0, 1.5f, 0);
-			poseStack.rotate(Axis.ZP.rotationDegrees(Mth.sin((world.scene.getCurrentTime() + pt) * 0.2f) * 10));
+			poseStack.rotateDegrees(Axis.ZP, Mth.sin((world.scene.getCurrentTime() + pt) * 0.2f) * 10);
 			poseStack.translate(0, -1.5f, 0);
 
 			poseStack.pushPose();
-			poseStack.rotate(Axis.YP.rotationDegrees(90));
-			poseStack.rotate(Axis.XP.rotationDegrees(90));
-			poseStack.rotate(Axis.ZP.rotationDegrees(90));
+			poseStack.rotateDegrees(Axis.YP, 90);
+			poseStack.rotateDegrees(Axis.XP, 90);
+			poseStack.rotateDegrees(Axis.ZP, 90);
 			poseStack.scale(1.5f, 1.5f, 1.5f);
 			poseStack.translate(-0.1, 0.2, -0.6);
+			DeferredBufferSource buffer = new DeferredBufferSource(queue);
 			ItemRenderHelper.render(wrench.getItem(), ItemDisplayContext.GROUND, poseStack, buffer,
-				lightCoordsFromFade(fade), OverlayTexture.NO_OVERLAY);
+				lightCoordsFromFade(fade), OverlayTexture.NO_OVERLAY, world);
+			buffer.submit(queue, poseStack);
 			poseStack.popPose();
 
 			entity.flapSpeed = 2;
-			entityrenderermanager.render(entity, 0, 0, 0, 0, pt, poseStack, buffer, lightCoordsFromFade(fade));
+			EntityRenderState state = entityrenderermanager.extractEntity(entity, pt);
+			entityrenderermanager.submit(state, cameraRenderState, 0, 0, 0, poseStack, queue);
 			poseStack.popPose();
 		}
 

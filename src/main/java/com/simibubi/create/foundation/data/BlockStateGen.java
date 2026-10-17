@@ -35,6 +35,7 @@ import net.createmod.catnip.api.data.Iterate;
 import net.createmod.catnip.api.math.Pointing;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.MultiVariant;
+import net.minecraft.client.data.models.blockstates.ConditionBuilder;
 import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.client.data.models.blockstates.PropertyDispatch;
@@ -103,6 +104,19 @@ public class BlockStateGen {
 
 	public static MultiVariant rotate(MultiVariant variant, int xRot, int yRot) {
 		return rotate(variant, xRot, yRot, false);
+	}
+
+	public static MultiVariant rotateY(MultiVariant variant, int yRot) {
+		return variant.with(yMutator(yRot));
+	}
+
+	public static MultiVariant rotateX(MultiVariant variant, int xRot) {
+		return variant.with(xMutator(xRot));
+	}
+
+	/** Starts a new multipart condition builder. */
+	public static ConditionBuilder condition(RegistrateBlockModelGenerator prov) {
+		return BlockModelGenerators.condition();
 	}
 
 	public static MultiVariant rotate(MultiVariant variant, int xRot, int yRot, boolean uvLock) {

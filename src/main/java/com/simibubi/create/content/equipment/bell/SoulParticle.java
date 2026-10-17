@@ -97,7 +97,7 @@ public class SoulParticle extends CustomRotationParticle {
 	public Quaternionf getCustomRotation(Camera camera, float partialTicks) {
 		if (isPerimeter)
 			return Axis.XP.rotationDegrees(90);
-		return new Quaternionf().rotationXYZ(0, -camera.getYRot() * Mth.DEG_TO_RAD, 0);
+		return new Quaternionf().rotationXYZ(0, -camera.yRot() * Mth.DEG_TO_RAD, 0);
 	}
 
 	public static class Data extends BasicParticleData<SoulParticle> {

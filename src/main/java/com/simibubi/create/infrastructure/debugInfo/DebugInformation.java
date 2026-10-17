@@ -1,5 +1,6 @@
 package com.simibubi.create.infrastructure.debugInfo;
 
+import com.mojang.renderpearl.api.device.DeviceInfo;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -10,7 +11,7 @@ import java.util.stream.Stream;
 import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.ImmutableMap;
-import com.mojang.blaze3d.platform.GlUtil;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.Create;
 import com.simibubi.create.CreateBuildInfo;
 import com.simibubi.create.compat.pojav.PojavChecker;
@@ -86,9 +87,11 @@ public class DebugInformation {
 						.toString())
 					.orElse("None"))
 				.put("Flywheel Backend", () -> Backend.REGISTRY.getIdOrThrow(BackendManager.currentBackend()).toString())
-				.put("OpenGL Renderer", GlUtil::getRenderer)
-				.put("OpenGL Version", GlUtil::getOpenGLVersion)
-				.put("Graphics Mode", () -> Minecraft.getInstance().options.graphicsMode().get().name().toLowerCase(Locale.ROOT))
+				.put("GPU Name", () -> deviceInfo().name())
+				.put("GPU Vendor", () -> deviceInfo().vendorName())
+				.put("GPU Driver", () -> deviceInfo().driverInfo())
+				.put("Render Backend", () -> deviceInfo().backendName())
+				.put("Graphics Mode", () -> Minecraft.getInstance().options.graphicsPreset().get().name().toLowerCase(Locale.ROOT))
 				.put("PojavLauncher Detected", () -> String.valueOf(PojavChecker.IS_PRESENT))
 				.buildTo(DebugInformation::registerClientInfo);
 		});
@@ -179,5 +182,10 @@ public class DebugInformation {
 	@Nullable
 	public static String tryTrim(@Nullable String s) {
 		return s == null ? null : s.trim();
+	}
+
+	private static DeviceInfo deviceInfo() {
+		return RenderSystem.getDevice()
+			.getDeviceInfo();
 	}
 }

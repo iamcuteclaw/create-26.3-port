@@ -65,7 +65,12 @@ public final class ModelProvider {
 	}
 
 	public MultiVariant cubeColumn(String name, Identifier side, Identifier end) {
-		return create(ModelTemplates.CUBE_COLUMN, name,
+		return BlockModelGenerators.plainVariant(cubeColumnModel(name, side, end));
+	}
+
+	/** Same as {@link #cubeColumn} but returns the written model location instead of a variant. */
+	public Identifier cubeColumnModel(String name, Identifier side, Identifier end) {
+		return createLocation(ModelTemplates.CUBE_COLUMN, name,
 			TextureMapping.column(new Material(side), new Material(end)));
 	}
 
@@ -97,9 +102,18 @@ public final class ModelProvider {
 
 	private MultiVariant create(net.minecraft.client.data.models.model.ModelTemplate template, String name,
 		TextureMapping mapping) {
-		Identifier location = name.contains(":") ? Identifier.parse(name)
-			: name.contains("/") ? gen.modLoc(name) : gen.modLoc("block/" + name);
-		return BlockModelGenerators.plainVariant(template.create(location, mapping, gen.modelOutput));
+		return BlockModelGenerators.plainVariant(createLocation(template, name, mapping));
+	}
+
+	private Identifier createLocation(net.minecraft.client.data.models.model.ModelTemplate template, String name,
+		TextureMapping mapping) {
+		return template.create(location(name), mapping, gen.modelOutput);
+	}
+
+	private Identifier location(String name) {
+		if (name.contains(":"))
+			return Identifier.parse(name);
+		return name.contains("/") ? gen.modLoc(name) : gen.modLoc("block/" + name);
 	}
 
 }

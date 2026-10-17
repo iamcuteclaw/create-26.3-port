@@ -1,6 +1,5 @@
 package com.simibubi.create.foundation.block;
 
-import com.mojang.serialization.MapCodec;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 
 import net.minecraft.core.Direction;
@@ -11,8 +10,6 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
-
-import org.jetbrains.annotations.NotNull;
 
 public class WrenchableDirectionalBlock extends DirectionalBlock implements IWrenchable {
 
@@ -45,19 +42,14 @@ public class WrenchableDirectionalBlock extends DirectionalBlock implements IWre
 	}
 
 	@Override
-	public BlockState rotate(BlockState state, Rotation rot) {
+	protected BlockState rotate(BlockState state, Rotation rot) {
 		return state.setValue(FACING, rot.rotate(state.getValue(FACING)));
 	}
 
 	@Override
 	@SuppressWarnings("deprecation")
-	public BlockState mirror(BlockState state, Mirror mirrorIn) {
+	protected BlockState mirror(BlockState state, Mirror mirrorIn) {
 		return state.rotate(mirrorIn.getRotation(state.getValue(FACING)));
-	}
-
-	@Override
-	protected @NotNull MapCodec<? extends DirectionalBlock> codec() {
-		return CODEC;
 	}
 
 }

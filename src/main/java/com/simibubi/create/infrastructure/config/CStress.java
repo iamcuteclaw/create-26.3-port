@@ -16,8 +16,8 @@ import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 
+import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec.Builder;
-import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
 
 public class CStress extends ConfigBase {
 	// bump this version to reset configured values.
@@ -28,8 +28,8 @@ public class CStress extends ConfigBase {
 	private static final Object2DoubleMap<Identifier> DEFAULT_IMPACTS = new Object2DoubleOpenHashMap<>();
 	private static final Object2DoubleMap<Identifier> DEFAULT_CAPACITIES = new Object2DoubleOpenHashMap<>();
 
-	protected final Map<Identifier, ConfigValue<Double>> capacities = new HashMap<>();
-	protected final Map<Identifier, ConfigValue<Double>> impacts = new HashMap<>();
+	protected final Map<Identifier, ModConfigSpec.ConfigValue<Double>> capacities = new HashMap<>();
+	protected final Map<Identifier, ModConfigSpec.ConfigValue<Double>> impacts = new HashMap<>();
 
 	@Override
 	public void registerAll(Builder builder) {
@@ -52,14 +52,14 @@ public class CStress extends ConfigBase {
 	@Nullable
 	public DoubleSupplier getImpact(Block block) {
 		Identifier id = RegisteredObjectsHelper.getKeyOrThrow(block);
-		ConfigValue<Double> value = this.impacts.get(id);
+		ModConfigSpec.ConfigValue<Double> value = this.impacts.get(id);
 		return value == null ? null : value::get;
 	}
 
 	@Nullable
 	public DoubleSupplier getCapacity(Block block) {
 		Identifier id = RegisteredObjectsHelper.getKeyOrThrow(block);
-		ConfigValue<Double> value = this.capacities.get(id);
+		ModConfigSpec.ConfigValue<Double> value = this.capacities.get(id);
 		return value == null ? null : value::get;
 	}
 

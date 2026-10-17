@@ -1,5 +1,6 @@
 package com.simibubi.create.infrastructure.command;
 
+import java.util.EnumSet;
 import net.minecraft.server.permissions.Permissions;
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 
@@ -78,7 +80,7 @@ public class TrainCommand {
 		}
 
 		ResourceKey<Level> levelKey = presentDimensions.get(0);
-		ServerLevel serverLevel = serverPlayer.getServer().getLevel(levelKey);
+		ServerLevel serverLevel = serverPlayer.level().getServer().getLevel(levelKey);
 		Optional<BlockPos> positionInDimension = train.getPositionInDimension(levelKey);
 
 		if (positionInDimension.isEmpty() || serverLevel == null) {
@@ -93,8 +95,10 @@ public class TrainCommand {
 			pos.getX(),
 			pos.getY() + 5,
 			pos.getZ(),
+			EnumSet.noneOf(Relative.class),
 			serverPlayer.getViewYRot(0),
-			serverPlayer.getViewXRot(0)
+			serverPlayer.getViewXRot(0),
+			true
 		);
 
 		source.sendSuccess(() -> {

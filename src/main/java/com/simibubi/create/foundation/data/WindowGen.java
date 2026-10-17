@@ -27,14 +27,17 @@ import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import com.tterrag.registrate.util.nullness.NonNullConsumer;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
 
+import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.MultiVariant;
+import net.minecraft.client.data.models.model.ModelTemplates;
+import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ItemLike;
@@ -44,6 +47,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.AABB;
 
 import net.neoforged.neoforge.common.Tags;
 
@@ -61,8 +65,8 @@ public class WindowGen {
 		return false;
 	}
 
-	private static Boolean never(BlockState p_235427_0_, BlockGetter p_235427_1_, BlockPos p_235427_2_,
-								 EntityType<?> p_235427_3_) {
+	/** 26.3: {@code isViewBlocking} now takes an {@link AABB} instead of an {@link EntityType}. */
+	private static boolean never(BlockState state, BlockGetter level, BlockPos pos, AABB box) {
 		return false;
 	}
 
@@ -77,21 +81,21 @@ public class WindowGen {
 		Identifier side_texture = Create.asResource(palettesDir() + name);
 		Function<Integer, Identifier> ends = i -> Create.asResource(palettesDir() + name + "_" + i + "_end");
 		return windowBlock(name, ingredient, null, renderType, translucent, n -> end_texture, n -> side_texture, color)
-			.blockstate(() -> (c, p) -> BlockStateGen.simple(p, c.get(), ConfiguredModel.builder()
-				.modelFile(BlockStateGen.models(p)
-					.cubeColumn(c.getName() + "_1", side_texture, ends.apply(1)))
-				.nextModel()
-				.modelFile(BlockStateGen.models(p)
-					.cubeColumn(c.getName() + "_2", side_texture, ends.apply(2)))
-				.nextModel()
-				.modelFile(BlockStateGen.models(p)
-					.cubeColumn(c.getName() + "_3", side_texture, ends.apply(3)))
-				.nextModel()
-				.modelFile(BlockStateGen.models(p)
-					.cubeColumn(c.getName() + "_4", side_texture, ends.apply(4)))
-				.build()))
+			// 26.3: a plain multi-model variant is just a WeightedList of Variants; the 4 window
+			// variants are picked at random by the client.
+			.blockstate(() -> (c, p) -> BlockStateGen.simple(p, c.get(),
+				BlockModelGenerators.variants(
+					BlockModelGenerators.plainModel(BlockStateGen.models(p)
+						.cubeColumnModel(c.getName() + "_1", side_texture, ends.apply(1))),
+					BlockModelGenerators.plainModel(BlockStateGen.models(p)
+						.cubeColumnModel(c.getName() + "_2", side_texture, ends.apply(2))),
+					BlockModelGenerators.plainModel(BlockStateGen.models(p)
+						.cubeColumnModel(c.getName() + "_3", side_texture, ends.apply(3))),
+					BlockModelGenerators.plainModel(BlockStateGen.models(p)
+						.cubeColumnModel(c.getName() + "_4", side_texture, ends.apply(4))))))
 			.item()
-			.model(() -> (c, p) -> p.cubeColumn(c.getName(), side_texture, ends.apply(1)))
+			.model(() -> (c, p) -> p.generateWithTemplate(c.get(), ModelTemplates.CUBE_COLUMN,
+				TextureMapping.column(new Material(side_texture), new Material(ends.apply(1)))))
 			.build();
 	}
 
@@ -150,11 +154,12 @@ public class WindowGen {
 				RecipeCategory.BUILDING_BLOCKS, c::get))
 			.blockstate(() -> (c, p) -> BlockStateGen.cubeAll(c, p, "palettes/", "framed_glass"))
 				.tag(Tags.Blocks.GLASS_BLOCKS_COLORLESS, BlockTags.IMPERMEABLE)
-			.item()
-				.tag(Tags.Items.GLASS_BLOCKS_COLORLESS)
-			.model(() -> (c, p) -> p.cubeColumn(c.getName(), p.modLoc(palettesDir() + c.getName()),
-				p.modLoc("block/palettes/framed_glass")))
-			.build()
+.item()
+			.tag(Tags.Items.GLASS_BLOCKS_COLORLESS)
+		.model(() -> (c, p) -> p.generateWithTemplate(c.get(), ModelTemplates.CUBE_COLUMN,
+			TextureMapping.column(new Material(p.modLoc(palettesDir() + c.getName())),
+				new Material(p.modLoc("block/palettes/framed_glass")))))
+		.build()
 			.register();
 	}
 
@@ -194,7 +199,7 @@ public class WindowGen {
 	public static BlockEntry<GlassPaneBlock> standardGlassPane(String name, Supplier<? extends Block> parent,
 															   Identifier sideTexture, Identifier topTexture, Supplier<Supplier<RenderType>> renderType) {
 		NonNullBiConsumer<DataGenContext<Block, GlassPaneBlock>, RegistrateBlockModelGenerator> stateProvider =
-			(c, p) -> p.paneBlock(c.get(), sideTexture, topTexture);
+			(c, p) -> p.generatePaneBlock(c.get(), new Material(sideTexture), new Material(topTexture));
 		return glassPane(name, parent, sideTexture, topTexture, GlassPaneBlock::new, renderType, $ -> {
 		}, stateProvider, true).register();
 	}
@@ -215,7 +220,7 @@ public class WindowGen {
 			noSideAlt = getPaneModelProvider(CGPparents, prefix, "noside_alt", sideTexture, topTexture);
 
 		NonNullBiConsumer<DataGenContext<Block, ConnectedGlassPaneBlock>, RegistrateBlockModelGenerator> stateProvider =
-			(c, p) -> p.paneBlock(c.get(), post.apply(p), side.apply(p), sideAlt.apply(p), noSide.apply(p),
+			(c, p) -> p.generatePaneBlock(c.get(), post.apply(p), side.apply(p), sideAlt.apply(p), noSide.apply(p),
 				noSideAlt.apply(p));
 
 		return glassPane(name, parent, itemSideTexture, topTexture, ConnectedGlassPaneBlock::new, renderType,
@@ -224,10 +229,12 @@ public class WindowGen {
 
 	private static Function<RegistrateBlockModelGenerator, MultiVariant> getPaneModelProvider(String CGPparents,
 																						  String prefix, String partial, Identifier sideTexture, Identifier topTexture) {
+		// 26.3: ModelDraft no longer converts to MultiVariant implicitly - build() returns one.
 		return p -> BlockStateGen.models(p)
 			.withExistingParent(prefix + partial, Create.asResource(CGPparents + partial))
 			.texture("pane", sideTexture)
-			.texture("edge", topTexture);
+			.texture("edge", topTexture)
+			.build();
 	}
 
 	private static <G extends GlassPaneBlock> BlockBuilder<G, CreateRegistrate> glassPane(String name,
@@ -264,7 +271,7 @@ public class WindowGen {
 			itemBuilder.tag(Tags.Items.GLASS_PANES);
 
 		BlockBuilder<G, CreateRegistrate> blockBuilder = itemBuilder
-			.model(() -> (c, p) -> p.generated(c, sideTexture))
+			.model(() -> (c, p) -> p.generateFlatItem(c.get(), new Material(sideTexture)))
 			.build();
 
 		if (colorless)

@@ -35,25 +35,30 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WeatheringCopper.WeatherState;
+import net.minecraft.world.level.block.WeatheringCopperCollection;
 import net.minecraft.world.level.block.WeatheringCopperFullBlock;
 import net.minecraft.world.level.block.WeatheringCopperSlabBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 
-import net.minecraft.client.data.models.ModelProvider;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.ResourceKey;
 
 public class CopperBlockSet {
+	/** 26.3 removed {@code CopperBlockSet.BLOCK_FOLDER}; model/texture paths now live under {@code block/}. */
+	public static final String BLOCK_FOLDER = "block";
+
 	protected static final WeatherState[] WEATHER_STATES = WeatherState.values();
 	protected static final int WEATHER_STATE_COUNT = WEATHER_STATES.length;
 
 	protected static final Map<WeatherState, Supplier<Block>> BASE_BLOCKS = new EnumMap<>(WeatherState.class);
 
 	static {
-		BASE_BLOCKS.put(WeatherState.UNAFFECTED, () -> Blocks.COPPER_BLOCK);
-		BASE_BLOCKS.put(WeatherState.EXPOSED, () -> Blocks.EXPOSED_COPPER);
-		BASE_BLOCKS.put(WeatherState.WEATHERED, () -> Blocks.WEATHERED_COPPER);
-		BASE_BLOCKS.put(WeatherState.OXIDIZED, () -> Blocks.OXIDIZED_COPPER);
+		// 26.3: the vanilla copper blocks are a WeatheringCopperCollection<Block>; pick the matching state.
+		WeatheringCopperCollection.ByState<Block> copperBlocks = Blocks.COPPER_BLOCK.weathering();
+		for (WeatherState state : WEATHER_STATES) {
+			BASE_BLOCKS.put(state, () -> copperBlocks.pick(state));
+		}
 	}
 
 	public static final Variant<?>[] DEFAULT_VARIANTS =
@@ -247,7 +252,7 @@ public class CopperBlockSet {
 			Block block = ctx.get();
 			String path = RegisteredObjectsHelper.getKeyOrThrow(block)
 				.getPath();
-			String baseLoc = ModelProvider.BLOCK_FOLDER + "/" + blocks.generalDirectory + getWeatherStatePrefix(state);
+			String baseLoc = CopperBlockSet.BLOCK_FOLDER + "/" + blocks.generalDirectory + getWeatherStatePrefix(state);
 
 			Identifier texture = prov.modLoc(baseLoc + blocks.getName());
 			if (Objects.equals(blocks.getName(), blocks.getEndTextureName())) {
@@ -300,13 +305,14 @@ public class CopperBlockSet {
 		public void generateBlockState(DataGenContext<Block, SlabBlock> ctx, RegistrateBlockModelGenerator prov,
 									   CopperBlockSet blocks, WeatherState state, boolean waxed) {
 			Identifier fullModel =
-				prov.modLoc(ModelProvider.BLOCK_FOLDER + "/" + getWeatherStatePrefix(state) + blocks.getName());
+				prov.modLoc(CopperBlockSet.BLOCK_FOLDER + "/" + getWeatherStatePrefix(state) + blocks.getName());
 
-			String baseLoc = ModelProvider.BLOCK_FOLDER + "/" + blocks.generalDirectory + getWeatherStatePrefix(state);
+			String baseLoc = CopperBlockSet.BLOCK_FOLDER + "/" + blocks.generalDirectory + getWeatherStatePrefix(state);
 			Identifier texture = prov.modLoc(baseLoc + blocks.getName());
 			Identifier endTexture = prov.modLoc(baseLoc + blocks.getEndTextureName());
 
-			prov.slabBlock(ctx.get(), fullModel, texture, endTexture, endTexture);
+			prov.generateSlabBlock(ctx.get(), BlockStateGen.existing(prov, fullModel),
+				new Material(texture), new Material(endTexture), new Material(endTexture));
 		}
 
 		@Override
@@ -347,10 +353,10 @@ public class CopperBlockSet {
 		@Override
 		public void generateBlockState(DataGenContext<Block, StairBlock> ctx, RegistrateBlockModelGenerator prov,
 									   CopperBlockSet blocks, WeatherState state, boolean waxed) {
-			String baseLoc = ModelProvider.BLOCK_FOLDER + "/" + blocks.generalDirectory + getWeatherStatePrefix(state);
+			String baseLoc = CopperBlockSet.BLOCK_FOLDER + "/" + blocks.generalDirectory + getWeatherStatePrefix(state);
 			Identifier texture = prov.modLoc(baseLoc + blocks.getName());
 			Identifier endTexture = prov.modLoc(baseLoc + blocks.getEndTextureName());
-			prov.stairsBlock(ctx.get(), texture, endTexture, endTexture);
+			prov.generateStairsBlock(ctx.get(), new Material(texture), new Material(endTexture), new Material(endTexture));
 		}
 
 		@Override

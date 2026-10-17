@@ -11,7 +11,7 @@ import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.utility.CreateLang;
 
 import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.impl.client.gui.config.ConfigScreen;
+import java.net.URI;
 import net.createmod.catnip.api.data.Iterate;
 import com.simibubi.create.foundation.gui.CreateSimiScreen;
 import net.createmod.catnip.api.client.gui.ScreenOpener;
@@ -20,6 +20,7 @@ import net.createmod.catnip.api.client.gui.element.GuiGameElement;
 import net.createmod.catnip.api.client.lang.FontHelper;
 import net.createmod.catnip.api.client.lang.FontHelper.Palette;
 import net.createmod.catnip.api.theme.Color;
+import net.createmod.catnip.impl.client.gui.config.RootConfigScreen;
 import net.createmod.ponder.impl.client.gui.PonderTagIndexScreen;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.Util;
@@ -29,8 +30,8 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import com.mojang.blaze3d.platform.Blaze3D;
 import net.minecraft.client.renderer.CubeMap;
-import net.minecraft.client.renderer.PanoramaRenderer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -43,7 +44,7 @@ public class CreateMainMenuScreen extends CreateSimiScreen {
 		new CubeMap(Create.asResource("textures/gui/title/background/panorama"));
 	public static final Identifier PANORAMA_OVERLAY_TEXTURES =
 		Identifier.withDefaultNamespace("textures/gui/title/background/panorama_overlay.png");
-	public static final PanoramaRenderer PANORAMA = new PanoramaRenderer(PANORAMA_RESOURCES);
+
 
 	private static final Component CURSEFORGE_TOOLTIP;
 
@@ -65,41 +66,39 @@ public class CreateMainMenuScreen extends CreateSimiScreen {
 	protected final Screen parent;
 	protected boolean returnOnClose;
 
-	private PanoramaRenderer vanillaPanorama;
 	private long firstRenderTime;
 	private Button gettingStarted;
 
 	public CreateMainMenuScreen(Screen parent) {
 		this.parent = parent;
 		returnOnClose = true;
-		if (parent instanceof TitleScreen)
-			vanillaPanorama = Screen.PANORAMA;
-		else
-			vanillaPanorama = new PanoramaRenderer(TitleScreen.CUBE_MAP);
+	}
+
+	@Override
+	protected void extractPanorama(GuiGraphicsExtractor graphics, float partialTick) {
+		if (!(parent instanceof TitleScreen))
+			return;
+
+		if (firstRenderTime == 0L)
+			this.firstRenderTime = Util.getMillis();
+
+		// CubeMap#render(float rotXDeg, float rotYDeg); spin it off the delta tracker
+		float elapsedPartials = minecraft.getDeltaTracker()
+			.getGameTimeDeltaTicks();
+		PANORAMA_RESOURCES.render(10.0F, elapsedPartials);
+
+		GlStates.enableBlend();
+		// TODO(mc26.3): RenderSystem.blendFunc 已由 RenderPipeline 接管
+		graphics.blit(RenderPipelines.GUI_TEXTURED, PANORAMA_OVERLAY_TEXTURES, 0, 0, 0.0F, 0.0F,
+			this.width, this.height, 16, 128, 16, 128);
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		if (firstRenderTime == 0L)
 			this.firstRenderTime = Util.getMillis();
-		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-	}
-
-	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		float f = (float) (Util.getMillis() - this.firstRenderTime) / 1000.0F;
 		float alpha = Mth.clamp(f, 0.0F, 1.0F);
-		float elapsedPartials = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
-
-		if (parent instanceof TitleScreen) {
-			if (alpha < 1)
-				vanillaPanorama.render(graphics, this.width, this.height, 1, elapsedPartials);
-			PANORAMA.render(graphics, this.width, this.height, 1, elapsedPartials);
-
-			GlStates.enableBlend();
-			// TODO(mc26.3): RenderSystem.blendFunc 已由 RenderPipeline 接管
-			graphics.blit(RenderPipelines.GUI_TEXTURED, PANORAMA_OVERLAY_TEXTURES, 0, 0, 0.0F, 0.0F, this.width, this.height, 16, 128, 16, 128);
-		}
 
 		GlStates.enableDepthTest();
 
@@ -146,6 +145,9 @@ public class CreateMainMenuScreen extends CreateSimiScreen {
 		ms.popPose();
 
 		GlStates.disableDepthTest();
+
+		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		renderForeground(graphics, mouseX, mouseY);
 	}
 
 	protected void init() {
@@ -164,7 +166,7 @@ public class CreateMainMenuScreen extends CreateSimiScreen {
 		addRenderableWidget(Button.builder(CreateLang.translateDirect("menu.return"), $ -> linkTo(parent))
 			.bounds(center - 100, yStart + 92, bLongWidth, bHeight)
 			.build());
-		addRenderableWidget(Button.builder(CreateLang.translateDirect("menu.configure"), $ -> linkTo(new BaseConfigScreen(this, Create.ID)))
+		addRenderableWidget(Button.builder(CreateLang.translateDirect("menu.configure"), $ -> RootConfigScreen.forMod(Create.ID, this).ifPresent(this::linkTo))
 			.bounds(center - 100, yStart + 24 + -16, bLongWidth, bHeight)
 			.build());
 
@@ -191,11 +193,7 @@ public class CreateMainMenuScreen extends CreateSimiScreen {
 			.build());
 	}
 
-	@Override
-	protected void renderWindowForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.renderWindowForeground(graphics, mouseX, mouseY, partialTicks);
-		renderables.forEach(w -> w.render(graphics, mouseX, mouseY, partialTicks));
-
+	private void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		if (parent instanceof TitleScreen) {
 			if (mouseX < gettingStarted.getX() || mouseX > gettingStarted.getX() + 98)
 				return;
@@ -216,8 +214,7 @@ public class CreateMainMenuScreen extends CreateSimiScreen {
 		returnOnClose = false;
 		ScreenOpener.open(new ConfirmLinkScreen((p_213069_2_) -> {
 			if (p_213069_2_)
-				Util.getPlatform()
-					.openUri(url);
+				Blaze3D.openUri(URI.create(url));
 			this.minecraft.gui.setScreen(this);
 		}, url, true));
 	}
@@ -239,8 +236,8 @@ public class CreateMainMenuScreen extends CreateSimiScreen {
 		}
 
 		@Override
-		protected void renderWidget(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pt) {
-			super.renderWidget(graphics, pMouseX, pMouseY, pt);
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pt) {
+			super.extractWidgetRenderState(graphics, pMouseX, pMouseY, pt);
 			PoseStack pPoseStack = new PoseStack();
 			pPoseStack.pushPose();
 			pPoseStack.translate(getX() + width / 2 - (icon.getWidth() * scale) / 2, getY() + height / 2 - (icon.getHeight() * scale) / 2, 0);

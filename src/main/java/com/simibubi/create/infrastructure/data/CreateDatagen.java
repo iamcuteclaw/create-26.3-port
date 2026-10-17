@@ -35,17 +35,21 @@ public class CreateDatagen {
 	}
 
 	public static void gatherDataHighPriority(GatherDataEvent event) {
-		if (event.getMods().contains(Create.ID))
+		if (event.getModContainer()
+			.modId()
+			.equals(Create.ID))
 			addExtraRegistrateData();
 	}
 
 	public static void gatherData(GatherDataEvent event) {
-		if (!event.getMods().contains(Create.ID))
+		if (!event.getModContainer()
+			.modId()
+			.equals(Create.ID))
 			return;
 
 		DataGenerator generator = event.getGenerator();
 		PackOutput output = generator.getPackOutput();
-		CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
+		CompletableFuture<HolderLookup.Provider> lookupProvider = event.getReloadableLookupProvider();
 		// 26.3 起 GatherDataEvent 不再有 includeServer()/includeClient()，改由 Server/Client 子类区分
 		boolean server = event instanceof GatherDataEvent.Server;
 		boolean client = event instanceof GatherDataEvent.Client;

@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.advancement;
 
+import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -11,12 +12,15 @@ import com.tterrag.registrate.util.entry.ItemProviderEntry;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementType;
+import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.advancements.triggers.Criterion;
 import net.minecraft.advancements.triggers.InventoryChangeTrigger;
 import net.minecraft.advancements.predicates.ItemPredicate;
 import net.minecraft.advancements.triggers.ItemUsedOnLocationTrigger;
+import net.minecraft.core.ClientAsset;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,6 +28,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 
@@ -71,7 +76,9 @@ public class CreateAdvancement {
 	public boolean isAlreadyAwardedTo(Player player) {
 		if (!(player instanceof ServerPlayer sp))
 			return true;
-		AdvancementHolder advancement = sp.getServer()
+		// 26.3: ServerPlayer#getServer() was removed; the level() covariantly returns ServerLevel.
+		AdvancementHolder advancement = sp.level()
+			.getServer()
 			.getAdvancements()
 			.get(Create.asResource(id));
 		if (advancement == null)
@@ -97,13 +104,18 @@ public class CreateAdvancement {
 		if (createBuilder.func != null)
 			createBuilder.icon(createBuilder.func.apply(registries));
 
-		mcBuilder.display(createBuilder.icon, Component.translatable(titleKey()),
+		// 26.3: display(...) no longer takes a background; only rootDisplay/DisplayInfo do.
+		mcBuilder.display(new DisplayInfo(ItemStackTemplate.fromStack(createBuilder.icon),
+			Component.translatable(titleKey()),
 			Component.translatable(descriptionKey()).withStyle(s -> s.withColor(0xDBA213)),
-			id.equals("root") ? BACKGROUND : null, createBuilder.type.advancementType, createBuilder.type.toast,
-			createBuilder.type.announce, createBuilder.type.hide);
+			id.equals("root") ? Optional.of(new ClientAsset.ResourceTexture(BACKGROUND)) : Optional.empty(),
+			createBuilder.type.advancementType, createBuilder.type.toast, createBuilder.type.announce,
+			createBuilder.type.hide));
 
-		datagenResult = mcBuilder.save(t, Create.asResource(id)
-			.toString());
+		// 26.3: Builder#save needs a BootstrapContext; Create's own provider serialises the
+		// advancement itself, so build() + the consumer is the equivalent.
+		datagenResult = mcBuilder.build(Create.asResource(id));
+		t.accept(datagenResult);
 	}
 
 	void provideLang(BiConsumer<String, String> consumer) {
@@ -181,7 +193,9 @@ public class CreateAdvancement {
 		}
 
 		Builder whenBlockPlaced(Block block) {
-			return externalTrigger(ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(block));
+			// 26.3: placedBlock now needs an explicit HolderGetter<Block>; the built-in block registry
+			// is itself a RegistryLookup (and thus a HolderGetter).
+			return externalTrigger(ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(BuiltInRegistries.BLOCK, block));
 		}
 
 		Builder whenIconCollected() {
@@ -198,8 +212,9 @@ public class CreateAdvancement {
 		}
 
 		Builder whenItemCollected(TagKey<Item> tag) {
+			// 26.3: ItemPredicate.Builder#of takes the HolderGetter as its first argument.
 			return externalTrigger(InventoryChangeTrigger.TriggerInstance
-				.hasItems(ItemPredicate.Builder.item().of(tag).build()));
+				.hasItems(ItemPredicate.Builder.item().of(BuiltInRegistries.ITEM, tag).build()));
 		}
 
 		Builder awardedForFree() {

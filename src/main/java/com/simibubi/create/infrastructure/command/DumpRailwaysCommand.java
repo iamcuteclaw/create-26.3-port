@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class DumpRailwaysCommand {
 
-	private static final int white = ChatFormatting.WHITE.getColor();
+	private static final int white = 0xFFFFFF;
 	private static final int blue = 0xaac8e0;
 	//private static final int blue = 0xD3DEDC;
 	private static final int darkBlue = 0x88a5b7;
@@ -169,8 +169,8 @@ public class DumpRailwaysCommand {
 			).withStyle(style -> {
 					return style
 						.withColor(blue)
-						.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/c train remove " + train.id.toString()))
-						.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to remove ").append(train.name)));
+						.withClickEvent(new ClickEvent.RunCommand("/c train remove " + train.id.toString()))
+						.withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to remove ").append(train.name)));
 				}
 			)
 		);
@@ -183,8 +183,8 @@ public class DumpRailwaysCommand {
 			).withStyle(style -> {
 					return style
 						.withColor(darkBlue)
-						.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/c train tp " + train.id.toString()))
-						.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to teleport to ").append(train.name)));
+						.withClickEvent(new ClickEvent.RunCommand("/c train tp " + train.id.toString()))
+						.withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to teleport to ").append(train.name)));
 				}
 			)
 		);

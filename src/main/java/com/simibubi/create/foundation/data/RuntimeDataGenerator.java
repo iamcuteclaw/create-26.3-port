@@ -16,6 +16,7 @@ import com.google.common.collect.HashMultimap;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Multimap;
 import com.google.gson.JsonElement;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.Create;
@@ -40,6 +41,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ConcretePowderBlock;
 
+import net.neoforged.neoforge.common.conditions.ConditionalOps;
 import net.neoforged.neoforge.common.conditions.WithConditions;
 
 @ApiStatus.Internal
@@ -219,7 +221,11 @@ public class RuntimeDataGenerator {
 			Identifier id = Identifier.fromNamespaceAndPath(recipeId.getNamespace(),
 				typeId.getPath() + "/" + recipeId.getPath());
 
-			Optional<JsonElement> serialized = CatnipCodecUtils.encode(Recipe.CONDITIONAL_CODEC, JsonOps.INSTANCE, Optional.of(new WithConditions<>(recipe)));
+			// 26.3 removed Recipe.CONDITIONAL_CODEC, and Recipe.CODEC is now a Holder codec, so the
+			// conditional wrapper has to be built from Recipe.DIRECT_CODEC.
+			Codec<Optional<WithConditions<Recipe<?>>>> conditionalCodec =
+				ConditionalOps.createConditionalCodecWithConditions(Recipe.DIRECT_CODEC);
+			Optional<JsonElement> serialized = CatnipCodecUtils.encode(conditionalCodec, JsonOps.INSTANCE, Optional.of(new WithConditions<>(recipe)));
 			serialized.ifPresent(r -> JSON_FILES.put(id.withPrefix("recipe/"), r));
 			return recipe;
 		}

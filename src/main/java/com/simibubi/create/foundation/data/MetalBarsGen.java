@@ -16,7 +16,9 @@ import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 
 import net.minecraft.client.data.models.MultiVariant;
+import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
@@ -39,75 +41,26 @@ public class MetalBarsGen {
 			MultiVariant side = barsSubModel(p, name, "side", specialEdge);
 			MultiVariant side_alt = barsSubModel(p, name, "side_alt", specialEdge);
 
-			p.getMultipartBuilder(c.get())
-				.part()
-				.modelFile(post_ends)
-				.addModel()
-				.end()
-				.part()
-				.modelFile(post)
-				.addModel()
-				.condition(NORTH, false)
-				.condition(EAST, false)
-				.condition(SOUTH, false)
-				.condition(WEST, false)
-				.end()
-				.part()
-				.modelFile(cap)
-				.addModel()
-				.condition(NORTH, true)
-				.condition(EAST, false)
-				.condition(SOUTH, false)
-				.condition(WEST, false)
-				.end()
-				.part()
-				.modelFile(cap)
-				.rotationY(90)
-				.addModel()
-				.condition(NORTH, false)
-				.condition(EAST, true)
-				.condition(SOUTH, false)
-				.condition(WEST, false)
-				.end()
-				.part()
-				.modelFile(cap_alt)
-				.addModel()
-				.condition(NORTH, false)
-				.condition(EAST, false)
-				.condition(SOUTH, true)
-				.condition(WEST, false)
-				.end()
-				.part()
-				.modelFile(cap_alt)
-				.rotationY(90)
-				.addModel()
-				.condition(NORTH, false)
-				.condition(EAST, false)
-				.condition(SOUTH, false)
-				.condition(WEST, true)
-				.end()
-				.part()
-				.modelFile(side)
-				.addModel()
-				.condition(NORTH, true)
-				.end()
-				.part()
-				.modelFile(side)
-				.rotationY(90)
-				.addModel()
-				.condition(EAST, true)
-				.end()
-				.part()
-				.modelFile(side_alt)
-				.addModel()
-				.condition(SOUTH, true)
-				.end()
-				.part()
-				.modelFile(side_alt)
-				.rotationY(90)
-				.addModel()
-				.condition(WEST, true)
-				.end();
+			// 26.3: multipart models are a flat list of (optional condition, variants) entries
+			// instead of the old builder-with-parts() chain. Rotations become VariantMutators.
+			MultiPartGenerator parts = BlockStateGen.multipart(p, c.get())
+				.with(post_ends)
+				.with(BlockStateGen.condition(p).term(NORTH, false).term(EAST, false)
+					.term(SOUTH, false).term(WEST, false), post)
+				.with(BlockStateGen.condition(p).term(NORTH, true).term(EAST, false)
+					.term(SOUTH, false).term(WEST, false), cap)
+				.with(BlockStateGen.condition(p).term(NORTH, false).term(EAST, true)
+					.term(SOUTH, false).term(WEST, false), BlockStateGen.rotateY(cap, 90))
+				.with(BlockStateGen.condition(p).term(NORTH, false).term(EAST, false)
+					.term(SOUTH, true).term(WEST, false), cap_alt)
+				.with(BlockStateGen.condition(p).term(NORTH, false).term(EAST, false)
+					.term(SOUTH, false).term(WEST, true), BlockStateGen.rotateY(cap_alt, 90))
+				.with(BlockStateGen.condition(p).term(NORTH, true), side)
+				.with(BlockStateGen.condition(p).term(EAST, true), BlockStateGen.rotateY(side, 90))
+				.with(BlockStateGen.condition(p).term(SOUTH, true), side_alt)
+				.with(BlockStateGen.condition(p).term(WEST, true), BlockStateGen.rotateY(side_alt, 90));
+
+			BlockStateGen.accept(p, c.get(), parts);
 		};
 	}
 
@@ -135,7 +88,9 @@ public class MetalBarsGen {
 			.item()
 			.model(() -> (c, p) -> {
 				Identifier barsTexture = p.modLoc("block/bars/" + name + "_bars");
-				p.generated(c, barsTexture);
+				// 26.3: ItemModelGenerators has no generated(...); the old call produced a flat
+				// item-inventory model using the given texture as layer 0.
+				p.generateFlatItem(c.get(), new Material(barsTexture));
 			})
 			.recipe((c, p) -> p.stonecutting(ingredient.get(), RecipeCategory.DECORATIONS, c::get, 4))
 			.build()

@@ -40,14 +40,14 @@ public interface LayeredArmorItem extends CustomRenderedArmorItem {
 		boolean glint = stack.hasFoil();
 
 		HumanoidModel<?> innerModel = accessor.create$getInnerModel();
-		layer.getParentModel().copyPropertiesTo((HumanoidModel) innerModel);
+		// 26.3: HumanoidModel#copyPropertiesTo was removed - models are now posed from the render state
+		// in setupAnim(), so there is no per-part pose to copy from the parent model any more.
 		accessor.create$callSetPartVisibility(innerModel, slot);
 		String locationStr2 = getArmorTextureLocation(entity, slot, stack, 2);
 		Identifier location2 = locationCache.computeIfAbsent(locationStr2, Identifier::parse);
 		renderModel(poseStack, bufferSource, light, innerModel, glint, -1, location2);
 
 		HumanoidModel<?> outerModel = accessor.create$getOuterModel();
-		layer.getParentModel().copyPropertiesTo((HumanoidModel) outerModel);
 		accessor.create$callSetPartVisibility(outerModel, slot);
 		String locationStr1 = getArmorTextureLocation(entity, slot, stack, 1);
 		Identifier location1 = locationCache.computeIfAbsent(locationStr1, Identifier::parse);
@@ -58,9 +58,10 @@ public interface LayeredArmorItem extends CustomRenderedArmorItem {
 	private void renderModel(PoseStack poseStack, DeferredBufferSource bufferSource, int light,
 							 Model model, boolean glint, int color, Identifier armorResource) {
 		VertexConsumer vertexconsumer = bufferSource.getBuffer(RenderTypes.armorCutoutNoCull(armorResource));
+		// 26.3: Model#renderToBuffer now always takes a trailing tint colour argument.
 		model.renderToBuffer(poseStack, vertexconsumer, light, OverlayTexture.NO_OVERLAY, color);
 		if (glint)
-			model.renderToBuffer(poseStack, bufferSource.getBuffer(RenderTypes.armorCutoutNoCullGlint(armorResource)), light, OverlayTexture.NO_OVERLAY);
+			model.renderToBuffer(poseStack, bufferSource.getBuffer(RenderTypes.armorCutoutNoCullGlint(armorResource)), light, OverlayTexture.NO_OVERLAY, color);
 	}
 
 	String getArmorTextureLocation(LivingEntity entity, EquipmentSlot slot, ItemStack stack, int layer);

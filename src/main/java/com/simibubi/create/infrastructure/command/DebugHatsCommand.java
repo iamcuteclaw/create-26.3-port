@@ -1,5 +1,6 @@
 package com.simibubi.create.infrastructure.command;
 
+import net.minecraft.core.Vec3;
 import net.minecraft.server.permissions.Permissions;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.simibubi.create.AllBlocks;
@@ -15,6 +16,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -31,17 +33,17 @@ public class DebugHatsCommand {
 					for (EntityType<?> entityType : BuiltInRegistries.ENTITY_TYPE) {
 						ServerLevel level = ctx.getSource().getLevel();
 
-						Entity entity = entityType.create(level);
+						Entity entity = entityType.create(level, EntitySpawnReason.COMMAND);
 						if (entity instanceof LivingEntity) {
 							level.setBlockAndUpdate(pos, AllBlocks.SEATS.get(DyeColor.RED).getDefaultState());
 							level.setBlockAndUpdate(pos.east(), AllBlocks.STOCK_TICKER.getDefaultState().setValue(StockTickerBlock.FACING, Direction.EAST));
 
-							entity.moveTo(pos.getCenter());
+							entity.moveTo(Vec3.atCenterOf(pos));
 
 							if (entity instanceof Mob mob)
 								mob.setNoAi(true);
 
-							entity.setInvulnerable(true);
+							entity.setPermanentlyInvulnerable(true);
 							entity.setSilent(true);
 
 							level.tryAddFreshEntityWithPassengers(entity);

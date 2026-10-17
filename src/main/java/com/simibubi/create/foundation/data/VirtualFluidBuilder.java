@@ -20,7 +20,10 @@ public class VirtualFluidBuilder<T extends BaseFlowingFluid, P> extends FluidBui
 		NonNullFunction<Properties, T> sourceFactory,
 	    NonNullFunction<Properties, T> flowingFactory
    ) {
-		super(owner, parent, name, callback, stillTexture, flowingTexture, typeFactory, flowingFactory);
+		// 26.3 registrate dropped the still/flowing textures from the constructor; the fluid model has
+		// to be declared through model(still, flowing).
+		super(owner, parent, name, callback, typeFactory, properties -> flowingFactory.apply(properties));
+		model(stillTexture, flowingTexture);
 		source(sourceFactory);
 	}
 

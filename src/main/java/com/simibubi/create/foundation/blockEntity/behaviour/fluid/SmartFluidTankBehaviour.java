@@ -18,6 +18,10 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import net.neoforged.neoforge.fluids.FluidStack;
 import com.simibubi.create.foundation.transfer.IFluidHandler;
 
@@ -263,15 +267,20 @@ public class SmartFluidTankBehaviour extends BlockEntityBehaviour {
 		}
 
 		public CompoundTag writeNBT(HolderLookup.Provider registries) {
+			// 26.3: LerpedFloat and FluidStack both moved to the ValueOutput/ValueInput codec API.
+			// TagValueOutput keeps the surrounding CompoundTag-shaped storage Create uses everywhere else.
+			TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+			out.store("TankContent", FluidStack.CODEC, tank.getFluid());
+			fluidLevel.write(out.child("Level"));
 			CompoundTag compound = new CompoundTag();
-			compound.put("TankContent", tank.writeToNBT(registries, new CompoundTag()));
-			compound.put("Level", fluidLevel.writeNBT());
+			out.store(compound);
 			return compound;
 		}
 
 		public void readNBT(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-			tank.readFromNBT(registries, compound.getCompoundOrEmpty("TankContent"));
-			fluidLevel.readNBT(compound.getCompoundOrEmpty("Level"), clientPacket);
+			ValueInput in = TagValueInput.create(ProblemReporter.DISCARDING, registries, compound);
+			in.read("TankContent", FluidStack.CODEC).ifPresent(tank::setFluid);
+			fluidLevel.read(in.childOrEmpty("Level"), clientPacket);
 			if (!tank.getFluid()
 				.isEmpty())
 				renderedFluid = tank.getFluid();

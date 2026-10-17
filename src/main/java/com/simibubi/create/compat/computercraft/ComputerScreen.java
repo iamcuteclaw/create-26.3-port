@@ -79,7 +79,7 @@ public class ComputerScreen extends CreateSimiScreen {
 
 		graphics.text(font, displayTitle.get(),
 			Math.round(x + background.getWidth() / 2.0F - font.width(displayTitle.get()) / 2.0F), y + 4, 0x442000, false);
-		graphics.drawWordWrap(font, CreateLang.translate("gui.attached_computer.controlled")
+		graphics.textWithWordWrap(font, CreateLang.translate("gui.attached_computer.controlled")
 			.component(), x + 55, y + 32, 111, 0x7A7A7A);
 
 		if (additional != null)

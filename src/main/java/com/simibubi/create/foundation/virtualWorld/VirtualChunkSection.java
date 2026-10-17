@@ -1,8 +1,8 @@
 package com.simibubi.create.foundation.virtualWorld;
 
-import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.PalettedContainerFactory;
 import net.minecraft.world.level.material.FluidState;
 
 public class VirtualChunkSection extends LevelChunkSection {
@@ -13,8 +13,9 @@ public class VirtualChunkSection extends LevelChunkSection {
 	public final int zStart;
 
 	public VirtualChunkSection(VirtualChunk owner, int yBase) {
-		super(owner.world.registryAccess()
-			.lookupOrThrow(Registries.BIOME));
+		// 26.3: LevelChunkSection now takes a PalettedContainerFactory instead of the biome registry.
+		// Every read/write is redirected to the virtual world anyway, so the containers are never used.
+		super(PalettedContainerFactory.create(owner.world.registryAccess()));
 		this.owner = owner;
 		this.xStart = owner.getPos()
 			.getMinBlockX();

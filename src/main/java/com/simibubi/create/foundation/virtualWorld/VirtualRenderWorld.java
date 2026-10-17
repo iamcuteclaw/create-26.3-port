@@ -23,6 +23,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.TickRateManager;
+import net.minecraft.world.clock.ClockManager;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -195,7 +196,9 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel {
 		blockStates.put(pos, newState);
 
 		SectionPos sectionPos = SectionPos.of(pos);
-		short nonEmptyBlockCount = nonEmptyBlockCounts.getShortOr(sectionPos, (short) 0);
+		short nonEmptyBlockCount = nonEmptyBlockCounts.getShort(sectionPos);
+		if (!nonEmptyBlockCounts.containsKey(sectionPos))
+			nonEmptyBlockCount = 0;
 		boolean prevEmpty = nonEmptyBlockCount == 0;
 		if (!oldState.isAir()) {
 			--nonEmptyBlockCount;
@@ -409,18 +412,22 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel {
 		return level.tickRateManager();
 	}
 
+	/** 26.3 added {@code Level#clockManager()} as an abstract method; delegate to the wrapped level. */
+	@Override
+	public ClockManager clockManager() {
+		return level.clockManager();
+	}
+
 	@Override
 	@Nullable
 	public MapItemSavedData getMapData(MapId mapId) {
 		return null;
 	}
 
-	@Override
 	public void setMapData(MapId mapId, MapItemSavedData mapItemSavedData) {
 	}
 
 	@NotNull
-	@Override
 	public MapId getFreeMapId() {
 		return new MapId(0);
 	}
@@ -430,7 +437,7 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel {
 	}
 
 	@Override
-	public void levelEvent(@Nullable Player player, int type, BlockPos pos, int data) {
+	public void levelEvent(@Nullable Entity source, int type, BlockPos pos, int data) {
 	}
 
 	@Override
@@ -450,52 +457,5 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel {
 
 	public ChunkAccess getAnyChunkImmediately(final int chunkX, final int chunkZ) {
 		return chunkSource.getChunk(chunkX, chunkZ);
-	}
-
-	// Intentionally copied from LevelHeightAccessor. Lithium overrides these methods so we need to, too.
-
-	@Override
-	public int getMaxBuildHeight() {
-		return this.getMinY() + this.getHeight();
-	}
-
-	@Override
-	public int getSectionsCount() {
-		return this.getMaxSection() - this.getMinSection();
-	}
-
-	@Override
-	public int getMinSection() {
-		return SectionPos.blockToSectionCoord(this.getMinY());
-	}
-
-	@Override
-	public int getMaxSection() {
-		return SectionPos.blockToSectionCoord(this.getMaxBuildHeight() - 1) + 1;
-	}
-
-	@Override
-	public boolean isOutsideBuildHeight(BlockPos pos) {
-		return this.isOutsideBuildHeight(pos.getY());
-	}
-
-	@Override
-	public boolean isOutsideBuildHeight(int y) {
-		return y < this.getMinY() || y >= this.getMaxBuildHeight();
-	}
-
-	@Override
-	public int getSectionIndex(int y) {
-		return this.getSectionIndexFromSectionY(SectionPos.blockToSectionCoord(y));
-	}
-
-	@Override
-	public int getSectionIndexFromSectionY(int sectionY) {
-		return sectionY - this.getMinSection();
-	}
-
-	@Override
-	public int getSectionYFromSectionIndex(int sectionIndex) {
-		return sectionIndex + this.getMinSection();
 	}
 }

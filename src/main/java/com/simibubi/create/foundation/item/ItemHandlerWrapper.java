@@ -1,6 +1,8 @@
 package com.simibubi.create.foundation.item;
 
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
 
 public class ItemHandlerWrapper implements IItemHandlerModifiable {
@@ -9,6 +11,11 @@ public class ItemHandlerWrapper implements IItemHandlerModifiable {
 
 	public ItemHandlerWrapper(IItemHandlerModifiable wrapped) {
 		this.wrapped = wrapped;
+	}
+
+	@Override
+	public ResourceHandler<ItemResource> asResourceHandler() {
+		return wrapped.asResourceHandler();
 	}
 
 	@Override

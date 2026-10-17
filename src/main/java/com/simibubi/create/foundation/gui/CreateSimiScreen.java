@@ -1,6 +1,11 @@
 package com.simibubi.create.foundation.gui;
 
+import java.util.Collection;
+
 import net.createmod.catnip.api.client.gui.AbstractSimiScreen;
+import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -25,6 +30,31 @@ public abstract class CreateSimiScreen extends AbstractSimiScreen {
 	 */
 	protected CreateSimiScreen() {
 		super(Component.empty());
+	}
+
+	/**
+	 * 26.3 的 catnip {@code AbstractSimiScreen} 不再提供批量增删控件的便捷方法，这里补回来，
+	 * 让既有子类（ZapperScreen 等）无需逐个改写。
+	 */
+	@SafeVarargs
+	protected final <W extends GuiEventListener & Renderable & NarratableEntry> void addRenderableWidgets(W... widgets) {
+		for (W widget : widgets)
+			addRenderableWidget(widget);
+	}
+
+	protected <W extends GuiEventListener & Renderable & NarratableEntry> void addRenderableWidgets(Collection<W> widgets) {
+		for (W widget : widgets)
+			addRenderableWidget(widget);
+	}
+
+	protected void removeWidgets(GuiEventListener... widgets) {
+		for (GuiEventListener widget : widgets)
+			removeWidget(widget);
+	}
+
+	protected void removeWidgets(Collection<? extends GuiEventListener> widgets) {
+		for (GuiEventListener widget : widgets)
+			removeWidget(widget);
 	}
 
 	/** 必须在 {@code super.init()} 之前调用。 */

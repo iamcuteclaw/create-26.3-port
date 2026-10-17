@@ -35,7 +35,7 @@ public class OpenCreateMenuButton extends Button {
 	}
 
 	@Override
-	public void renderString(GuiGraphicsExtractor graphics, Font pFont, int pColor) {
+	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		ItemStack icon = AllItems.GOGGLES.asStack();
 		graphics.item(icon, getX() + 2, getY() + 2);
 	}

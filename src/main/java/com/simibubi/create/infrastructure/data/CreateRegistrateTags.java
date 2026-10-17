@@ -16,6 +16,9 @@ import com.simibubi.create.foundation.data.recipe.Mods;
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.providers.RegistrateTagsProvider;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntityType;
@@ -80,10 +83,7 @@ public class CreateRegistrateTags {
 		prov.tag(AllBlockTags.FAN_TRANSPARENT.tag)
 			.add(Blocks.IRON_BARS)
 			.add(Blocks.MANGROVE_ROOTS)
-			.add(Blocks.COPPER_GRATE, Blocks.EXPOSED_COPPER_GRATE, Blocks.WEATHERED_COPPER_GRATE,
-				Blocks.OXIDIZED_COPPER_GRATE, Blocks.WAXED_COPPER_GRATE, Blocks.WAXED_EXPOSED_COPPER_GRATE,
-				Blocks.WAXED_WEATHERED_COPPER_GRATE, Blocks.WAXED_OXIDIZED_COPPER_GRATE
-			)
+			.add(Blocks.COPPER_GRATE.asList())
 			.addTag(BlockTags.CAMPFIRES)
 			.addTag(BlockTags.FENCES)
 			.addTag(BlockTags.LEAVES);
@@ -233,12 +233,12 @@ public class CreateRegistrateTags {
 
 		prov.tag(ItemTags.TRIMMABLE_ARMOR)
 			.remove(
-				AllItems.COPPER_DIVING_BOOTS.getId(),
-				AllItems.COPPER_BACKTANK.getId(),
-				AllItems.COPPER_DIVING_HELMET.getId(),
-				AllItems.NETHERITE_DIVING_BOOTS.getId(),
-				AllItems.NETHERITE_BACKTANK.getId(),
-				AllItems.NETHERITE_DIVING_HELMET.getId()
+				itemKey(AllItems.COPPER_DIVING_BOOTS.getId()),
+				itemKey(AllItems.COPPER_BACKTANK.getId()),
+				itemKey(AllItems.COPPER_DIVING_HELMET.getId()),
+				itemKey(AllItems.NETHERITE_DIVING_BOOTS.getId()),
+				itemKey(AllItems.NETHERITE_BACKTANK.getId()),
+				itemKey(AllItems.NETHERITE_DIVING_HELMET.getId())
 			);
 
 		prov.tag(ItemTags.DURABILITY_ENCHANTABLE)
@@ -306,5 +306,9 @@ public class CreateRegistrateTags {
 
 		prov.tag(AllEntityTags.IGNORE_SEAT.tag)
 			.addTag(Tags.EntityTypes.CAPTURING_NOT_SUPPORTED);
+	}
+
+	private static ResourceKey<Item> itemKey(Identifier id) {
+		return ResourceKey.create(Registries.ITEM, id);
 	}
 }

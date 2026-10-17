@@ -42,7 +42,8 @@ public class BlockEntityRenderHelper {
 			if (VisualizationManager.supportsVisualization(realLevel) && VisualizationHelper.skipVanillaRender(blockEntity))
 				continue;
 
-			BlockEntityRenderer<BlockEntity> renderer = Minecraft.getInstance()
+			// 26.3 BlockEntityRenderer gained a second type parameter for its render state.
+			BlockEntityRenderer<BlockEntity, ?> renderer = Minecraft.getInstance()
 				.getBlockEntityRenderDispatcher()
 				.getRenderer(blockEntity);
 			if (renderer == null) {

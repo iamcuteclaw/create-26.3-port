@@ -22,10 +22,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+import net.minecraft.server.packs.metadata.MetadataSectionType;
+import net.minecraft.server.packs.metadata.pack.PackFormat;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.IoSupplier;
+import net.minecraft.util.InclusiveRange;
 
 // TODO - Move into catnip
 public class DynamicPack implements PackResources {
@@ -35,12 +37,19 @@ public class DynamicPack implements PackResources {
 	private final PackType packType;
 	private final PackMetadataSection metadata;
 	private final PackLocationInfo packLocationInfo;
+	private final MetadataSectionType<PackMetadataSection> metadataType;
 
 	public DynamicPack(String packId, PackType packType) {
 		this.packId = packId;
 		this.packType = packType;
+		this.metadataType = PackMetadataSection.forPackType(packType);
 
-		metadata = new PackMetadataSection(Component.empty(), SharedConstants.getCurrentVersion().getPackVersion(packType));
+		// 26.3: WorldVersion#packVersion(PackType) now returns a PackFormat (major.minor) instead of
+		// an int, and PackMetadataSection holds an InclusiveRange<PackFormat> of supported formats.
+		PackFormat version = SharedConstants.getCurrentVersion()
+			.packVersion(packType);
+		metadata = new PackMetadataSection(Component.empty(), new InclusiveRange<>(version, version.minorRange()
+			.maxInclusive()));
 		packLocationInfo = new PackLocationInfo(packId, Component.literal(packId), PackSource.BUILT_IN, Optional.empty());
 	}
 
@@ -106,8 +115,8 @@ public class DynamicPack implements PackResources {
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public @Nullable <T> T getMetadataSection(@NotNull MetadataSectionSerializer<T> deserializer) throws IOException {
-		return deserializer == PackMetadataSection.TYPE ? (T) metadata : null;
+	public @Nullable <T> T getMetadataSection(@NotNull MetadataSectionType<T> deserializer) throws IOException {
+		return deserializer == this.metadataType ? (T) metadata : null;
 	}
 
 	@Override

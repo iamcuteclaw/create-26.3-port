@@ -21,6 +21,7 @@ import net.createmod.catnip.api.client.lang.FontHelper.Palette;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -50,13 +51,20 @@ public record ItemDescription(ImmutableList<Component> lines, ImmutableList<Comp
 	}
 
 	public static boolean canFillBuilder(String translationKey) {
-		return I18n.exists(translationKey);
+		return exists(translationKey);
+	}
+
+	/**
+	 * 26.3 removed {@code I18n#exists}; the check now lives on the language instance itself.
+	 */
+	private static boolean exists(String translationKey) {
+		return Language.getInstance().has(translationKey);
 	}
 
 	public static void fillBuilder(Builder builder, String translationKey) {
 		// Summary
 		String summaryKey = translationKey + ".summary";
-		if (I18n.exists(summaryKey)) {
+		if (exists(summaryKey)) {
 			builder.addSummary(I18n.get(summaryKey));
 		}
 
@@ -64,7 +72,7 @@ public record ItemDescription(ImmutableList<Component> lines, ImmutableList<Comp
 		for (int i = 1; i < 100; i++) {
 			String conditionKey = translationKey + ".condition" + i;
 			String behaviourKey = translationKey + ".behaviour" + i;
-			if (!I18n.exists(conditionKey))
+			if (!exists(conditionKey))
 				break;
 			builder.addBehaviour(I18n.get(conditionKey), I18n.get(behaviourKey));
 		}
@@ -73,7 +81,7 @@ public record ItemDescription(ImmutableList<Component> lines, ImmutableList<Comp
 		for (int i = 1; i < 100; i++) {
 			String controlKey = translationKey + ".control" + i;
 			String actionKey = translationKey + ".action" + i;
-			if (!I18n.exists(controlKey))
+			if (!exists(controlKey))
 				break;
 			builder.addAction(I18n.get(controlKey), I18n.get(actionKey));
 		}

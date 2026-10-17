@@ -8,13 +8,13 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.state.AvatarRenderState;
-import net.minecraft.client.renderer.state.PlayerRenderState;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.OverlayTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -57,6 +57,8 @@ public class FirstPersonRenderHelper {
 		if (avatarState == null)
 			return;
 		Minecraft mc = Minecraft.getInstance();
+		// 26.3 EntityRenderDispatcher has a dedicated getRenderer(AvatarRenderState) overload; without
+		// the AvatarRenderState static type javac picks the generic <T extends Entity> overload instead.
 		AvatarRenderer<?> renderer = mc.getEntityRenderDispatcher()
 			.getRenderer(avatarState);
 		Identifier skinTexture = avatarState.skin.body()

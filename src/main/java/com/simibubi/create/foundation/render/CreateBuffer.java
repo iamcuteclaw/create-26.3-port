@@ -38,6 +38,17 @@ public class CreateBuffer implements SuperByteBuffer {
 		return delegate.getTransforms();
 	}
 
+	/**
+	 * 26.3 的 catnip {@code SuperByteBuffer} no longer carries a normal-matrix transform, so the
+	 * normal component of the buffer's pose is scaled directly here instead.
+	 */
+	public CreateBuffer mulNormal(Matrix3f matrix) {
+		transforms().last()
+			.normal()
+			.mul(matrix);
+		return this;
+	}
+
 	// ==== 几何变换 ====
 
 	public CreateBuffer translate(double x, double y, double z) {
@@ -55,7 +66,7 @@ public class CreateBuffer implements SuperByteBuffer {
 	}
 
 	public CreateBuffer translate(Direction axis, float amount) {
-		Vec3 vec = Vec3.atLowerCornerOf(axis.getNormal());
+		Vec3 vec = Vec3.atLowerCornerOf(axis.getUnitVec3i());
 		return translate(vec.scale(amount));
 	}
 

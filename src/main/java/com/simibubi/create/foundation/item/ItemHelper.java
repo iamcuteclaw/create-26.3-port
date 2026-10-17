@@ -142,8 +142,7 @@ public class ItemHelper {
 		Ingredients:
 		for (Ingredient igd : recipeIngredients) {
 			for (Pair<Ingredient, MutableInt> pair : actualIngredients) {
-				ItemStack[] stacks1 = pair.getFirst()
-					.getItems();
+				ItemStack[] stacks1 = RecipeCompat.stacks(pair.getFirst());
 				ItemStack[] stacks2 = RecipeCompat.stacks(igd);
 				if (stacks1.length != stacks2.length)
 					continue;
@@ -336,7 +335,8 @@ public class ItemHelper {
 	}
 
 	public static void fillItemStackHandler(ItemContainerContents contents, ItemStackHandler inv) {
-		List<ItemStack> itemStacks = contents.stream().toList();
+		// 26.3: ItemContainerContents is no longer Iterable; itemCopies() replaces stream().
+		List<ItemStack> itemStacks = contents.itemCopies().toList();
 
 		for (int i = 0; i < itemStacks.size(); i++) {
 			inv.setStackInSlot(i, itemStacks.get(i));
