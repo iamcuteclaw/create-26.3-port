@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.blockEntity.behaviour.fluid;
 
+import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 import java.util.function.Consumer;
 
 import org.apache.commons.lang3.mutable.MutableInt;
@@ -18,7 +19,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
+import com.simibubi.create.foundation.transfer.IFluidHandler;
 
 public class SmartFluidTankBehaviour extends BlockEntityBehaviour {
 

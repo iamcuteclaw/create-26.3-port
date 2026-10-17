@@ -17,8 +17,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler.FluidAction;
+import com.simibubi.create.foundation.transfer.IFluidHandler;
+import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 
 public abstract class FlowSource {
 
@@ -84,7 +84,7 @@ public abstract class FlowSource {
 				if (blockEntity != null) {
 					if (level instanceof ServerLevel serverLevel) {
 						fluidHandlerCache = ICapabilityProvider.of((invalidate) -> BlockCapabilityCache.create(
-							Capabilities.FluidHandler.BLOCK,
+							Capabilities.Fluid.BLOCK,
 							serverLevel,
 							blockEntity.getBlockPos(),
 							location.getOppositeFace(),
@@ -96,7 +96,7 @@ public abstract class FlowSource {
 						));
 					} else if (level instanceof PonderLevel) {
 						fluidHandlerCache = ICapabilityProvider.of(() -> level.getCapability(
-							Capabilities.FluidHandler.BLOCK,
+							Capabilities.Fluid.BLOCK,
 							blockEntity.getBlockPos(),
 							location.getOppositeFace()
 						));

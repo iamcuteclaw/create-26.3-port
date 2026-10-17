@@ -31,7 +31,7 @@ import net.minecraft.world.level.Level;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
+import com.simibubi.create.foundation.transfer.IFluidHandler;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import com.simibubi.create.foundation.transfer.IItemHandler;
 
@@ -66,7 +66,7 @@ public class BasinRecipe extends StandardProcessingRecipe<RecipeInput> {
 	private static boolean apply(BasinBlockEntity basin, Recipe<?> recipe, boolean test) {
 		boolean isBasinRecipe = recipe instanceof BasinRecipe;
 		IItemHandler availableItems = ItemHandlerCapability.get(basin.getLevel(), basin.getBlockPos(), null);
-		IFluidHandler availableFluids = basin.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, basin.getBlockPos(), null);
+		IFluidHandler availableFluids = basin.getLevel().getCapability(Capabilities.Fluid.BLOCK, basin.getBlockPos(), null);
 
 		if (availableItems == null || availableFluids == null)
 			return false;

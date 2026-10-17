@@ -54,8 +54,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler.FluidAction;
+import com.simibubi.create.foundation.transfer.IFluidHandler;
+import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 import com.simibubi.create.foundation.transfer.IItemHandler;
 
 /**
@@ -251,7 +251,7 @@ public class CreateGameTestHelper extends GameTestHelper {
 		BlockEntity be = getBlockEntity(pos);
 		if (be == null)
 			fail("BlockEntity not present");
-		IFluidHandler handler = be.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos(), null);
+		IFluidHandler handler = be.getLevel().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null);
 		if (handler == null)
 			fail("handler not present");
 		return handler;

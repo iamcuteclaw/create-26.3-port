@@ -23,7 +23,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
+import com.simibubi.create.foundation.transfer.IFluidHandler;
 
 public class FluidThresholdCondition extends CargoThresholdCondition {
 

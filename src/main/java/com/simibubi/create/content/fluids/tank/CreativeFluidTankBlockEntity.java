@@ -1,5 +1,7 @@
 package com.simibubi.create.content.fluids.tank;
 
+import com.simibubi.create.foundation.transfer.FluidTank;
+import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -17,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
+import com.simibubi.create.foundation.transfer.IFluidHandler;
 
 public class CreativeFluidTankBlockEntity extends FluidTankBlockEntity {
 
@@ -27,7 +29,7 @@ public class CreativeFluidTankBlockEntity extends FluidTankBlockEntity {
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.FluidHandler.BLOCK,
+				Capabilities.Fluid.BLOCK,
 				AllBlockEntityTypes.CREATIVE_FLUID_TANK.get(),
 				(be, context) -> {
 					if (be.fluidCapability == null)

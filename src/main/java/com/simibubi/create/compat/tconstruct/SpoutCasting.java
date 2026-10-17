@@ -12,8 +12,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler.FluidAction;
+import com.simibubi.create.foundation.transfer.IFluidHandler;
+import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 
 public enum SpoutCasting implements BlockSpoutingBehaviour {
 	INSTANCE;
@@ -27,7 +27,7 @@ public enum SpoutCasting implements BlockSpoutingBehaviour {
 		if (blockEntity == null)
 			return 0;
 
-		IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, blockEntity.getBlockPos(), Direction.UP);
+		IFluidHandler handler = level.getCapability(Capabilities.Fluid.BLOCK, blockEntity.getBlockPos(), Direction.UP);
 		if (handler == null)
 			return 0;
 		if (handler.getTanks() != 1)

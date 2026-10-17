@@ -53,7 +53,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.DeferredSoundType;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
+import com.simibubi.create.foundation.transfer.IFluidHandler;
 
 public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankBlockEntity> {
 
@@ -164,7 +164,7 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
 		if (be == null)
 			return InteractionResult.FAIL;
 
-		IFluidHandler tankCapability = level.getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos(), null);
+		IFluidHandler tankCapability = level.getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null);
 		if (tankCapability == null)
 			return InteractionResult.PASS;
 		FluidStack prevFluidInTank = tankCapability.getFluidInTank(0)

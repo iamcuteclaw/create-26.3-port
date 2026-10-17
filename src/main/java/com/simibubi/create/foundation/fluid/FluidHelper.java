@@ -25,9 +25,9 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler.FluidAction;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandlerItem;
+import com.simibubi.create.foundation.transfer.IFluidHandler;
+import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
+import com.simibubi.create.foundation.transfer.IFluidHandlerItem;
 import net.minecraft.util.Prediction;
 
 public class FluidHelper {
@@ -127,7 +127,7 @@ public class FluidHelper {
 			return false;
 
 		Pair<FluidStack, ItemStack> emptyingResult = GenericItemEmptying.emptyItem(worldIn, heldItem, true);
-		IFluidHandler capability = worldIn.getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos(), null);
+		IFluidHandler capability = worldIn.getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null);
 		FluidStack fluidStack = emptyingResult.getFirst();
 
 		if (capability == null || fluidStack.getAmount() != capability.fill(fluidStack, FluidAction.SIMULATE))
@@ -156,7 +156,7 @@ public class FluidHelper {
 		if (!GenericItemFilling.canItemBeFilled(world, heldItem))
 			return false;
 
-		IFluidHandler capability = world.getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos(), null);
+		IFluidHandler capability = world.getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null);
 
 		if (capability == null)
 			return false;

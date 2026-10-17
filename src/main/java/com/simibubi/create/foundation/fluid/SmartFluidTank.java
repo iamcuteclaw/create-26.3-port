@@ -1,8 +1,9 @@
 package com.simibubi.create.foundation.fluid;
 
+import com.simibubi.create.foundation.transfer.FluidTank;
 import java.util.function.Consumer;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
+import com.simibubi.create.foundation.transfer.IFluidHandler;
 
 public class SmartFluidTank extends FluidTank {
 

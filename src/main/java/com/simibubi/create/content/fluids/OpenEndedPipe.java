@@ -1,5 +1,7 @@
 package com.simibubi.create.content.fluids;
 
+import com.simibubi.create.foundation.transfer.FluidTank;
+import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED;
 
 import org.jetbrains.annotations.Nullable;
@@ -34,8 +36,8 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
+import com.simibubi.create.foundation.transfer.IFluidHandler;
+import com.simibubi.create.foundation.transfer.IFluidHandler;
 
 public class OpenEndedPipe extends FlowSource {
 

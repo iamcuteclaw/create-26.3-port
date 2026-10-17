@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.blockEntity;
 
+import com.simibubi.create.foundation.transfer.FluidTank;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;

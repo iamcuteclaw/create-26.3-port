@@ -105,7 +105,7 @@ public class ThresholdSwitchBlock extends DirectedDirectionalBlock implements IB
 				.getBlockEntity(context.getClickedPos()
 					.relative(face));
 			if (be != null && (ItemHandlerCapability.get(be.getLevel(), be.getBlockPos(), null) != null ||
-					be.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos(), null) != null)) {
+					be.getLevel().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null) != null)) {
 				preferredFacing = face;
 				break;
 			}

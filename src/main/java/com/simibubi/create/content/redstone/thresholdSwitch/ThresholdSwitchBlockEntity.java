@@ -38,7 +38,7 @@ import net.minecraft.world.ticks.TickPriority;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
+import com.simibubi.create.foundation.transfer.IFluidHandler;
 import com.simibubi.create.foundation.transfer.IItemHandler;
 
 public class ThresholdSwitchBlockEntity extends SmartBlockEntity implements Clearable {

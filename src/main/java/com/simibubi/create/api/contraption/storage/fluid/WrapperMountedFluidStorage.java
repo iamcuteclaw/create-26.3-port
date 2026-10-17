@@ -1,9 +1,10 @@
 package com.simibubi.create.api.contraption.storage.fluid;
 
+import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 import org.jetbrains.annotations.NotNull;
 
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
+import com.simibubi.create.foundation.transfer.IFluidHandler;
 
 /**
  * Partial implementation of a MountedFluidStorage that wraps a fluid handler.

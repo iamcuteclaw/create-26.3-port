@@ -1,5 +1,6 @@
 package com.simibubi.create.content.contraptions.minecart;
 
+import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.jetbrains.annotations.Nullable;

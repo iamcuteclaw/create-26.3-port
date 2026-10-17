@@ -1,5 +1,7 @@
 package com.simibubi.create.api.connectivity;
 
+import com.simibubi.create.foundation.transfer.FluidTank;
+import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,7 +28,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.IFluidTank;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
+import com.simibubi.create.foundation.transfer.IFluidHandler;
 
 public class ConnectivityHandler {
 

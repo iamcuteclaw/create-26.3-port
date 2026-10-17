@@ -1,5 +1,6 @@
 package com.simibubi.create.content.fluids.hosePulley;
 
+import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 import java.util.function.Supplier;
 
 import org.jetbrains.annotations.Nullable;
@@ -11,7 +12,7 @@ import com.simibubi.create.foundation.fluid.SmartFluidTank;
 
 import net.minecraft.core.BlockPos;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
+import com.simibubi.create.foundation.transfer.IFluidHandler;
 
 public class HosePulleyFluidHandler implements IFluidHandler {
 

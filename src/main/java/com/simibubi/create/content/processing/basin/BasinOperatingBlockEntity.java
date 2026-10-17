@@ -23,9 +23,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-import net.neoforged.neoforge.capabilities.Capabilities.FluidHandler;
+import net.neoforged.neoforge.capabilities.Capabilities.Fluid;
 import net.neoforged.neoforge.capabilities.Capabilities.Item;
-import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
+import com.simibubi.create.foundation.transfer.IFluidHandler;
 import com.simibubi.create.foundation.transfer.IItemHandler;
 
 public abstract class BasinOperatingBlockEntity extends KineticBlockEntity {
