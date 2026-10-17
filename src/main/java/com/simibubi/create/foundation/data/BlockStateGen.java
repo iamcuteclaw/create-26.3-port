@@ -231,6 +231,11 @@ public class BlockStateGen {
 	}
 
 	public static void horizontal(RegistrateBlockModelGenerator prov, Block block,
+		Function<BlockState, MultiVariant> modelFunc) {
+		horizontal(prov, block, modelFunc, 0);
+	}
+
+	public static void horizontal(RegistrateBlockModelGenerator prov, Block block,
 		Function<BlockState, MultiVariant> modelFunc, int angleOffset) {
 		variants(prov, block, state -> {
 			Direction dir = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
@@ -744,6 +749,11 @@ public class BlockStateGen {
 	public static Function<BlockState, MultiVariant> mapToAir(RegistrateBlockModelGenerator p) {
 		MultiVariant air = existing(p, p.mcLoc("block/air"));
 		return state -> air;
+	}
+
+	/** Maps every state of {@code block} to the vanilla air model. */
+	public static void air(RegistrateBlockModelGenerator prov, Block block) {
+		simple(prov, block, existing(prov, prov.mcLoc("block/air")));
 	}
 
 }

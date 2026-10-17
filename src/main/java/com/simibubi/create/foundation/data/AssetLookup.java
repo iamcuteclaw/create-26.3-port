@@ -111,12 +111,17 @@ public class AssetLookup {
 	 * Recovers the model location behind a {@link MultiVariant}. Only single-variant models are supported, which is
 	 * all the indicators ever need.
 	 */
-	private static Identifier modelLocation(MultiVariant variant) {
+	public static Identifier modelLocation(MultiVariant variant) {
 		return variant.variants()
 			.unwrap()
 			.get(0)
 			.value()
 			.modelLocation();
+	}
+
+	/** Starts a new item model draft (item-side counterpart of {@code BlockStateGen.model}). */
+	public static ItemModelDraft itemDraft(RegistrateItemModelGenerator prov, String name) {
+		return new ItemModelDraft(prov, name);
 	}
 
 	public static <T extends Item> NonNullBiConsumer<DataGenContext<Item, T>, RegistrateItemModelGenerator> existingItemModel() {

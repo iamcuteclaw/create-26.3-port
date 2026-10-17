@@ -517,11 +517,14 @@ public class AllBlocks {
 				return BlockStateGen.models(p)
 					.withExistingParent(c.getName() + "_" + suffix + powered,
 						p.modLoc("block/encased_chain_drive/" + suffix))
-					.texture("side", p.modLoc("block/" + c.getName() + powered));
+					.texture("side", p.modLoc("block/" + c.getName() + powered))
+					.build();
 			}).generate(c, p))
 			.item()
-			.model(() -> (c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/encased_chain_drive/item"))
-				.texture("side", p.modLoc("block/" + c.getName())))
+			.model(() -> (c, p) -> AssetLookup.itemDraft(p, c.getName())
+				.parent(p.modLoc("block/encased_chain_drive/item"))
+				.texture("side", p.modLoc("block/" + c.getName()))
+				.build(c.getEntry()))
 			.build()
 			.register();
 
@@ -597,8 +600,7 @@ public class AllBlocks {
 		REGISTRATE.block("water_wheel_structure", WaterWheelStructuralBlock::new)
 			.initialProperties(SharedProperties::wooden)
 			.clientExtension(() -> () -> new WaterWheelStructuralBlock.RenderProperties())
-			.blockstate(() -> (c, p) -> p.getVariantBuilder(c.get())
-				.forAllStatesExcept(BlockStateGen.mapToAir(p), WaterWheelStructuralBlock.FACING))
+			.blockstate(() -> (c, p) -> BlockStateGen.air(p, c.get()))
 			.properties(p -> p.noOcclusion()
 				.mapColor(MapColor.DIRT))
 			.transform(axeOrPickaxe())
@@ -695,8 +697,7 @@ public class AllBlocks {
 				.air()
 				.noCollision()
 				.pushReaction(PushReaction.IMMOVEABLE))
-			.blockstate(() -> (c, p) -> p.getVariantBuilder(c.get())
-				.forAllStatesExcept(BlockStateGen.mapToAir(p), CrushingWheelControllerBlock.FACING))
+			.blockstate(() -> (c, p) -> BlockStateGen.air(p, c.get()))
 			.register();
 
 	public static final BlockEntry<MechanicalPressBlock> MECHANICAL_PRESS =
@@ -760,14 +761,11 @@ public class AllBlocks {
 			.tag(AllBlockTags.FAN_PROCESSING_CATALYSTS_HAUNTING.tag, AllBlockTags.FAN_PROCESSING_CATALYSTS_SMOKING.tag,
 				AllBlockTags.FAN_TRANSPARENT.tag, AllBlockTags.PASSIVE_BOILER_HEATERS.tag)
 			.loot((lt, block) -> lt.dropOther(block, AllItems.EMPTY_BLAZE_BURNER.get()))
-			.blockstate(() -> (c, p) -> p.getVariantBuilder(c.get())
-				.forAllStates(state -> ConfiguredModel.builder()
-					.modelFile(BlockStateGen.models(p)
-						.getExistingFile(p.modLoc("block/blaze_burner/"
-							+ (state.getValue(LitBlazeBurnerBlock.FLAME_TYPE) == LitBlazeBurnerBlock.FlameType.SOUL
-							? "block_with_soul_fire"
-							: "block_with_fire"))))
-					.build()))
+			.blockstate(() -> (c, p) -> BlockStateGen.variants(p, c.get(), state -> BlockStateGen.models(p)
+				.getExistingFile(p.modLoc("block/blaze_burner/"
+					+ (state.getValue(LitBlazeBurnerBlock.FLAME_TYPE) == LitBlazeBurnerBlock.FlameType.SOUL
+					? "block_with_soul_fire"
+					: "block_with_fire")))))
 			.register();
 
 	public static final BlockEntry<DepotBlock> DEPOT = REGISTRATE.block("depot", DepotBlock::new)
@@ -894,19 +892,10 @@ public class AllBlocks {
 			.initialProperties(SharedProperties::copperMetal)
 			.properties(p -> p.noOcclusion())
 			.transform(pickaxeOnly())
-			.blockstate(() -> (c, p) -> {
-				p.getVariantBuilder(c.getEntry())
-					.forAllStatesExcept(state -> {
-						Axis axis = state.getValue(BlockStateProperties.AXIS);
-						return ConfiguredModel.builder()
-							.modelFile(BlockStateGen.models(p)
-								.getExistingFile(p.modLoc("block/fluid_pipe/window")))
-							.uvLock(false)
-							.rotationX(axis == Axis.Y ? 0 : 90)
-							.rotationY(axis == Axis.X ? 90 : 0)
-							.build();
-					}, BlockStateProperties.WATERLOGGED);
-			})
+			.blockstate(() -> (c, p) -> BlockStateGen.axis(p, c.get(),
+				BlockStateGen.models(p)
+					.getExistingFile(p.modLoc("block/fluid_pipe/window")),
+				false))
 			.onRegister(CreateRegistrate.blockModel(() -> PipeAttachmentModel::withAO))
 			.loot((p, b) -> p.dropOther(b, FLUID_PIPE.get()))
 			.register();
@@ -992,12 +981,14 @@ public class AllBlocks {
 			.transform(mountedFluidStorage(AllMountedStorageTypes.CREATIVE_FLUID_TANK))
 			.item(FluidTankItem::new)
 			.properties(p -> p.rarity(Rarity.EPIC))
-			.model(() -> (c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/fluid_tank/block_single_window"))
+			.model(() -> (c, p) -> AssetLookup.itemDraft(p, c.getName())
+				.parent(p.modLoc("block/fluid_tank/block_single_window"))
 				.texture("5", p.modLoc("block/creative_fluid_tank_window_single"))
 				.texture("1", p.modLoc("block/creative_fluid_tank"))
 				.texture("particle", p.modLoc("block/creative_fluid_tank"))
 				.texture("4", p.modLoc("block/creative_casing"))
-				.texture("0", p.modLoc("block/creative_casing")))
+				.texture("0", p.modLoc("block/creative_casing"))
+				.build(c.getEntry()))
 			.build()
 			.register();
 
@@ -1147,7 +1138,7 @@ public class AllBlocks {
 					return existing;
 				return BlockStateGen.models(p)
 					.withExistingParent("block/" + c.getName() + "_" + partName + powered + flipped,
-						existing.getLocation())
+						AssetLookup.modelLocation(existing))
 					.texture("2", p.modLoc("block/" + c.getName() + powered + flipped));
 			}))
 			.transform(CStress.setNoImpact())
@@ -1246,7 +1237,7 @@ public class AllBlocks {
 				.getColorForPower(pos != null && world != null ? state.getValue(BlockStateProperties.POWER) : 0))
 			.tag(BlockTags.RAILS)
 			.item()
-			.model(() -> (c, p) -> p.generated(c, Create.asResource("block/" + c.getName())))
+			.model(() -> (c, p) -> p.generateFlatItem(c.getEntry(), new Material(Create.asResource("block/" + c.getName()))))
 			.build()
 			.register();
 
@@ -1288,10 +1279,8 @@ public class AllBlocks {
 			.tag(AllBlockTags.SAFE_NBT.tag)
 			.blockstate(() -> BlockStateGen.radialChassis())
 			.item()
-			.model(() -> (c, p) -> {
-				String path = "block/" + c.getName();
-				p.cubeColumn(c.getName(), p.modLoc(path + "_side"), p.modLoc(path + "_end"));
-			})
+			.model(() -> (c, p) -> p.generateFlatItem(c.getEntry(),
+				new Material(Create.asResource("block/" + c.getName() + "_side"))))
 			.build()
 			.register();
 
@@ -1566,11 +1555,8 @@ public class AllBlocks {
 		.initialProperties(SharedProperties::softMetal)
 		.properties(p -> p.mapColor(MapColor.TERRACOTTA_YELLOW))
 		.transform(axeOrPickaxe())
-		.blockstate(() -> (c, p) -> p.getVariantBuilder(c.get())
-			.forAllStates(s -> ConfiguredModel.builder()
-				.modelFile(AssetLookup.partialBaseModel(c, p))
-				.rotationX(s.getValue(ArmBlock.CEILING) ? 180 : 0)
-				.build()))
+		.blockstate(() -> (c, p) -> BlockStateGen.variants(p, c.get(), s -> BlockStateGen.rotate(
+			AssetLookup.partialBaseModel(c, p), s.getValue(ArmBlock.CEILING) ? 180 : 0, 0)))
 		.transform(CStress.setImpact(2.0))
 		.item(ArmItem::new)
 		.transform(customItemModel())
@@ -1593,7 +1579,7 @@ public class AllBlocks {
 		.lang("Train Track")
 		.item(TrackBlockItem::new)
 		.tag(AllItemTags.TRACKS.tag)
-		.model(() -> (c, p) -> p.generated(c, Create.asResource("item/" + c.getName())))
+		.model(() -> (c, p) -> p.generateFlatItem(c.getEntry(), new Material(Create.asResource("item/" + c.getName()))))
 		.build()
 		.register();
 
@@ -1634,11 +1620,9 @@ public class AllBlocks {
 			.noOcclusion()
 			.sound(SoundType.NETHERITE_BLOCK))
 		.transform(pickaxeOnly())
-		.blockstate(() -> (c, p) -> p.getVariantBuilder(c.get())
-			.forAllStates(state -> ConfiguredModel.builder()
-				.modelFile(AssetLookup.partialBaseModel(c, p, state.getValue(SignalBlock.TYPE)
-					.getSerializedName()))
-				.build()))
+		.blockstate(() -> (c, p) -> BlockStateGen.variants(p, c.get(), state -> AssetLookup
+			.partialBaseModel(c, p, state.getValue(SignalBlock.TYPE)
+				.getSerializedName())))
 		.lang("Train Signal")
 		.item(TrackTargetingBlockItem.ofType(EdgePointType.SIGNAL))
 		.transform(customItemModel())
@@ -1799,11 +1783,8 @@ public class AllBlocks {
 			.sound(SoundType.NETHERITE_BLOCK)
 			.explosionResistance(1200))
 		.transform(pickaxeOnly())
-		.blockstate(() -> (c, p) -> p.getVariantBuilder(c.get())
-			.forAllStates(s -> ConfiguredModel.builder()
-				.modelFile(AssetLookup.standardModel(c, p))
-				.rotationY(s.getValue(ItemVaultBlock.HORIZONTAL_AXIS) == Axis.X ? 90 : 0)
-				.build()))
+		.blockstate(() -> (c, p) -> BlockStateGen.variants(p, c.get(), s -> BlockStateGen.rotate(
+			AssetLookup.standardModel(c, p), 0, s.getValue(ItemVaultBlock.HORIZONTAL_AXIS) == Axis.X ? 90 : 0)))
 		.onRegister(connectedTextures(ItemVaultCTBehaviour::new))
 		.transform(mountedItemStorage(AllMountedStorageTypes.VAULT))
 		.item(ItemVaultItem::new)
@@ -1878,9 +1859,11 @@ public class AllBlocks {
 					.unlockedBy("has_postbox", RegistrateRecipeProvider.has(AllItemTags.POSTBOXES.tag))
 					.save(p, Create.asResource("crafting/logistics/" + c.getName() + "_from_other_postbox"));
 			})
-			.model(() -> (c, p) -> p.withExistingParent(colourName + "_postbox", p.modLoc("block/package_postbox/item"))
+			.model(() -> (c, p) -> AssetLookup.itemDraft(p, colourName + "_postbox")
+				.parent(p.modLoc("block/package_postbox/item"))
 				.texture("0", p.modLoc("block/post_box/post_box_" + colourName))
-				.texture("1", p.modLoc("block/post_box/post_box_" + colourName + "_closed")))
+				.texture("1", p.modLoc("block/post_box/post_box_" + colourName + "_closed"))
+				.build(c.getEntry()))
 			.tag(AllItemTags.POSTBOXES.tag)
 			.build()
 			.register();
@@ -2201,8 +2184,10 @@ public class AllBlocks {
 			.transform(mountedItemStorage(AllMountedStorageTypes.TOOLBOX))
 			.tag(AllBlockTags.TOOLBOXES.tag)
 			.item(UncontainableBlockItem::new)
-			.model(() -> (c, p) -> p.withExistingParent(colourName + "_toolbox", p.modLoc("block/toolbox/item"))
-				.texture("0", p.modLoc("block/toolbox/" + colourName)))
+			.model(() -> (c, p) -> AssetLookup.itemDraft(p, colourName + "_toolbox")
+				.parent(p.modLoc("block/toolbox/item"))
+				.texture("0", p.modLoc("block/toolbox/" + colourName))
+				.build(c.getEntry()))
 			.tag(AllItemTags.TOOLBOXES.tag)
 			.build()
 			.register();
