@@ -286,9 +286,9 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		inventory.deserializeNBT(registries, compound.getCompoundOrEmpty("Inventory"));
 		super.read(compound, registries, clientPacket);
-		if (compound.contains("UniqueId", 11))
+		if (compound.contains("UniqueId"))
 			this.uniqueId = compound.read("UniqueId", UUIDUtil.CODEC).orElse(null);
-		if (compound.contains("CustomName", 8))
+		if (compound.contains("CustomName"))
 			this.customName = NBTHelper.componentFromJson(compound.getString("CustomName"), registries);
 	}
 

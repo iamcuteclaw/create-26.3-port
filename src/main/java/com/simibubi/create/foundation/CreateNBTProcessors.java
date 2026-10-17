@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 public class CreateNBTProcessors {
 	public static void register() {
 		NBTProcessors.addProcessor(BlockEntityType.LECTERN, data -> {
-			if (!data.contains("Book", Tag.TAG_COMPOUND))
+			if (!data.contains("Book"))
 				return data;
 			CompoundTag book = data.getCompound("Book");
 
