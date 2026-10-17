@@ -18,6 +18,7 @@ import net.createmod.catnip.api.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap.Builder;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.particles.ParticleTypes;
@@ -51,11 +52,11 @@ public class BacktankBlockEntity extends KineticBlockEntity implements Nameable 
 	public static Component getDefaultName(BlockState state) {
 		if (AllBlocks.NETHERITE_BACKTANK.has(state)) {
 			return AllItems.NETHERITE_BACKTANK.get()
-				.getName();
+				.getName(AllItems.NETHERITE_BACKTANK.asStack());
 		}
 
 		return AllItems.COPPER_BACKTANK.get()
-			.getName();
+			.getName(AllItems.COPPER_BACKTANK.asStack());
 	}
 
 	@Override
@@ -147,7 +148,7 @@ public class BacktankBlockEntity extends KineticBlockEntity implements Nameable 
 	}
 
 	@Override
-	protected void applyImplicitComponents(DataComponentInput componentInput) {
+	protected void applyImplicitComponents(DataComponentGetter componentInput) {
 		setAirLevel(componentInput.getOrDefault(AllDataComponents.BACKTANK_AIR, 0));
 	}
 
