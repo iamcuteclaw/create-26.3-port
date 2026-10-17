@@ -1,85 +1,72 @@
 package com.simibubi.create.content.equipment.armor;
 
-import java.util.EnumMap;
-import java.util.List;
-import java.util.function.Supplier;
+import java.util.Map;
 
-import com.simibubi.create.AllItems;
+import com.google.common.collect.Maps;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.Create;
 
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.sounds.SoundEvent;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAsset;
+import net.minecraft.world.item.equipment.EquipmentAssets;
 
-import org.jetbrains.annotations.ApiStatus.Internal;
-
+/**
+ * Armour materials for Create's wearable equipment.
+ *
+ * <p>26.3 turned {@code ArmorMaterial} into a plain record that is carried by each item instead of being
+ * registered into a registry, so these are ordinary constants now. The {@code durability} value is a
+ * multiplier over {@link ArmorType}'s per-slot unit, exactly like the old {@code Type.getDurability(int)},
+ * and the {@link EquipmentAsset} key points at the equipment definition and layer textures under
+ * {@code assets/create/equipment/}.
+ */
 public class AllArmorMaterials {
-	private static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, Create.ID);
 
-	public static final Holder<ArmorMaterial> COPPER = register(
-				"copper",
-				new int[] { 2, 4, 3, 1, 4 },
-				7,
-				AllSoundEvents.COPPER_ARMOR_EQUIP.getMainEventHolder(),
-				0.0F,
-				0.0F,
-				() -> Ingredient.of(Items.COPPER_INGOT)
-			);
+	public static final ArmorMaterial COPPER = new ArmorMaterial(
+		/* durability */ 7,
+		defense(1, 3, 4, 2, 4),
+		/* enchantmentValue */ 7,
+		AllSoundEvents.COPPER_ARMOR_EQUIP.getMainEventHolder(),
+		0.0F,
+		0.0F,
+		ItemTags.REPAIRS_COPPER_ARMOR,
+		asset("copper_diving"));
 
-	public static final Holder<ArmorMaterial> CARDBOARD = register(
-				"cardboard",
-				new int[] { 1, 1, 1, 1, 2 },
-				4,
-				SoundEvents.ARMOR_EQUIP_LEATHER,
-				0.0F,
-				0.0F,
-				() -> Ingredient.of(AllItems.CARDBOARD)
-	);
+	public static final ArmorMaterial CARDBOARD = new ArmorMaterial(
+		4,
+		defense(1, 1, 1, 1, 2),
+		4,
+		SoundEvents.ARMOR_EQUIP_LEATHER,
+		0.0F,
+		0.0F,
+		ItemTags.REPAIRS_LEATHER_ARMOR,
+		asset("cardboard"));
 
-	private static Holder<ArmorMaterial> register(
-			String name,
-			int[] defense,
-			int enchantmentValue,
-			Holder<SoundEvent> equipSound,
-			float toughness,
-			float knockbackResistance,
-			Supplier<Ingredient> repairIngredient
-	) {
-		List<ArmorMaterial.Layer> list = List.of(new ArmorMaterial.Layer(Create.asResource(name)));
-		return register(name, defense, enchantmentValue, equipSound, toughness, knockbackResistance, repairIngredient, list);
+	public static final ArmorMaterial NETHERITE_DIVING = new ArmorMaterial(
+		37,
+		defense(3, 6, 8, 3, 19),
+		15,
+		SoundEvents.ARMOR_EQUIP_NETHERITE,
+		3.0F,
+		0.1F,
+		ItemTags.REPAIRS_NETHERITE_ARMOR,
+		asset("netherite_diving"));
+
+	private static Map<ArmorType, Integer> defense(int boots, int leggings, int chestplate, int helmet, int body) {
+		return Maps.newEnumMap(Map.of(
+			ArmorType.BOOTS, boots,
+			ArmorType.LEGGINGS, leggings,
+			ArmorType.CHESTPLATE, chestplate,
+			ArmorType.HELMET, helmet,
+			ArmorType.BODY, body));
 	}
 
-	private static Holder<ArmorMaterial> register(
-			String name,
-			int[] defense,
-			int enchantmentValue,
-			Holder<SoundEvent> equipSound,
-			float toughness,
-			float knockbackResistance,
-			Supplier<Ingredient> repairIngridient,
-			List<ArmorMaterial.Layer> layers
-	) {
-		EnumMap<ArmorItem.Type, Integer> enummap = new EnumMap<>(ArmorItem.Type.class);
-
-		for (ArmorItem.Type armoritem$type : ArmorItem.Type.values()) {
-			enummap.put(armoritem$type, defense[armoritem$type.ordinal()]);
-		}
-
-		return ARMOR_MATERIALS.register(name,
-				() -> new ArmorMaterial(enummap, enchantmentValue, equipSound, repairIngridient, layers, toughness, knockbackResistance)
-		);
-	}
-
-	@Internal
-	public static void register(IEventBus eventBus) {
-		ARMOR_MATERIALS.register(eventBus);
+	private static ResourceKey<EquipmentAsset> asset(String name) {
+		Identifier id = Create.asResource(name);
+		return ResourceKey.create(EquipmentAssets.ROOT_ID, id);
 	}
 }

@@ -79,9 +79,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorItem.Type;
 import net.minecraft.world.item.equipment.ArmorMaterials;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SwordItem;
@@ -301,8 +300,8 @@ public class AllItems {
 		COPPER_BACKTANK =
 		REGISTRATE
 			.item("copper_backtank",
-				p -> new BacktankItem(AllArmorMaterials.COPPER, p, Create.asResource("copper_diving"),
-					COPPER_BACKTANK_PLACEABLE))
+				p -> new BacktankItem(p, Create.asResource("copper_diving"), COPPER_BACKTANK_PLACEABLE))
+			.properties(p -> p.humanoidArmor(AllArmorMaterials.COPPER, ArmorType.CHESTPLATE))
 			.model(() -> AssetLookup.customGenericItemModel("_", "item"))
 			.tag(AllItemTags.PRESSURIZED_AIR_SOURCES.tag)
 			.tag(ItemTags.CHEST_ARMOR)
@@ -310,10 +309,10 @@ public class AllItems {
 
 	NETHERITE_BACKTANK = REGISTRATE
 		.item("netherite_backtank",
-			p -> new BacktankItem.Layered(ArmorMaterials.NETHERITE, p, Create.asResource("netherite_diving"),
-				NETHERITE_BACKTANK_PLACEABLE))
+			p -> new BacktankItem.Layered(p, Create.asResource("netherite_diving"), NETHERITE_BACKTANK_PLACEABLE))
 		.model(() -> AssetLookup.customGenericItemModel("_", "item"))
-		.properties(p -> p.fireResistant())
+		.properties(p -> p.fireResistant()
+			.humanoidArmor(AllArmorMaterials.NETHERITE_DIVING, ArmorType.CHESTPLATE))
 		.tag(AllItemTags.PRESSURIZED_AIR_SOURCES.tag)
 		.tag(ItemTags.CHEST_ARMOR)
 		.register();
@@ -321,37 +320,39 @@ public class AllItems {
 	public static final ItemEntry<? extends DivingHelmetItem>
 		COPPER_DIVING_HELMET = REGISTRATE
 		.item("copper_diving_helmet",
-			p -> new DivingHelmetItem(AllArmorMaterials.COPPER, p, Create.asResource("copper_diving")))
-		.properties(p -> p.durability(Type.HELMET.getDurability(7)))
+			p -> new DivingHelmetItem(p, Create.asResource("copper_diving")))
+		.properties(p -> p.humanoidArmor(AllArmorMaterials.COPPER, ArmorType.HELMET))
 		.tag(ItemTags.HEAD_ARMOR)
 		.register(),
 
 	NETHERITE_DIVING_HELMET = REGISTRATE
 		.item("netherite_diving_helmet",
-			p -> new DivingHelmetItem(ArmorMaterials.NETHERITE, p, Create.asResource("netherite_diving")))
-		.properties(p -> p.fireResistant().durability(Type.HELMET.getDurability(37)))
+			p -> new DivingHelmetItem(p, Create.asResource("netherite_diving")))
+		.properties(p -> p.fireResistant()
+			.humanoidArmor(AllArmorMaterials.NETHERITE_DIVING, ArmorType.HELMET))
 		.tag(ItemTags.HEAD_ARMOR)
 		.register();
 
 	public static final ItemEntry<? extends DivingBootsItem>
 		COPPER_DIVING_BOOTS = REGISTRATE
 		.item("copper_diving_boots",
-			p -> new DivingBootsItem(AllArmorMaterials.COPPER, p, Create.asResource("copper_diving")))
-		.properties(p -> p.durability(Type.BOOTS.getDurability(7)))
+			p -> new DivingBootsItem(p, Create.asResource("copper_diving")))
+		.properties(p -> p.humanoidArmor(AllArmorMaterials.COPPER, ArmorType.BOOTS))
 		.tag(ItemTags.FOOT_ARMOR)
 		.register(),
 
 	NETHERITE_DIVING_BOOTS = REGISTRATE
 		.item("netherite_diving_boots",
-			p -> new DivingBootsItem(ArmorMaterials.NETHERITE, p, Create.asResource("netherite_diving")))
-		.properties(p -> p.fireResistant().durability(Type.BOOTS.getDurability(37)))
+			p -> new DivingBootsItem(p, Create.asResource("netherite_diving")))
+		.properties(p -> p.fireResistant()
+			.humanoidArmor(AllArmorMaterials.NETHERITE_DIVING, ArmorType.BOOTS))
 		.tag(ItemTags.FOOT_ARMOR)
 		.register();
 
 	public static final ItemEntry<? extends BaseArmorItem>
 
-		CARDBOARD_HELMET = REGISTRATE.item("cardboard_helmet", p -> new CardboardArmorItem(ArmorItem.Type.HELMET, p))
-		.properties(p -> p.durability(Type.HELMET.getDurability(4)))
+		CARDBOARD_HELMET = REGISTRATE.item("cardboard_helmet", p -> new CardboardArmorItem(p))
+		.properties(p -> p.humanoidArmor(AllArmorMaterials.CARDBOARD, ArmorType.HELMET))
 		.tag(ItemTags.HEAD_ARMOR)
 		.burnTime(1000)
 		.onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "item.create.cardboard_armor"))
@@ -360,8 +361,8 @@ public class AllItems {
 		.register(),
 
 	CARDBOARD_CHESTPLATE =
-		REGISTRATE.item("cardboard_chestplate", p -> new CardboardArmorItem(ArmorItem.Type.CHESTPLATE, p))
-			.properties(p -> p.durability(Type.CHESTPLATE.getDurability(4)))
+		REGISTRATE.item("cardboard_chestplate", p -> new CardboardArmorItem(p))
+			.properties(p -> p.humanoidArmor(AllArmorMaterials.CARDBOARD, ArmorType.CHESTPLATE))
 			.tag(ItemTags.CHEST_ARMOR)
 			.burnTime(1000)
 			.onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "item.create.cardboard_armor"))
@@ -369,16 +370,16 @@ public class AllItems {
 			.register(),
 
 	CARDBOARD_LEGGINGS =
-		REGISTRATE.item("cardboard_leggings", p -> new CardboardArmorItem(ArmorItem.Type.LEGGINGS, p))
-			.properties(p -> p.durability(Type.LEGGINGS.getDurability(4)))
+		REGISTRATE.item("cardboard_leggings", p -> new CardboardArmorItem(p))
+			.properties(p -> p.humanoidArmor(AllArmorMaterials.CARDBOARD, ArmorType.LEGGINGS))
 			.tag(ItemTags.LEG_ARMOR)
 			.burnTime(1000)
 			.onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "item.create.cardboard_armor"))
 			.model(() -> TrimmableArmorModelGenerator::generate)
 			.register(),
 
-	CARDBOARD_BOOTS = REGISTRATE.item("cardboard_boots", p -> new CardboardArmorItem(ArmorItem.Type.BOOTS, p))
-		.properties(p -> p.durability(Type.BOOTS.getDurability(4)))
+	CARDBOARD_BOOTS = REGISTRATE.item("cardboard_boots", p -> new CardboardArmorItem(p))
+		.properties(p -> p.humanoidArmor(AllArmorMaterials.CARDBOARD, ArmorType.BOOTS))
 		.tag(ItemTags.FOOT_ARMOR)
 		.burnTime(1000)
 		.onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "item.create.cardboard_armor"))

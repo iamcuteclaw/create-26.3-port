@@ -6,7 +6,6 @@
   "plugin": "com.simibubi.create.foundation.mixin.CreateMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "ArmorTrimMixin",
     "BeehiveBlockMixin",
     "BlockItemMixin",
     "BlockMixin",

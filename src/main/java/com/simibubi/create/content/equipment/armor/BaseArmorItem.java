@@ -1,27 +1,26 @@
 package com.simibubi.create.content.equipment.armor;
 
-import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
 
-import org.jetbrains.annotations.Nullable;
-
-import java.util.Locale;
-
-public class BaseArmorItem extends ArmorItem {
+/**
+ * Common base for Create's wearable equipment.
+ *
+ * <p>{@code ArmorItem} is gone in 26.3: everything that used to live in it (slot, durability, attribute
+ * modifiers, enchantability, repair tag and the equipment asset) is now set on {@link Item.Properties} by
+ * {@code humanoidArmor(material, type)}, and the worn texture is looked up from the
+ * {@code assets/<namespace>/equipment/<name>.json} definition instead of an overridden method. What is left
+ * here is the layer texture name, which Create's own layered backtank renderer still reads.
+ */
+public class BaseArmorItem extends Item {
 	protected final Identifier textureLoc;
 
-	public BaseArmorItem(Holder<ArmorMaterial> armorMaterial, ArmorItem.Type type, Properties properties, Identifier textureLoc) {
-		super(armorMaterial, type, properties.stacksTo(1));
+	public BaseArmorItem(Properties properties, Identifier textureLoc) {
+		super(properties.stacksTo(1));
 		this.textureLoc = textureLoc;
 	}
 
-	@Override
-	public @Nullable Identifier getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
-		return Identifier.parse(String.format(Locale.ROOT, "%s:textures/models/armor/%s_layer_%d.png", textureLoc.getNamespace(), textureLoc.getPath(), slot == EquipmentSlot.LEGS ? 2 : 1));
+	public Identifier getTextureLoc() {
+		return textureLoc;
 	}
 }
