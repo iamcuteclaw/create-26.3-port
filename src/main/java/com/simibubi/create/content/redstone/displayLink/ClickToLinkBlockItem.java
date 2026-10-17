@@ -22,12 +22,13 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -126,9 +127,9 @@ public abstract class ClickToLinkBlockItem extends BlockItem {
 		CompoundTag beTag = new CompoundTag();
 		beTag.store("TargetOffset", BlockPos.CODEC, selectedPos.subtract(placedPos));
 		NBTHelper.writeResourceLocation(beTag, "TargetDimension", selectedDim);
-		beTag.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(((IBE<?>) this.getBlock()).getBlockEntityType())
-			.toString());
-		stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(beTag));
+		// 26.3: TypedEntityData owns the "id" key
+		stack.set(DataComponents.BLOCK_ENTITY_DATA,
+			TypedEntityData.of(((IBE<?>) this.getBlock()).getBlockEntityType(), beTag));
 
 		InteractionResult useOn = super.useOn(pContext);
 		if (level.isClientSide() || useOn == InteractionResult.FAIL)

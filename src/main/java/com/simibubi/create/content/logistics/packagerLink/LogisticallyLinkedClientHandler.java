@@ -16,7 +16,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TypedEntityData;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.core.UUIDUtil;
@@ -36,7 +37,10 @@ public class LogisticallyLinkedClientHandler {
 			|| !LogisticallyLinkedBlockItem.isTuned(mainHandItem))
 			return;
 
-		CompoundTag tag = mainHandItem.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
+		TypedEntityData<BlockEntityType<?>> data = mainHandItem.get(DataComponents.BLOCK_ENTITY_DATA);
+		if (data == null)
+			return;
+		CompoundTag tag = data.copyTagWithoutId();
 		if (!tag.read("Freq", UUIDUtil.CODEC).isPresent())
 			return;
 

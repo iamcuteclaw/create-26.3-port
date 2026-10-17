@@ -48,6 +48,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(value = Create.ID, dist = Dist.CLIENT)
@@ -78,6 +80,8 @@ public class CreateClient {
 
 		modEventBus.addListener(CreateClient::clientInit);
 		modEventBus.addListener(AllParticleTypes::registerFactories);
+		// 26.3: custom arm poses moved from PlayerRendererMixin to IClientItemExtensions
+		modEventBus.addListener(CreateClient::registerClientExtensions);
 
 		AllInstanceTypes.init();
 
@@ -89,6 +93,11 @@ public class CreateClient {
 		Mods.FTBLIBRARY.executeIfInstalled(() -> () -> FTBIntegration.init(modEventBus, neoEventBus));
 		Mods.SODIUM.executeIfInstalled(() -> () -> SodiumCompat.init(modEventBus, neoEventBus));
 		PojavChecker.init();
+	}
+
+	private static void registerClientExtensions(RegisterClientExtensionsEvent event) {
+		event.registerItem(IClientItemExtensions.of(AllItems.POTATO_CANNON.get()), AllItems.POTATO_CANNON.get());
+		event.registerItem(IClientItemExtensions.of(AllItems.ZAPPER.get()), AllItems.ZAPPER.get());
 	}
 
 	public static void clientInit(final FMLClientSetupEvent event) {

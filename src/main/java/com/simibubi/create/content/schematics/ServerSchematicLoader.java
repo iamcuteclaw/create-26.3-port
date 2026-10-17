@@ -86,7 +86,7 @@ public class ServerSchematicLoader {
 	}
 
 	public void handleNewUpload(ServerPlayer player, String schematic, long size, BlockPos pos) {
-		String playerName = player.getGameProfile().getName();
+		String playerName = player.getGameProfile().name();
 
 		Path baseDir = CreatePaths.UPLOADED_SCHEMATICS_DIR;
 		Path playerPath = baseDir.resolve(playerName).normalize();
@@ -268,7 +268,7 @@ public class ServerSchematicLoader {
 
 	public void handleInstantSchematic(ServerPlayer player, String schematic, Level world, BlockPos pos,
 									   BlockPos bounds) {
-		String playerName = player.getGameProfile().getName();
+		String playerName = player.getGameProfile().name();
 
 		Path baseDir = CreatePaths.UPLOADED_SCHEMATICS_DIR;
 		Path playerPath = baseDir.resolve(playerName).normalize();

@@ -282,7 +282,7 @@ public class PotatoCannonItem extends ProjectileWeaponItem implements CustomArmP
 	@Override
 	@Nullable
 	public ArmPose getArmPose(ItemStack stack, AbstractClientPlayer player, InteractionHand hand) {
-		if (!player.swinging) {
+		if (!player.isSwinging()) {
 			return ArmPose.CROSSBOW_HOLD;
 		}
 		return null;

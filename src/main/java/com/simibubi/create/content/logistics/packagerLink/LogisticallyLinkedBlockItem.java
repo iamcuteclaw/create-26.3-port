@@ -23,11 +23,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.core.UUIDUtil;
 
 public class LogisticallyLinkedBlockItem extends BlockItem {
@@ -47,7 +47,11 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 
 	@Nullable
 	public static UUID networkFromStack(ItemStack pStack) {
-		CompoundTag tag = pStack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
+		// 26.3: BLOCK_ENTITY_DATA is TypedEntityData<BlockEntityType<?>>
+		TypedEntityData<BlockEntityType<?>> data = pStack.get(DataComponents.BLOCK_ENTITY_DATA);
+		if (data == null)
+			return null;
+		CompoundTag tag = data.copyTagWithoutId();
 		if (!tag.read("Freq", UUIDUtil.CODEC).isPresent())
 			return null;
 		return tag.read("Freq", UUIDUtil.CODEC).orElse(null);
@@ -58,7 +62,10 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 								@NotNull List<Component> tooltipComponents, @NotNull TooltipFlag tooltipFlag) {
 		super.appendHoverText(stack, tooltipContext, tooltipComponents, tooltipFlag);
 
-		CompoundTag tag = stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
+		TypedEntityData<BlockEntityType<?>> data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+		if (data == null)
+			return;
+		CompoundTag tag = data.copyTagWithoutId();
 		if (!tag.read("Freq", UUIDUtil.CODEC).isPresent())
 			return;
 
@@ -123,13 +130,15 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 	}
 
 	public static void assignFrequency(ItemStack stack, Player player, UUID frequency) {
-		CompoundTag tag = stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
+		// 26.3: BLOCK_ENTITY_DATA is TypedEntityData<BlockEntityType<?>>, which owns the "id" key
+		TypedEntityData<BlockEntityType<?>> existing = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+		CompoundTag tag = existing != null ? existing.copyTagWithoutId() : new CompoundTag();
 		tag.store("Freq", UUIDUtil.CODEC, frequency);
 
 		player.sendOverlayMessage(CreateLang.translateDirect("logistically_linked.tuned"));
 
-		BlockEntity.addEntityType(tag, ((IBE<?>) ((BlockItem) stack.getItem()).getBlock()).getBlockEntityType());
-		stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(tag));
+		BlockEntityType<?> beType = ((IBE<?>) ((BlockItem) stack.getItem()).getBlock()).getBlockEntityType();
+		stack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(beType, tag));
 	}
 
 }

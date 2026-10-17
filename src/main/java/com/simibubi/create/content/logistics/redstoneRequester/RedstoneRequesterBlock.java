@@ -27,14 +27,14 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.SignalGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -109,11 +109,12 @@ public class RedstoneRequesterBlock extends Block implements IBE<RedstoneRequest
 		autoRequestData.writeToItem(BlockPos.ZERO, stack);
 
 		if (isRequester) {
-			CompoundTag beTag = stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
+			// 26.3: BLOCK_ENTITY_DATA is now TypedEntityData<BlockEntityType<?>>, which owns the "id" key
+			TypedEntityData<BlockEntityType<?>> existing = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+			CompoundTag beTag = existing != null ? existing.copyTagWithoutId() : new CompoundTag();
 			beTag.store("Freq", UUIDUtil.CODEC, be.behaviour.freqId);
-			beTag.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(AllBlockEntityTypes.REDSTONE_REQUESTER.get())
-				.toString());
-			stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(beTag));
+			stack.set(DataComponents.BLOCK_ENTITY_DATA,
+				TypedEntityData.of(AllBlockEntityTypes.REDSTONE_REQUESTER.get(), beTag));
 		}
 
 		player.setItemInHand(InteractionHand.MAIN_HAND, stack);

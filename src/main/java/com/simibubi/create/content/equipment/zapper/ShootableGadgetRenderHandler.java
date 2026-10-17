@@ -8,9 +8,8 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.ItemInHandRenderer;
-import com.simibubi.create.foundation.render.DeferredBufferSource;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import com.simibubi.create.foundation.render.FirstPersonRenderHelper;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -76,13 +75,10 @@ public abstract class ShootableGadgetRenderHandler {
 			return;
 
 		Minecraft mc = Minecraft.getInstance();
-		AbstractClientPlayer player = mc.player;
-		PlayerRenderer playerrenderer = (PlayerRenderer) mc.getEntityRenderDispatcher()
-			.getRenderer(player);
-		ItemInHandRenderer firstPersonRenderer = mc.getEntityRenderDispatcher().getItemInHandRenderer();
 
 		PoseStack ms = event.getPoseStack();
-		DeferredBufferSource buffer = event.getMultiBufferSource();
+		// 26.3: RenderHandEvent now exposes a SubmitNodeCollector instead of a MultiBufferSource
+		SubmitNodeCollector buffer = event.getSubmitNodeCollector();
 		int light = event.getPackedLight();
 		float pt = event.getPartialTick();
 
@@ -98,7 +94,8 @@ public abstract class ShootableGadgetRenderHandler {
 
 		// Render arm
 		ms.pushPose();
-		GlStates.setShaderTexture(0, player.getSkin().texture());
+		// 26.3: PlayerSkin is a record; the texture lives behind body().texturePath()
+		GlStates.setShaderTexture(0, FirstPersonRenderHelper.skinTexture());
 
 		float flip = rightHand ? 1.0F : -1.0F;
 		float f1 = Mth.sqrt(event.getSwingProgress());
@@ -119,10 +116,7 @@ public abstract class ShootableGadgetRenderHandler {
 		ms.translate(flip * 5.6F, 0.0F, 0.0F);
 		ms.rotate(Axis.YP.rotationDegrees(flip * 40.0F));
 		transformHand(ms, flip, equipProgress, recoil, pt);
-		if (rightHand)
-			playerrenderer.renderRightHand(ms, buffer, light, player);
-		else
-			playerrenderer.renderLeftHand(ms, buffer, light, player);
+		FirstPersonRenderHelper.renderArm(ms, buffer, light, rightHand, event.getPlayerState());
 		ms.popPose();
 
 		// Render gadget
@@ -131,10 +125,11 @@ public abstract class ShootableGadgetRenderHandler {
 		ms.rotate(Axis.YP.rotationDegrees(flip * f6 * 70.0F));
 		ms.rotate(Axis.ZP.rotationDegrees(flip * f5 * -20.0F));
 		transformTool(ms, flip, equipProgress, recoil, pt);
-		firstPersonRenderer.renderItem(mc.player, heldItem,
+		// 26.3: ItemInHandRenderer.renderItem is gone, items go through ItemStackRenderState
+		FirstPersonRenderHelper.renderItem(heldItem,
 			rightHand ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
 				: ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
-			!rightHand, ms, buffer, light);
+			ms, buffer, light);
 		ms.popPose();
 
 		event.setCanceled(true);
