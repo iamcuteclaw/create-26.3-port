@@ -3,8 +3,8 @@ package com.simibubi.create.content.redstone.rail;
 import org.jetbrains.annotations.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.contraptions.mounted.MinecartRailPassTracker;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 
 import net.createmod.catnip.api.data.Iterate;
@@ -14,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.core.Vec3i;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
@@ -44,8 +45,6 @@ public class ControllerRailBlock extends BaseRailBlock implements IWrenchable {
 	public static final EnumProperty<RailShape> SHAPE = BlockStateProperties.RAIL_SHAPE_STRAIGHT;
 	public static final BooleanProperty BACKWARDS = BooleanProperty.create("backwards");
 	public static final IntegerProperty POWER = BlockStateProperties.POWER;
-
-	public static final MapCodec<ControllerRailBlock> CODEC = simpleCodec(ControllerRailBlock::new);
 
 	public ControllerRailBlock(Properties properties) {
 		super(true, properties);
@@ -112,7 +111,7 @@ public class ControllerRailBlock extends BaseRailBlock implements IWrenchable {
 		cart.setDeltaMovement(diff.x / 16f, 0, diff.z / 16f);
 
 		if (cart instanceof MinecartFurnace fme) {
-			fme.xPush = fme.zPush = 0;
+			fme.push = Vec3.ZERO;
 		}
 	}
 
@@ -135,20 +134,25 @@ public class ControllerRailBlock extends BaseRailBlock implements IWrenchable {
 	}
 
 	@Override
+	public RailShape getRailDirection(BlockState state, BlockGetter world, BlockPos pos, @Nullable AbstractMinecart cart) {
+		if (cart != null && world instanceof ServerLevel serverLevel
+			&& MinecartRailPassTracker.firstPass(cart, pos, serverLevel.getGameTime()))
+			onMinecartPass(state, serverLevel, pos, cart);
+		return state.getValue(SHAPE);
+	}
+
+	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> p_206840_1_) {
 		p_206840_1_.add(SHAPE, POWER, BACKWARDS, WATERLOGGED);
 	}
 
-	@Override
-	public void onMinecartPass(BlockState state, Level world, BlockPos pos, AbstractMinecart cart) {
-		if (world.isClientSide())
-			return;
+	private void onMinecartPass(BlockState state, ServerLevel serverLevel, BlockPos pos, AbstractMinecart cart) {
 		Vec3 accelerationVec = Vec3.atLowerCornerOf(getAccelerationVector(state));
-		double targetSpeed = cart.getMaxSpeedWithRail() * state.getValue(POWER) / 15f;
+		double targetSpeed = cart.getBehavior()
+			.getMaxSpeed(serverLevel) * state.getValue(POWER) / 15f;
 
 		if (cart instanceof MinecartFurnace fme) {
-			fme.xPush = accelerationVec.x;
-			fme.zPush = accelerationVec.z;
+			fme.push = accelerationVec;
 		}
 
 		Vec3 motion = cart.getDeltaMovement();
@@ -309,10 +313,5 @@ public class ControllerRailBlock extends BaseRailBlock implements IWrenchable {
 
 	public static boolean isReversedSlope(BlockState state) {
 		return state.getValue(SHAPE) == RailShape.ASCENDING_SOUTH || state.getValue(SHAPE) == RailShape.ASCENDING_EAST;
-	}
-
-	@Override
-	protected MapCodec<? extends BaseRailBlock> codec() {
-		return CODEC;
 	}
 }

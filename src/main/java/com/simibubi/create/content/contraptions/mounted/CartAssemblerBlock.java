@@ -7,7 +7,6 @@ import org.jetbrains.annotations.Nullable;
 
 import org.jetbrains.annotations.NotNull;
 
-import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllShapes;
@@ -73,8 +72,6 @@ public class CartAssemblerBlock extends BaseRailBlock
 	public static final Property<CartAssembleRailType> RAIL_TYPE =
 		EnumProperty.create("rail_type", CartAssembleRailType.class);
 
-	public static final MapCodec<CartAssemblerBlock> CODEC = simpleCodec(CartAssemblerBlock::new);
-
 	public CartAssemblerBlock(Properties properties) {
 		super(true, properties);
 		registerDefaultState(defaultBlockState().setValue(POWERED, false)
@@ -119,11 +116,15 @@ public class CartAssemblerBlock extends BaseRailBlock
 	}
 
 	@Override
-	public void onMinecartPass(@NotNull BlockState state, @NotNull Level world, @NotNull BlockPos pos,
-		AbstractMinecart cart) {
+	public RailShape getRailDirection(BlockState state, BlockGetter world, BlockPos pos, @Nullable AbstractMinecart cart) {
+		if (cart != null && world instanceof ServerLevel serverLevel
+			&& MinecartRailPassTracker.firstPass(cart, pos, serverLevel.getGameTime()))
+			onMinecartPass(state, serverLevel, pos, cart);
+		return state.getValue(RAIL_SHAPE);
+	}
+
+	private void onMinecartPass(BlockState state, ServerLevel world, BlockPos pos, AbstractMinecart cart) {
 		if (!canAssembleTo(cart))
-			return;
-		if (world.isClientSide())
 			return;
 
 		withBlockEntityDo(world, pos, be -> be.assembleNextTick(cart));
@@ -163,7 +164,7 @@ public class CartAssemblerBlock extends BaseRailBlock
 	}
 
 	public static boolean canAssembleTo(AbstractMinecart cart) {
-		return cart.canBeRidden() || cart instanceof MinecartFurnace || cart instanceof MinecartChest;
+		return cart.isRideable() || cart instanceof MinecartFurnace || cart instanceof MinecartChest;
 	}
 
 	@Override
@@ -374,8 +375,4 @@ public class CartAssemblerBlock extends BaseRailBlock
 		}
 	}
 
-	@Override
-	protected @NotNull MapCodec<? extends BaseRailBlock> codec() {
-		return CODEC;
-	}
 }
