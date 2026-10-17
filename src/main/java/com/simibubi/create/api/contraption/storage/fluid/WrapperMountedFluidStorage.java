@@ -4,6 +4,8 @@ import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 import org.jetbrains.annotations.NotNull;
 
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import com.simibubi.create.foundation.transfer.IFluidHandler;
 
 /**
@@ -34,6 +36,11 @@ public abstract class WrapperMountedFluidStorage<T extends IFluidHandler> extend
 	}
 
 	@Override
+	public ResourceHandler<FluidResource> asResourceHandler() {
+		return this.wrapped.asResourceHandler();
+	}
+
+	@Override
 	public boolean isFluidValid(int tank, @NotNull FluidStack stack) {
 		return this.wrapped.isFluidValid(tank, stack);
 	}
@@ -41,6 +48,16 @@ public abstract class WrapperMountedFluidStorage<T extends IFluidHandler> extend
 	@Override
 	public int fill(FluidStack resource, FluidAction action) {
 		return this.wrapped.fill(resource, action);
+	}
+
+	@Override
+	public int fill(int tank, FluidStack resource, FluidAction action) {
+		return this.wrapped.fill(tank, resource, action);
+	}
+
+	@Override
+	public FluidStack drain(int tank, FluidStack resource, FluidAction action) {
+		return this.wrapped.drain(tank, resource, action);
 	}
 
 	@Override
