@@ -45,6 +45,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -251,18 +252,28 @@ public class DeployerMovementBehaviour implements MovementBehaviour {
 		Inventory inv = player.getInventory();
 		FilterItemStack filter = context.getFilterFromBE();
 
-		for (List<ItemStack> list : Arrays.asList(inv.armor, inv.offhand, inv.items)) {
-			for (int i = 0; i < list.size(); ++i) {
-				ItemStack itemstack = list.get(i);
-				if (itemstack.isEmpty())
-					continue;
-
-				if (list == inv.items && i == inv.selected && filter.test(context.world, itemstack))
-					continue;
-
+		// 26.3: Inventory no longer exposes armor/offhand lists; equipment lives on the entity
+		for (EquipmentSlot slot : EquipmentSlot.values()) {
+			if (slot == EquipmentSlot.MAINHAND)
+				continue;
+			ItemStack itemstack = player.getItemBySlot(slot);
+			if (!itemstack.isEmpty()) {
 				collectOrDropItem(context, itemstack);
-				list.set(i, ItemStack.EMPTY);
+				player.setItemSlot(slot, ItemStack.EMPTY);
 			}
+		}
+
+		List<ItemStack> items = inv.getNonEquipmentItems();
+		for (int i = 0; i < items.size(); ++i) {
+			ItemStack itemstack = items.get(i);
+			if (itemstack.isEmpty())
+				continue;
+
+			if (i == inv.getSelectedSlot() && filter.test(context.world, itemstack))
+				continue;
+
+			collectOrDropItem(context, itemstack);
+			items.set(i, ItemStack.EMPTY);
 		}
 	}
 
