@@ -98,7 +98,7 @@ public class ElevatorContactBlock extends WrenchableDirectionalBlock
 	}
 
 	@Nullable
-	public static ColumnCoords getColumnCoords(LevelAccessor level, BlockPos pos) {
+	public static ColumnCoords getColumnCoords(LevelReader level, BlockPos pos) {
 		BlockState blockState = level.getBlockState(pos);
 		if (!AllBlocks.ELEVATOR_CONTACT.has(blockState) && !AllBlocks.REDSTONE_CONTACT.has(blockState))
 			return null;
@@ -150,7 +150,7 @@ public class ElevatorContactBlock extends WrenchableDirectionalBlock
 		elevatorColumn.markDirty();
 	}
 
-	public void scheduleActivation(LevelAccessor pLevel, BlockPos pPos) {
+	public void scheduleActivation(LevelReader pLevel, BlockPos pPos) {
 		if (!pLevel.getBlockTicks()
 			.hasScheduledTick(pPos, this))
 			pLevel.scheduleTick(pPos, this, 1);

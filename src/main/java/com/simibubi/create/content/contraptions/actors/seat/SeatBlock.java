@@ -87,7 +87,6 @@ public class SeatBlock extends Block implements ProperWaterloggedBlock {
 	}
 
 	@Override
-		@Override
 	public float getBounceRestitution(Level level, BlockPos pos, BlockState state, Entity entity) {
 		return 0.01F;
 	}

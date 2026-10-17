@@ -180,7 +180,7 @@ public class BasinRecipe extends StandardProcessingRecipe<RecipeInput> {
 	public static RecipeHolder<BasinRecipe> convertShapeless(RecipeHolder<?> recipe) {
 		BasinRecipe basinRecipe =
 			new Builder<>(BasinRecipe::new, recipe.id()).withItemIngredients(recipe.value().getIngredients())
-				.withSingleItemOutput(recipe.value().getResultItem(Minecraft.getInstance().level.registryAccess()))
+				.withSingleItemOutput(recipe.value().getResultItem())
 				.build();
 		return new RecipeHolder<>(recipe.id(), basinRecipe);
 	}

@@ -102,7 +102,6 @@ public class StationBlock extends Block implements IBE<StationBlockEntity>, IWre
 	}
 
 	@Override
-		@Override
 	public float getBounceRestitution(Level level, BlockPos pos, BlockState state, Entity entity) {
 		return 0.01F;
 	}

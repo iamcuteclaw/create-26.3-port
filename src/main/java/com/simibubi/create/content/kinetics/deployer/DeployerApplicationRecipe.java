@@ -42,7 +42,7 @@ public class DeployerApplicationRecipe extends ItemApplicationRecipe implements 
 				.require(sandpaperRecipe.value().getIngredients()
 						.get(0))
 						.require(AllItemTags.SANDPAPER.tag)
-						.output(sandpaperRecipe.value().getResultItem(Minecraft.getInstance().level.registryAccess()))
+						.output(sandpaperRecipe.value().getResultItem())
 						.build();
 
 		return new RecipeHolder<>(id, recipe);

@@ -92,7 +92,6 @@ public class DepotBlock extends Block implements IBE<DepotBlockEntity>, IWrencha
 	}
 
 	@Override
-		@Override
 	public float getBounceRestitution(Level level, BlockPos pos, BlockState state, Entity entity) {
 		return 0.01F;
 	}

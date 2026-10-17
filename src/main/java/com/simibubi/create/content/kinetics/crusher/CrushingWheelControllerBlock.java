@@ -114,7 +114,6 @@ public class CrushingWheelControllerBlock extends DirectionalBlock implements IB
 	}
 
 	@Override
-		@Override
 	public float getBounceRestitution(Level level, BlockPos pos, BlockState state, Entity entity) {
 		return 0.01F;
 	}
@@ -142,7 +141,7 @@ public class CrushingWheelControllerBlock extends DirectionalBlock implements IB
 		return stateIn;
 	}
 
-	public void updateSpeed(BlockState state, LevelAccessor world, BlockPos pos) {
+	public void updateSpeed(BlockState state, LevelReader world, BlockPos pos) {
 		withBlockEntityDo(world, pos, be -> {
 			if (!state.getValue(VALID)) {
 				if (be.crushingspeed != 0) {

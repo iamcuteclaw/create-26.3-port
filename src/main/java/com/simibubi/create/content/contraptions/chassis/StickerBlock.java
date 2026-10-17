@@ -98,7 +98,6 @@ public class StickerBlock extends WrenchableDirectionalBlock implements IBE<Stic
 	}
 
 	@Override
-		@Override
 	public float getBounceRestitution(Level level, BlockPos pos, BlockState state, Entity entity) {
 		return 0.01F;
 	}
