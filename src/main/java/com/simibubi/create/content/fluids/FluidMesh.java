@@ -22,6 +22,7 @@ public class FluidMesh {
 
 	private static final RendererReloadCache<SurfaceKey, Model> SURFACE = new RendererReloadCache<>(sprite -> new SingleMeshModel(new FluidSurfaceMesh(sprite.texture(), sprite.width()), material(sprite.texture())));
 	public static final float PIPE_RADIUS = 3f / 16f;
+	private static final float UV_SHRINK_RATIO = 0.01f;
 
 	// TODO: width parameter here too
 	public static Model stream(TextureAtlasSprite sprite) {
@@ -76,7 +77,7 @@ public class FluidMesh {
 
 			int vertex = 0;
 
-			float shrink = texture.uvShrinkRatio() * 0.25f * textureScale;
+			float shrink = UV_SHRINK_RATIO * 0.25f * textureScale;
 			float centerU = texture.getU0() + (texture.getU1() - texture.getU0()) * 0.5f;
 			float centerV = texture.getV0() + (texture.getV1() - texture.getV0()) * 0.5f;
 
@@ -148,7 +149,7 @@ public class FluidMesh {
 
 			float textureScale = 1 / 32f;
 
-			float shrink = texture.uvShrinkRatio() * 0.25f * textureScale;
+			float shrink = UV_SHRINK_RATIO * 0.25f * textureScale;
 			float centerU = texture.getU0() + (texture.getU1() - texture.getU0()) * 0.5f;
 
 			float radius = PIPE_RADIUS;
