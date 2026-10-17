@@ -8,9 +8,9 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
-import net.neoforged.bus.api.Event;
+import org.snakeyaml.engine.v2.events.Event;
 import net.neoforged.bus.api.ICancellableEvent;
-import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
+import net.neoforged.neoforge.transfer.item.RecipeWrapper;
 
 public class DeployerRecipeSearchEvent extends Event implements ICancellableEvent {
 	private final DeployerBlockEntity blockEntity;

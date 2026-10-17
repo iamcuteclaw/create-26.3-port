@@ -4,8 +4,8 @@ import com.google.common.collect.ImmutableMap;
 
 import net.minecraft.core.BlockPos;
 
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.wrapper.CombinedInvWrapper;
+import net.neoforged.neoforge.transfer.item.ItemResourceHandlerModifiable;
+import net.neoforged.neoforge.transfer.item.CombinedInvWrapper;
 
 /**
  * Wrapper around many MountedItemStorages, providing access to all of them as one storage.

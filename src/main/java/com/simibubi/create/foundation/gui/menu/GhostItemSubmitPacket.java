@@ -4,7 +4,7 @@ import com.simibubi.create.AllPackets;
 import com.simibubi.create.content.logistics.filter.FilterItem;
 import com.simibubi.create.content.logistics.stockTicker.StockKeeperCategoryMenu;
 
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
+import net.createmod.catnip.api.network.ServerboundPacketPayload;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;

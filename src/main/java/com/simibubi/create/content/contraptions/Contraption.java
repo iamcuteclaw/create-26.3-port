@@ -79,12 +79,12 @@ import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import it.unimi.dsi.fastutil.objects.Object2BooleanArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.data.UniqueLinkedList;
-import net.createmod.catnip.math.BBHelper;
-import net.createmod.catnip.math.BlockFace;
-import net.createmod.catnip.nbt.NBTHelper;
-import net.createmod.catnip.nbt.NBTProcessors;
+import net.createmod.catnip.api.data.Iterate;
+import net.createmod.catnip.api.data.UniqueLinkedList;
+import net.createmod.catnip.api.math.BBHelper;
+import net.createmod.catnip.api.math.BlockFace;
+import net.createmod.catnip.api.nbt.NBTHelper;
+import net.createmod.catnip.api.nbt.NBTProcessors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -97,7 +97,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.DebugPackets;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
@@ -225,7 +225,7 @@ public abstract class Contraption {
 	}
 
 	public static Contraption fromNBT(Level world, CompoundTag nbt, boolean spawnData) {
-		String type = nbt.getString("Type");
+		String type = nbt.getStringOr("Type", "");
 		Contraption contraption = ContraptionType.fromType(type);
 		contraption.readNBT(world, nbt, spawnData);
 		contraption.collisionLevel = new ContraptionWorld(world, contraption);
@@ -284,7 +284,7 @@ public abstract class Contraption {
 	}
 
 	public void onEntityInitialize(Level world, AbstractContraptionEntity contraptionEntity) {
-		if (world.isClientSide)
+		if (world.isClientSide())
 			return;
 
 		for (OrientedContraptionEntity orientedCE : world.getEntitiesOfClass(OrientedContraptionEntity.class,
@@ -736,17 +736,17 @@ public abstract class Contraption {
 		readBlocksCompound(blocks, world, usePalettedDeserialization);
 
 		capturedMultiblocks.clear();
-		nbt.getList("CapturedMultiblocks", Tag.TAG_COMPOUND).forEach(c -> {
+		nbt.getListOrEmpty("CapturedMultiblocks").forEach(c -> {
 			CompoundTag tag = (CompoundTag) c;
 			if (!tag.contains("Controller", Tag.TAG_COMPOUND) && !tag.contains("Parts", Tag.TAG_LIST))
 				return;
 
 			BlockPos controllerPos = NBTHelper.readBlockPos(tag, "Controller");
-				tag.getList("Parts", Tag.TAG_COMPOUND)
+				tag.getListOrEmpty("Parts")
 					.forEach(part -> {
 						CompoundTag cPart = (CompoundTag) part;
 						BlockPos partPos = cPart.contains("Pos") ? NBTHelper.readBlockPos(cPart, "Pos")
-							: new BlockPos(cPart.getInt("X"), cPart.getInt("Y"), cPart.getInt("Z"));
+							: new BlockPos(cPart.getIntOr("X", 0), cPart.getInt("Y"), cPart.getInt("Z"));
 						StructureBlockInfo partInfo = this.blocks.get(partPos);
 						capturedMultiblocks.put(controllerPos, partInfo);
 					});
@@ -755,7 +755,7 @@ public abstract class Contraption {
 		storage.read(nbt, world.registryAccess(), spawnData, this);
 
 		actors.clear();
-		nbt.getList("Actors", Tag.TAG_COMPOUND)
+		nbt.getListOrEmpty("Actors")
 			.forEach(c -> {
 				CompoundTag comp = (CompoundTag) c;
 				StructureBlockInfo info = this.blocks.get(NBTHelper.readBlockPos(comp, "Pos"));
@@ -765,29 +765,29 @@ public abstract class Contraption {
 				getActors().add(MutablePair.of(info, context));
 			});
 
-		disabledActors = NBTHelper.readItemList(nbt.getList("DisabledActors", Tag.TAG_COMPOUND), world.registryAccess());
+		disabledActors = NBTHelper.readItemList(nbt.getListOrEmpty("DisabledActors"), world.registryAccess());
 		for (ItemStack stack : disabledActors)
 			setActorsActive(stack, false);
 
 		superglue.clear();
-		NBTHelper.iterateCompoundList(nbt.getList("Superglue", Tag.TAG_COMPOUND),
+		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("Superglue"),
 			c -> superglue.add(SuperGlueEntity.readBoundingBox(c)));
 
 		seats.clear();
-		NBTHelper.iterateCompoundList(nbt.getList("Seats", Tag.TAG_COMPOUND),
+		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("Seats"),
 			c -> seats.add(c.contains("Pos") ? NBTHelper.readBlockPos(c, "Pos")
-				: new BlockPos(c.getInt("X"), c.getInt("Y"), c.getInt("Z"))));
+				: new BlockPos(c.getIntOr("X", 0), c.getInt("Y"), c.getInt("Z"))));
 
 		seatMapping.clear();
-		NBTHelper.iterateCompoundList(nbt.getList("Passengers", Tag.TAG_COMPOUND),
+		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("Passengers"),
 			c -> seatMapping.put(NbtUtils.loadUUID(NBTHelper.getINBT(c, "Id")), c.getInt("Seat")));
 
 		stabilizedSubContraptions.clear();
-		NBTHelper.iterateCompoundList(nbt.getList("SubContraptions", Tag.TAG_COMPOUND),
+		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("SubContraptions"),
 			c -> stabilizedSubContraptions.put(c.getUUID("Id"), BlockFace.fromNBT(c.getCompound("Location"))));
 
 		interactors.clear();
-		NBTHelper.iterateCompoundList(nbt.getList("Interactors", Tag.TAG_COMPOUND), c -> {
+		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("Interactors"), c -> {
 			BlockPos pos = NBTHelper.readBlockPos(c, "Pos");
 			StructureBlockInfo structureBlockInfo = getBlocks().get(pos);
 			if (structureBlockInfo == null)
@@ -798,16 +798,16 @@ public abstract class Contraption {
 		});
 
 		if (nbt.contains("BoundsFront"))
-			bounds = NBTHelper.readAABB(nbt.getList("BoundsFront", Tag.TAG_FLOAT));
+			bounds = NBTHelper.readAABB(nbt.getListOrEmpty("BoundsFront"));
 
-		stalled = nbt.getBoolean("Stalled");
-		hasUniversalCreativeCrate = nbt.getBoolean("BottomlessSupply");
+		stalled = nbt.getBooleanOr("Stalled", false);
+		hasUniversalCreativeCrate = nbt.getBooleanOr("BottomlessSupply", false);
 		anchor = NBTHelper.readBlockPos(nbt, "Anchor");
 	}
 
 	public CompoundTag writeNBT(HolderLookup.Provider registries, boolean spawnPacket) {
 		CompoundTag nbt = new CompoundTag();
-		ResourceLocation typeId = this.getType().holder.key().location();
+		Identifier typeId = this.getType().holder.key().location();
 		nbt.putString("Type", typeId.toString());
 
 		CompoundTag blocksNBT = writeBlocksCompound(spawnPacket);
@@ -965,12 +965,12 @@ public abstract class Contraption {
 				throw new IllegalStateException("Palette Map index exceeded maximum");
 			});
 
-			ListTag list = c.getList("Palette", Tag.TAG_COMPOUND);
+			ListTag list = c.getListOrEmpty("Palette");
 			palette.values.clear();
 			for (int i = 0; i < list.size(); ++i)
-				palette.values.add(NbtUtils.readBlockState(holderGetter, list.getCompound(i)));
+				palette.values.add(NbtUtils.readBlockState(holderGetter, list.getCompoundOrEmpty(i)));
 
-			blockList = c.getList("BlockList", Tag.TAG_COMPOUND);
+			blockList = c.getListOrEmpty("BlockList");
 		} else {
 			blockList = (ListTag) compound;
 		}
@@ -983,7 +983,7 @@ public abstract class Contraption {
 			this.blocks.put(info.pos(), info);
 
 			if (c.contains("UpdateTag", Tag.TAG_COMPOUND)) {
-				CompoundTag updateTag = c.getCompound("UpdateTag");
+				CompoundTag updateTag = c.getCompoundOrEmpty("UpdateTag");
 				// it's very important that empty tags are read here. see writeBlocksCompound
 				this.updateTags.put(info.pos(), updateTag);
 			}
@@ -998,14 +998,14 @@ public abstract class Contraption {
 
 	private static StructureBlockInfo readStructureBlockInfo(CompoundTag blockListEntry,
 															 HashMapPalette<BlockState> palette) {
-		return new StructureBlockInfo(BlockPos.of(blockListEntry.getLong("Pos")),
-			Objects.requireNonNull(palette.valueFor(blockListEntry.getInt("State"))),
+		return new StructureBlockInfo(BlockPos.of(blockListEntry.getLongOr("Pos", 0L)),
+			Objects.requireNonNull(palette.valueFor(blockListEntry.getIntOr("State", 0))),
 			blockListEntry.contains("Data") ? blockListEntry.getCompound("Data") : null);
 	}
 
 	private static StructureBlockInfo legacyReadStructureBlockInfo(CompoundTag blockListEntry, HolderGetter<Block> holderGetter) {
 		return new StructureBlockInfo(NBTHelper.readBlockPos(blockListEntry, "Pos"),
-			NbtUtils.readBlockState(holderGetter, blockListEntry.getCompound("Block")),
+			NbtUtils.readBlockState(holderGetter, blockListEntry.getCompoundOrEmpty("Block")),
 			blockListEntry.contains("Data") ? blockListEntry.getCompound("Data") : null);
 	}
 
@@ -1216,7 +1216,7 @@ public abstract class Contraption {
 		for (AABB box : superglue) {
 			box = new AABB(transform.apply(new Vec3(box.minX, box.minY, box.minZ)),
 				transform.apply(new Vec3(box.maxX, box.maxY, box.maxZ)));
-			if (!world.isClientSide)
+			if (!world.isClientSide())
 				world.addFreshEntity(new SuperGlueEntity(world, box));
 		}
 	}

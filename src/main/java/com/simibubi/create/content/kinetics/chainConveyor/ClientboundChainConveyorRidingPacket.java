@@ -8,7 +8,7 @@ import com.simibubi.create.AllPackets;
 import com.simibubi.create.foundation.render.PlayerSkyhookRenderer;
 
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
+import net.createmod.catnip.api.network.ClientboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;

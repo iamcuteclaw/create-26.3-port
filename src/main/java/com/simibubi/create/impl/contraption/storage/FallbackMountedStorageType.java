@@ -5,7 +5,7 @@ import com.simibubi.create.api.contraption.storage.item.simple.SimpleMountedStor
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
 
 public class FallbackMountedStorageType extends SimpleMountedStorageType<FallbackMountedStorage> {
 	public FallbackMountedStorageType() {

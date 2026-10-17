@@ -8,7 +8,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
 
 public class ProcessingInventory extends ItemStackHandler {
 	public float remainingTime;
@@ -66,9 +66,9 @@ public class ProcessingInventory extends ItemStackHandler {
 
 	@Override
 	public void deserializeNBT(@NotNull HolderLookup.Provider registries, CompoundTag nbt) {
-		remainingTime = nbt.getFloat("ProcessingTime");
-		recipeDuration = nbt.getFloat("RecipeTime");
-		appliedRecipe = nbt.getBoolean("AppliedRecipe");
+		remainingTime = nbt.getFloatOr("ProcessingTime", 0f);
+		recipeDuration = nbt.getFloatOr("RecipeTime", 0f);
+		appliedRecipe = nbt.getBooleanOr("AppliedRecipe", false);
 		super.deserializeNBT(registries, nbt);
 		if (isEmpty())
 			appliedRecipe = false;

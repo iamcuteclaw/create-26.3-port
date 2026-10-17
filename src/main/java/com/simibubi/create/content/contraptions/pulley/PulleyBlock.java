@@ -10,7 +10,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -53,7 +52,7 @@ public class PulleyBlock extends HorizontalAxisKineticBlock implements IBE<Pulle
 		super.onRemove(state, worldIn, pos, newState, isMoving);
 		if (state.is(newState.getBlock()))
 			return;
-		if (worldIn.isClientSide)
+		if (worldIn.isClientSide())
 			return;
 		BlockState below = worldIn.getBlockState(pos.below());
 		if (below.getBlock() instanceof RopeBlockBase)
@@ -61,16 +60,16 @@ public class PulleyBlock extends HorizontalAxisKineticBlock implements IBE<Pulle
 	}
 
 	@Override
-	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		if (!player.mayBuild())
-			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.PASS;
 		if (player.isShiftKeyDown())
-			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.PASS;
 		if (stack.isEmpty()) {
             withBlockEntityDo(level, pos, be -> be.assembleNextTick = true);
-			return ItemInteractionResult.SUCCESS;
+			return InteractionResult.SUCCESS;
 		}
-		return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+		return InteractionResult.PASS;
 	}
 
 	@Override
@@ -110,7 +109,7 @@ public class PulleyBlock extends HorizontalAxisKineticBlock implements IBE<Pulle
 		public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
 			if (!isMoving && (!state.hasProperty(BlockStateProperties.WATERLOGGED) || !newState.hasProperty(BlockStateProperties.WATERLOGGED) || state.getValue(BlockStateProperties.WATERLOGGED) == newState.getValue(BlockStateProperties.WATERLOGGED))) {
 				onRopeBroken(worldIn, pos.above());
-				if (!worldIn.isClientSide) {
+				if (!worldIn.isClientSide()) {
 					BlockState above = worldIn.getBlockState(pos.above());
 					BlockState below = worldIn.getBlockState(pos.below());
 					if (above.getBlock() instanceof RopeBlockBase)

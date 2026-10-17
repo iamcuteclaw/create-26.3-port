@@ -4,10 +4,10 @@ plugins {
     id("maven-publish")
     id("net.kyori.blossom") version "2.2.0" // https://github.com/KyoriPowered/blossom
     id("dev.ithundxr.silk") version "1.0.1" // https://github.com/ithundxr/silk
-    // TODO(26.3): pin once the 26.3 toolchain settles. "2.0.+" matches the
-    // version Flywheel's 26.1.2 branch builds against successfully.
-    id("net.neoforged.moddev") version "2.0.+" // https://projects.neoforged.net/neoforged/ModDevGradle
-    id("me.modmuss50.mod-publish-plugin") version "1.1.0" // https://github.com/modmuss50/mod-publish-plugin
+    // Match the 26.3 toolchain used by Flywheel and the dependency port.
+    id("net.neoforged.moddev") version "2.0.148" // https://projects.neoforged.net/neoforged/ModDevGradle
+    // Temporarily disabled for offline compile bootstrap; restore before release.
+    // id("me.modmuss50.mod-publish-plugin") version "1.1.0" // https://github.com/modmuss50/mod-publish-plugin
 }
 
 boolean dev = System.getenv("RELEASE") == null || System.getenv("RELEASE") == "false"
@@ -98,6 +98,10 @@ neoForge {
 }
 
 repositories {
+    // Locally ported members of the dependency chain (Registrate / Flywheel / Ponder)
+    // are published here with `gradlew publishToMavenLocal`.
+    mavenLocal()
+    mavenCentral() // pebble / snakeyaml-engine (blossom runtime) and other regular artifacts
     maven { url = "https://maven.createmod.net" } // Ponder, Flywheel
     maven { url = "https://maven.ithundxr.dev/snapshots" } // Registrate
     maven { url = "https://maven.blamejared.com" } // JEI, Vazkii's Mods
@@ -134,8 +138,14 @@ dependencies {
 
     // NOTE(26.x coordinate change): Flywheel/Ponder artifacts dropped the
     // "-$minecraft_version" suffix; the MC version now lives inside the version
-    // string instead. Blocker: flywheel-neoforge-api is not published for 26.x.
-    compileOnlyApi("dev.engine-room.flywheel:flywheel-neoforge-api:$flywheel_version")
+    // string instead.
+    // flywheel-neoforge-api is NOT a standalone published artifact on 26.x - the
+    // Flywheel 26.3 build publishes it as a *capability* of the flywheel-neoforge
+    // module (jarSet "api" + `publish()`). Consume the API-only variant by
+    // requiring that capability instead of declaring a separate module coordinate.
+    compileOnlyApi("dev.engine-room.flywheel:flywheel-neoforge:$flywheel_version") {
+        capabilities { requireCapability("dev.engine-room.flywheel:flywheel-neoforge-api") }
+    }
     jarJar(runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge:$flywheel_version") {
         version {
             strictly "[${flywheel_version},2.0)"
@@ -218,6 +228,9 @@ tasks.withType(Jar).configureEach {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = "UTF-8"
+    // Raise javac's error cap during the 26.3 port so a single run reports the
+    // whole picture instead of stopping at 100 (dev-only; harmless for release).
+    options.compilerArgs.addAll(["-Xmaxerrs", "20000"])
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
@@ -260,6 +273,8 @@ publishing {
     }
 }
 
+// Temporarily disabled for offline compile bootstrap; restore before release.
+/*
 publishMods {
     file = jar.archiveFile
     changelog = silk.changelog
@@ -291,6 +306,7 @@ publishMods {
         allowEmptyFiles = true
     }
 }
+*/
 
 String calculateGitHash() {
     try {

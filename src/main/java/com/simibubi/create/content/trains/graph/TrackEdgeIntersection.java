@@ -2,7 +2,7 @@ package com.simibubi.create.content.trains.graph;
 
 import java.util.UUID;
 
-import net.createmod.catnip.data.Couple;
+import net.createmod.catnip.api.data.Couple;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 
@@ -43,9 +43,9 @@ public class TrackEdgeIntersection {
 		intersection.id = nbt.getUUID("Id");
 		if (nbt.contains("GroupId"))
 			intersection.groupId = nbt.getUUID("GroupId");
-		intersection.location = nbt.getDouble("Location");
-		intersection.targetLocation = nbt.getDouble("TargetLocation");
-		intersection.target = Couple.deserializeEach(nbt.getList("TargetEdge", Tag.TAG_COMPOUND),
+		intersection.location = nbt.getDoubleOr("Location", 0d);
+		intersection.targetLocation = nbt.getDoubleOr("TargetLocation", 0d);
+		intersection.target = Couple.deserializeEach(nbt.getListOrEmpty("TargetEdge"),
 			tag -> TrackNodeLocation.read(tag, dimensions));
 		return intersection;
 	}

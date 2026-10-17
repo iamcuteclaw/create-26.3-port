@@ -4,8 +4,8 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 
-import net.createmod.catnip.command.CatnipCommands;
-import net.createmod.catnip.platform.CatnipServices;
+import net.createmod.catnip.impl.command.CatnipCommands;
+import net.createmod.catnip.api.platform.services.PlatformHelper;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 
@@ -59,7 +59,7 @@ public class AllCommands {
 			// utility
 			.then(util);
 
-		if (CatnipServices.PLATFORM.isDevelopmentEnvironment() && CatnipServices.PLATFORM.getEnv().isClient())
+		if (PlatformHelper.INSTANCE.isDevelopmentEnvironment() && PlatformHelper.INSTANCE.getEnv().isClient())
 			root.then(CreateTestCommand.register());
 
 		LiteralCommandNode<CommandSourceStack> createRoot = dispatcher.register(root);

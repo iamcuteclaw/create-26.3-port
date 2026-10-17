@@ -22,7 +22,7 @@ import com.simibubi.create.content.trains.track.ITrackBlock;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.utility.BlockHelper;
 
-import net.createmod.catnip.levelWrappers.WrappedLevel;
+import net.createmod.catnip.api.level.wrapper.WrappedLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -34,14 +34,13 @@ import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
@@ -72,10 +71,11 @@ import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.extensions.IBaseRailBlockExtension;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraft.util.TriState;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
+import net.minecraft.util.Prediction;
 
 public class DeployerHandler {
 	private static final Map<BlockPos, List<ItemEntity>> CAPTURED_BLOCK_DROPS = new HashMap<>();
@@ -170,7 +170,7 @@ public class DeployerHandler {
 			.toList();
 		InteractionHand hand = InteractionHand.MAIN_HAND;
 		if (!entities.isEmpty()) {
-			Entity entity = entities.get(level.random.nextInt(entities.size()));
+			Entity entity = entities.get(level.getRandom().nextInt(entities.size()));
 			List<ItemEntity> capturedDrops = new ArrayList<>();
 			boolean success = false;
 			entity.captureDrops(capturedDrops);
@@ -221,7 +221,7 @@ public class DeployerHandler {
 
 			entity.captureDrops(null);
 			capturedDrops.forEach(e -> player.getInventory()
-				.placeItemBackInInventory(e.getItem()));
+				.placeItemBackInInventory(e.getItem(), Prediction.SERVER_ONLY));
 			if (success)
 				return;
 		}
@@ -349,7 +349,7 @@ public class DeployerHandler {
 		if (item instanceof BucketItem || item instanceof SandPaperItem)
 			itemUseWorld = new ItemUseWorld(level, face, pos);
 
-		InteractionResultHolder<ItemStack> onItemRightClick = item.use(itemUseWorld, player, hand);
+		InteractionResult onItemRightClick = item.use(itemUseWorld, player, hand);
 
 		if (onItemRightClick.getResult().consumesAction() && item instanceof MobBucketItem bucketItem)
 			bucketItem.checkExtraContent(player, level, stack, clickedPos);
@@ -414,7 +414,7 @@ public class DeployerHandler {
 			return true;
 
 		Block.getDrops(blockstate, world, pos, blockEntity, player, prevHeldItem)
-			.forEach(item -> player.getInventory().placeItemBackInInventory(item));
+			.forEach(item -> player.getInventory().placeItemBackInInventory(item, Prediction.SERVER_ONLY));
 		blockstate.spawnAfterBreak(world, pos, prevHeldItem, true);
 		return true;
 	}
@@ -426,7 +426,7 @@ public class DeployerHandler {
 		try {
 			InteractionResult result = BlockHelper.invokeUse(state, world, player, hand, ray);
 			for (ItemEntity itemEntity : drops)
-				player.getInventory().placeItemBackInInventory(itemEntity.getItem());
+				player.getInventory().placeItemBackInInventory(itemEntity.getItem(), Prediction.SERVER_ONLY);
 			return result;
 		} finally {
 			CAPTURED_BLOCK_DROPS.remove(pos);

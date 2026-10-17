@@ -5,7 +5,7 @@ import java.util.List;
 import com.simibubi.create.AllPackets;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.Contraption;
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
+import net.createmod.catnip.api.network.ClientboundPacketPayload;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.RegistryFriendlyByteBuf;

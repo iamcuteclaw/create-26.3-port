@@ -25,8 +25,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.neoforge.capabilities.Capabilities.FluidHandler;
 import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
 
 public abstract class BasinOperatingBlockEntity extends KineticBlockEntity {
 
@@ -73,7 +73,7 @@ public abstract class BasinOperatingBlockEntity extends KineticBlockEntity {
 			return true;
 		if (isRunning())
 			return true;
-		if (level == null || level.isClientSide)
+		if (level == null || level.isClientSide())
 			return true;
 		Optional<BasinBlockEntity> basin = getBasin();
 		if (!basin.filter(BasinBlockEntity::canContinueProcessing)

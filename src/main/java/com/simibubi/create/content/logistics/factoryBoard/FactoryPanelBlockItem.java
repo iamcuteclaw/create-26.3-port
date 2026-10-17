@@ -35,8 +35,8 @@ public class FactoryPanelBlockItem extends LogisticallyLinkedBlockItem {
 		if (!isTuned(stack)) {
 			AllSoundEvents.DENY.playOnServer(pContext.getLevel(), pContext.getClickedPos());
 			pContext.getPlayer()
-				.displayClientMessage(CreateLang.translate("factory_panel.tune_before_placing")
-					.component(), true);
+				.sendOverlayMessage(CreateLang.translate("factory_panel.tune_before_placing")
+					.component());
 			return InteractionResult.FAIL;
 		}
 

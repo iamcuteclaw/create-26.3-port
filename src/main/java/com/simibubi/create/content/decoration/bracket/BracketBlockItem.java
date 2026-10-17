@@ -15,6 +15,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.util.Prediction;
 
 public class BracketBlockItem extends BlockItem {
 
@@ -36,7 +37,7 @@ public class BracketBlockItem extends BlockItem {
 			return InteractionResult.FAIL;
 		if (!behaviour.canHaveBracket())
 			return InteractionResult.FAIL;
-		if (world.isClientSide)
+		if (world.isClientSide())
 			return InteractionResult.SUCCESS;
 
 		Optional<BlockState> suitableBracket = bracketBlock.getSuitableBracket(state, context.getClickedFace());
@@ -65,7 +66,7 @@ public class BracketBlockItem extends BlockItem {
 				if (player == null)
 					Block.popResource(world, pos, returnedStack);
 				else
-					player.getInventory().placeItemBackInInventory(returnedStack);
+					player.getInventory().placeItemBackInInventory(returnedStack, Prediction.SERVER_ONLY);
 			}
 		}
 		return InteractionResult.SUCCESS;

@@ -2,7 +2,7 @@ package com.simibubi.create.foundation.networking;
 
 import com.simibubi.create.foundation.blockEntity.SyncedBlockEntity;
 
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
+import net.createmod.catnip.api.network.ClientboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;

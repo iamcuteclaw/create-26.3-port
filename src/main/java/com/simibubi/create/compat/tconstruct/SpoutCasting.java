@@ -12,8 +12,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler.FluidAction;
 
 public enum SpoutCasting implements BlockSpoutingBehaviour {
 	INSTANCE;

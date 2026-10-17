@@ -9,7 +9,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
-import net.neoforged.bus.api.Event;
+import org.snakeyaml.engine.v2.events.Event;
 
 /**
  * Event that is fired just before a SmartBlockEntity is being deserialized<br>

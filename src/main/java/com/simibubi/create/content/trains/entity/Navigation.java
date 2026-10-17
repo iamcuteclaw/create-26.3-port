@@ -36,10 +36,10 @@ import com.simibubi.create.content.trains.station.GlobalStation;
 import com.simibubi.create.content.trains.track.BezierConnection;
 import com.simibubi.create.content.trains.track.TrackMaterial;
 
-import net.createmod.catnip.data.Couple;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.nbt.NBTHelper;
-import net.createmod.catnip.data.Pair;
+import net.createmod.catnip.api.data.Couple;
+import net.createmod.catnip.api.data.Iterate;
+import net.createmod.catnip.api.nbt.NBTHelper;
+import net.createmod.catnip.api.data.Pair;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.util.Mth;
@@ -878,14 +878,14 @@ public class Navigation {
 		if (destination == null)
 			return;
 
-		distanceToDestination = tag.getDouble("DistanceToDestination");
-		distanceStartedAt = tag.getDouble("DistanceStartedAt");
-		destinationBehindTrain = tag.getBoolean("BehindTrain");
-		announceArrival = tag.getBoolean("AnnounceArrival");
+		distanceToDestination = tag.getDoubleOr("DistanceToDestination", 0d);
+		distanceStartedAt = tag.getDoubleOr("DistanceStartedAt", 0d);
+		destinationBehindTrain = tag.getBooleanOr("BehindTrain", false);
+		announceArrival = tag.getBooleanOr("AnnounceArrival", false);
 		currentPath.clear();
-		NBTHelper.iterateCompoundList(tag.getList("Path", Tag.TAG_COMPOUND),
+		NBTHelper.iterateCompoundList(tag.getListOrEmpty("Path"),
 			c -> currentPath.add(Couple
-				.deserializeEach(c.getList("Nodes", Tag.TAG_COMPOUND), c2 -> TrackNodeLocation.read(c2, dimensions))
+				.deserializeEach(c.getListOrEmpty("Nodes"), c2 -> TrackNodeLocation.read(c2, dimensions))
 				.map(graph::locateNode)));
 
 		removeBrokenPathEntries();
@@ -895,8 +895,8 @@ public class Navigation {
 			: null;
 		if (waitingForSignal == null)
 			return;
-		distanceToSignal = tag.getDouble("DistanceToSignal");
-		ticksWaitingForSignal = tag.getInt("TicksWaitingForSignal");
+		distanceToSignal = tag.getDoubleOr("DistanceToSignal", 0d);
+		ticksWaitingForSignal = tag.getIntOr("TicksWaitingForSignal", 0);
 	}
 
 	private void removeBrokenPathEntries() {

@@ -7,7 +7,7 @@ import com.simibubi.create.content.fluids.transfer.GenericItemEmptying;
 import com.simibubi.create.content.fluids.transfer.GenericItemFilling;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 
-import net.createmod.catnip.data.Pair;
+import net.createmod.catnip.api.data.Pair;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
@@ -25,9 +25,10 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler.FluidAction;
+import net.neoforged.neoforge.transfer.fluid.FluidResourceHandlerItem;
+import net.minecraft.util.Prediction;
 
 public class FluidHelper {
 
@@ -131,7 +132,7 @@ public class FluidHelper {
 
 		if (capability == null || fluidStack.getAmount() != capability.fill(fluidStack, FluidAction.SIMULATE))
 			return false;
-		if (worldIn.isClientSide)
+		if (worldIn.isClientSide())
 			return true;
 
 		ItemStack copyOfHeld = heldItem.copy();
@@ -144,7 +145,7 @@ public class FluidHelper {
 			else {
 				player.setItemInHand(handIn, copyOfHeld);
 				player.getInventory()
-					.placeItemBackInInventory(emptyingResult.getSecond());
+					.placeItemBackInInventory(emptyingResult.getSecond(), Prediction.SERVER_ONLY);
 			}
 		}
 		return true;
@@ -170,7 +171,7 @@ public class FluidHelper {
 			if (requiredAmountForItem > fluid.getAmount())
 				continue;
 
-			if (world.isClientSide)
+			if (world.isClientSide())
 				return true;
 
 			if (player.isCreative() || be instanceof CreativeFluidTankBlockEntity)
@@ -183,7 +184,7 @@ public class FluidHelper {
 
 			if (!player.isCreative())
 				player.getInventory()
-					.placeItemBackInInventory(out);
+					.placeItemBackInInventory(out, Prediction.SERVER_ONLY);
 			be.notifyUpdate();
 			return true;
 		}

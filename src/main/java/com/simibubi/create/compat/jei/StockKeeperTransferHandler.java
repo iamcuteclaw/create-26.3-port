@@ -30,8 +30,7 @@ import mezz.jei.common.transfer.RecipeTransferOperationsResult;
 import mezz.jei.common.transfer.RecipeTransferUtil;
 import mezz.jei.library.transfer.RecipeTransferErrorMissingSlots;
 import mezz.jei.library.transfer.RecipeTransferErrorTooltip;
-import net.createmod.catnip.platform.CatnipServices;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import net.createmod.catnip.api.platform.services.PlatformHelper;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
@@ -41,10 +40,10 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
 
 @ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
+
 public class StockKeeperTransferHandler implements IUniversalRecipeTransferHandler<StockKeeperRequestMenu> {
 	private IJeiHelpers helpers;
 
@@ -71,7 +70,7 @@ public class StockKeeperTransferHandler implements IUniversalRecipeTransferHandl
 		MutableObject<IRecipeTransferError> result = new MutableObject<>();
 		if (level.isClientSide())
 			//noinspection unchecked
-			CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> result
+			PlatformHelper.INSTANCE.executeOnClientOnly(() -> () -> result
 				.setValue(transferRecipeOnClient(container, (RecipeHolder<Recipe<?>>) recipe, recipeSlots, player, maxTransfer, doTransfer)));
 		return result.getValue();
 	}

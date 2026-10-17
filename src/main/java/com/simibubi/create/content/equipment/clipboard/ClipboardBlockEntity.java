@@ -10,7 +10,7 @@ import com.simibubi.create.content.logistics.AddressEditBoxHelper;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
-import net.createmod.catnip.platform.CatnipServices;
+import net.createmod.catnip.api.platform.services.PlatformHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -47,7 +47,7 @@ public class ClipboardBlockEntity extends SmartBlockEntity {
 	public void lazyTick() {
 		super.lazyTick();
 		if (level.isClientSide())
-			CatnipServices.PLATFORM.executeOnClientOnly(() -> this::advertiseToAddressHelper);
+			PlatformHelper.INSTANCE.executeOnClientOnly(() -> this::advertiseToAddressHelper);
 	}
 
 	public void updateWrittenState() {
@@ -91,7 +91,7 @@ public class ClipboardBlockEntity extends SmartBlockEntity {
 					.map(Pair::getFirst)
 					.ifPresent(this::setComponents);
 
-			CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> readClientSide(tag));
+			PlatformHelper.INSTANCE.executeOnClientOnly(() -> () -> readClientSide(tag));
 		}
 	}
 

@@ -3,10 +3,10 @@ package com.simibubi.create.content.kinetics.mechanicalArm;
 import java.util.Collection;
 
 import com.simibubi.create.AllPackets;
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
+import net.createmod.catnip.api.network.ClientboundPacketPayload;
+import net.createmod.catnip.api.network.ServerboundPacketPayload;
 
-import net.createmod.catnip.codecs.stream.CatnipStreamCodecs;
+import net.createmod.catnip.api.data.codec.stream.CatnipStreamCodecs;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;

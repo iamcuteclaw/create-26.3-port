@@ -3,9 +3,9 @@ package com.simibubi.create.content.kinetics.base;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.theme.Color;
+import net.createmod.catnip.api.client.animation.AnimationTickHolder;
+import net.createmod.catnip.api.math.VecHelper;
+import net.createmod.catnip.api.theme.Color;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -36,7 +36,7 @@ public class RotationIndicatorParticle extends SimpleAnimatedParticle {
 		this.zd = 0;
 		this.origin = new Vec3(x, y, z);
 		this.quadSize *= 0.75F;
-		this.lifetime = lifeSpan + this.random.nextInt(32);
+		this.lifetime = lifeSpan + this.getRandom().nextInt(32);
 		this.setFadeColor(color);
 		this.setColor(Color.mixColors(color, 0xFFFFFF, .5f));
 		this.setSpriteFromAge(sprite);

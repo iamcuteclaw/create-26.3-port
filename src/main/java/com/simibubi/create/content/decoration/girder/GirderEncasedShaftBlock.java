@@ -35,6 +35,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.util.Prediction;
 
 public class GirderEncasedShaftBlock extends HorizontalAxisKineticBlock
 	implements IBE<KineticBlockEntity>, SimpleWaterloggedBlock, IWrenchable, SpecialBlockItemRequirement {
@@ -83,7 +84,7 @@ public class GirderEncasedShaftBlock extends HorizontalAxisKineticBlock
 		Player player = context.getPlayer();
 		if (onWrenched == InteractionResult.SUCCESS && player != null && !player.isCreative())
 			player.getInventory()
-				.placeItemBackInInventory(AllBlocks.SHAFT.asStack());
+				.placeItemBackInInventory(AllBlocks.SHAFT.asStack(), Prediction.SERVER_ONLY);
 		return onWrenched;
 	}
 

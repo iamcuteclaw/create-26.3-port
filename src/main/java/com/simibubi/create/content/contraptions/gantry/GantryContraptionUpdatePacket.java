@@ -1,7 +1,7 @@
 package com.simibubi.create.content.contraptions.gantry;
 
 import com.simibubi.create.AllPackets;
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
+import net.createmod.catnip.api.network.ClientboundPacketPayload;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.player.LocalPlayer;

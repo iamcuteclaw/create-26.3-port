@@ -2,7 +2,7 @@ package com.simibubi.create.content.fluids.transfer;
 
 import com.simibubi.create.AllPackets;
 import com.simibubi.create.content.fluids.FluidFX;
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
+import net.createmod.catnip.api.network.ClientboundPacketPayload;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;

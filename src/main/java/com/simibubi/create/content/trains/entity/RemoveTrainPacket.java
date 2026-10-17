@@ -4,7 +4,7 @@ import java.util.UUID;
 
 import com.simibubi.create.AllPackets;
 import com.simibubi.create.CreateClient;
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
+import net.createmod.catnip.api.network.ClientboundPacketPayload;
 
 import io.netty.buffer.ByteBuf;
 import net.neoforged.api.distmarker.Dist;

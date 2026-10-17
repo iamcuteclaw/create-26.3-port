@@ -9,6 +9,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.Prediction;
 
 public class StockKeeperCategoryRefundPacket extends BlockEntityConfigurationPacket<StockTickerBlockEntity> {
 	public static final StreamCodec<RegistryFriendlyByteBuf, StockKeeperCategoryRefundPacket> STREAM_CODEC = StreamCodec.composite(
@@ -33,7 +34,7 @@ public class StockKeeperCategoryRefundPacket extends BlockEntityConfigurationPac
 	protected void applySettings(ServerPlayer player, StockTickerBlockEntity be) {
 		if (!filter.isEmpty() && filter.getItem() instanceof FilterItem)
 			player.getInventory()
-				.placeItemBackInInventory(filter);
+				.placeItemBackInInventory(filter, Prediction.SERVER_ONLY);
 	}
 
 }

@@ -6,7 +6,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.block.IBE;
 
-import net.createmod.catnip.math.VecHelper;
+import net.createmod.catnip.api.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -56,7 +56,7 @@ public class TurntableBlock extends KineticBlock implements IBE<TurntableBlockEn
 				return;
 
 			Level world = e.getCommandSenderWorld();
-			if (world.isClientSide && (e instanceof Player)) {
+			if (world.isClientSide() && (e instanceof Player)) {
 				if (worldIn.getBlockState(e.blockPosition()) != state) {
 					Vec3 origin = VecHelper.getCenterOf(pos);
 					Vec3 offset = e.position()
@@ -72,7 +72,7 @@ public class TurntableBlock extends KineticBlock implements IBE<TurntableBlockEn
 
 			if ((e instanceof Player))
 				return;
-			if (world.isClientSide)
+			if (world.isClientSide())
 				return;
 
 			if (e instanceof LivingEntity livingEntity) {

@@ -42,6 +42,7 @@ import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
+import net.minecraft.util.Prediction;
 
 @EventBusSubscriber
 public class DeployerFakePlayer extends FakePlayer {
@@ -118,7 +119,7 @@ public class DeployerFakePlayer extends FakePlayer {
 		if (trueSource != null && trueSource instanceof DeployerFakePlayer fakePlayer) {
 			event.getDrops()
 				.forEach(stack -> fakePlayer.getInventory()
-					.placeItemBackInInventory(stack.getItem()));
+					.placeItemBackInInventory(stack.getItem(), Prediction.SERVER_ONLY));
 			event.setCanceled(true);
 		}
 	}
@@ -130,7 +131,7 @@ public class DeployerFakePlayer extends FakePlayer {
 
 	@Override
 	public void remove(RemovalReason p_150097_) {
-		if (blockBreakingProgress != null && !level().isClientSide)
+		if (blockBreakingProgress != null && !level().isClientSide())
 			level().destroyBlockProgress(getId(), blockBreakingProgress.getKey(), -1);
 		super.remove(p_150097_);
 	}

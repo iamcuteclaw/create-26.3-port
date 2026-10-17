@@ -1,6 +1,6 @@
 package com.simibubi.create.infrastructure.config;
 
-import net.createmod.catnip.config.ConfigBase;
+import net.createmod.catnip.api.config.definition.ConfigBase;
 
 public class CSchematics extends ConfigBase {
 

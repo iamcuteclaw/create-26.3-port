@@ -2,7 +2,7 @@ package com.simibubi.create.content.contraptions.elevator;
 
 import com.simibubi.create.AllPackets;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
+import net.createmod.catnip.api.network.ServerboundPacketPayload;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;

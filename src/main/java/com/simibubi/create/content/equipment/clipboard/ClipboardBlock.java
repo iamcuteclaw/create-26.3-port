@@ -22,8 +22,8 @@ import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
 
-import net.createmod.catnip.gui.ScreenOpener;
-import net.createmod.catnip.platform.CatnipServices;
+import net.createmod.catnip.api.client.gui.ScreenOpener;
+import net.createmod.catnip.api.platform.services.PlatformHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -58,6 +58,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.common.util.FakePlayer;
 
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.util.Prediction;
 
 public class ClipboardBlock extends FaceAttachedHorizontalDirectionalBlock
 	implements IBE<ClipboardBlockEntity>, IWrenchable, ProperWaterloggedBlock, SpecialBlockItemRequirement {
@@ -111,7 +112,7 @@ public class ClipboardBlock extends FaceAttachedHorizontalDirectionalBlock
 
 		return onBlockEntityUse(level, pos, cbe -> {
 			if (level.isClientSide())
-				CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> openScreen(player, cbe.components(), pos));
+				PlatformHelper.INSTANCE.executeOnClientOnly(() -> () -> openScreen(player, cbe.components(), pos));
 			return InteractionResult.SUCCESS;
 		});
 	}
@@ -130,7 +131,7 @@ public class ClipboardBlock extends FaceAttachedHorizontalDirectionalBlock
 	private void breakAndCollect(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer) {
 		if (pPlayer instanceof FakePlayer)
 			return;
-		if (pLevel.isClientSide)
+		if (pLevel.isClientSide())
 			return;
 		ItemStack cloneItemStack = getCloneItemStack(pLevel, pPos, pState);
 		pLevel.destroyBlock(pPos, false);
@@ -140,7 +141,7 @@ public class ClipboardBlock extends FaceAttachedHorizontalDirectionalBlock
 			if (selected.isEmpty()) {
 				inv.setItem(inv.selected, cloneItemStack);
 			} else {
-				inv.placeItemBackInInventory(cloneItemStack);
+				inv.placeItemBackInInventory(cloneItemStack, Prediction.SERVER_ONLY);
 			}
 		}
 	}
@@ -154,7 +155,7 @@ public class ClipboardBlock extends FaceAttachedHorizontalDirectionalBlock
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
 		if (!(level.getBlockEntity(pos) instanceof ClipboardBlockEntity cbe))
 			return state;
-		if (level.isClientSide || player.isCreative())
+		if (level.isClientSide() || player.isCreative())
 			return state;
 		Block.popResource(level, pos, applyComponentsToDropStack(new ItemStack(this), cbe));
 

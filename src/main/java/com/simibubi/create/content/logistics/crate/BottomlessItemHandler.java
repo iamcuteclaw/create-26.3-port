@@ -4,12 +4,11 @@ import java.util.function.Supplier;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
 
-@MethodsReturnNonnullByDefault
+
 @ParametersAreNonnullByDefault
 public class BottomlessItemHandler extends ItemStackHandler {
 

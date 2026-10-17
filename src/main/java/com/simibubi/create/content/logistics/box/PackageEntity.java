@@ -11,10 +11,10 @@ import com.simibubi.create.AllEntityTypes;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.logistics.chute.ChuteBlock;
 
-import net.createmod.catnip.math.AngleHelper;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.platform.CatnipServices;
-import net.createmod.ponder.api.level.PonderLevel;
+import net.createmod.catnip.api.math.AngleHelper;
+import net.createmod.catnip.api.network.NetworkHelper;
+import net.createmod.catnip.api.math.VecHelper;
+import net.createmod.ponder.api.client.level.PonderLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -39,7 +39,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.Level;
@@ -53,7 +53,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
 
 public class PackageEntity extends LivingEntity implements IEntityWithComplexSpawn {
 
@@ -70,7 +70,7 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 	public PackageEntity(EntityType<?> entityTypeIn, Level worldIn) {
 		super((EntityType<? extends LivingEntity>) entityTypeIn, worldIn);
 		box = ItemStack.EMPTY;
-		setYRot(this.random.nextFloat() * 360.0F);
+		setYRot(this.getRandom().nextFloat() * 360.0F);
 		setYHeadRot(getYRot());
 		yRotO = getYRot();
 		insertionDelay = 30;
@@ -93,7 +93,7 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 			.scale(1.5f));
 		packageEntity.originalEntity = originalEntity;
 
-		if (world != null && !world.isClientSide)
+		if (world != null && !world.isClientSide())
 			if (ChuteBlock.isChute(world.getBlockState(BlockPos.containing(position.x, position.y + .5f, position.z))))
 				packageEntity.setYRot(((int) packageEntity.getYRot()) / 90 * 90);
 
@@ -130,7 +130,7 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 	public void travel(Vec3 p_213352_1_) {
 		super.travel(p_213352_1_);
 
-		if (!level().isClientSide)
+		if (!level().isClientSide())
 			return;
 		if (getDeltaMovement().length() < 1 / 128f)
 			return;
@@ -252,11 +252,11 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 		if (!pPlayer.getItemInHand(pHand)
 			.isEmpty())
 			return super.interact(pPlayer, pHand);
-		if (pPlayer.level().isClientSide)
+		if (pPlayer.level().isClientSide())
 			return InteractionResult.SUCCESS;
 		pPlayer.setItemInHand(pHand, box);
 		level().playSound(null, blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, .2f,
-			.75f + level().random.nextFloat());
+			.75f + level().getRandom().nextFloat());
 		remove(RemovalReason.DISCARDED);
 		return InteractionResult.SUCCESS;
 	}
@@ -303,7 +303,7 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 		if (source.getEntity() instanceof Player player && !CommonHooks.onPlayerAttackTarget(player, this))
 			return false;
 
-		if (level().isClientSide || !this.isAlive())
+		if (level().isClientSide() || !this.isAlive())
 			return false;
 
 		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
@@ -361,7 +361,7 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 	}
 
 	private void destroy(DamageSource source) {
-		CatnipServices.NETWORK.sendToClientsTrackingEntity(this, new PackageDestroyPacket(getBoundingBox().getCenter(), box));
+		NetworkHelper.INSTANCE.sendToClientsTrackingEntity(this, new PackageDestroyPacket(getBoundingBox().getCenter(), box));
 		AllSoundEvents.PACKAGE_POP.playOnServer(level(), blockPosition());
 		if (level() instanceof ServerLevel serverLevel)
 			this.dropAllDeathLoot(serverLevel, source);

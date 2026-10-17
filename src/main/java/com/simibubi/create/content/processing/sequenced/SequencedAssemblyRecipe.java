@@ -21,7 +21,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -35,7 +35,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
-import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
+import net.neoforged.neoforge.transfer.item.RecipeWrapper;
 
 public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 	protected SequencedAssemblyRecipeSerializer serializer;
@@ -81,7 +81,7 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 			ProcessingRecipe<?, ?> recipe = nextRecipe.getRecipe();
 			if (recipe.getType() != type || !recipeClass.isInstance(recipe))
 				continue;
-			recipe.enforceNextResult(() -> sequencedAssemblyRecipe.value().advance(sequencedAssemblyRecipe.id(), item, level.random));
+			recipe.enforceNextResult(() -> sequencedAssemblyRecipe.value().advance(sequencedAssemblyRecipe.id(), item, level.getRandom()));
 			return Optional.of(new RecipeHolder<>(sequencedAssemblyRecipe.id(), recipeClass.cast(recipe)));
 		}
 		return Optional.empty();
@@ -98,7 +98,7 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 				ProcessingRecipe<?, ?> recipe = holder.value().getNextRecipe(item).getRecipe();
 
 				if (recipe.getType() == type && recipeClass.isInstance(recipe)) {
-					recipe.enforceNextResult(() -> holder.value().advance(holder.id(), item, level.random));
+					recipe.enforceNextResult(() -> holder.value().advance(holder.id(), item, level.getRandom()));
 					R castedRecipe = recipeClass.cast(recipe);
 					RecipeHolder<R> h = new RecipeHolder<>(holder.id(), castedRecipe);
 					if (recipeFilter.test(h))
@@ -110,7 +110,7 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 		return result;
 	}
 
-	private ItemStack advance(ResourceLocation id, ItemStack input, RandomSource random) {
+	private ItemStack advance(Identifier id, ItemStack input, RandomSource random) {
 		int step = getStep(input);
 		if ((step + 1) / sequence.size() >= loops)
 			return rollResult(random);
@@ -143,7 +143,7 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 		return ItemStack.EMPTY;
 	}
 
-	private boolean appliesTo(ResourceLocation id, ItemStack input) {
+	private boolean appliesTo(Identifier id, ItemStack input) {
 		// First, check if the item is already in the middle of a sequenced assembly recipe
 		if (input.has(AllDataComponents.SEQUENCED_ASSEMBLY)) {
 			//noinspection DataFlowIssue
@@ -264,15 +264,15 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 		return transitionalItem.getStack();
 	}
 
-	public record SequencedAssembly(ResourceLocation id, int step, float progress) {
+	public record SequencedAssembly(Identifier id, int step, float progress) {
 		public static final Codec<SequencedAssembly> CODEC = RecordCodecBuilder.create(i -> i.group(
-			ResourceLocation.CODEC.fieldOf("id").forGetter(SequencedAssembly::id),
+			Identifier.CODEC.fieldOf("id").forGetter(SequencedAssembly::id),
 			Codec.INT.fieldOf("step").forGetter(SequencedAssembly::step),
 			Codec.FLOAT.fieldOf("progress").forGetter(SequencedAssembly::progress)
 		).apply(i, SequencedAssembly::new));
 
 		public static final StreamCodec<ByteBuf, SequencedAssembly> STREAM_CODEC = StreamCodec.composite(
-			ResourceLocation.STREAM_CODEC, SequencedAssembly::id,
+			Identifier.STREAM_CODEC, SequencedAssembly::id,
 			ByteBufCodecs.INT, SequencedAssembly::step,
 			ByteBufCodecs.FLOAT, SequencedAssembly::progress,
 			SequencedAssembly::new

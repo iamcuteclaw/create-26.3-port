@@ -5,7 +5,7 @@ import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.content.contraptions.elevator.ElevatorContraption;
 
-import net.createmod.catnip.nbt.NBTHelper;
+import net.createmod.catnip.api.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.NbtUtils;
@@ -19,7 +19,7 @@ public class ContactMovementBehaviour implements MovementBehaviour {
 	@Override
 	public Vec3 getActiveAreaOffset(MovementContext context) {
 		return Vec3.atLowerCornerOf(context.state.getValue(RedstoneContactBlock.FACING)
-			.getNormal())
+			.getUnitVec3i())
 			.scale(.65f);
 	}
 
@@ -28,7 +28,7 @@ public class ContactMovementBehaviour implements MovementBehaviour {
 		BlockState block = context.state;
 		Level world = context.world;
 
-		if (world.isClientSide)
+		if (world.isClientSide())
 			return;
 		if (context.firstMovement)
 			return;
@@ -39,7 +39,7 @@ public class ContactMovementBehaviour implements MovementBehaviour {
 			return;
 
 		Vec3 contact = Vec3.atLowerCornerOf(block.getValue(RedstoneContactBlock.FACING)
-			.getNormal());
+			.getUnitVec3i());
 		contact = context.rotation.apply(contact);
 		Direction direction = Direction.getNearest(contact.x, contact.y, contact.z);
 

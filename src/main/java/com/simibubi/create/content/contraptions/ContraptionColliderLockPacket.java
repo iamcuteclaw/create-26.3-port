@@ -1,9 +1,9 @@
 package com.simibubi.create.content.contraptions;
 
 import com.simibubi.create.AllPackets;
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
-import net.createmod.catnip.platform.CatnipServices;
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
+import net.createmod.catnip.api.network.ClientboundPacketPayload;
+import net.createmod.catnip.api.network.NetworkHelper;
+import net.createmod.catnip.api.network.ServerboundPacketPayload;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.player.LocalPlayer;
@@ -41,7 +41,7 @@ public record ContraptionColliderLockPacket(int contraption, double offset, int 
 
 		@Override
 		public void handle(ServerPlayer player) {
-			CatnipServices.NETWORK.sendToClientsTrackingEntity(player, new ContraptionColliderLockPacket(contraption, offset, player.getId()));
+			NetworkHelper.INSTANCE.sendToClientsTrackingEntity(player, new ContraptionColliderLockPacket(contraption, offset, player.getId()));
 		}
 
 		@Override

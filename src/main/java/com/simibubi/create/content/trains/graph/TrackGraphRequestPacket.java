@@ -2,7 +2,7 @@ package com.simibubi.create.content.trains.graph;
 
 import com.simibubi.create.AllPackets;
 import com.simibubi.create.Create;
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
+import net.createmod.catnip.api.network.ServerboundPacketPayload;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;

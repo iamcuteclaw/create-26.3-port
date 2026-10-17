@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.util.Prediction;
 
 public class BrassTunnelBlock extends BeltTunnelBlock {
 
@@ -31,15 +32,15 @@ public class BrassTunnelBlock extends BeltTunnelBlock {
 		return onBlockEntityUse(level, pos, be -> {
 			if (!(be instanceof BrassTunnelBlockEntity bte))
 				return InteractionResult.PASS;
-			List<ItemStack> stacksOfGroup = bte.grabAllStacksOfGroup(level.isClientSide);
+			List<ItemStack> stacksOfGroup = bte.grabAllStacksOfGroup(level.isClientSide());
 			if (stacksOfGroup.isEmpty())
 				return InteractionResult.PASS;
-			if (level.isClientSide)
+			if (level.isClientSide())
 				return InteractionResult.SUCCESS;
 			for (ItemStack itemStack : stacksOfGroup)
-				player.getInventory().placeItemBackInInventory(itemStack.copy());
+				player.getInventory().placeItemBackInInventory(itemStack.copy(), Prediction.SERVER_ONLY);
 			level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, .2f,
-				1f + level.random.nextFloat());
+				1f + level.getRandom().nextFloat());
 			return InteractionResult.SUCCESS;
 		});
 	}

@@ -2,7 +2,7 @@ package com.simibubi.create.content.trains.entity;
 
 import com.simibubi.create.AllPackets;
 import com.simibubi.create.content.trains.TrainHUD;
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
+import net.createmod.catnip.api.network.ClientboundPacketPayload;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.RegistryFriendlyByteBuf;

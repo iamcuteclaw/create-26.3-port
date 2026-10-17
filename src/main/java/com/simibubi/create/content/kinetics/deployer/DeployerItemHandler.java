@@ -7,7 +7,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.transfer.item.ItemResourceHandlerModifiable;
 
 public class DeployerItemHandler implements IItemHandlerModifiable {
 
@@ -38,7 +38,7 @@ public class DeployerItemHandler implements IItemHandlerModifiable {
 	public void set(ItemStack stack) {
 		if (player == null)
 			return;
-		if (be.getLevel().isClientSide)
+		if (be.getLevel().isClientSide())
 			return;
 		player.setItemInHand(InteractionHand.MAIN_HAND, stack);
 		be.setChanged();

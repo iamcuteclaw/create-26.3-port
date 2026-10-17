@@ -1,9 +1,9 @@
 package com.simibubi.create.content.contraptions.sync;
 
 import com.simibubi.create.AllPackets;
-import net.createmod.catnip.platform.CatnipServices;
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
-import net.createmod.catnip.codecs.stream.CatnipStreamCodecs;
+import net.createmod.catnip.api.network.NetworkHelper;
+import net.createmod.catnip.api.network.ServerboundPacketPayload;
+import net.createmod.catnip.api.data.codec.stream.CatnipStreamCodecs;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -35,7 +35,7 @@ public record ClientMotionPacket(Vec3 motion, boolean onGround, float limbSwing)
 			sender.connection.aboveGroundTickCount = 0;
 			sender.connection.aboveGroundVehicleTickCount = 0;
 		}
-		CatnipServices.NETWORK.sendToClientsTrackingEntity(sender,
+		NetworkHelper.INSTANCE.sendToClientsTrackingEntity(sender,
 				new LimbSwingUpdatePacket(sender.getId(), sender.position(), limbSwing));
 	}
 }

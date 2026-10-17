@@ -3,7 +3,7 @@ package com.simibubi.create.content.processing.basin;
 import com.simibubi.create.foundation.item.SmartInventory;
 
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.transfer.item.ItemResourceHandlerUtil;
 
 public class BasinInventory extends SmartInventory {
 
