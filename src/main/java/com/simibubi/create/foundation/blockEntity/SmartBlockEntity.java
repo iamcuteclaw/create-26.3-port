@@ -23,6 +23,10 @@ import net.createmod.ponder.api.client.VirtualBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -91,13 +95,11 @@ public abstract class SmartBlockEntity extends CachedRenderBBBlockEntity
 	 * Hook only these in future subclasses of STE
 	 */
 	protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-		super.saveAdditional(tag, registries);
 		forEachBehaviour(tb -> tb.write(tag, registries, clientPacket));
 	}
 
 	@Override
 	public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-		super.saveAdditional(tag, registries);
 		forEachBehaviour(tb -> {
 			if (tb.isSafeNBT())
 				tb.writeSafe(tag, registries);
@@ -115,13 +117,29 @@ public abstract class SmartBlockEntity extends CachedRenderBBBlockEntity
 			list.forEach(b -> behaviours.put(b.getType(), b));
 			NeoForge.EVENT_BUS.post(new BlockEntityBehaviourEvent(this, behaviours));
 		}
-		super.loadAdditional(tag, registries);
 		forEachBehaviour(tb -> tb.read(tag, registries, clientPacket));
 	}
 
 	@Override
-	protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
-		read(tag, registries, false);
+	protected void loadAdditional(@NotNull ValueInput input) {
+		read(loadTag(input), registryAccess(), false);
+	}
+
+	/**
+	 * {@return the registry access needed by the tag-based {@code write}/{@code read} hooks}
+	 *
+	 * <p>26.3 dropped the {@code HolderLookup.Provider} argument from the persistence hooks, but Create's own
+	 * serialisation still needs it for stacks and fluids, so it is recovered from the level the block entity
+	 * currently belongs to.
+	 */
+	protected final HolderLookup.Provider registryAccess() {
+		Level currentLevel = getLevel();
+		if (currentLevel != null)
+			return currentLevel.registryAccess();
+		MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+		if (server != null)
+			return server.registryAccess();
+		throw new IllegalStateException("No registry access while saving " + this);
 	}
 
 	@Override
@@ -158,8 +176,10 @@ public abstract class SmartBlockEntity extends CachedRenderBBBlockEntity
 	}
 
 	@Override
-	public final void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		write(tag, registries, false);
+	public final void saveAdditional(ValueOutput output) {
+		CompoundTag tag = new CompoundTag();
+		write(tag, registryAccess(), false);
+		saveTag(output, tag);
 	}
 
 	@Override

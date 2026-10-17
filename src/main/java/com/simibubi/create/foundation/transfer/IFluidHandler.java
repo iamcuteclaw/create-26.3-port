@@ -1,6 +1,7 @@
 package com.simibubi.create.foundation.transfer;
 
 import net.minecraft.world.level.material.Fluid;
+import com.simibubi.create.foundation.transfer.EmptyFluidHandler;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;

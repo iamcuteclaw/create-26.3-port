@@ -1,6 +1,7 @@
 package com.simibubi.create.content.kinetics.belt.transport;
 
 import com.simibubi.create.content.kinetics.belt.BeltHelper;
+import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.content.logistics.funnel.BeltFunnelBlock;
 import com.simibubi.create.content.logistics.funnel.BeltFunnelBlock.Shape;
 import com.simibubi.create.content.logistics.funnel.FunnelBlockEntity;

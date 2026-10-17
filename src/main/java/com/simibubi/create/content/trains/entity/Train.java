@@ -1,6 +1,7 @@
 package com.simibubi.create.content.trains.entity;
 
 import java.util.ArrayList;
+import com.simibubi.create.foundation.item.ItemHelper;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;

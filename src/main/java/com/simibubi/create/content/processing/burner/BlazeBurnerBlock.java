@@ -1,6 +1,7 @@
 package com.simibubi.create.content.processing.burner;
 
 import javax.annotation.ParametersAreNonnullByDefault;
+import com.simibubi.create.foundation.item.ItemHelper;
 import net.minecraft.core.Direction;
 
 import org.jetbrains.annotations.Nullable;

@@ -1,6 +1,7 @@
 package com.simibubi.create.content.logistics.funnel;
 
 import java.lang.ref.WeakReference;
+import com.simibubi.create.foundation.item.ItemHelper;
 import java.util.List;
 
 import org.apache.commons.lang3.mutable.MutableBoolean;

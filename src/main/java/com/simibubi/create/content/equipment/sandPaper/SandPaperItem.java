@@ -1,6 +1,7 @@
 package com.simibubi.create.content.equipment.sandPaper;
 
 import net.minecraft.world.item.ItemStackTemplate;
+import com.simibubi.create.foundation.item.ItemHelper;
 import java.util.function.Consumer;
 
 import javax.annotation.ParametersAreNonnullByDefault;

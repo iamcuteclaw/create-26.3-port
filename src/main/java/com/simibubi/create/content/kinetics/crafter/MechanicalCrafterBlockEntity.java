@@ -1,6 +1,7 @@
 package com.simibubi.create.content.kinetics.crafter;
 
 import net.minecraft.world.item.ItemStackTemplate;
+import com.simibubi.create.foundation.item.ItemHelper;
 import static com.simibubi.create.content.kinetics.base.HorizontalKineticBlock.HORIZONTAL_FACING;
 
 import java.util.ArrayList;

@@ -1,6 +1,7 @@
 package com.simibubi.create.content.kinetics.deployer;
 
 import static com.simibubi.create.content.kinetics.base.DirectionalKineticBlock.FACING;
+import com.simibubi.create.foundation.item.ItemHelper;
 
 import java.util.List;
 import java.util.stream.Collectors;

@@ -1,68 +1,25 @@
 package com.simibubi.create.content.equipment.tool;
 
-import java.util.function.Supplier;
-
-import org.jetbrains.annotations.NotNull;
-
-import com.simibubi.create.AllItems;
-import com.simibubi.create.Create;
-
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Tier;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.equipment.ArmorMaterials;
 
-public enum AllToolMaterials implements Tier {
-	CARDBOARD(Create.asResource("cardboard")
-		.toString(), 0, 1, 2, 1, () -> Ingredient.of(AllItems.CARDBOARD.asItem()))
-	;
+/**
+ * Tool materials for Create's own tools.
+ *
+ * <p>26.3 replaced the {@code Tier} interface with the {@link ToolMaterial} record, whose values are ordinary
+ * constants rather than registry objects. Cardboard is deliberately feeble: it barely holds an edge, which is
+ * the whole point of the joke.
+ */
+public class AllToolMaterials {
 
-	public final String name;
+	public static final ToolMaterial CARDBOARD = new ToolMaterial(
+		BlockTags.INCORRECT_FOR_WOODEN_TOOL,
+		/* durability */ 59,
+		/* speed */ 2.0F,
+		/* attackDamageBonus */ 0.0F,
+		/* enchantmentValue */ 15,
+		/* repairItems */ net.minecraft.tags.ItemTags.WOODEN_TOOL_MATERIALS);
 
-	private final int uses;
-	private final float speed;
-	private final float damageBonus;
-	private final int enchantValue;
-	private final Supplier<Ingredient> repairMaterial;
-
-	private AllToolMaterials(String name, int uses, float speed, float damageBonus, int enchantValue,
-		Supplier<Ingredient> repairMaterial) {
-		this.name = name;
-		this.uses = uses;
-		this.speed = speed;
-		this.damageBonus = damageBonus;
-		this.enchantValue = enchantValue;
-		this.repairMaterial = repairMaterial;
-	}
-
-	@Override
-	public int getUses() {
-		return uses;
-	}
-
-	@Override
-	public float getSpeed() {
-		return speed;
-	}
-
-	@Override
-	public float getAttackDamageBonus() {
-		return damageBonus;
-	}
-
-	@Override
-	public @NotNull TagKey<Block> getIncorrectBlocksForDrops() {
-		return BlockTags.INCORRECT_FOR_WOODEN_TOOL;
-	}
-
-	@Override
-	public int getEnchantmentValue() {
-		return enchantValue;
-	}
-
-	@Override
-	public @NotNull Ingredient getRepairIngredient() {
-		return repairMaterial.get();
-	}
+	private AllToolMaterials() {}
 }

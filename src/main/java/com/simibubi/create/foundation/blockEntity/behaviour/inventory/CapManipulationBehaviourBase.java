@@ -1,6 +1,7 @@
 package com.simibubi.create.foundation.blockEntity.behaviour.inventory;
 
 import org.jetbrains.annotations.Nullable;
+import com.simibubi.create.foundation.item.ItemHelper;
 
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;

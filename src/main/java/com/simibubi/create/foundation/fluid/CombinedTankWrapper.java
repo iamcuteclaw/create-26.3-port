@@ -1,6 +1,7 @@
 package com.simibubi.create.foundation.fluid;
 
 import com.simibubi.create.foundation.transfer.CombinedInvWrapper;
+import com.simibubi.create.foundation.transfer.EmptyFluidHandler;
 import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 import net.createmod.catnip.api.data.Iterate;
 import net.neoforged.neoforge.fluids.FluidStack;

@@ -1,6 +1,7 @@
 package com.simibubi.create.content.fluids.potion;
 
 import java.util.List;
+import com.simibubi.create.foundation.item.ItemHelper;
 import java.util.function.Consumer;
 
 import com.google.common.collect.Lists;
