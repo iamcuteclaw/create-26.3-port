@@ -4,10 +4,12 @@ import com.simibubi.create.AllFluids;
 import com.simibubi.create.Create;
 
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.fog.environment.FogEnvironment;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -25,11 +27,44 @@ import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.fluid.FluidTintSource;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 
 @EventBusSubscriber(Dist.CLIENT)
 public final class FluidModelRegistration {
 	private FluidModelRegistration() {
+	}
+
+	public static TextureAtlasSprite getStillSprite(FluidState state) {
+		return Minecraft.getInstance()
+			.getModelManager()
+			.getFluidStateModelSet()
+			.get(state)
+			.stillMaterial()
+			.sprite();
+	}
+
+	public static TextureAtlasSprite getFlowingSprite(FluidState state) {
+		return Minecraft.getInstance()
+			.getModelManager()
+			.getFluidStateModelSet()
+			.get(state)
+			.flowingMaterial()
+			.sprite();
+	}
+
+	public static int getTintColor(FluidStack stack) {
+		FluidState state = stack.getFluid().defaultFluidState();
+		FluidType fluidType = stack.getFluid().getFluidType();
+		if (fluidType instanceof AllFluids.TintedFluidType tinted)
+			return tinted.getTintColor(stack);
+		FluidModel model = Minecraft.getInstance()
+			.getModelManager()
+			.getFluidStateModelSet()
+			.get(state);
+		if (model.tintSource() instanceof FluidTintSource tintSource)
+			return tintSource.color(state);
+		return 0xffffffff;
 	}
 
 	@SubscribeEvent
