@@ -2,7 +2,6 @@ package com.simibubi.create.content.contraptions;
 
 import static net.createmod.catnip.api.math.AngleHelper.angleLerp;
 
-import java.util.Optional;
 import java.util.UUID;
 
 import org.jetbrains.annotations.Nullable;
@@ -41,12 +40,17 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.minecart.MinecartFurnace;
+import net.minecraft.world.entity.vehicle.minecart.MinecartBehavior;
+import net.minecraft.world.entity.vehicle.minecart.NewMinecartBehavior;
+import net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.block.BaseRailBlock;
@@ -66,8 +70,8 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 
 	private static final Ingredient FUEL_ITEMS = Ingredient.of(Items.COAL, Items.CHARCOAL);
 
-	private static final EntityDataAccessor<Optional<UUID>> COUPLING =
-		SynchedEntityData.defineId(OrientedContraptionEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+	private static final EntityDataAccessor<String> COUPLING =
+		SynchedEntityData.defineId(OrientedContraptionEntity.class, EntityDataSerializers.STRING);
 	private static final EntityDataAccessor<Direction> INITIAL_ORIENTATION =
 		SynchedEntityData.defineId(OrientedContraptionEntity.class, EntityDataSerializers.DIRECTION);
 
@@ -129,7 +133,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
-		builder.define(COUPLING, Optional.empty());
+		builder.define(COUPLING, "");
 		builder.define(INITIAL_ORIENTATION, Direction.UP);
 	}
 
@@ -319,6 +323,11 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 		}
 	}
 
+	@Override
+	public boolean hurtServer(ServerLevel serverLevel, DamageSource source, float amount) {
+		return false;
+	}
+
 	protected boolean updateOrientation(boolean rotationLock, boolean wasStalled, Entity riding, boolean isOnCoupling) {
 		if (isOnCoupling) {
 			Couple<MinecartController> coupledCarts = getCoupledCartsIfPresent();
@@ -374,7 +383,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 
 		if (!rotationLock) {
 			if (riding instanceof AbstractMinecart minecartEntity) {
-				BlockPos railPosition = minecartEntity.getCurrentRailPosition();
+				BlockPos railPosition = minecartEntity.getCurrentBlockPosOrRailBelow();
 				BlockState blockState = level().getBlockState(railPosition);
 				if (blockState.getBlock() instanceof BaseRailBlock abstractRailBlock) {
 					RailShape railDirection =
@@ -413,8 +422,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 
 		int fuel = furnaceCartAccessor.create$getFuel();
 		int fuelBefore = fuel;
-		double pushX = furnaceCart.xPush;
-		double pushZ = furnaceCart.zPush;
+		Vec3 push = furnaceCart.push;
 
 		int i = Mth.floor(furnaceCart.getX());
 		int j = Mth.floor(furnaceCart.getY());
@@ -425,7 +433,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 
 		BlockPos blockpos = new BlockPos(i, j, k);
 		BlockState blockstate = this.level().getBlockState(blockpos);
-		if (furnaceCart.canUseRail() && blockstate.is(BlockTags.RAILS))
+		if (furnaceCart.isOnRails() && blockstate.is(BlockTags.RAILS))
 			if (fuel > 1)
 				riding.setDeltaMovement(riding.getDeltaMovement()
 					.normalize()
@@ -439,9 +447,8 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 			}
 		}
 
-		if (fuel != fuelBefore || pushX != 0 || pushZ != 0) {
-			furnaceCart.xPush = pushX;
-			furnaceCart.zPush = pushZ;
+		if (fuel != fuelBefore || push.x != 0 || push.z != 0) {
+			furnaceCart.push = push;
 			furnaceCartAccessor.create$setFuel(fuel);
 		}
 	}
@@ -477,12 +484,12 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 
 	@Nullable
 	public UUID getCouplingId() {
-		Optional<UUID> uuid = entityData.get(COUPLING);
-		return uuid == null ? null : uuid.isPresent() ? uuid.get() : null;
+		String uuid = entityData.get(COUPLING);
+		return uuid.isEmpty() ? null : UUID.fromString(uuid);
 	}
 
 	public void setCouplingId(UUID id) {
-		entityData.set(COUPLING, Optional.ofNullable(id));
+		entityData.set(COUPLING, id == null ? "" : id.toString());
 	}
 
 	@Override
@@ -584,11 +591,20 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 		double cartX = Mth.lerp(partialTicks, cart.xOld, cart.getX());
 		double cartY = Mth.lerp(partialTicks, cart.yOld, cart.getY());
 		double cartZ = Mth.lerp(partialTicks, cart.zOld, cart.getZ());
-		Vec3 cartPos = cart.getPos(cartX, cartY, cartZ);
+		MinecartBehavior behavior = cart.getBehavior();
+		Vec3 cartPos = behavior instanceof OldMinecartBehavior oldBehavior
+			? oldBehavior.getPos(cartX, cartY, cartZ)
+			: behavior instanceof NewMinecartBehavior newBehavior
+				? newBehavior.getCartLerpPosition(partialTicks)
+				: null;
 
 		if (cartPos != null) {
-			Vec3 cartPosFront = cart.getPosOffs(cartX, cartY, cartZ, (double) 0.3F);
-			Vec3 cartPosBack = cart.getPosOffs(cartX, cartY, cartZ, (double) -0.3F);
+			Vec3 cartPosFront = behavior instanceof OldMinecartBehavior oldBehavior
+				? oldBehavior.getPosOffs(cartX, cartY, cartZ, 0.3F)
+				: cartPos;
+			Vec3 cartPosBack = behavior instanceof OldMinecartBehavior oldBehavior
+				? oldBehavior.getPosOffs(cartX, cartY, cartZ, -0.3F)
+				: cartPos;
 			if (cartPosFront == null)
 				cartPosFront = cartPos;
 			if (cartPosBack == null)
