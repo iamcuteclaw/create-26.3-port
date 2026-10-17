@@ -24,6 +24,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
+import com.simibubi.create.foundation.entity.renderer.SafeEntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -38,7 +39,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 import net.neoforged.neoforge.model.data.ModelData;
 
-public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> extends EntityRenderer<C> {
+public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> extends SafeEntityRenderer<C> {
 	public static final SuperByteBufferCache.Compartment<Pair<Contraption, RenderType>> CONTRAPTION = new SuperByteBufferCache.Compartment<>();
 	private static final ThreadLocal<ThreadLocalObjects> THREAD_LOCAL_OBJECTS = ThreadLocal.withInitial(ThreadLocalObjects::new);
 
@@ -85,10 +86,6 @@ public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> exte
 		return sbbBuilder.end();
 	}
 
-	@Override
-	public Identifier getTextureLocation(C entity) {
-		return null;
-	}
 
 	@Override
 	public boolean shouldRender(C entity, Frustum frustum, double cameraX, double cameraY,
@@ -106,7 +103,6 @@ public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> exte
 	@Override
 	public void render(C entity, float yaw, float partialTicks, PoseStack poseStack, DeferredBufferSource buffers,
 		int overlay) {
-		super.render(entity, yaw, partialTicks, poseStack, buffers, overlay);
 
 		Contraption contraption = entity.getContraption();
 		if (contraption == null) {

@@ -14,6 +14,7 @@ import net.createmod.catnip.api.data.Couple;
 import net.minecraft.client.Minecraft;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.Sheets;
+import com.simibubi.create.foundation.entity.renderer.SafeEntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -23,7 +24,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
-public class BlueprintRenderer extends EntityRenderer<BlueprintEntity> {
+public class BlueprintRenderer extends SafeEntityRenderer<BlueprintEntity> {
 
 	public BlueprintRenderer(EntityRendererProvider.Context context) {
 		super(context);
@@ -44,7 +45,6 @@ public class BlueprintRenderer extends EntityRenderer<BlueprintEntity> {
 		sbb.disableDiffuse()
 			.light(light)
 			.renderInto(ms, buffer.getBuffer(Sheets.solidBlockSheet()));
-		super.render(entity, yaw, pt, ms, buffer, light);
 
 		ms.pushPose();
 
@@ -120,9 +120,5 @@ public class BlueprintRenderer extends EntityRenderer<BlueprintEntity> {
 		ms.popPose();
 	}
 
-	@Override
-	public Identifier getTextureLocation(BlueprintEntity entity) {
-		return null;
-	}
 
 }

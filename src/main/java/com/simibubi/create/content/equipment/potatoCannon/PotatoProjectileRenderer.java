@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.Minecraft;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
+import com.simibubi.create.foundation.entity.renderer.SafeEntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -11,7 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-public class PotatoProjectileRenderer extends EntityRenderer<PotatoProjectileEntity> {
+public class PotatoProjectileRenderer extends SafeEntityRenderer<PotatoProjectileEntity> {
 
 	public PotatoProjectileRenderer(EntityRendererProvider.Context context) {
 		super(context);
@@ -36,9 +37,5 @@ public class PotatoProjectileRenderer extends EntityRenderer<PotatoProjectileEnt
 		ms.popPose();
 	}
 
-	@Override
-	public Identifier getTextureLocation(PotatoProjectileEntity entity) {
-		return null;
-	}
 
 }

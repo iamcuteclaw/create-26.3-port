@@ -4,6 +4,7 @@ import com.simibubi.create.AllEntityTypes;
 import com.simibubi.create.content.logistics.box.PackageEntity;
 
 import net.minecraft.client.renderer.culling.Frustum;
+import com.simibubi.create.foundation.entity.renderer.SafeEntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.nbt.CompoundTag;
@@ -133,7 +134,7 @@ public class SeatEntity extends Entity implements IEntityWithComplexSpawn {
 	protected void addAdditionalSaveData(ValueOutput output) {
 	}
 
-	public static class Render extends EntityRenderer<SeatEntity> {
+	public static class Render extends SafeEntityRenderer<SeatEntity> {
 
 		public Render(EntityRendererProvider.Context context) {
 			super(context);
@@ -145,10 +146,6 @@ public class SeatEntity extends Entity implements IEntityWithComplexSpawn {
 			return false;
 		}
 
-		@Override
-		public Identifier getTextureLocation(SeatEntity seatEntity) {
-			return null;
-		}
 	}
 
 	@Override

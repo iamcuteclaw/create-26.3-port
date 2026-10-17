@@ -11,6 +11,7 @@ import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.entity.renderer.SafeEntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.core.Direction;
@@ -20,7 +21,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
-public class PackageRenderer extends EntityRenderer<PackageEntity> {
+public class PackageRenderer extends SafeEntityRenderer<PackageEntity> {
 
 	public PackageRenderer(Context pContext) {
 		super(pContext);
@@ -36,7 +37,6 @@ public class PackageRenderer extends EntityRenderer<PackageEntity> {
 			PartialModel model = AllPartialModels.PACKAGES.get(BuiltInRegistries.ITEM.getKey(box.getItem()));
 			renderBox(entity, yaw, ms, buffer, light, model);
 		}
-		super.render(entity, yaw, pt, ms, buffer, light);
 	}
 
 	public static void renderBox(Entity entity, float yaw, PoseStack ms, DeferredBufferSource buffer, int light,
@@ -51,9 +51,5 @@ public class PackageRenderer extends EntityRenderer<PackageEntity> {
 		sbb.renderInto(ms, buffer.getBuffer(RenderType.solid()));
 	}
 
-	@Override
-	public Identifier getTextureLocation(PackageEntity pEntity) {
-		return null;
-	}
 
 }
