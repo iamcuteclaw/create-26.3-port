@@ -26,7 +26,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 public abstract class FlowSource {
 
-	private static final ICapabilityProvider<ResourceHandler<FluidResource>> EMPTY = null;
+	private static final ICapabilityProvider<IFluidHandler> EMPTY = null;
 
 	BlockFace location;
 
@@ -35,10 +35,10 @@ public abstract class FlowSource {
 	}
 
 	public FluidStack provideFluid(Predicate<FluidStack> extractionPredicate) {
-		@Nullable ICapabilityProvider<ResourceHandler<FluidResource>> tankCache = provideHandler();
+		@Nullable ICapabilityProvider<IFluidHandler> tankCache = provideHandler();
 		if (tankCache == null)
 			return FluidStack.EMPTY;
-		IFluidHandler tank = FluidHandlerAdapter.wrap(tankCache.getCapability());
+		IFluidHandler tank = tankCache.getCapability();
 		if (tank == null)
 			return FluidStack.EMPTY;
 		FluidStack immediateFluid = tank.drain(1, FluidAction.SIMULATE);
@@ -69,13 +69,13 @@ public abstract class FlowSource {
 
 	public void whileFlowPresent(Level world, boolean pulling) {}
 
-	public @Nullable ICapabilityProvider<ResourceHandler<FluidResource>> provideHandler() {
+	public @Nullable ICapabilityProvider<IFluidHandler> provideHandler() {
 		return EMPTY;
 	}
 
 	public static class FluidHandler extends FlowSource {
 		@Nullable
-		ICapabilityProvider<ResourceHandler<FluidResource>> fluidHandlerCache;
+		ICapabilityProvider<IFluidHandler> fluidHandlerCache;
 
 		public FluidHandler(BlockFace location) {
 			super(location);
@@ -87,23 +87,23 @@ public abstract class FlowSource {
 				BlockEntity blockEntity = level.getBlockEntity(location.getConnectedPos());
 				if (blockEntity != null) {
 					if (level instanceof ServerLevel serverLevel) {
-						fluidHandlerCache = ICapabilityProvider.of((invalidate) -> BlockCapabilityCache.create(
-							Capabilities.Fluid.BLOCK,
-							serverLevel,
-							blockEntity.getBlockPos(),
-							location.getOppositeFace(),
-							() -> !networkBE.isRemoved(),
-							() -> {
-								fluidHandlerCache = EMPTY;
-								invalidate.run();
-							}
-						));
+						ICapabilityProvider<ResourceHandler<FluidResource>> resourceHandlerCache = ICapabilityProvider.of(
+							invalidate -> BlockCapabilityCache.create(
+								Capabilities.Fluid.BLOCK,
+								serverLevel,
+								blockEntity.getBlockPos(),
+								location.getOppositeFace(),
+								() -> !networkBE.isRemoved(),
+								() -> {
+									fluidHandlerCache = EMPTY;
+									invalidate.run();
+								}
+							));
+						fluidHandlerCache = ICapabilityProvider.of(
+							() -> FluidHandlerAdapter.wrap(resourceHandlerCache.getCapability()));
 					} else if (level instanceof PonderLevel) {
-						fluidHandlerCache = ICapabilityProvider.of(() -> {
-							IFluidHandler handler = FluidHandlerAdapter.get(level, blockEntity.getBlockPos(),
-								location.getOppositeFace());
-							return handler == null ? null : handler.asResourceHandler();
-						});
+						fluidHandlerCache = ICapabilityProvider.of(() -> FluidHandlerAdapter.get(level, blockEntity.getBlockPos(),
+							location.getOppositeFace()));
 					}
 				}
 			}
@@ -111,7 +111,7 @@ public abstract class FlowSource {
 
 		@Override
 		@Nullable
-		public ICapabilityProvider<ResourceHandler<FluidResource>> provideHandler() {
+		public ICapabilityProvider<IFluidHandler> provideHandler() {
 			return fluidHandlerCache;
 		}
 
