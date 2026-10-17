@@ -18,6 +18,15 @@ public abstract class CreateSimiScreen extends AbstractSimiScreen {
 		super(title);
 	}
 
+	/**
+	 * 26.3 的 {@code AbstractSimiScreen} 只保留 {@code (Component)} 构造器，而 Create 的这批
+	 * 子类（径向菜单、剪贴板、护目镜配置…）从来没有标题，靠隐式 {@code super()} 编译。
+	 * 这里补一个无参构造器，避免逐个子类改。
+	 */
+	protected CreateSimiScreen() {
+		super(Component.empty());
+	}
+
 	/** 必须在 {@code super.init()} 之前调用。 */
 	protected void setWindowSize(int width, int height) {
 		this.windowWidth = width;
