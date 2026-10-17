@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.item;
 
+import com.simibubi.create.foundation.recipe.RecipeCompat;
 import com.simibubi.create.foundation.transfer.ResourceHandlerAdapter;
 
 import net.minecraft.world.item.ItemStackTemplate;
@@ -143,7 +144,7 @@ public class ItemHelper {
 			for (Pair<Ingredient, MutableInt> pair : actualIngredients) {
 				ItemStack[] stacks1 = pair.getFirst()
 					.getItems();
-				ItemStack[] stacks2 = igd.getItems();
+				ItemStack[] stacks2 = RecipeCompat.stacks(igd);
 				if (stacks1.length != stacks2.length)
 					continue;
 				for (int i = 0; i <= stacks1.length; i++) {
@@ -164,8 +165,8 @@ public class ItemHelper {
 	public static boolean matchIngredients(Ingredient i1, Ingredient i2) {
 		if (i1 == i2)
 			return true;
-		ItemStack[] stacks1 = i1.getItems();
-		ItemStack[] stacks2 = i2.getItems();
+		ItemStack[] stacks1 = RecipeCompat.stacks(i1);
+		ItemStack[] stacks2 = RecipeCompat.stacks(i2);
 		if (stacks1 == stacks2)
 			return true;
 		if (stacks1.length == stacks2.length) {

@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei.category;
 
+import com.simibubi.create.foundation.recipe.RecipeCompat;
 import static mezz.jei.api.recipe.RecipeType.createRecipeHolderType;
 
 import java.util.ArrayList;
@@ -153,7 +154,7 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 		ClientLevel level = Minecraft.getInstance().level;
 		if (level == null)
 			return ItemStack.EMPTY;
-		return recipe.getResultItem();
+		return RecipeCompat.result(recipe);
 	}
 
 	public static IRecipeSlotRichTooltipCallback addStochasticTooltip(ProcessingOutput output) {

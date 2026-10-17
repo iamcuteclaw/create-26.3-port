@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.saw;
 
+import com.simibubi.create.foundation.recipe.RecipeCompat;
 import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
 
 import com.simibubi.create.foundation.transfer.ItemStackHandler;
@@ -373,7 +374,7 @@ public class SawBlockEntity extends BlockBreakingKineticBlockEntity implements C
 			if (recipe instanceof CuttingRecipe)
 				results = ((CuttingRecipe) recipe).rollResults(level.getRandom());
 			else if (recipe instanceof StonecutterRecipe || recipe.getType() == woodcuttingRecipeType.get())
-				results.add(recipe.getResultItem()
+				RecipeCompat.result(results.add(recipe)
 					.copy());
 
 			for (ItemStack stack : results) {

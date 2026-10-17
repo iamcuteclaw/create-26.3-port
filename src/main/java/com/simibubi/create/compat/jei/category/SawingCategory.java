@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei.category;
 
+import com.simibubi.create.foundation.recipe.RecipeCompat;
 import com.simibubi.create.compat.jei.category.animations.AnimatedSaw;
 import com.simibubi.create.content.kinetics.saw.CuttingRecipe;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
@@ -27,7 +28,7 @@ public class SawingCategory extends CreateRecipeCategory<CuttingRecipe> {
 		builder
 				.addSlot(RecipeIngredientRole.INPUT, 44, 5)
 				.setBackground(getRenderedSlot(), -1, -1)
-				.addIngredients(recipe.getIngredients().get(0));
+				.addIngredients(RecipeCompat.ingredients(recipe).get(0));
 
 		List<ProcessingOutput> results = recipe.getRollableResults();
 		int i = 0;

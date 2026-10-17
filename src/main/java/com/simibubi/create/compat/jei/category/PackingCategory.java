@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei.category;
 
+import com.simibubi.create.foundation.recipe.RecipeCompat;
 import com.simibubi.create.compat.jei.category.animations.AnimatedBlazeBurner;
 import com.simibubi.create.compat.jei.category.animations.AnimatedPress;
 import com.simibubi.create.content.processing.basin.BasinRecipe;
@@ -47,7 +48,7 @@ public class PackingCategory extends BasinCategory {
 		}
 
 		int i = 0;
-		NonNullList<Ingredient> ingredients = recipe.getIngredients();
+		NonNullList<Ingredient> ingredients = RecipeCompat.ingredients(recipe);
 		int size = ingredients.size();
 		int rows = size == 4 ? 2 : 3;
 		while (i < size) {

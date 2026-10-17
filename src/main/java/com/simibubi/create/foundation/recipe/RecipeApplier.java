@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.recipe;
 
+import com.simibubi.create.foundation.recipe.RecipeCompat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -59,7 +60,7 @@ public class RecipeApplier {
 
 			}
 		} else {
-			ItemStack out = recipe.getResultItem()
+			ItemStack out = RecipeCompat.result(recipe)
 				.copy();
 			stacks = ItemHelper.multipliedOutput(stackIn, out);
 		}

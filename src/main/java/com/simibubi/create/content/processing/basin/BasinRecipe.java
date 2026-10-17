@@ -1,5 +1,6 @@
 package com.simibubi.create.content.processing.basin;
 
+import com.simibubi.create.foundation.recipe.RecipeCompat;
 import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
 
 import com.simibubi.create.foundation.transfer.ItemHandlerCapability;
@@ -81,7 +82,7 @@ public class BasinRecipe extends StandardProcessingRecipe<RecipeInput> {
 		List<ItemStack> recipeOutputItems = new ArrayList<>();
 		List<FluidStack> recipeOutputFluids = new ArrayList<>();
 
-		List<Ingredient> ingredients = new LinkedList<>(recipe.getIngredients());
+		List<Ingredient> ingredients = new LinkedList<>(RecipeCompat.ingredients(recipe));
 		List<SizedFluidIngredient> fluidIngredients =
 			isBasinRecipe ? ((BasinRecipe) recipe).getFluidIngredients() : Collections.emptyList();
 
@@ -181,8 +182,8 @@ public class BasinRecipe extends StandardProcessingRecipe<RecipeInput> {
 
 	public static RecipeHolder<BasinRecipe> convertShapeless(RecipeHolder<?> recipe) {
 		BasinRecipe basinRecipe =
-			new Builder<>(BasinRecipe::new, recipe.id()).withItemIngredients(recipe.value().getIngredients())
-				.withSingleItemOutput(recipe.value().getResultItem())
+			new Builder<>(BasinRecipe::new, RecipeCompat.ingredients(recipe.id()).withItemIngredients(recipe.value()))
+				.withSingleItemOutput(RecipeCompat.result(recipe.value()))
 				.build();
 		return new RecipeHolder<>(recipe.id(), basinRecipe);
 	}

@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei.category;
 
+import com.simibubi.create.foundation.recipe.RecipeCompat;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.equipment.sandPaper.SandPaperItemComponent;
@@ -34,7 +35,7 @@ public class PolishingCategory extends CreateRecipeCategory<SandPaperPolishingRe
 		builder
 				.addSlot(RecipeIngredientRole.INPUT, 27, 29)
 				.setBackground(getRenderedSlot(), -1, -1)
-				.addIngredients(recipe.getIngredients().get(0));
+				.addIngredients(RecipeCompat.ingredients(recipe).get(0));
 
 		ProcessingOutput output = recipe.getRollableResults().get(0);
 		builder
@@ -49,7 +50,7 @@ public class PolishingCategory extends CreateRecipeCategory<SandPaperPolishingRe
 		AllGuiTextures.JEI_SHADOW.render(graphics, 61, 21);
 		AllGuiTextures.JEI_LONG_ARROW.render(graphics, 52, 32);
 
-		NonNullList<Ingredient> ingredients = recipe.getIngredients();
+		NonNullList<Ingredient> ingredients = RecipeCompat.ingredients(recipe);
 		ItemStack[] matchingStacks = ingredients.get(0)
 			.getItems();
 		if (matchingStacks.length == 0)

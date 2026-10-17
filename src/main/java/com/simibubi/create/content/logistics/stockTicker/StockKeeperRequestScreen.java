@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.stockTicker;
 
+import com.simibubi.create.foundation.recipe.RecipeCompat;
 import com.simibubi.create.foundation.render.GlStates;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -1640,7 +1641,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 
 	private Pair<Integer, List<List<BigItemStack>>> maxCraftable(CraftableBigItemStack cbis, InventorySummary summary,
 																 Function<ItemStack, Integer> countModifier, int newTypeLimit) {
-		List<Ingredient> ingredients = cbis.getIngredients();
+		List<Ingredient> ingredients = RecipeCompat.ingredients(cbis);
 		List<List<BigItemStack>> validEntriesByIngredient = new ArrayList<>();
 		List<BigItemStack> alreadyCreated = new ArrayList<>();
 

@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei.category.sequencedAssembly;
 
+import com.simibubi.create.foundation.recipe.RecipeCompat;
 import java.util.Arrays;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -108,7 +109,7 @@ public abstract class SequencedAssemblySubCategory {
 			IRecipeSlotBuilder slot = builder
 					.addSlot(RecipeIngredientRole.INPUT, x + 4, 15)
 					.setBackground(CreateRecipeCategory.getRenderedSlot(), -1, -1)
-					.addIngredients(recipe.getRecipe().getIngredients().get(1));
+					.addIngredients(RecipeCompat.ingredients(recipe.getRecipe()).get(1));
 
 			if (recipe.getAsAssemblyRecipe() instanceof DeployerApplicationRecipe deployerRecipe && deployerRecipe.shouldKeepHeldItem()) {
 				slot.addTooltipCallback(

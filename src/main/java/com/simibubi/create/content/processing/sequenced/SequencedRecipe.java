@@ -1,5 +1,6 @@
 package com.simibubi.create.content.processing.sequenced;
 
+import com.simibubi.create.foundation.recipe.RecipeCompat;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
@@ -45,7 +46,7 @@ public class SequencedRecipe<T extends ProcessingRecipe<?, ?>> {
 	void initFromSequencedAssembly(SequencedAssemblyRecipe parent, boolean isFirst) {
 		if (getAsAssemblyRecipe().supportsAssembly()) {
 			Ingredient transit = Ingredient.of(parent.getTransitionalItem());
-			wrapped.getIngredients()
+			RecipeCompat.ingredients(wrapped)
 					.set(0, isFirst ? CompoundIngredient.of(transit, parent.getIngredient()) : transit);
 		}
 	}

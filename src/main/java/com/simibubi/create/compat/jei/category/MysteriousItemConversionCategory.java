@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei.category;
 
+import com.simibubi.create.foundation.recipe.RecipeCompat;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.compat.jei.ConversionRecipe;
@@ -36,7 +37,7 @@ public class MysteriousItemConversionCategory extends CreateRecipeCategory<Conve
 		builder
 				.addSlot(RecipeIngredientRole.INPUT, 27, 17)
 				.setBackground(getRenderedSlot(), -1, -1)
-				.addIngredients(recipe.getIngredients().get(0));
+				.addIngredients(RecipeCompat.ingredients(recipe).get(0));
 		builder
 				.addSlot(RecipeIngredientRole.OUTPUT, 132, 17)
 				.setBackground(getRenderedSlot(), -1, -1)

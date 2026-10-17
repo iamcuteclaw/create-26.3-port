@@ -1,5 +1,6 @@
 package com.simibubi.create.content.processing.basin;
 
+import com.simibubi.create.foundation.recipe.RecipeCompat;
 import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
 
 import com.simibubi.create.foundation.transfer.ResourceHandlerAdapter;
@@ -166,7 +167,7 @@ public abstract class BasinOperatingBlockEntity extends KineticBlockEntity {
 					list.add(r.value());
 		}
 
-		list.sort((r1, r2) -> r2.getIngredients().size() - r1.getIngredients().size());
+		list.sort((r1, r2) -> RecipeCompat.ingredients(r2).size() - RecipeCompat.ingredients(r1).size());
 
 		return list;
 	}

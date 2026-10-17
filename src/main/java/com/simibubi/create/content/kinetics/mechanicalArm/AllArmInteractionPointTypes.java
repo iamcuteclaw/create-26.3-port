@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.mechanicalArm;
 
+import com.simibubi.create.foundation.recipe.RecipeCompat;
 import java.util.Optional;
 
 import org.apache.commons.lang3.mutable.MutableBoolean;
