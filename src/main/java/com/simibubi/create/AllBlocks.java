@@ -291,6 +291,7 @@ import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -951,7 +952,7 @@ public class AllBlocks {
 				.requires(colour.getTag())
 				.requires(AllItemTags.VALVE_HANDLES.tag)
 				.unlockedBy("has_valve", p.has(AllItemTags.VALVE_HANDLES.tag))
-				.save(p, Create.asResource("crafting/kinetics/" + c.getName() + "_from_other_valve_handle")))
+				.save(p, ResourceKey.create(Registries.RECIPE, Create.asResource("crafting/kinetics/" + c.getName() + "_from_other_valve_handle"))))
 			.register();
 	});
 
@@ -1853,12 +1854,12 @@ public class AllBlocks {
 					.pattern("B")
 					.pattern("A")
 					.unlockedBy("has_barrel", p.has(Items.BARREL))
-					.save(p, Create.asResource("crafting/logistics/" + c.getName()));
+					.save(p, ResourceKey.create(Registries.RECIPE, Create.asResource("crafting/logistics/" + c.getName())));
 				ShapelessRecipeBuilder.shapeless(p.itemLookup(), RecipeCategory.BUILDING_BLOCKS, c.get())
 					.requires(colour.getTag())
 					.requires(AllItemTags.POSTBOXES.tag)
 					.unlockedBy("has_postbox", p.has(AllItemTags.POSTBOXES.tag))
-					.save(p, Create.asResource("crafting/logistics/" + c.getName() + "_from_other_postbox"));
+					.save(p, ResourceKey.create(Registries.RECIPE, Create.asResource("crafting/logistics/" + c.getName() + "_from_other_postbox")));
 			})
 			.model(() -> (c, p) -> AssetLookup.itemDraft(p, colourName + "_postbox")
 				.parent(p.modLoc("block/package_postbox/item"))
@@ -1919,19 +1920,19 @@ public class AllBlocks {
 	public static final DyedBlockList<TableClothBlock> TABLE_CLOTHS = new DyedBlockList<>(colour -> {
 		String colourName = colour.getSerializedName();
 		return REGISTRATE.block(colourName + "_table_cloth", p -> new TableClothBlock(p, colour))
-			.transform(BuilderTransformers.tableCloth(colourName, () -> Blocks.BLACK_CARPET, true))
+			.transform(BuilderTransformers.tableCloth(colourName, () -> Blocks.CARPET.black(), true))
 			.properties(p -> p.mapColor(colour))
 			.recipe((c, p) -> {
 				ShapelessRecipeBuilder.shapeless(p.itemLookup(), RecipeCategory.BUILDING_BLOCKS, c.get(), 2)
 					.requires(DyeHelper.getWoolOfDye(colour))
 					.requires(AllItems.ANDESITE_ALLOY)
 					.unlockedBy("has_wool", p.has(ItemTags.WOOL))
-					.save(p, Create.asResource("crafting/logistics/" + c.getName()));
+					.save(p, ResourceKey.create(Registries.RECIPE, Create.asResource("crafting/logistics/" + c.getName())));
 				ShapelessRecipeBuilder.shapeless(p.itemLookup(), RecipeCategory.BUILDING_BLOCKS, c.get())
 					.requires(colour.getTag())
 					.requires(AllItemTags.DYED_TABLE_CLOTHS.tag)
 					.unlockedBy("has_postbox", p.has(AllItemTags.DYED_TABLE_CLOTHS.tag))
-					.save(p, Create.asResource("crafting/logistics/" + c.getName() + "_from_other_table_cloth"));
+					.save(p, ResourceKey.create(Registries.RECIPE, Create.asResource("crafting/logistics/" + c.getName() + "_from_other_table_cloth")));
 			})
 			.register();
 	});
@@ -2342,12 +2343,12 @@ public class AllBlocks {
 					.requires(DyeHelper.getWoolOfDye(colour))
 					.requires(ItemTags.WOODEN_SLABS)
 					.unlockedBy("has_wool", p.has(ItemTags.WOOL))
-					.save(p, Create.asResource("crafting/kinetics/" + c.getName()));
+					.save(p, ResourceKey.create(Registries.RECIPE, Create.asResource("crafting/kinetics/" + c.getName())));
 				ShapelessRecipeBuilder.shapeless(p.itemLookup(), RecipeCategory.BUILDING_BLOCKS, c.get())
 					.requires(colour.getTag())
 					.requires(AllItemTags.SEATS.tag)
 					.unlockedBy("has_seat", p.has(AllItemTags.SEATS.tag))
-					.save(p, Create.asResource("crafting/kinetics/" + c.getName() + "_from_other_seat"));
+					.save(p, ResourceKey.create(Registries.RECIPE, Create.asResource("crafting/kinetics/" + c.getName() + "_from_other_seat")));
 			})
 			.onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "block.create.seat"))
 			.tag(AllBlockTags.SEATS.tag)

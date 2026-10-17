@@ -41,7 +41,11 @@ public abstract class StandardProcessingRecipe<T extends RecipeInput> extends Pr
 		}
 	}
 
-	public static class Serializer<R extends StandardProcessingRecipe<?>> implements RecipeSerializer<R> {
+	/**
+	 * 26.3 起 {@link RecipeSerializer} 只是一个 (codec, streamCodec) 的记录体，
+	 * 不再能被继承。因此这里保留 Create 自己的序列化器包装，按需产出记录的实例。
+	 */
+	public static class Serializer<R extends StandardProcessingRecipe<?>> {
 		private final Factory<R> factory;
 		private final MapCodec<R> codec;
 		private final StreamCodec<RegistryFriendlyByteBuf, R> streamCodec;
@@ -52,12 +56,10 @@ public abstract class StandardProcessingRecipe<T extends RecipeInput> extends Pr
 			this.streamCodec = ProcessingRecipe.streamCodec(factory, ProcessingRecipeParams.STREAM_CODEC);
 		}
 
-		@Override
 		public MapCodec<R> codec() {
 			return codec;
 		}
 
-		@Override
 		public StreamCodec<RegistryFriendlyByteBuf, R> streamCodec() {
 			return streamCodec;
 		}
@@ -65,5 +67,13 @@ public abstract class StandardProcessingRecipe<T extends RecipeInput> extends Pr
 		public Factory<R> factory() {
 			return factory;
 		}
+
+		public RecipeSerializer<R> build() {
+			return new RecipeSerializer<>(codec, streamCodec);
+		}
+	}
+
+	public static <R extends StandardProcessingRecipe<?>> RecipeSerializer<R> serializer(Factory<R> factory) {
+		return new Serializer<>(factory).build();
 	}
 }

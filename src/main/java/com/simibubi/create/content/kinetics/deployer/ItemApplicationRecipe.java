@@ -82,7 +82,8 @@ public class ItemApplicationRecipe extends ProcessingRecipe<RecipeWrapper, ItemA
 		}
 	}
 
-	public static class Serializer<R extends ItemApplicationRecipe> implements RecipeSerializer<R> {
+	/** 26.3 起 {@link RecipeSerializer} 是记录体，序列化器只能由它包装出来。 */
+	public static class Serializer<R extends ItemApplicationRecipe> {
 		private final MapCodec<R> codec;
 		private final StreamCodec<RegistryFriendlyByteBuf, R> streamCodec;
 
@@ -91,15 +92,21 @@ public class ItemApplicationRecipe extends ProcessingRecipe<RecipeWrapper, ItemA
 			this.streamCodec = ProcessingRecipe.streamCodec(factory, ItemApplicationRecipeParams.STREAM_CODEC);
 		}
 
-		@Override
 		public MapCodec<R> codec() {
 			return codec;
 		}
 
-		@Override
 		public StreamCodec<RegistryFriendlyByteBuf, R> streamCodec() {
 			return streamCodec;
 		}
 
+		public RecipeSerializer<R> build() {
+			return new RecipeSerializer<>(codec, streamCodec);
+		}
+	}
+
+	public static <R extends ItemApplicationRecipe> RecipeSerializer<R> serializer(
+		ProcessingRecipe.Factory<ItemApplicationRecipeParams, R> factory) {
+		return new Serializer<>(factory).build();
 	}
 }

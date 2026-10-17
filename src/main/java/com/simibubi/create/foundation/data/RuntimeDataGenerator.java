@@ -17,6 +17,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Multimap;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
+import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.kinetics.fan.processing.SplashingRecipe;
 import com.simibubi.create.content.kinetics.saw.CuttingRecipe;
@@ -212,7 +213,7 @@ public class RuntimeDataGenerator {
 			IRecipeTypeInfo recipeType = recipe.getTypeInfo();
 			Identifier typeId = recipeType.getId();
 
-			if (!(recipeType.getSerializer() instanceof StandardProcessingRecipe.Serializer))
+			if (!(recipeType instanceof AllRecipeTypes type && type.isProcessingRecipe()))
 				throw new IllegalStateException("Cannot datagen ProcessingRecipe of type: " + typeId);
 
 			Identifier id = Identifier.fromNamespaceAndPath(recipeId.getNamespace(),

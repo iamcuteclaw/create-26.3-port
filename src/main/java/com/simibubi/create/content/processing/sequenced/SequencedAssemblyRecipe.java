@@ -38,7 +38,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import com.simibubi.create.foundation.transfer.RecipeWrapper;
 
 public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
-	protected SequencedAssemblyRecipeSerializer serializer;
+	protected RecipeSerializer<SequencedAssemblyRecipe> serializer;
 
 	protected Ingredient ingredient;
 	protected List<SequencedRecipe<?>> sequence;
@@ -47,7 +47,7 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 
 	public final List<ProcessingOutput> resultPool;
 
-	public SequencedAssemblyRecipe(SequencedAssemblyRecipeSerializer serializer) {
+	public SequencedAssemblyRecipe(RecipeSerializer<SequencedAssemblyRecipe> serializer) {
 		this.serializer = serializer;
 		sequence = new ArrayList<>();
 		resultPool = new ArrayList<>();

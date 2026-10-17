@@ -31,7 +31,6 @@ import com.simibubi.create.content.kinetics.saw.CuttingRecipe;
 import com.simibubi.create.content.processing.basin.BasinRecipe;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
-import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe.Serializer;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipeSerializer;
 import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
 import com.simibubi.create.foundation.recipe.ItemCopyingRecipe;
@@ -72,8 +71,8 @@ public enum AllRecipeTypes implements IRecipeTypeInfo, StringRepresentable {
 	EMPTYING(EmptyingRecipe::new),
 	ITEM_APPLICATION(ManualApplicationRecipe::new),
 
-	MECHANICAL_CRAFTING(MechanicalCraftingRecipe.Serializer::new),
-	SEQUENCED_ASSEMBLY(SequencedAssemblyRecipeSerializer::new),
+	MECHANICAL_CRAFTING(() -> MechanicalCraftingRecipe.SERIALIZER),
+	SEQUENCED_ASSEMBLY(SequencedAssemblyRecipeSerializer::serializer),
 
 	TOOLBOX_DYEING(() -> new SimpleCraftingRecipeSerializer<>(ToolboxDyeingRecipe::new), () -> RecipeType.CRAFTING, false),
 	ITEM_COPYING(() -> new SimpleCraftingRecipeSerializer<>(ItemCopyingRecipe::new), () -> RecipeType.CRAFTING, false);
@@ -91,6 +90,13 @@ public enum AllRecipeTypes implements IRecipeTypeInfo, StringRepresentable {
 
 	private boolean isProcessingRecipe;
 
+	@Nullable
+	public final StandardProcessingRecipe.Factory<?> processingFactory;
+
+	public boolean isProcessingRecipe() {
+		return isProcessingRecipe;
+	}
+
 	public static final Codec<AllRecipeTypes> CODEC = StringRepresentable.fromEnum(AllRecipeTypes::values);
 
 	AllRecipeTypes(Supplier<RecipeSerializer<?>> serializerSupplier, Supplier<RecipeType<?>> typeSupplier, boolean registerType) {
@@ -106,6 +112,7 @@ public enum AllRecipeTypes implements IRecipeTypeInfo, StringRepresentable {
 			type = typeSupplier;
 		}
 		isProcessingRecipe = false;
+		processingFactory = null;
 	}
 
 	AllRecipeTypes(Supplier<RecipeSerializer<?>> serializerSupplier) {
@@ -116,15 +123,18 @@ public enum AllRecipeTypes implements IRecipeTypeInfo, StringRepresentable {
 		typeObject = Registers.TYPE_REGISTER.register(name, () -> RecipeType.simple(id));
 		type = typeObject;
 		isProcessingRecipe = false;
+		processingFactory = null;
 	}
 
 	AllRecipeTypes(StandardProcessingRecipe.Factory<?> processingFactory) {
-		this(() -> new Serializer<>(processingFactory));
+		this(() -> StandardProcessingRecipe.serializer(processingFactory));
+		this.processingFactory = processingFactory;
 		isProcessingRecipe = true;
 	}
 
 	AllRecipeTypes(ProcessingRecipe.Factory<ItemApplicationRecipeParams, ? extends ItemApplicationRecipe> itemApplicationFactory) {
-		this(() -> new ItemApplicationRecipe.Serializer<>(itemApplicationFactory));
+		this(() -> ItemApplicationRecipe.serializer(itemApplicationFactory));
+		processingFactory = null;
 		isProcessingRecipe = true;
 	}
 

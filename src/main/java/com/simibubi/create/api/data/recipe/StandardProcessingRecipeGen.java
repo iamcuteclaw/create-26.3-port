@@ -1,5 +1,6 @@
 package com.simibubi.create.api.data.recipe;
 
+import com.simibubi.create.AllRecipeTypes;
 import java.util.concurrent.CompletableFuture;
 
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
@@ -24,12 +25,19 @@ public abstract class StandardProcessingRecipeGen<R extends StandardProcessingRe
 		super(output, registries, defaultNamespace);
 	}
 
-	protected StandardProcessingRecipe.Serializer<R> getSerializer() {
-		return getRecipeType().getSerializer();
+	/**
+	 * 26.3 起 {@code RecipeSerializer} 只是 codec 记录，取不到 Create 的工厂，
+	 * 因此直接从配方类型上取回创建工厂。
+	 */
+	@SuppressWarnings("unchecked")
+	protected StandardProcessingRecipe.Factory<R> getFactory() {
+		if (getRecipeType() instanceof AllRecipeTypes type && type.processingFactory instanceof StandardProcessingRecipe.Factory<?> factory)
+			return (StandardProcessingRecipe.Factory<R>) factory;
+		throw new IllegalStateException("Not a processing recipe type: " + getRecipeType().getId());
 	}
 
 	@Override
 	protected Builder<R> getBuilder(Identifier id) {
-		return new StandardProcessingRecipe.Builder<>(getSerializer().factory(), id);
+		return new StandardProcessingRecipe.Builder<>(getFactory(), id);
 	}
 }
