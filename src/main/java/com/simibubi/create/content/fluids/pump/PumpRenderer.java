@@ -16,7 +16,8 @@ public class PumpRenderer extends KineticBlockEntityRenderer<PumpBlockEntity> {
 
 	@Override
 	protected CreateBuffer getRotatedModel(PumpBlockEntity be, BlockState state) {
-		return CreateBuffers.partialFacing(AllPartialModels.MECHANICAL_PUMP_COG, state);
+		return CreateBuffers.partialFacing(AllPartialModels.MECHANICAL_PUMP_COG, state,
+			state.getValue(PumpBlock.FACING));
 	}
 
 }
