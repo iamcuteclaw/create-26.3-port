@@ -25,6 +25,7 @@ import com.simibubi.create.foundation.block.IBE;
 import net.createmod.catnip.api.lang.Lang;
 import net.minecraft.advancements.predicates.StatePropertiesPredicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
@@ -54,7 +55,7 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
+import net.minecraft.world.level.storage.loot.predicates.MatchBlock;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -289,8 +290,8 @@ public class BlazeBurnerBlock extends HorizontalDirectionalBlock implements IBE<
 			ItemLike drop = level == HeatLevel.NONE ? AllItems.EMPTY_BLAZE_BURNER.get() : AllBlocks.BLAZE_BURNER.get();
 			poolBuilder.add(LootItem.lootTableItem(drop)
 				.when(survivesExplosion)
-				.when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
-					.setProperties(StatePropertiesPredicate.Builder.properties()
+				.when(MatchBlock.blockMatches(BuiltInRegistries.BLOCK.asLookup(), block,
+					StatePropertiesPredicate.Builder.properties()
 						.hasProperty(HEAT_LEVEL, level))));
 		}
 		builder.withPool(poolBuilder.setRolls(ContextIntProviders.exactly(1)));

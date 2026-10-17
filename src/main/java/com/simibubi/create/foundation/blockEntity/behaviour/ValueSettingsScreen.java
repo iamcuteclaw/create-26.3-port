@@ -159,11 +159,11 @@ public class ValueSettingsScreen extends CreateSimiScreen {
 
 		int zLevel = 0;
 		UIRenderHelper.drawStretched(graphics, x - 11 + fadeInStart, y - 17, fadeInWidth,
-			windowHeight + additionalHeight, zLevel, AllGuiTextures.VALUE_SETTINGS_OUTER_BG);
-		UIRenderHelper.drawStretched(graphics, x - 10 + fadeInStart, y - 18, fadeInWidth - 2, 1, zLevel,
+			windowHeight + additionalHeight, AllGuiTextures.VALUE_SETTINGS_OUTER_BG);
+		UIRenderHelper.drawStretched(graphics, x - 10 + fadeInStart, y - 18, fadeInWidth - 2, 1,
 			AllGuiTextures.VALUE_SETTINGS_OUTER_BG);
 		UIRenderHelper.drawStretched(graphics, x - 10 + fadeInStart, y - 17 + windowHeight + additionalHeight, zLevel,
-			fadeInWidth - 2, 1, AllGuiTextures.VALUE_SETTINGS_OUTER_BG);
+			fadeInWidth - 2, AllGuiTextures.VALUE_SETTINGS_OUTER_BG);
 
 		if (fadeInWidth > fattestLabel) {
 			int textX = x - 11 - fatTipOffset + bgWidth / 2;
@@ -175,7 +175,7 @@ public class ValueSettingsScreen extends CreateSimiScreen {
 		renderBrassFrame(graphics, x + maxLabelWidth + 14, y - 3, valueBarWidth + 8, board.rows()
 			.size() * 11 + 5);
 		UIRenderHelper.drawStretched(graphics, x + maxLabelWidth + 17, y, valueBarWidth + 2, board.rows()
-			.size() * 11 - 1, zLevel, AllGuiTextures.VALUE_SETTINGS_BAR_BG);
+			.size() * 11 - 1, AllGuiTextures.VALUE_SETTINGS_BAR_BG);
 
 		int originalY = y;
 		for (Component component : board.rows()) {
@@ -264,8 +264,8 @@ public class ValueSettingsScreen extends CreateSimiScreen {
 		int zLevel = 0;
 
 		if (h > 8) {
-			UIRenderHelper.drawStretched(graphics, x, y + 4, 3, h - 8, zLevel, AllGuiTextures.BRASS_FRAME_LEFT);
-			UIRenderHelper.drawStretched(graphics, x + w - 3, y + 4, 3, h - 8, zLevel,
+			UIRenderHelper.drawStretched(graphics, x, y + 4, 3, h - 8, AllGuiTextures.BRASS_FRAME_LEFT);
+			UIRenderHelper.drawStretched(graphics, x + w - 3, y + 4, 3, h - 8,
 				AllGuiTextures.BRASS_FRAME_RIGHT);
 		}
 

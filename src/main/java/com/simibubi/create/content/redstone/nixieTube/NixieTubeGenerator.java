@@ -29,7 +29,7 @@ public class NixieTubeGenerator extends SpecialBlockStateGen {
 	public <T extends Block> MultiVariant getModel(DataGenContext<Block, T> ctx, RegistrateBlockModelGenerator prov,
 		BlockState state) {
 		return BlockStateGen.models(prov)
-			.withExistingParent(ctx.getName(), prov.modLoc("block/nixie_tube/block"));
+			.withExistingParent(ctx.getName(), prov.modLoc("block/nixie_tube/block")).build();
 	}
 
 }
