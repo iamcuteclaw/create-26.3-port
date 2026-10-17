@@ -66,6 +66,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.level.material.PushReaction;
@@ -602,35 +605,35 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 
 	@Override
 	public void writeSpawnData(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-		CompoundTag compound = new CompoundTag();
-		writeAdditional(compound, registryFriendlyByteBuf.registryAccess(), true);
+		TagValueOutput output = NbtCompat.output(registryFriendlyByteBuf.registryAccess());
+		writeAdditional(output, true);
 
-		ContraptionSyncLimiting.writeSafe(compound, registryFriendlyByteBuf);
+		ContraptionSyncLimiting.writeSafe(output.buildResult(), registryFriendlyByteBuf);
 	}
 
 	@Override
-	protected final void addAdditionalSaveData(CompoundTag compound) {
-		writeAdditional(compound, registryAccess(), false);
+	protected final void addAdditionalSaveData(ValueOutput output) {
+		writeAdditional(output, false);
 	}
 
-	protected void writeAdditional(CompoundTag compound, HolderLookup.Provider registries, boolean spawnPacket) {
+	protected void writeAdditional(ValueOutput output, boolean spawnPacket) {
 		if (contraption != null)
-			compound.put("Contraption", contraption.writeNBT(registries, spawnPacket));
-		compound.putBoolean("Stalled", isStalled());
-		compound.putBoolean("Initialized", initialized);
+			output.store("Contraption", CompoundTag.CODEC, contraption.writeNBT(registryAccess(), spawnPacket));
+		output.putBoolean("Stalled", isStalled());
+		output.putBoolean("Initialized", initialized);
 	}
 
 	@Override
 	public void readSpawnData(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
 		CompoundTag nbt = readAnySizeNbt(registryFriendlyByteBuf);
 		if (nbt != null) {
-			readAdditional(nbt, true);
+			readAdditional(NbtCompat.input(registryFriendlyByteBuf.registryAccess(), nbt), true);
 		}
 	}
 
 	@Override
-	protected final void readAdditionalSaveData(CompoundTag compound) {
-		readAdditional(compound, false);
+	protected final void readAdditionalSaveData(ValueInput input) {
+		readAdditional(input, false);
 	}
 
 	@Nullable
@@ -643,14 +646,14 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 		}
 	}
 
-	protected void readAdditional(CompoundTag compound, boolean spawnData) {
-		if (compound.isEmpty())
-			return;
-
+	protected void readAdditional(ValueInput compound, boolean spawnData) {
 		initialized = compound.getBooleanOr("Initialized", false);
-		contraption = Contraption.fromNBT(level(), compound.getCompoundOrEmpty("Contraption"), spawnData);
+		contraption = Contraption.fromNBT(level(),
+			compound.read("Contraption", CompoundTag.CODEC)
+				.orElseGet(CompoundTag::new),
+			spawnData);
 		contraption.entity = this;
-		entityData.set(STALLED, compound.getBoolean("Stalled"));
+		entityData.set(STALLED, compound.getBooleanOr("Stalled", false));
 	}
 
 	public void disassemble() {

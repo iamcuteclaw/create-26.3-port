@@ -18,6 +18,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.phys.Vec3;
@@ -77,7 +79,7 @@ public class ControlledContraptionEntity extends AbstractContraptionEntity {
 	}
 
 	@Override
-	protected void readAdditional(CompoundTag compound, boolean spawnPacket) {
+	protected void readAdditional(ValueInput compound, boolean spawnPacket) {
 		super.readAdditional(compound, spawnPacket);
 		if (compound.contains("ControllerRelative"))
 			controllerPos = NBTHelper.readBlockPos(compound, "ControllerRelative").offset(blockPosition());
@@ -87,8 +89,8 @@ public class ControlledContraptionEntity extends AbstractContraptionEntity {
 	}
 
 	@Override
-	protected void writeAdditional(CompoundTag compound, HolderLookup.Provider registries, boolean spawnPacket) {
-		super.writeAdditional(compound, registries, spawnPacket);
+	protected void writeAdditional(ValueOutput compound, boolean spawnPacket) {
+		super.writeAdditional(compound, spawnPacket);
 		compound.store("ControllerRelative", BlockPos.CODEC, controllerPos.subtract(blockPosition()));
 		if (rotationAxis != null)
 			NBTHelper.writeEnum(compound, "Axis", rotationAxis);

@@ -55,6 +55,23 @@ public class NBTHelper extends net.createmod.catnip.api.nbt.NBTHelper {
 		return constants.length == 0 ? null : constants[0];
 	}
 
+	public static <T extends Enum<T>> void writeEnum(net.minecraft.world.level.storage.ValueOutput nbt, String key, T value) {
+		nbt.putString(key, value.name()
+			.toLowerCase(Locale.ROOT));
+	}
+
+	public static <T extends Enum<T>> T readEnum(net.minecraft.world.level.storage.ValueInput nbt, String key,
+		Class<T> enumClass) {
+		String name = nbt.getStringOr(key, "");
+		T[] constants = enumClass.getEnumConstants();
+		for (T constant : constants) {
+			if (constant.name()
+				.equalsIgnoreCase(name))
+				return constant;
+		}
+		return constants.length == 0 ? null : constants[0];
+	}
+
 	public static void writeResourceLocation(CompoundTag nbt, String key, ResourceLocation location) {
 		nbt.putString(key, location.toString());
 	}

@@ -8,6 +8,7 @@ import java.util.UUID;
 import org.jetbrains.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.serialization.Codec;
 import com.simibubi.create.AllAttachmentTypes;
 import com.simibubi.create.AllEntityTypes;
 import com.simibubi.create.api.contraption.storage.item.MountedItemStorageWrapper;
@@ -25,6 +26,7 @@ import net.createmod.catnip.api.data.Couple;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.math.VecHelper;
 import com.simibubi.create.foundation.utility.NBTHelper;
+import com.simibubi.create.foundation.utility.NbtCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,6 +47,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
@@ -153,36 +157,38 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 	}
 
 	@Override
-	protected void readAdditional(CompoundTag compound, boolean spawnPacket) {
+	protected void readAdditional(ValueInput compound, boolean spawnPacket) {
 		super.readAdditional(compound, spawnPacket);
 
-		if (compound.contains("InitialOrientation"))
+		if (NbtCompat.has(compound, "InitialOrientation"))
 			setInitialOrientation(NBTHelper.readEnum(compound, "InitialOrientation", Direction.class));
 
 		yaw = compound.getFloatOr("Yaw", 0f);
 		pitch = compound.getFloatOr("Pitch", 0f);
 		manuallyPlaced = compound.getBooleanOr("Placed", false);
 
-		if (compound.contains("ForceYaw"))
+		if (NbtCompat.has(compound, "ForceYaw"))
 			startAtYaw(compound.getFloatOr("ForceYaw", 0f));
 
-		ListTag vecNBT = compound.getListOrEmpty("CachedMotion");
-		if (!vecNBT.isEmpty()) {
-			motionBeforeStall = new Vec3(vecNBT.getDoubleOr(0, 0d), vecNBT.getDouble(1), vecNBT.getDouble(2));
+		java.util.List<Double> vecNBT = compound.read("CachedMotion", Codec.DOUBLE.listOf())
+			.orElse(java.util.List.of());
+		if (vecNBT.size() >= 3) {
+			motionBeforeStall = new Vec3(vecNBT.get(0), vecNBT.get(1), vecNBT.get(2));
 			if (!motionBeforeStall.equals(Vec3.ZERO))
 				targetYaw = prevYaw = yaw += yawFromVector(motionBeforeStall);
 			setDeltaMovement(Vec3.ZERO);
 		}
 
-		setCouplingId(compound.contains("OnCoupling") ? compound.read("OnCoupling", UUIDUtil.CODEC).orElse(null) : null);
+		setCouplingId(NbtCompat.has(compound, "OnCoupling") ? compound.read("OnCoupling", UUIDUtil.CODEC).orElse(null) : null);
 	}
 
 	@Override
-	protected void writeAdditional(CompoundTag compound, HolderLookup.Provider registries, boolean spawnPacket) {
-		super.writeAdditional(compound, registries, spawnPacket);
+	protected void writeAdditional(ValueOutput compound, boolean spawnPacket) {
+		super.writeAdditional(compound, spawnPacket);
 
 		if (motionBeforeStall != null)
-			compound.put("CachedMotion", newDoubleList(motionBeforeStall.x, motionBeforeStall.y, motionBeforeStall.z));
+			compound.store("CachedMotion", Codec.DOUBLE.listOf(),
+				java.util.List.of(motionBeforeStall.x, motionBeforeStall.y, motionBeforeStall.z));
 
 		Direction optional = entityData.get(INITIAL_ORIENTATION);
 		if (optional.getAxis()

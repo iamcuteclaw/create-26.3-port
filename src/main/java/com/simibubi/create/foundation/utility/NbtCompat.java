@@ -21,6 +21,12 @@ public class NbtCompat {
 		return TagValueOutput.createWithoutContext(ProblemReporter.DISCARDING);
 	}
 
+	/** 判断 ValueInput 里是否存在某个键（ValueInput 本身没有 contains）。 */
+	public static boolean has(ValueInput input, String key) {
+		return input.read(key, com.mojang.serialization.Codec.PASSTHROUGH)
+			.isPresent();
+	}
+
 	public static ValueInput input(HolderLookup.Provider registries, CompoundTag tag) {
 		return TagValueInput.create(ProblemReporter.DISCARDING, registries, tag);
 	}

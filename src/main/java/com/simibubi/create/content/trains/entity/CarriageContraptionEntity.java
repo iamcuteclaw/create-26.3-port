@@ -49,6 +49,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.phys.Vec3;
@@ -467,14 +469,14 @@ public class CarriageContraptionEntity extends OrientedContraptionEntity {
 	}
 
 	@Override
-	protected void writeAdditional(CompoundTag compound, HolderLookup.Provider registries, boolean spawnPacket) {
-		super.writeAdditional(compound, registries, spawnPacket);
+	protected void writeAdditional(ValueOutput compound, boolean spawnPacket) {
+		super.writeAdditional(compound, spawnPacket);
 		compound.store("TrainId", UUIDUtil.CODEC, trainId);
 		compound.putInt("CarriageIndex", carriageIndex);
 	}
 
 	@Override
-	protected void readAdditional(CompoundTag compound, boolean spawnPacket) {
+	protected void readAdditional(ValueInput compound, boolean spawnPacket) {
 		super.readAdditional(compound, spawnPacket);
 		trainId = compound.read("TrainId", UUIDUtil.CODEC).orElse(null);
 		carriageIndex = compound.getIntOr("CarriageIndex", 0);
