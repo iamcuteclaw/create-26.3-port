@@ -19,7 +19,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.LevelEvent;
 
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 public class DropperMovementBehaviour implements MovementBehaviour {
 	@Override

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.box;
 
+import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.lang.ref.WeakReference;
 import java.util.Collections;
 import java.util.List;
@@ -53,7 +54,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 public class PackageEntity extends LivingEntity implements IEntityWithComplexSpawn {
 

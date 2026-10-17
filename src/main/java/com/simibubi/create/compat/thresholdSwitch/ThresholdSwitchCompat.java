@@ -1,7 +1,7 @@
 package com.simibubi.create.compat.thresholdSwitch;
 
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 public interface ThresholdSwitchCompat {
 

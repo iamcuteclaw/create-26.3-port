@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 public class RepackagerBlockEntity extends PackagerBlockEntity {
 
@@ -143,7 +143,7 @@ public class RepackagerBlockEntity extends PackagerBlockEntity {
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-			Capabilities.ItemHandler.BLOCK,
+			Capabilities.Item.BLOCK,
 			AllBlockEntityTypes.REPACKAGER.get(),
 			(be, context) -> be.inventory
 		);

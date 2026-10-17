@@ -32,7 +32,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerUtil;
+import com.simibubi.create.foundation.transfer.ItemHandlerHelper;
 
 @EventBusSubscriber
 public class StockTickerInteractionHandler {

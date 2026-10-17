@@ -22,7 +22,7 @@ import net.minecraft.world.level.Level;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerModifiable;
+import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
 
 public class ItemThresholdCondition extends CargoThresholdCondition {
 

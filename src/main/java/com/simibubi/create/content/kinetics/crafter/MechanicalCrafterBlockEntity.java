@@ -49,7 +49,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.Tags.Items;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 public class MechanicalCrafterBlockEntity extends KineticBlockEntity implements TransformableBlockEntity {
 
@@ -118,7 +118,7 @@ public class MechanicalCrafterBlockEntity extends KineticBlockEntity implements 
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
+				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.MECHANICAL_CRAFTER.get(),
 				(be, context) -> be.getInvCapability()
 		);

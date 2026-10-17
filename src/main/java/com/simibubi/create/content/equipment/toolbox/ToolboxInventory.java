@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.toolbox;
 
+import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -25,7 +26,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 // TODO - This should use NonNullList<ItemStack>
 public class ToolboxInventory extends ItemStackHandler {

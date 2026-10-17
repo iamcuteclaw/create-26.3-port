@@ -1,5 +1,6 @@
 package com.simibubi.create.content.processing.basin;
 
+import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllShapes;
@@ -45,9 +46,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerModifiable;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
+import com.simibubi.create.foundation.transfer.ItemHandlerHelper;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 import net.minecraft.util.Prediction;
 
 public class BasinBlock extends Block implements IBE<BasinBlockEntity>, IWrenchable {

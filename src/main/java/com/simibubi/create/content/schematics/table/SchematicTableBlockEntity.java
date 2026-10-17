@@ -1,5 +1,6 @@
 package com.simibubi.create.content.schematics.table;
 
+import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.List;
 
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
@@ -21,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 public class SchematicTableBlockEntity extends SmartBlockEntity implements MenuProvider, Clearable {
 	public SchematicTableInventory inventory;

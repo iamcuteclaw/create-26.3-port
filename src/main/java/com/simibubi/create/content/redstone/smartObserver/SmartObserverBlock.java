@@ -1,5 +1,6 @@
 package com.simibubi.create.content.redstone.smartObserver;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerCapability;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.FluidTransportBehaviour;
@@ -63,7 +64,7 @@ public class SmartObserverBlock extends DirectedDirectionalBlock implements IBE<
 			else if (BlockEntityBehaviour.get(blockEntity, FluidTransportBehaviour.TYPE) != null)
 				canDetect = true;
 			else if (blockEntity != null && (
-					context.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, blockEntity.getBlockPos(), null) != null ||
+ItemHandlerCapability.get(					context.getLevel(), blockEntity.getBlockPos(), null) != null ||
 					context.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, blockEntity.getBlockPos(), null) != null
 			))
 				canDetect = true;

@@ -20,8 +20,8 @@ import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerUtil;
+import com.simibubi.create.foundation.transfer.IItemHandler;
+import com.simibubi.create.foundation.transfer.ItemHandlerHelper;
 
 public class ArmInteractionPoint {
 
@@ -100,7 +100,7 @@ public class ArmInteractionPoint {
 			if (be == null)
 				return null;
 			cachedHandler = BlockCapabilityCache.create(
-				Capabilities.ItemHandler.BLOCK,
+				Capabilities.Item.BLOCK,
 				serverLevel,
 				pos,
 				Direction.UP,

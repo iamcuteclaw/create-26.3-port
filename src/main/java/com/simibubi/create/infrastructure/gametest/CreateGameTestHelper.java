@@ -1,5 +1,6 @@
 package com.simibubi.create.infrastructure.gametest;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerCapability;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -55,7 +56,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler.FluidAction;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 /**
  * A helper class expanding the functionality of {@link GameTestHelper}.
@@ -318,7 +319,7 @@ public class CreateGameTestHelper extends GameTestHelper {
 		BlockEntity be = getBlockEntity(pos);
 		if (be == null)
 			fail("BlockEntity not present");
-		IItemHandler handler = be.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, be.getBlockPos(), null);
+		IItemHandler handler = ItemHandlerCapability.get(be.getLevel(), be.getBlockPos(), null);
 		if (handler == null)
 			fail("handler not present");
 		return handler;

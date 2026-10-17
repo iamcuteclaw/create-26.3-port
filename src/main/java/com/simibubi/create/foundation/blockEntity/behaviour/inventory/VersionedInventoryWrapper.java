@@ -3,8 +3,8 @@ package com.simibubi.create.foundation.blockEntity.behaviour.inventory;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerModifiable;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerUtil;
+import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
+import com.simibubi.create.foundation.transfer.ItemHandlerHelper;
 
 public class VersionedInventoryWrapper implements IItemHandlerModifiable {
 

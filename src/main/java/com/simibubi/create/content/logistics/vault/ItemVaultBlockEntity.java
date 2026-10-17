@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.vault;
 
+import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.List;
 
 import com.simibubi.create.AllBlockEntityTypes;
@@ -34,9 +35,9 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerModifiable;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
+import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 public class ItemVaultBlockEntity extends SmartBlockEntity implements IMultiBlockEntityContainer.Inventory, Clearable {
 	protected ICapabilityProvider<IItemHandler> itemCapability = null;
@@ -67,7 +68,7 @@ public class ItemVaultBlockEntity extends SmartBlockEntity implements IMultiBloc
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
+				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.ITEM_VAULT.get(),
 				(be, context) -> {
 					be.initCapability();

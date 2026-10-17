@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerUtil;
+import com.simibubi.create.foundation.transfer.ItemHandlerHelper;
 
 public class FunnelScenes {
 

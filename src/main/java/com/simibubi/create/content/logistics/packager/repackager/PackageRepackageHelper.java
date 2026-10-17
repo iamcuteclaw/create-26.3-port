@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.packager.repackager;
 
+import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -16,7 +17,7 @@ import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts.
 
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 public class PackageRepackageHelper {
 

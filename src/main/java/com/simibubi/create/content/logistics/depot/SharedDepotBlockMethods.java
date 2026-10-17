@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.depot;
 
+import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.Create;
@@ -26,7 +27,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 import net.minecraft.util.Prediction;
 
 public class SharedDepotBlockMethods {

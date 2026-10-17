@@ -4,7 +4,7 @@ import com.simibubi.create.compat.Mods;
 
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 public class FunctionalStorage implements ThresholdSwitchCompat {
 

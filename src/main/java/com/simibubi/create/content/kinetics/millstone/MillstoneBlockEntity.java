@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.millstone;
 
+import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import net.minecraft.world.item.ItemStackTemplate;
 import java.util.List;
 import java.util.Optional;
@@ -34,9 +35,9 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
+import com.simibubi.create.foundation.transfer.ItemHandlerHelper;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 import net.neoforged.neoforge.transfer.item.CombinedInvWrapper;
 import net.neoforged.neoforge.transfer.item.RecipeWrapper;
 
@@ -56,7 +57,7 @@ public class MillstoneBlockEntity extends KineticBlockEntity implements Clearabl
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
+				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.MILLSTONE.get(),
 				(be, context) -> be.capability
 		);

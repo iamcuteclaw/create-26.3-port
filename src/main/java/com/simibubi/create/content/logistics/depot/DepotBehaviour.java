@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.depot;
 
+import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -39,8 +40,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.ItemHandlerHelper;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 public class DepotBehaviour extends BlockEntityBehaviour implements Clearable {
 	public static final BehaviourType<DepotBehaviour> TYPE = new BehaviourType<>();

@@ -42,8 +42,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResourceHandler.FluidAction;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerUtil;
+import com.simibubi.create.foundation.transfer.IItemHandler;
+import com.simibubi.create.foundation.transfer.ItemHandlerHelper;
 
 @GameTestGroup(path = "fluids")
 public class TestFluids {

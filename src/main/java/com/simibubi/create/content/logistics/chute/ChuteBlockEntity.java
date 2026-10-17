@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.chute;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerCapability;
 import net.minecraft.world.item.ItemStackTemplate;
 import java.util.EnumMap;
 import java.util.LinkedList;
@@ -60,8 +61,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerUtil;
+import com.simibubi.create.foundation.transfer.IItemHandler;
+import com.simibubi.create.foundation.transfer.ItemHandlerHelper;
 
 @ParametersAreNonnullByDefault
 
@@ -105,7 +106,7 @@ public class ChuteBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(
-				Capabilities.ItemHandler.BLOCK,
+				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.CHUTE.get(),
 				(be, context) -> be.itemHandler
 		);
@@ -511,7 +512,7 @@ public class ChuteBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 		if (capCaches.get(side) == null) {
 			if (level instanceof ServerLevel serverLevel) {
 				BlockCapabilityCache<IItemHandler, @Nullable Direction> cache = BlockCapabilityCache.create(
-						Capabilities.ItemHandler.BLOCK,
+						Capabilities.Item.BLOCK,
 						serverLevel,
 						pos,
 						side.getOpposite()
@@ -519,7 +520,7 @@ public class ChuteBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 				capCaches.put(side, cache);
 				return cache.getCapability();
 			} else {
-				return level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side.getOpposite());
+				return ItemHandlerCapability.get(level, pos, side.getOpposite());
 			}
 		} else {
 			return capCaches.get(side).getCapability();

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.blueprint;
 
+import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -48,8 +49,8 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
 
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.ItemHandlerHelper;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 // TODO - Split up into specific overlays
 public class BlueprintOverlayRenderer {

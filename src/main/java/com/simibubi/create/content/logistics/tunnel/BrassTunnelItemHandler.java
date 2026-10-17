@@ -5,7 +5,7 @@ import com.simibubi.create.foundation.item.ItemHelper;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 public class BrassTunnelItemHandler implements IItemHandler, Clearable {
 

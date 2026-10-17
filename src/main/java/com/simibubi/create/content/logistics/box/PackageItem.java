@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.box;
 
+import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import net.minecraft.world.item.ItemStackTemplate;
 import java.lang.ref.WeakReference;
 import java.util.List;
@@ -50,8 +51,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.ItemHandlerHelper;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 import net.minecraft.util.Prediction;
 
 public class PackageItem extends Item {

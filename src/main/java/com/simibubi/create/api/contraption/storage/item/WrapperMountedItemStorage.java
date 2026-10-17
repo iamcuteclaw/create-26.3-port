@@ -1,12 +1,13 @@
 package com.simibubi.create.api.contraption.storage.item;
 
+import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerModifiable;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
+import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 /**
  * Partial implementation of a MountedItemStorage that wraps an item handler.

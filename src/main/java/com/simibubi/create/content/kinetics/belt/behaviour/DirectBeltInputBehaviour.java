@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.belt.behaviour;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerCapability;
 import java.util.function.Supplier;
 
 import org.jetbrains.annotations.Nullable;
@@ -20,8 +21,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerUtil;
+import com.simibubi.create.foundation.transfer.IItemHandler;
+import com.simibubi.create.foundation.transfer.ItemHandlerHelper;
 
 /**
  * Behaviour for BlockEntities to which belts can transfer items directly in a
@@ -70,7 +71,7 @@ public class DirectBeltInputBehaviour extends BlockEntityBehaviour {
 	}
 
 	private ItemStack defaultInsertionCallback(TransportedItemStack inserted, Direction side, boolean simulate) {
-		IItemHandler lazy = blockEntity.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, blockEntity.getBlockPos(), side);
+		IItemHandler lazy = ItemHandlerCapability.get(blockEntity.getLevel(), blockEntity.getBlockPos(), side);
 		if (lazy == null)
 			return inserted.stack;
 		return ItemHandlerHelper.insertItemStacked(lazy, inserted.stack.copy(), simulate);

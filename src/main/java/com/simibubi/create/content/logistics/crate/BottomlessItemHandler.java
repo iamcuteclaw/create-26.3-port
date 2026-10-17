@@ -1,12 +1,13 @@
 package com.simibubi.create.content.logistics.crate;
 
+import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.function.Supplier;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 
 @ParametersAreNonnullByDefault

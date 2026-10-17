@@ -7,7 +7,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 import net.neoforged.neoforge.transfer.item.InvWrapper;
 
 public class ChestMountedStorageType extends SimpleMountedStorageType<ChestMountedStorage> {

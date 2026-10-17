@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableMap;
 
 import net.minecraft.core.BlockPos;
 
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerModifiable;
+import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
 import net.neoforged.neoforge.transfer.item.CombinedInvWrapper;
 
 /**

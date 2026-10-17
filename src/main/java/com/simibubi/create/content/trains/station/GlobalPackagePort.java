@@ -1,9 +1,10 @@
 package com.simibubi.create.content.trains.station;
 
+import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import com.simibubi.create.Create;
 
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerModifiable;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 public class GlobalPackagePort {
 	public String address = "";

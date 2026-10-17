@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.belt;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerCapability;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -91,7 +92,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 import net.minecraft.util.Prediction;
 
 public class BeltBlock extends HorizontalKineticBlock
@@ -210,7 +211,7 @@ public class BeltBlock extends HorizontalKineticBlock
 			if (BeltTunnelInteractionHandler.getTunnelOnPosition(worldIn, pos) != null)
 				return;
 			withBlockEntityDo(worldIn, pos, be -> {
-				IItemHandler handler = worldIn.getCapability(Capabilities.ItemHandler.BLOCK, pos, state, be, null);
+				IItemHandler handler = ItemHandlerCapability.get(worldIn, pos, state, be, null);
 				if (handler == null)
 					return;
 				ItemStack remainder = handler.insertItem(0, asItem, false);
@@ -271,7 +272,7 @@ public class BeltBlock extends HorizontalKineticBlock
 
 		if (PackageItem.isPackage(stack)) {
 			ItemStack toInsert = stack.copy();
-			IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, belt.getBlockPos(), null);
+			IItemHandler handler = ItemHandlerCapability.get(level, belt.getBlockPos(), null);
 			if (handler == null)
 				return InteractionResult.PASS;
 			ItemStack remainder = handler.insertItem(0, toInsert, false);

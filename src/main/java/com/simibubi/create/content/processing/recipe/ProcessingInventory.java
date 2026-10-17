@@ -1,5 +1,6 @@
 package com.simibubi.create.content.processing.recipe;
 
+import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.function.Consumer;
 
 import org.jetbrains.annotations.NotNull;
@@ -8,7 +9,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 public class ProcessingInventory extends ItemStackHandler {
 	public float remainingTime;

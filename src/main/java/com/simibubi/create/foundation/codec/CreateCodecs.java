@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.codec;
 
+import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.function.Function;
 
 import org.jetbrains.annotations.ApiStatus.ScheduledForRemoval;
@@ -15,7 +16,7 @@ import net.minecraft.util.ExtraCodecs;
 import net.neoforged.neoforge.common.util.NeoForgeExtraCodecs;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 public class CreateCodecs {

@@ -1,14 +1,15 @@
 package com.simibubi.create.impl.contraption.storage;
 
+import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.Optional;
 
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllMountedStorageTypes;
 import com.simibubi.create.api.contraption.storage.item.simple.SimpleMountedStorage;
 
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerModifiable;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
+import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 /**
  * A fallback mounted storage impl that will try to be used when no type is

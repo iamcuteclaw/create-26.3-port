@@ -1,5 +1,6 @@
 package com.simibubi.create.api.contraption.storage.item.simple;
 
+import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -17,10 +18,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerModifiable;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import net.neoforged.neoforge.capabilities.Capabilities.Item;
+import com.simibubi.create.foundation.transfer.IItemHandler;
+import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 /**
  * Widely-applicable mounted storage implementation.

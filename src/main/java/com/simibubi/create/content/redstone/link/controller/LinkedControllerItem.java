@@ -1,5 +1,6 @@
 package com.simibubi.create.content.redstone.link.controller;
 
+import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.function.Consumer;
 
 import com.simibubi.create.AllBlocks;
@@ -33,7 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import com.simibubi.create.foundation.transfer.IItemHandler;
 
 public class LinkedControllerItem extends Item implements MenuProvider {
 

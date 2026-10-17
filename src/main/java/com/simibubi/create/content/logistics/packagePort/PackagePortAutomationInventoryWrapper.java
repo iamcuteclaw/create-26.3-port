@@ -5,7 +5,7 @@ import com.simibubi.create.foundation.item.ItemHandlerWrapper;
 
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.neoforge.transfer.item.ItemResourceHandlerModifiable;
+import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
 
 public class PackagePortAutomationInventoryWrapper extends ItemHandlerWrapper {
 	private final PackagePortBlockEntity ppbe;
