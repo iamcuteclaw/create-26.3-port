@@ -1,17 +1,17 @@
 package com.simibubi.create.foundation.transfer;
 
-import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
-
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
@@ -19,7 +19,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
  * Exposes any NeoForge {@link ResourceHandler} of {@link FluidResource}s through the tank-oriented
  * {@link IFluidHandler} view used throughout Create, and provides the capability lookups that return it.
  */
-public final class FluidHandlerAdapter implements IFluidHandler {
+public class FluidHandlerAdapter implements IFluidHandler {
 	private final ResourceHandler<FluidResource> handler;
 
 	private FluidHandlerAdapter(ResourceHandler<FluidResource> handler) {
@@ -31,6 +31,23 @@ public final class FluidHandlerAdapter implements IFluidHandler {
 		if (handler == null)
 			return null;
 		return handler instanceof IFluidHandler tankView ? tankView : new FluidHandlerAdapter(handler);
+	}
+
+	/** Wraps the given handler as belonging to an item, returning it unchanged when it is already item-aware. */
+	public static @Nullable IFluidHandlerItem wrapItem(@Nullable ResourceHandler<FluidResource> handler,
+		ItemStack container) {
+		if (handler == null)
+			return null;
+		return handler instanceof IFluidHandlerItem itemView ? itemView : new ItemAdapter(handler, container);
+	}
+
+	/** {@return the fluid handler of an item stack, or {@code null} if it exposes none} */
+	public static @Nullable IFluidHandlerItem getItem(ItemStack stack) {
+		if (stack.isEmpty())
+			return null;
+		ResourceHandler<FluidResource> handler =
+			ItemAccess.forStack(stack).oneByOne().getCapability(Capabilities.Fluid.ITEM);
+		return wrapItem(handler, stack);
 	}
 
 	@Override
@@ -144,16 +161,27 @@ public final class FluidHandlerAdapter implements IFluidHandler {
 	}
 
 	/** {@return the fluid handler of a block, or {@code null} if it exposes none} */
-	public static @Nullable IFluidHandler get(BlockGetter level, BlockPos pos, @Nullable Direction side) {
-		ResourceHandler<FluidResource> handler = FluidHandlerAdapter.wrap(level.getCapability(Capabilities.Fluid.BLOCK, pos, side));
-		return handler == null ? null : wrap(handler);
+	public static @Nullable IFluidHandler get(Level level, BlockPos pos, @Nullable Direction side) {
+		return wrap(level.getCapability(Capabilities.Fluid.BLOCK, pos, side));
 	}
 
 	/** {@return the fluid handler of a block, or {@code null} if it exposes none} */
-	public static @Nullable IFluidHandler get(BlockGetter level, BlockPos pos, BlockState state,
+	public static @Nullable IFluidHandler get(Level level, BlockPos pos, BlockState state,
 		@Nullable BlockEntity blockEntity, @Nullable Direction side) {
-		ResourceHandler<FluidResource> handler =
-			FluidHandlerAdapter.wrap(level.getCapability(Capabilities.Fluid.BLOCK, pos, state, blockEntity, side));
-		return handler == null ? null : wrap(handler);
+		return wrap(level.getCapability(Capabilities.Fluid.BLOCK, pos, state, blockEntity, side));
+	}
+
+	private static final class ItemAdapter extends FluidHandlerAdapter implements IFluidHandlerItem {
+		private final ItemStack container;
+
+		private ItemAdapter(ResourceHandler<FluidResource> handler, ItemStack container) {
+			super(handler);
+			this.container = container;
+		}
+
+		@Override
+		public ItemStack getContainer() {
+			return container;
+		}
 	}
 }

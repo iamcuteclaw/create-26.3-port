@@ -253,7 +253,7 @@ public class CreateGameTestHelper extends GameTestHelper {
 		BlockEntity be = getBlockEntity(pos);
 		if (be == null)
 			fail("BlockEntity not present");
-		IFluidHandler handler = be.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
+		IFluidHandler handler = FluidHandlerAdapter.get(be.getLevel(), be.getBlockPos(), null);
 		if (handler == null)
 			fail("handler not present");
 		return handler;

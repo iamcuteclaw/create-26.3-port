@@ -27,6 +27,7 @@ import net.minecraft.advancements.predicates.StatePropertiesPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
@@ -170,7 +171,7 @@ public class BlazeBurnerBlock extends HorizontalDirectionalBlock implements IBE<
 				player.setItemInHand(hand, leftover);
 			} else if (!player.getInventory()
 				.add(leftover)) {
-				player.drop(leftover, false);
+				player.drop(leftover, false, Prediction.SERVER_ONLY);
 			}
 		}
 

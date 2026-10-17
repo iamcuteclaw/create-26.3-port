@@ -44,16 +44,21 @@ public class SandPaperPolishingRecipe extends StandardProcessingRecipe<SingleRec
 	}
 
 	public static ItemStack applyPolish(Level world, Vec3 position, ItemStack stack, ItemStack sandPaperStack) {
-		List<RecipeHolder<Recipe<SingleRecipeInput>>> matchingRecipes = getMatchingRecipes(world, stack);
+		List<RecipeHolder<SandPaperPolishingRecipe>> matchingRecipes = getMatchingRecipes(world, stack);
 		if (!matchingRecipes.isEmpty())
-			return matchingRecipes.get(0).value()
-				.assemble(new SingleRecipeInput(stack), world.registryAccess())
+			return matchingRecipes.get(0)
+				.value()
+				.assemble(new SingleRecipeInput(stack))
 				.copy();
 		return stack;
 	}
 
-	public static List<RecipeHolder<Recipe<SingleRecipeInput>>> getMatchingRecipes(Level world, ItemStack stack) {
-		return CreateRecipeAccess.of(world)
-			.getRecipesFor(AllRecipeTypes.SANDPAPER_POLISHING.getType(), new SingleRecipeInput(stack), world);
+	public static List<RecipeHolder<SandPaperPolishingRecipe>> getMatchingRecipes(Level world, ItemStack stack) {
+		SingleRecipeInput input = new SingleRecipeInput(stack);
+		return CreateRecipeAccess.allRecipesFor(world, AllRecipeTypes.SANDPAPER_POLISHING.getType())
+			.stream()
+			.filter(holder -> holder.value()
+				.matches(input, world))
+			.toList();
 	}
 }

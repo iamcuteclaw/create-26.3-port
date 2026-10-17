@@ -1,6 +1,5 @@
 package com.simibubi.create.foundation.data.recipe;
 
-import java.util.concurrent.CompletableFuture;
 
 import com.simibubi.create.AllFluids;
 import com.simibubi.create.AllItems;
@@ -9,8 +8,9 @@ import com.simibubi.create.Create;
 import com.simibubi.create.api.data.recipe.FillingRecipeGen;
 import com.simibubi.create.content.fluids.potion.PotionFluidHandler;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.material.Fluids;
@@ -109,7 +109,7 @@ public final class CreateFillingRecipeGen extends FillingRecipeGen {
 			.whenModLoaded(Mods.IE.getId()));
 
 
-	public CreateFillingRecipeGen(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-		super(output, registries, Create.ID);
+	public CreateFillingRecipeGen(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
+		super(recipes, advancements, Create.ID);
 	}
 }

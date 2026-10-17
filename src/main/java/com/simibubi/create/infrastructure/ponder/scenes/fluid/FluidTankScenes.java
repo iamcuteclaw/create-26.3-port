@@ -171,7 +171,7 @@ public class FluidTankScenes {
 		scene.idle(80);
 		scene.world().modifyBlockEntity(util.grid().at(4, 3, 0), SpoutBlockEntity.class,
 			be -> {
-				IFluidHandler handler = be.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
+				IFluidHandler handler = FluidHandlerAdapter.get(be.getLevel(), be.getBlockPos(), null);
 				if (handler != null)
 					handler.fill(content, FluidAction.EXECUTE);
 			});

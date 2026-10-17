@@ -6,7 +6,7 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -24,16 +24,13 @@ public final class ItemHandlerCapability {
 	private ItemHandlerCapability() {}
 
 	/** {@return the item handler of a block, or {@code null} if it exposes none} */
-	public static @Nullable IItemHandler get(BlockGetter level, BlockPos pos, @Nullable Direction side) {
-		ResourceHandler<ItemResource> handler = ResourceHandlerAdapter.wrap(level.getCapability(Capabilities.Item.BLOCK, pos, side));
-		return handler == null ? null : ResourceHandlerAdapter.wrap(handler);
+	public static @Nullable IItemHandler get(Level level, BlockPos pos, @Nullable Direction side) {
+		return ResourceHandlerAdapter.wrap(level.getCapability(Capabilities.Item.BLOCK, pos, side));
 	}
 
 	/** {@return the item handler of a block, or {@code null} if it exposes none} */
-	public static @Nullable IItemHandler get(BlockGetter level, BlockPos pos, BlockState state,
+	public static @Nullable IItemHandler get(Level level, BlockPos pos, BlockState state,
 		@Nullable BlockEntity blockEntity, @Nullable Direction side) {
-		ResourceHandler<ItemResource> handler =
-			ResourceHandlerAdapter.wrap(level.getCapability(Capabilities.Item.BLOCK, pos, state, blockEntity, side));
-		return handler == null ? null : ResourceHandlerAdapter.wrap(handler);
+		return ResourceHandlerAdapter.wrap(level.getCapability(Capabilities.Item.BLOCK, pos, state, blockEntity, side));
 	}
 }

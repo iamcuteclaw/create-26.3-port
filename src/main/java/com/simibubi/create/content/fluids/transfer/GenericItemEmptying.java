@@ -13,8 +13,8 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
+import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
 import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 import com.simibubi.create.foundation.transfer.IFluidHandlerItem;
 
@@ -28,7 +28,7 @@ public class GenericItemEmptying {
 			.isPresent())
 			return true;
 
-		IFluidHandlerItem capability = stack.getCapability(Capabilities.Fluid.ITEM);
+		IFluidHandlerItem capability = FluidHandlerAdapter.getItem(stack);
 		if (capability == null)
 			return false;
 		for (int i = 0; i < capability.getTanks(); i++) {
@@ -59,7 +59,7 @@ public class GenericItemEmptying {
 
 		ItemStack split = stack.copy();
 		split.setCount(1);
-		IFluidHandlerItem capability = split.getCapability(Capabilities.Fluid.ITEM);
+		IFluidHandlerItem capability = FluidHandlerAdapter.getItem(split);
 		if (capability == null)
 			return Pair.of(resultingFluid, resultingItem);
 		resultingFluid = capability.drain(1000, simulate ? FluidAction.SIMULATE : FluidAction.EXECUTE);

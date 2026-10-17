@@ -316,7 +316,7 @@ public class ItemDrainBlockEntity extends SmartBlockEntity implements IHaveGoggl
 
 	@Override
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-		return containedFluidTooltip(tooltip, isPlayerSneaking, FluidHandlerAdapter.wrap(level.getCapability(Capabilities.Fluid.BLOCK, worldPosition, null)));
+		return containedFluidTooltip(tooltip, isPlayerSneaking, FluidHandlerAdapter.get(level, worldPosition, null));
 	}
 
 }

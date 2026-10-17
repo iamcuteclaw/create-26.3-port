@@ -1,16 +1,15 @@
 package com.simibubi.create.api.data.recipe;
 
-import java.util.concurrent.CompletableFuture;
 import java.util.function.UnaryOperator;
 
 import com.google.common.base.Supplier;
 import com.simibubi.create.Create;
 
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
-import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
 
 /**
@@ -22,18 +21,13 @@ import net.minecraft.world.level.ItemLike;
  */
 public abstract class MechanicalCraftingRecipeGen extends BaseRecipeProvider {
 
-	public MechanicalCraftingRecipeGen(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, String defaultNamespace) {
-		super(output, registries, defaultNamespace);
+	public MechanicalCraftingRecipeGen(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements,
+									   String defaultNamespace) {
+		super(recipes, advancements, defaultNamespace);
 	}
 
 	protected GeneratedRecipeBuilder create(Supplier<ItemLike> result) {
 		return new GeneratedRecipeBuilder(result);
-	}
-
-	@Override
-	public void buildRecipes(RecipeOutput output) {
-		all.forEach(c -> c.register(output));
-		Create.LOGGER.info("{} registered {} recipe{}", getName(), all.size(), all.size() == 1 ? "" : "s");
 	}
 
 	protected class GeneratedRecipeBuilder {

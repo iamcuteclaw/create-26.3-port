@@ -408,7 +408,7 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 		if (controllerBE.boiler.addToGoggleTooltip(tooltip, isPlayerSneaking, controllerBE.getTotalTankSize()))
 			return true;
 		return containedFluidTooltip(tooltip, isPlayerSneaking,
-			FluidHandlerAdapter.wrap(level.getCapability(Capabilities.Fluid.BLOCK, controllerBE.getBlockPos(), null)));
+			FluidHandlerAdapter.get(level, controllerBE.getBlockPos(), null));
 	}
 
 	@Override

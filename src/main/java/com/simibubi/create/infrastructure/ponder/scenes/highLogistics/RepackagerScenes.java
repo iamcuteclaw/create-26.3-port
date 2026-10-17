@@ -1,7 +1,6 @@
 package com.simibubi.create.infrastructure.ponder.scenes.highLogistics;
 
-import com.simibubi.create.foundation.transfer.ResourceHandlerAdapter;
-
+import com.simibubi.create.foundation.transfer.IItemHandler;
 import java.util.List;
 
 import com.simibubi.create.content.kinetics.crafter.MechanicalCrafterBlockEntity;
@@ -23,6 +22,7 @@ import net.minecraft.world.phys.AABB;
 
 import net.neoforged.neoforge.capabilities.Capabilities.Item;
 import com.simibubi.create.foundation.transfer.IItemHandler;
+import com.simibubi.create.foundation.transfer.ItemHandlerCapability;
 import com.simibubi.create.foundation.transfer.ItemHandlerHelper;
 
 public class RepackagerScenes {
@@ -386,7 +386,7 @@ public class RepackagerScenes {
 		scene.world()
 			.modifyBlockEntity(util.grid()
 				.at(3, 2, 5), BlockEntity.class, be -> {
-					IItemHandler handler = be.getLevel(ResourceHandlerAdapter.wrap().getCapability(Item.BLOCK, be.getBlockPos(), null));
+					IItemHandler handler = ItemHandlerCapability.get(be.getLevel(), be.getBlockPos(), null);
 					if (handler == null)
 						return;
 					ItemHandlerHelper.insertItemStacked(handler, stack, false);

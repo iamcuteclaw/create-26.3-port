@@ -1,14 +1,14 @@
 package com.simibubi.create.foundation.data.recipe;
 
-import java.util.concurrent.CompletableFuture;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.Create;
 import com.simibubi.create.api.data.recipe.CuttingRecipeGen;
 import com.simibubi.create.foundation.data.recipe.CreateRecipeProvider.I;
 
-import net.minecraft.core.HolderLookup.Provider;
-import net.minecraft.data.PackOutput;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Blocks;
 
 /**
@@ -74,8 +74,8 @@ public final class CreateCuttingRecipeGen extends CuttingRecipeGen {
 		BWG_2 = stripAndMakePlanksDiffPlanksModId(Mods.BWG, null, "stripped_palo_verde_wood", Mods.VANILLA, "birch_planks")
 		;
 
-	public CreateCuttingRecipeGen(PackOutput output, CompletableFuture<Provider> registries) {
-		super(output, registries, Create.ID);
+	public CreateCuttingRecipeGen(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
+		super(recipes, advancements, Create.ID);
 	}
 
 	GeneratedRecipe ieWires(CommonMetal... metals) {

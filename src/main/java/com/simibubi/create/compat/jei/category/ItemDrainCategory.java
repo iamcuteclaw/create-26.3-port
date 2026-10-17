@@ -23,15 +23,17 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.runtime.IIngredientManager;
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackLinkedSet;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
+import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
 import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 import com.simibubi.create.foundation.transfer.IFluidHandlerItem;
 
@@ -56,16 +58,16 @@ public class ItemDrainCategory extends CreateRecipeCategory<EmptyingRecipe> {
 						.withFluidOutputs(fluidFromPotionItem)
 						.withSingleItemOutput(new ItemStack(Items.GLASS_BOTTLE))
 						.build();
-				consumer.accept(new RecipeHolder<>(id, recipe));
+				consumer.accept(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), recipe));
 				continue;
 			}
 
-			IFluidHandlerItem capability = stack.getCapability(Capabilities.Fluid.ITEM);
+			IFluidHandlerItem capability = FluidHandlerAdapter.getItem(stack);
 			if (capability == null)
 				continue;
 
 			ItemStack copy = stack.copy();
-			capability = copy.getCapability(Capabilities.Fluid.ITEM);
+			capability = FluidHandlerAdapter.getItem(copy);
 			FluidStack extracted = capability.drain(1000, FluidAction.EXECUTE);
 			ItemStack result = capability.getContainer();
 			if (extracted.isEmpty())
@@ -89,7 +91,7 @@ public class ItemDrainCategory extends CreateRecipeCategory<EmptyingRecipe> {
 					.withFluidOutputs(extracted)
 					.withSingleItemOutput(result)
 					.build();
-			consumer.accept(new RecipeHolder<>(id, recipe));
+			consumer.accept(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), recipe));
 		}
 	}
 

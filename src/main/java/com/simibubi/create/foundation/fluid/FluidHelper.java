@@ -129,7 +129,7 @@ public class FluidHelper {
 			return false;
 
 		Pair<FluidStack, ItemStack> emptyingResult = GenericItemEmptying.emptyItem(worldIn, heldItem, true);
-		IFluidHandler capability = FluidHandlerAdapter.wrap(worldIn.getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
+		IFluidHandler capability = FluidHandlerAdapter.get(worldIn, be.getBlockPos(), null);
 		FluidStack fluidStack = emptyingResult.getFirst();
 
 		if (capability == null || fluidStack.getAmount() != capability.fill(fluidStack, FluidAction.SIMULATE))
@@ -158,7 +158,7 @@ public class FluidHelper {
 		if (!GenericItemFilling.canItemBeFilled(world, heldItem))
 			return false;
 
-		IFluidHandler capability = FluidHandlerAdapter.wrap(world.getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
+		IFluidHandler capability = FluidHandlerAdapter.get(world, be.getBlockPos(), null);
 
 		if (capability == null)
 			return false;

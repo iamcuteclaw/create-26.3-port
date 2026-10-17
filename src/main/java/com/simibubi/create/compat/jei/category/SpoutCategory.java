@@ -25,14 +25,16 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.runtime.IIngredientManager;
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
-import net.neoforged.neoforge.capabilities.Capabilities.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
+import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
 import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 import com.simibubi.create.foundation.transfer.IFluidHandlerItem;
 import net.neoforged.neoforge.fluids.crafting.DataComponentFluidIngredient;
@@ -61,11 +63,11 @@ public class SpoutCategory extends CreateRecipeCategory<FillingRecipe> {
 					.withFluidIngredients(fluidIngredient)
 						.withSingleItemOutput(stack)
 						.build();
-				consumer.accept(new RecipeHolder<>(id, recipe));
+				consumer.accept(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), recipe));
 				continue;
 			}
 
-			IFluidHandlerItem capability = stack.getCapability(FluidHandler.ITEM);
+			IFluidHandlerItem capability = FluidHandlerAdapter.getItem(stack);
 			if (capability == null)
 				continue;
 
@@ -79,7 +81,7 @@ public class SpoutCategory extends CreateRecipeCategory<FillingRecipe> {
 					continue;
 
 				ItemStack copy = stack.copy();
-				IFluidHandlerItem fhi = copy.getCapability(FluidHandler.ITEM);
+				IFluidHandlerItem fhi = FluidHandlerAdapter.getItem(copy);
 				if (fhi != null) {
 					if (!GenericItemFilling.isFluidHandlerValid(copy, fhi))
 						continue;
@@ -104,7 +106,7 @@ public class SpoutCategory extends CreateRecipeCategory<FillingRecipe> {
 						.withFluidIngredients(fluidIngredient)
 							.withSingleItemOutput(container)
 							.build();
-					consumer.accept(new RecipeHolder<>(id, recipe));
+					consumer.accept(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), recipe));
 				}
 			}
 		}

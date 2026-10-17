@@ -2,7 +2,6 @@ package com.simibubi.create.api.data.recipe;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
 import com.simibubi.create.AllRecipeTypes;
@@ -13,13 +12,16 @@ import com.simibubi.create.content.kinetics.deployer.ItemApplicationRecipeParams
 import com.simibubi.create.foundation.block.CopperBlockSet;
 import com.simibubi.create.foundation.block.CopperBlockSet.Variant;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.WeatheringCopper.WeatherState;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.WeatheringCopper;
+import net.minecraft.world.level.block.WeatheringCopperCollection;
 
 /**
  * The base class for Deploying recipe generation.
@@ -35,7 +37,7 @@ public abstract class DeployingRecipeGen extends ProcessingRecipeGen<ItemApplica
 			List<Supplier<ItemLike>> chain = new ArrayList<>(4);
 			List<Supplier<ItemLike>> waxedChain = new ArrayList<>(4);
 
-			for (WeatherState state : WeatherState.values()) {
+			for (WeatheringCopper.WeatherState state : WeatheringCopper.WeatherState.values()) {
 				waxedChain.add(set.get(variant, state, true)::get);
 				chain.add(set.get(variant, state, false)::get);
 			}
@@ -43,6 +45,20 @@ public abstract class DeployingRecipeGen extends ProcessingRecipeGen<ItemApplica
 			oxidizationChain(chain, waxedChain);
 		}
 		return null;
+	}
+
+	/**
+	 * 26.3 turned the copper block families into {@link WeatheringCopperCollection}s;
+	 * this overload unwraps them into the plain oxidation/waxing chains.
+	 */
+	public GeneratedRecipe oxidizationChain(WeatheringCopperCollection<Block> copper) {
+		List<Supplier<ItemLike>> chain = new ArrayList<>(4);
+		List<Supplier<ItemLike>> waxedChain = new ArrayList<>(4);
+		copper.weathering()
+			.forEach(block -> chain.add(() -> block));
+		copper.waxed()
+			.forEach(block -> waxedChain.add(() -> block));
+		return oxidizationChain(chain, waxedChain);
 	}
 
 	public GeneratedRecipe addWax(Supplier<ItemLike> waxed, Supplier<ItemLike> nonWaxed) {
@@ -73,8 +89,8 @@ public abstract class DeployingRecipeGen extends ProcessingRecipeGen<ItemApplica
 		return null;
 	}
 
-	public DeployingRecipeGen(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, String defaultNamespace) {
-		super(output, registries, defaultNamespace);
+	public DeployingRecipeGen(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements, String defaultNamespace) {
+		super(recipes, advancements, defaultNamespace);
 	}
 
 	@Override

@@ -1,12 +1,12 @@
 package com.simibubi.create.api.data.recipe;
 
-import java.util.concurrent.CompletableFuture;
 import java.util.function.UnaryOperator;
 
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipeBuilder;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.crafting.Recipe;
 
 /**
  * The base class for Sequenced Assembly recipe generation.
@@ -17,8 +17,9 @@ import net.minecraft.data.PackOutput;
  */
 public abstract class SequencedAssemblyRecipeGen extends BaseRecipeProvider {
 
-	public SequencedAssemblyRecipeGen(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, String defaultNamespace) {
-		super(output, registries, defaultNamespace);
+	public SequencedAssemblyRecipeGen(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements,
+									  String defaultNamespace) {
+		super(recipes, advancements, defaultNamespace);
 	}
 
 	@Override

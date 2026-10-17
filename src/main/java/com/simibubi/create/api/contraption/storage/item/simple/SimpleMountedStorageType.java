@@ -1,6 +1,6 @@
 package com.simibubi.create.api.contraption.storage.item.simple;
 
-import com.simibubi.create.foundation.transfer.ResourceHandlerAdapter;
+import com.simibubi.create.foundation.transfer.ItemHandlerCapability;
 
 import java.util.Optional;
 
@@ -35,7 +35,7 @@ public abstract class SimpleMountedStorageType<T extends SimpleMountedStorage> e
 	}
 
 	protected IItemHandler getHandler(Level level, BlockEntity be) {
-		IItemHandler handler = ResourceHandlerAdapter.wrap(level.getCapability(Item.BLOCK, be.getBlockPos(), null));
+		IItemHandler handler = ItemHandlerCapability.get(level, be.getBlockPos(), null);
 		// make sure the handler is modifiable so new contents can be moved over on disassembly
 		return handler instanceof IItemHandlerModifiable modifiable ? modifiable : null;
 	}

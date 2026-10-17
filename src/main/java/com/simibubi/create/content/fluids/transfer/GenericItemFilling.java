@@ -9,17 +9,19 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.MilkBucketItem;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.BucketResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
+import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
 import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 import com.simibubi.create.foundation.transfer.IFluidHandlerItem;
-import net.neoforged.neoforge.transfer.fluid.wrappers.FluidBucketWrapper;
 
 public class GenericItemFilling {
 
@@ -40,10 +42,10 @@ public class GenericItemFilling {
 	 */
 	public static boolean isFluidHandlerValid(ItemStack stack, IFluidHandlerItem fluidHandler) {
 		// Not instanceof in case a correct subclass is made
-		if (fluidHandler.getClass() == FluidBucketWrapper.class) {
+		if (fluidHandler.asResourceHandler() instanceof BucketResourceHandler) {
 			Item item = stack.getItem();
-			// Forge does not patch the FluidBucketWrapper onto subclasses of BucketItem
-			if (item.getClass() != BucketItem.class && !(item instanceof MilkBucketItem)) {
+			// NeoForge does not patch the bucket handler onto subclasses of BucketItem
+			if (item.getClass() != BucketItem.class && item != Items.MILK_BUCKET) {
 				return false;
 			}
 		}
@@ -56,7 +58,7 @@ public class GenericItemFilling {
 		if (stack.getItem() == Items.MILK_BUCKET)
 			return false;
 
-		IFluidHandlerItem capability = stack.getCapability(Capabilities.Fluid.ITEM);
+		IFluidHandlerItem capability = FluidHandlerAdapter.getItem(stack);
 		if (capability == null)
 			return false;
 		if (!isFluidHandlerValid(stack, capability))
@@ -75,15 +77,16 @@ public class GenericItemFilling {
 		if (stack.getItem() == Items.BUCKET && canFillBucketInternally(availableFluid))
 			return 1000;
 
-		IFluidHandlerItem capability = stack.getCapability(Capabilities.Fluid.ITEM);
+		IFluidHandlerItem capability = FluidHandlerAdapter.getItem(stack);
 		if (capability == null)
 			return -1;
-		if (capability instanceof FluidBucketWrapper) {
+		ResourceHandler<FluidResource> raw = capability.asResourceHandler();
+		if (raw instanceof BucketResourceHandler) {
 			Item filledBucket = availableFluid.getFluid()
 				.getBucket();
 			if (filledBucket == null || filledBucket == Items.AIR)
 				return -1;
-			if (!((FluidBucketWrapper) capability).getFluid()
+			if (!FluidUtil.getStack(raw, 0)
 				.isEmpty())
 				return -1;
 			return 1000;
@@ -128,7 +131,7 @@ public class GenericItemFilling {
 
 		ItemStack split = stack.copy();
 		split.setCount(1);
-		IFluidHandlerItem capability = split.getCapability(Capabilities.Fluid.ITEM);
+		IFluidHandlerItem capability = FluidHandlerAdapter.getItem(split);
 		if (capability == null)
 			return ItemStack.EMPTY;
 		capability.fill(toFill, FluidAction.EXECUTE);

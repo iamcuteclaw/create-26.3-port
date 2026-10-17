@@ -497,7 +497,7 @@ public class PipeScenes {
 		BlockPos smartPos = util.grid().at(3, 1, 1);
 
 		scene.world().modifyBlockEntity(basinPos, BasinBlockEntity.class, be -> {
-			IFluidHandler ifh = be.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
+			IFluidHandler ifh = FluidHandlerAdapter.get(be.getLevel(), be.getBlockPos(), null);
 			if (ifh != null)
 				ifh.fill(new FluidStack(NeoForgeMod.MILK.get(), 1000), FluidAction.EXECUTE);
 		});
@@ -581,7 +581,7 @@ public class PipeScenes {
 		}
 		scene.idle(15);
 		scene.world().modifyBlockEntity(basinPos, BasinBlockEntity.class, be -> {
-			IFluidHandler ifh = be.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
+			IFluidHandler ifh = FluidHandlerAdapter.get(be.getLevel(), be.getBlockPos(), null);
 			if (ifh != null)
 				ifh.fill(chocolate, FluidAction.EXECUTE);
 		});

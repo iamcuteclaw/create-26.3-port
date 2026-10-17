@@ -4,7 +4,10 @@ import java.util.List;
 
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 
+import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 
@@ -43,5 +46,15 @@ public class RecipeCompat {
 		if (recipe instanceof ProcessingRecipe<?, ?> processingRecipe)
 			return processingRecipe.getResultItem();
 		return ItemStack.EMPTY;
+	}
+
+	/**
+	 * 26.3 起 {@code getRemainingItems} 只保留在 {@link CraftingRecipe} 上；对 Create 配方
+	 * 退化为「无剩余物」，与旧版 {@code Recipe#getRemainingItems} 的默认实现一致。
+	 */
+	public static NonNullList<ItemStack> remainingItems(Recipe<?> recipe, CraftingInput input) {
+		if (recipe instanceof CraftingRecipe craftingRecipe)
+			return craftingRecipe.getRemainingItems(input);
+		return NonNullList.withSize(input.size(), ItemStack.EMPTY);
 	}
 }

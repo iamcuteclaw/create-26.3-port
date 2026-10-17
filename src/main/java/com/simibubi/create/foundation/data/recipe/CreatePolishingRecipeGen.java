@@ -1,13 +1,13 @@
 package com.simibubi.create.foundation.data.recipe;
 
-import java.util.concurrent.CompletableFuture;
 
 import com.simibubi.create.AllItems;
 import com.simibubi.create.Create;
 import com.simibubi.create.api.data.recipe.PolishingRecipeGen;
 
-import net.minecraft.core.HolderLookup.Provider;
-import net.minecraft.data.PackOutput;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.crafting.Recipe;
 
 /**
  * Create's own Data Generation for the singular default polishing recipe
@@ -22,7 +22,7 @@ public final class CreatePolishingRecipeGen extends PolishingRecipeGen {
 
 	;
 
-	public CreatePolishingRecipeGen(PackOutput output, CompletableFuture<Provider> registries) {
-		super(output, registries, Create.ID);
+	public CreatePolishingRecipeGen(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
+		super(recipes, advancements, Create.ID);
 	}
 }

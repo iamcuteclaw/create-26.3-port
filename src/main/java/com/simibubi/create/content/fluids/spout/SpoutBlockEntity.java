@@ -265,6 +265,6 @@ public class SpoutBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 	@Override
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
 		return containedFluidTooltip(tooltip, isPlayerSneaking,
-			FluidHandlerAdapter.wrap(level.getCapability(Capabilities.Fluid.BLOCK, worldPosition, null)));
+			FluidHandlerAdapter.get(level, worldPosition, null));
 	}
 }

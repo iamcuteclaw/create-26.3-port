@@ -1,6 +1,6 @@
 package com.simibubi.create.content.kinetics.drill;
 
-import com.simibubi.create.foundation.transfer.ResourceHandlerAdapter;
+import com.simibubi.create.foundation.transfer.ItemHandlerCapability;
 
 import com.simibubi.create.content.kinetics.base.BlockBreakingKineticBlockEntity;
 import com.simibubi.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
@@ -75,7 +75,7 @@ public class DrillBlockEntity extends BlockBreakingKineticBlockEntity {
 			for (ItemStack stack : Block.getDrops(stateToBreak, sl, breakingPos, null))
 				inv.handleInsertion(stack, Direction.UP, false);
 		else if (blockEntityBelow instanceof HopperBlockEntity hbe) {
-			IItemHandler handler = ResourceHandlerAdapter.wrap(level.getCapability(Item.BLOCK, hbe.getBlockPos(), null));
+			IItemHandler handler = ItemHandlerCapability.get(level, hbe.getBlockPos(), null);
 			if (handler != null)
 				for (ItemStack stack : Block.getDrops(stateToBreak, sl, breakingPos, null))
 					ItemHandlerHelper.insertItemStacked(handler, stack, false);

@@ -59,7 +59,7 @@ public class DrainScenes {
 		scene.world().modifyBlockEntity(drainPos, ItemDrainBlockEntity.class, be -> {
 			be.getBehaviour(SmartFluidTankBehaviour.TYPE)
 				.allowInsertion();
-			IFluidHandler fh = be.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
+			IFluidHandler fh = FluidHandlerAdapter.get(be.getLevel(), be.getBlockPos(), null);
 			if (fh != null)
 				fh.fill(new FluidStack(Fluids.LAVA, 1000), FluidAction.EXECUTE);
 		});
@@ -74,7 +74,7 @@ public class DrainScenes {
 
 		scene.world().modifyBlockEntity(drainPos, ItemDrainBlockEntity.class,
 			be -> {
-				IFluidHandler fh = be.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
+				IFluidHandler fh = FluidHandlerAdapter.get(be.getLevel(), be.getBlockPos(), null);
 				if (fh != null)
 					fh.drain(500, FluidAction.EXECUTE);
 			});

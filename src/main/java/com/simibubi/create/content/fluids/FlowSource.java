@@ -97,11 +97,8 @@ public abstract class FlowSource {
 							}
 						));
 					} else if (level instanceof PonderLevel) {
-						fluidHandlerCache = ICapabilityProvider.of(() -> FluidHandlerAdapter.wrap(level.getCapability(
-							Capabilities.Fluid.BLOCK,
-							blockEntity.getBlockPos(),
-							location.getOppositeFace()
-						)));
+						fluidHandlerCache = ICapabilityProvider.of(() -> FluidHandlerAdapter.get(level, blockEntity.getBlockPos(),
+							location.getOppositeFace()));
 					}
 				}
 			}

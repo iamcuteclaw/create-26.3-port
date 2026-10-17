@@ -1,44 +1,25 @@
 package com.simibubi.create.foundation.data;
 
-import java.util.Collection;
-import java.util.List;
-
-import net.minecraft.world.item.crafting.Ingredient;
-
-import net.minecraft.world.item.crafting.Ingredient.Value;
-
 import org.jetbrains.annotations.ApiStatus.Internal;
 
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.simibubi.create.api.data.recipe.DatagenMod;
-import com.simibubi.create.foundation.data.recipe.Mods;
 
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.Ingredient;
 
+/**
+ * Builds datagen ingredients referencing items that are not present during datagen, such as
+ * items from compat mods that are not loaded. These ingredients serialize as a plain item id
+ * and are only ever resolved once the owning mod is loaded.
+ */
 @Internal
-public record SimpleDatagenIngredient(DatagenMod mod, String id) implements Ingredient.Value {
-	public static final MapCodec<SimpleDatagenIngredient> MAP_CODEC = RecordCodecBuilder.mapCodec((instance) ->
-		instance.group(Identifier.CODEC.fieldOf("item").forGetter((i) -> i.mod.asResource(i.id)))
-			.apply(instance, (location) -> {
-				for (Mods mod : Mods.values()) {
-					if (mod.getId().equals(location.getNamespace())) {
-						return new SimpleDatagenIngredient(mod, location.getPath());
-					}
-				}
-				throw new AssertionError("ID " + location.getNamespace() + " doesn't correspond to any compat mod." +
-					" SimpleDatagenIngredient is not meant for deserialization anyway");
-			}));
-
-
-	@Override
-	public Collection<ItemStack> getItems() {
-		throw new AssertionError("Only for datagen output");
-	}
-
+public class SimpleDatagenIngredient {
 	public static Ingredient of(DatagenMod mod, String id) {
-		Ingredient.Value[] values = new Value[] { new SimpleDatagenIngredient(mod, id) };
-		return new Ingredient(values);
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, mod.asResource(id));
+		return Ingredient.of(HolderSet.direct(Holder.Reference.createStandAlone(null, key)));
 	}
 }

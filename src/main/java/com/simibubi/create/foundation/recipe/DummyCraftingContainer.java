@@ -3,7 +3,6 @@ package com.simibubi.create.foundation.recipe;
 import org.jetbrains.annotations.NotNull;
 
 import net.minecraft.core.NonNullList;
-import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import com.simibubi.create.foundation.transfer.IItemHandler;
@@ -53,9 +52,6 @@ public class DummyCraftingContainer extends TransientCraftingContainer {
 
 	@Override
 	public void clearContent() {}
-
-	@Override
-	public void fillStackedContents(@NotNull StackedContents helper) {}
 
 	private static NonNullList<ItemStack> createInventory(IItemHandler itemHandler, int[] extractedItemsFromSlot) {
 		NonNullList<ItemStack> inv = NonNullList.create();

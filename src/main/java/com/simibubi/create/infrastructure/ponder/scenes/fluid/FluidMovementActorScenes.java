@@ -53,7 +53,7 @@ public class FluidMovementActorScenes {
 		scene.world().modifyBlock(pumpPos, s -> s.setValue(PumpBlock.FACING, Direction.NORTH), false);
 
 		scene.world().modifyBlockEntity(st, type, be -> {
-			IFluidHandler ifh = be.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
+			IFluidHandler ifh = FluidHandlerAdapter.get(be.getLevel(), be.getBlockPos(), null);
 			if (ifh != null)
 				ifh.fill(FluidHelper.copyStackWithAmount(chocolate, 10000), FluidAction.EXECUTE);
 		});
@@ -150,12 +150,12 @@ public class FluidMovementActorScenes {
 						.withItem(bucket);
 
 			scene.world().modifyBlockEntity(st, type, be -> {
-				IFluidHandler ifh = be.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
+				IFluidHandler ifh = FluidHandlerAdapter.get(be.getLevel(), be.getBlockPos(), null);
 				if (ifh != null)
 					ifh.drain(1000, FluidAction.EXECUTE);
 			});
 			scene.world().modifyBlockEntity(ct1, type, be -> {
-				IFluidHandler ifh = be.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
+				IFluidHandler ifh = FluidHandlerAdapter.get(be.getLevel(), be.getBlockPos(), null);
 				if (ifh != null)
 					ifh.fill(chocolate, FluidAction.EXECUTE);
 			});
@@ -163,12 +163,12 @@ public class FluidMovementActorScenes {
 		}
 		for (int i = 0; i < 8; i++) {
 			scene.world().modifyBlockEntity(st, type, be -> {
-				IFluidHandler ifh = be.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
+				IFluidHandler ifh = FluidHandlerAdapter.get(be.getLevel(), be.getBlockPos(), null);
 				if (ifh != null)
 					ifh.drain(1000, FluidAction.EXECUTE);
 			});
 			scene.world().modifyBlockEntity(ct2, type, be -> {
-				IFluidHandler ifh = be.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
+				IFluidHandler ifh = FluidHandlerAdapter.get(be.getLevel(), be.getBlockPos(), null);
 				if (ifh != null)
 					ifh.fill(chocolate, FluidAction.EXECUTE);
 			});
@@ -187,12 +187,12 @@ public class FluidMovementActorScenes {
 
 		for (int i = 0; i < 8; i++) {
 			scene.world().modifyBlockEntity(ct2, type, be -> {
-				IFluidHandler ifh = be.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
+				IFluidHandler ifh = FluidHandlerAdapter.get(be.getLevel(), be.getBlockPos(), null);
 				if (ifh != null)
 					ifh.drain(1000, FluidAction.EXECUTE);
 			});
 			scene.world().modifyBlockEntity(st, type, be -> {
-				IFluidHandler ifh = be.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
+				IFluidHandler ifh = FluidHandlerAdapter.get(be.getLevel(), be.getBlockPos(), null);
 				if (ifh != null)
 					ifh.fill(chocolate, FluidAction.EXECUTE);
 			});
@@ -200,12 +200,12 @@ public class FluidMovementActorScenes {
 		}
 		for (int i = 0; i < 16; i++) {
 			scene.world().modifyBlockEntity(ct1, type, be -> {
-				IFluidHandler ifh = be.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
+				IFluidHandler ifh = FluidHandlerAdapter.get(be.getLevel(), be.getBlockPos(), null);
 				if (ifh != null)
 					ifh.drain(1000, FluidAction.EXECUTE);
 			});
 			scene.world().modifyBlockEntity(st, type, be -> {
-				IFluidHandler ifh = be.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
+				IFluidHandler ifh = FluidHandlerAdapter.get(be.getLevel(), be.getBlockPos(), null);
 				if (ifh != null)
 					ifh.fill(chocolate, FluidAction.EXECUTE);
 			});
@@ -213,7 +213,7 @@ public class FluidMovementActorScenes {
 		}
 
 		scene.world().modifyBlockEntity(util.grid().at(2, 2, 3), type, be -> {
-			IFluidHandler ifh = be.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
+			IFluidHandler ifh = FluidHandlerAdapter.get(be.getLevel(), be.getBlockPos(), null);
 			if (ifh != null)
 				ifh.drain(8000, FluidAction.EXECUTE);
 		});

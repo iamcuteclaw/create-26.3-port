@@ -16,6 +16,7 @@ import com.simibubi.create.api.registry.CreateDataMaps;
 import com.simibubi.create.api.registry.CreateRegistries;
 import com.simibubi.create.content.decoration.palettes.AllPaletteStoneTypes;
 import com.simibubi.create.foundation.data.recipe.CommonMetal;
+import com.simibubi.create.foundation.recipe.CreateIngredients;
 
 import net.createmod.catnip.api.lang.Lang;
 import net.minecraft.core.HolderSet;
@@ -415,6 +416,6 @@ public class AllTags {
 	 * recipe datagen.
 	 */
 	public static HolderSet.Named<Item> namedItems(TagKey<Item> tag) {
-		return BuiltInRegistries.ITEM.getOrThrow(tag);
+		return CreateIngredients.itemsOf(tag);
 	}
 }

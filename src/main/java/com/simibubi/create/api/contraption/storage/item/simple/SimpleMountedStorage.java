@@ -1,6 +1,6 @@
 package com.simibubi.create.api.contraption.storage.item.simple;
 
-import com.simibubi.create.foundation.transfer.ResourceHandlerAdapter;
+import com.simibubi.create.foundation.transfer.ItemHandlerCapability;
 
 import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.Optional;
@@ -52,7 +52,7 @@ public class SimpleMountedStorage extends WrapperMountedItemStorage<ItemStackHan
 		if (be == null)
 			return;
 
-		IItemHandler cap = ResourceHandlerAdapter.wrap(level.getCapability(Item.BLOCK, pos, null));
+		IItemHandler cap = ItemHandlerCapability.get(level, pos, null);
 		if (cap != null) {
 			validate(cap).ifPresent(handler -> {
 				for (int i = 0; i < handler.getSlots(); i++) {

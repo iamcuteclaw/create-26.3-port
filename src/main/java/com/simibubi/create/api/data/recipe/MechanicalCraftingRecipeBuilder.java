@@ -11,13 +11,19 @@ import com.google.common.collect.Sets;
 import com.simibubi.create.content.kinetics.crafter.MechanicalCraftingRecipe;
 
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.level.ItemLike;
 
@@ -62,7 +68,7 @@ public class MechanicalCraftingRecipeBuilder {
 	/**
 	 * Adds a new unique key to the recipe key for use in the pattern
 	 */
-	public MechanicalCraftingRecipeBuilder key(Character c, TagKey<Item> tag) {
+	public MechanicalCraftingRecipeBuilder key(Character c, HolderSet<Item> tag) {
 		return this.key(c, Ingredient.of(tag));
 	}
 
@@ -137,13 +143,13 @@ public class MechanicalCraftingRecipeBuilder {
 	public void build(RecipeOutput output, Identifier id) {
 		validate(id);
 		MechanicalCraftingRecipe recipe = new MechanicalCraftingRecipe(
-			"",
-			CraftingBookCategory.MISC,
+			new Recipe.CommonInfo(true),
+			new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""),
 			ShapedRecipePattern.of(key, pattern),
-			new ItemStack(result, count),
+			new ItemStackTemplate(result, count),
 			acceptMirrored
 		);
-		output.accept(id, recipe, null, recipeConditions.toArray(ICondition[]::new));
+		output.accept(ResourceKey.create(Registries.RECIPE, id), recipe, null, recipeConditions.toArray(ICondition[]::new));
 	}
 
 	/**

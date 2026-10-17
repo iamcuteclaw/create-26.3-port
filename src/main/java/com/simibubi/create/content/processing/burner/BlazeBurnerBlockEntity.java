@@ -1,6 +1,7 @@
 package com.simibubi.create.content.processing.burner;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -25,6 +26,7 @@ import net.createmod.catnip.api.math.VecHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -34,13 +36,22 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
+import net.neoforged.neoforge.common.loot.NeoForgeLootContextParams;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -255,7 +266,7 @@ public class BlazeBurnerBlockEntity extends SmartBlockEntity {
 			newBurnTime = 3200;
 			newFuel = FuelType.SPECIAL;
 		} else {
-			newBurnTime = itemStack.getBurnTime(null);
+			newBurnTime = getItemBurnTime(itemStack);
 			if (newBurnTime > 0) {
 				newFuel = FuelType.NORMAL;
 			} else if (AllItemTags.BLAZE_BURNER_FUEL_REGULAR.matches(itemStack)) {
@@ -292,6 +303,25 @@ public class BlazeBurnerBlockEntity extends SmartBlockEntity {
 		if (level.isClientSide()) {
 			spawnParticleBurst(activeFuel == FuelType.SPECIAL);
 			return true;
+		}
+
+		private int getItemBurnTime(ItemStack itemStack) {
+			if (!(level instanceof ServerLevel serverLevel)) {
+				CookingFuel fuel = itemStack.get(DataComponents.COOKING_FUEL);
+				return fuel != null && fuel.burnTime() instanceof ResolvableInt.Constant constant
+					? constant.value()
+					: 0;
+			}
+
+			LootContext context = new LootContext.Builder(new LootParams.Builder(serverLevel)
+				.withParameter(LootContextParams.BLOCK_STATE, getBlockState())
+				.withParameter(LootContextParams.BLOCK_ENTITY, this)
+				.withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(worldPosition))
+				.withParameter(LootContextParams.CONTAINER, new SimpleContainer(itemStack.copy()))
+				.withOptionalParameter(NeoForgeLootContextParams.QUERIED_STACK, itemStack)
+				.create(LootContextParamSets.CONTAINER_PROCESS))
+				.create(Optional.empty());
+			return ResolvableInt.getFromItem(itemStack, DataComponents.COOKING_FUEL, CookingFuel::burnTime, context, 0);
 		}
 
 		HeatLevel prev = getHeatLevelFromBlock();

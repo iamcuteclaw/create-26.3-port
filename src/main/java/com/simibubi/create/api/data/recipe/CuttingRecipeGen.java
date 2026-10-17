@@ -1,14 +1,14 @@
 package com.simibubi.create.api.data.recipe;
 
 import java.util.Objects;
-import java.util.concurrent.CompletableFuture;
 
 import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.content.kinetics.saw.CuttingRecipe;
 import com.simibubi.create.foundation.data.recipe.Mods;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Block;
 
 /**
@@ -101,8 +101,8 @@ public abstract class CuttingRecipeGen extends StandardProcessingRecipeGen<Cutti
 		return null;
 	}
 
-	public CuttingRecipeGen(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, String defaultNamespace) {
-		super(output, registries, defaultNamespace);
+	public CuttingRecipeGen(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements, String defaultNamespace) {
+		super(recipes, advancements, defaultNamespace);
 	}
 
 	@Override

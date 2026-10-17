@@ -22,7 +22,9 @@ import com.simibubi.create.foundation.recipe.DummyCraftingContainer;
 import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
 
 import net.createmod.catnip.api.data.Iterate;
-import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -32,7 +34,6 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.level.Level;
 
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import com.simibubi.create.foundation.transfer.IFluidHandler;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
@@ -45,8 +46,7 @@ public class BasinRecipe extends StandardProcessingRecipe<RecipeInput> {
 		if (filter == null)
 			return false;
 
-		boolean filterTest = filter.test(recipe.getResultItem(basin.getLevel()
-			.registryAccess()));
+		boolean filterTest = filter.test(RecipeCompat.result(recipe));
 		if (recipe instanceof BasinRecipe basinRecipe) {
 			if (basinRecipe.getRollableResults()
 				.isEmpty()
@@ -69,7 +69,7 @@ public class BasinRecipe extends StandardProcessingRecipe<RecipeInput> {
 	private static boolean apply(BasinBlockEntity basin, Recipe<?> recipe, boolean test) {
 		boolean isBasinRecipe = recipe instanceof BasinRecipe;
 		IItemHandler availableItems = ItemHandlerCapability.get(basin.getLevel(), basin.getBlockPos(), null);
-		IFluidHandler availableFluids = basin.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, basin.getBlockPos(), null));
+		IFluidHandler availableFluids = FluidHandlerAdapter.get(basin.getLevel(), basin.getBlockPos(), null);
 
 		if (availableItems == null || availableFluids == null)
 			return false;
@@ -157,13 +157,12 @@ public class BasinRecipe extends StandardProcessingRecipe<RecipeInput> {
 					for (FluidStack fluidStack : basinRecipe.getFluidResults())
 						if (!fluidStack.isEmpty())
 							recipeOutputFluids.add(fluidStack);
-					for (ItemStack stack : basinRecipe.getRemainingItems(remainderInput))
+					for (ItemStack stack : RecipeCompat.remainingItems(basinRecipe, remainderInput))
 						if (!stack.isEmpty())
 							recipeOutputItems.add(stack);
 
 				} else {
-					recipeOutputItems.add(recipe.getResultItem(basin.getLevel()
-						.registryAccess()));
+					recipeOutputItems.add(RecipeCompat.result(recipe));
 
 					if (recipe instanceof CraftingRecipe craftingRecipe) {
 						for (ItemStack stack : craftingRecipe.getRemainingItems(remainderInput))
@@ -181,11 +180,15 @@ public class BasinRecipe extends StandardProcessingRecipe<RecipeInput> {
 	}
 
 	public static RecipeHolder<BasinRecipe> convertShapeless(RecipeHolder<?> recipe) {
-		BasinRecipe basinRecipe =
-			new Builder<>(BasinRecipe::new, RecipeCompat.ingredients(recipe.id()).withItemIngredients(recipe.value()))
-				.withSingleItemOutput(RecipeCompat.result(recipe.value()))
-				.build();
-		return new RecipeHolder<>(recipe.id(), basinRecipe);
+		Recipe<?> value = recipe.value();
+		Identifier id = recipe.id()
+			.identifier();
+		BasinRecipe basinRecipe = new Builder<>(BasinRecipe::new, id)
+			.withItemIngredients(RecipeCompat.ingredients(value)
+				.toArray(Ingredient[]::new))
+			.withSingleItemOutput(RecipeCompat.result(value))
+			.build();
+		return new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), basinRecipe);
 	}
 
 	protected BasinRecipe(IRecipeTypeInfo type, ProcessingRecipeParams params) {

@@ -68,7 +68,7 @@ public class SmartObserverBlock extends DirectedDirectionalBlock implements IBE<
 				canDetect = true;
 			else if (blockEntity != null && (
 ItemHandlerCapability.get(					context.getLevel(), blockEntity.getBlockPos(), null) != null ||
-					context.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, blockEntity.getBlockPos(), null)) != null
+					FluidHandlerAdapter.get(context.getLevel(), blockEntity.getBlockPos(), null) != null
 			))
 				canDetect = true;
 			else if (blockEntity instanceof FunnelBlockEntity)

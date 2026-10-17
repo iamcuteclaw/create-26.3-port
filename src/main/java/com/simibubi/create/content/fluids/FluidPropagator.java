@@ -203,7 +203,7 @@ public class FluidPropagator {
 		if (blockEntity == null || blockEntity.getLevel() == null)
 			return false;
 		IFluidHandler capability =
-			blockEntity.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, blockEntity.getBlockPos(), side));
+			FluidHandlerAdapter.get(blockEntity.getLevel(), blockEntity.getBlockPos(), side);
 		return capability != null;
 	}
 

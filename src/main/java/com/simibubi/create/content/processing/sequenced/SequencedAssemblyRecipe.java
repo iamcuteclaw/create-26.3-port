@@ -17,16 +17,20 @@ import com.simibubi.create.foundation.utility.CreateLang;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -76,14 +80,14 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 		List<RecipeHolder<SequencedAssemblyRecipe>> all =
 			CreateRecipeAccess.allRecipesFor(level, AllRecipeTypes.SEQUENCED_ASSEMBLY.getType());
 		for (RecipeHolder<SequencedAssemblyRecipe> sequencedAssemblyRecipe : all) {
-			if (!sequencedAssemblyRecipe.value().appliesTo(sequencedAssemblyRecipe.id(), item))
+			if (!sequencedAssemblyRecipe.value().appliesTo(sequencedAssemblyRecipe.id().identifier(), item))
 				continue;
 			SequencedRecipe<?> nextRecipe = sequencedAssemblyRecipe.value().getNextRecipe(item);
 			ProcessingRecipe<?, ?> recipe = nextRecipe.getRecipe();
 			if (recipe.getType() != type || !recipeClass.isInstance(recipe))
 				continue;
-			recipe.enforceNextResult(() -> sequencedAssemblyRecipe.value().advance(sequencedAssemblyRecipe.id(), item, level.getRandom()));
-			return Optional.of(new RecipeHolder<>(sequencedAssemblyRecipe.id(), recipeClass.cast(recipe)));
+			recipe.enforceNextResult(() -> sequencedAssemblyRecipe.value().advance(sequencedAssemblyRecipe.id().identifier(), item, level.getRandom()));
+			return Optional.of(aliasKey(sequencedAssemblyRecipe.id(), recipeClass.cast(recipe)));
 		}
 		return Optional.empty();
 	}
@@ -95,13 +99,13 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 		List<RecipeHolder<R>> result = new ArrayList<>();
 
 		for (RecipeHolder<SequencedAssemblyRecipe> holder : all) {
-			if (holder.value().appliesTo(holder.id(), item)) {
+			if (holder.value().appliesTo(holder.id().identifier(), item)) {
 				ProcessingRecipe<?, ?> recipe = holder.value().getNextRecipe(item).getRecipe();
 
 				if (recipe.getType() == type && recipeClass.isInstance(recipe)) {
-					recipe.enforceNextResult(() -> holder.value().advance(holder.id(), item, level.getRandom()));
+					recipe.enforceNextResult(() -> holder.value().advance(holder.id().identifier(), item, level.getRandom()));
 					R castedRecipe = recipeClass.cast(recipe);
-					RecipeHolder<R> h = new RecipeHolder<>(holder.id(), castedRecipe);
+					RecipeHolder<R> h = aliasKey(holder.id(), castedRecipe);
 					if (recipeFilter.test(h))
 						result.add(h);
 				}
@@ -109,6 +113,15 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 		}
 
 		return result;
+	}
+
+	/**
+	 * 26.3 的 {@link RecipeHolder} 要求 {@code ResourceKey<T>} 与值类型完全对应；序列装配这里
+	 * 沿用外层装配配方的 id 来指向内部的步骤配方，需要这一个受控的窄化转换。
+	 */
+	@SuppressWarnings("unchecked")
+	private static <R extends Recipe<?>> RecipeHolder<R> aliasKey(ResourceKey<?> key, R value) {
+		return new RecipeHolder<>((ResourceKey<R>) key, value);
 	}
 
 	private ItemStack advance(Identifier id, ItemStack input, RandomSource random) {
@@ -173,18 +186,8 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 	}
 
 	@Override
-	public ItemStack assemble(RecipeWrapper input, HolderLookup.Provider registries) {
+	public ItemStack assemble(RecipeWrapper input) {
 		return ItemStack.EMPTY;
-	}
-
-	@Override
-	public boolean canCraftInDimensions(int width, int height) {
-		return false;
-	}
-
-	@Override
-	public ItemStack getResultItem(HolderLookup.Provider registries) {
-		return resultPool.getFirst().getStack();
 	}
 
 	public float getOutputChance() {
@@ -195,8 +198,9 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 	}
 
 	@Override
-	public RecipeSerializer<?> getSerializer() {
-		return serializer;
+	@SuppressWarnings("unchecked")
+	public RecipeSerializer<? extends Recipe<RecipeWrapper>> getSerializer() {
+		return (RecipeSerializer<? extends Recipe<RecipeWrapper>>) serializer;
 	}
 
 	@Override
@@ -205,8 +209,29 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 	}
 
 	@Override
-	public RecipeType<?> getType() {
-		return AllRecipeTypes.SEQUENCED_ASSEMBLY.getType();
+	public String group() {
+		return "processing";
+	}
+
+	@Override
+	public boolean showNotification() {
+		return false;
+	}
+
+	@Override
+	public PlacementInfo placementInfo() {
+		return PlacementInfo.NOT_PLACEABLE;
+	}
+
+	@Override
+	public RecipeBookCategory recipeBookCategory() {
+		return RecipeBookCategories.CRAFTING_MISC;
+	}
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public RecipeType<? extends Recipe<RecipeWrapper>> getType() {
+		return (RecipeType<? extends Recipe<RecipeWrapper>>) AllRecipeTypes.SEQUENCED_ASSEMBLY.getType();
 	}
 
 	@OnlyIn(Dist.CLIENT)
@@ -215,10 +240,8 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 		if (!stack.has(AllDataComponents.SEQUENCED_ASSEMBLY))
 			return;
 		SequencedAssembly sequencedAssembly = stack.get(AllDataComponents.SEQUENCED_ASSEMBLY);
-		@SuppressWarnings({"RedundantCast", "DataFlowIssue"}) // The java compiler thinks `byKey` returns an Optional<RecipeHolder<?>>
-		Optional<RecipeHolder<? extends Recipe<?>>> optionalRecipe =
-			(Optional<RecipeHolder<?>>) CreateRecipeAccess.of(Minecraft.getInstance().level)
-				.byKey(sequencedAssembly.id());
+		Optional<RecipeHolder<?>> optionalRecipe = CreateRecipeAccess.of(Minecraft.getInstance().level)
+			.byKey(ResourceKey.create(Registries.RECIPE, sequencedAssembly.id()));
 		if (optionalRecipe.isEmpty())
 			return;
 		Recipe<?> recipe = optionalRecipe.get().value();

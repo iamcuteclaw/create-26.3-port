@@ -1,13 +1,13 @@
 package com.simibubi.create.foundation.data.recipe;
 
-import java.util.concurrent.CompletableFuture;
 
 import com.simibubi.create.AllItems;
 import com.simibubi.create.Create;
 import com.simibubi.create.api.data.recipe.PressingRecipeGen;
 
-import net.minecraft.core.HolderLookup.Provider;
-import net.minecraft.data.PackOutput;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
@@ -126,8 +126,8 @@ public final class CreatePressingRecipeGen extends PressingRecipeGen {
 
 	;
 
-	public CreatePressingRecipeGen(PackOutput output, CompletableFuture<Provider> registries) {
-		super(output, registries, Create.ID);
+	public CreatePressingRecipeGen(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
+		super(recipes, advancements, Create.ID);
 	}
 
 	private GeneratedRecipe iePlates() {

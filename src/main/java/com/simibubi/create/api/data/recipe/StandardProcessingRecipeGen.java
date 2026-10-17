@@ -1,7 +1,6 @@
 package com.simibubi.create.api.data.recipe;
 
 import com.simibubi.create.AllRecipeTypes;
-import java.util.concurrent.CompletableFuture;
 
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipeParams;
@@ -9,9 +8,10 @@ import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
 
 import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe.Builder;
 
-import net.minecraft.core.HolderLookup.Provider;
-import net.minecraft.data.PackOutput;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.crafting.Recipe;
 
 /**
  * A base class for {@link StandardProcessingRecipe}, containing helper methods
@@ -21,8 +21,9 @@ import net.minecraft.resources.Identifier;
  * and return the recipe type in {@link #getRecipeType()}.
  */
 public abstract class StandardProcessingRecipeGen<R extends StandardProcessingRecipe<?>> extends ProcessingRecipeGen<ProcessingRecipeParams, R, StandardProcessingRecipe.Builder<R>> {
-	public StandardProcessingRecipeGen(PackOutput output, CompletableFuture<Provider> registries, String defaultNamespace) {
-		super(output, registries, defaultNamespace);
+	public StandardProcessingRecipeGen(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements,
+									   String defaultNamespace) {
+		super(recipes, advancements, defaultNamespace);
 	}
 
 	/**

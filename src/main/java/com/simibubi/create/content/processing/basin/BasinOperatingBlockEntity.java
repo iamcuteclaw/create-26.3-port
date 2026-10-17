@@ -3,7 +3,7 @@ package com.simibubi.create.content.processing.basin;
 import com.simibubi.create.foundation.recipe.RecipeCompat;
 import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
 
-import com.simibubi.create.foundation.transfer.ResourceHandlerAdapter;
+import com.simibubi.create.foundation.transfer.ItemHandlerCapability;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -144,8 +144,8 @@ public abstract class BasinOperatingBlockEntity extends KineticBlockEntity {
 		List<Recipe<?>> list = new ArrayList<>();
 		try {
 
-			IItemHandler availableItems = ResourceHandlerAdapter.wrap(level.getCapability(Item.BLOCK, basin.getBlockPos(), null));
-			IFluidHandler availableFluids = FluidHandlerAdapter.wrap(level.getCapability(Fluid.BLOCK, basin.getBlockPos(), null));
+			IItemHandler availableItems = ItemHandlerCapability.get(level, basin.getBlockPos(), null);
+			IFluidHandler availableFluids = FluidHandlerAdapter.get(level, basin.getBlockPos(), null);
 
 			// no point even searching, since no recipe will ever match
 			if (availableItems == null && availableFluids == null) {

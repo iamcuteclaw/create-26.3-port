@@ -33,7 +33,7 @@ public class RecipeConditions {
 	}
 
 	public static Predicate<RecipeHolder<? extends Recipe<?>>> outputMatchesFilter(FilteringBehaviour filtering) {
-		return r -> RecipeCompat.result(filtering.test(r.value()));
+		return r -> filtering.test(RecipeCompat.result(r.value()));
 
 	}
 

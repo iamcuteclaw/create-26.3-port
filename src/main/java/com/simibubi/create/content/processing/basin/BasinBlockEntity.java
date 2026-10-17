@@ -404,7 +404,7 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 			.orElse(inserter == null ? null : inserter.getInventory());
 
 		IFluidHandler targetTank = be == null ? null
-			: FluidHandlerAdapter.wrap(level.getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), direction.getOpposite()));
+			: FluidHandlerAdapter.get(level, be.getBlockPos(), direction.getOpposite());
 
 		boolean update = false;
 
@@ -554,7 +554,7 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 				: Optional.ofNullable(ItemHandlerCapability.get(level, be.getBlockPos(), direction.getOpposite()))
 				.orElse(inserter == null ? null : inserter.getInventory());
 			IFluidHandler targetTank = be == null ? null
-				: FluidHandlerAdapter.wrap(level.getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), direction.getOpposite()));
+				: FluidHandlerAdapter.get(level, be.getBlockPos(), direction.getOpposite());
 			boolean externalTankNotPresent = targetTank == null;
 
 			if (!outputItems.isEmpty() && targetInv == null)

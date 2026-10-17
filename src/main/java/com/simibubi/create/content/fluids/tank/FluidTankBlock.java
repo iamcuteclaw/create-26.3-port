@@ -168,7 +168,7 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
 		if (be == null)
 			return InteractionResult.FAIL;
 
-		IFluidHandler tankCapability = FluidHandlerAdapter.wrap(level.getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
+		IFluidHandler tankCapability = FluidHandlerAdapter.get(level, be.getBlockPos(), null);
 		if (tankCapability == null)
 			return InteractionResult.PASS;
 		FluidStack prevFluidInTank = tankCapability.getFluidInTank(0)

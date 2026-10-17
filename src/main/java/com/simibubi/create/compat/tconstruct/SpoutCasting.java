@@ -29,7 +29,7 @@ public enum SpoutCasting implements BlockSpoutingBehaviour {
 		if (blockEntity == null)
 			return 0;
 
-		IFluidHandler handler = FluidHandlerAdapter.wrap(level.getCapability(Capabilities.Fluid.BLOCK, blockEntity.getBlockPos(), Direction.UP));
+		IFluidHandler handler = FluidHandlerAdapter.get(level, blockEntity.getBlockPos(), Direction.UP);
 		if (handler == null)
 			return 0;
 		if (handler.getTanks() != 1)

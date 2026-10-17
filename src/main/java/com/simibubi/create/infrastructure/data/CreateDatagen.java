@@ -13,10 +13,7 @@ import com.simibubi.create.compat.curios.CuriosDataGenerator;
 import com.simibubi.create.foundation.advancement.AllAdvancements;
 import com.simibubi.create.foundation.data.CreateDatamapProvider;
 import com.simibubi.create.foundation.data.DamageTypeTagGen;
-import com.simibubi.create.foundation.data.recipe.CreateMechanicalCraftingRecipeGen;
 import com.simibubi.create.foundation.data.recipe.CreateRecipeProvider;
-import com.simibubi.create.foundation.data.recipe.CreateSequencedAssemblyRecipeGen;
-import com.simibubi.create.foundation.data.recipe.CreateStandardRecipeGen;
 import com.simibubi.create.foundation.ponder.CreatePonderPlugin;
 import com.simibubi.create.foundation.utility.FilesHelper;
 import com.tterrag.registrate.providers.ProviderType;
@@ -28,8 +25,15 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.TagsProvider;
 
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 
 public class CreateDatagen {
+	public static void gatherRegistryEntries(GatherDataRegistryEntriesEvent event) {
+		if (!event.getModContainer().getModId().equals(Create.ID))
+			return;
+		CreateRecipeProvider.registerAllProcessing(event);
+	}
+
 	public static void gatherDataHighPriority(GatherDataEvent event) {
 		if (event.getMods().contains(Create.ID))
 			addExtraRegistrateData();
@@ -57,18 +61,11 @@ public class CreateDatagen {
 		generator.addProvider(server, new CreateMountedItemStorageTypeTagsProvider(output, lookupProvider));
 		generator.addProvider(server, new DamageTypeTagGen(output, lookupProvider));
 		generator.addProvider(server, new AllAdvancements(output, lookupProvider));
-		generator.addProvider(server, new CreateStandardRecipeGen(output, lookupProvider));
-		generator.addProvider(server, new CreateMechanicalCraftingRecipeGen(output, lookupProvider));
-		generator.addProvider(server, new CreateSequencedAssemblyRecipeGen(output, lookupProvider));
 		generator.addProvider(server, new CreateDatamapProvider(output, lookupProvider));
 		generator.addProvider(server, new VanillaHatOffsetGenerator(output, lookupProvider));
 		generator.addProvider(server, new CuriosDataGenerator(output, lookupProvider));
 		generator.addProvider(server, new CreateEnchantmentTagsProvider(output, lookupProvider));
 		generator.addProvider(client, new CreateWikiBlockInfoProvider(output));
-
-		if (server) {
-			CreateRecipeProvider.registerAllProcessing(generator, output, lookupProvider);
-		}
 	}
 
 	private static void addExtraRegistrateData() {

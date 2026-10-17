@@ -153,6 +153,7 @@ public class Create {
 		modEventBus.addListener(Create::onRegister);
 		modEventBus.addListener(AllEntityTypes::registerEntityAttributes);
 		modEventBus.addListener(EventPriority.HIGHEST, CreateDatagen::gatherDataHighPriority);
+		modEventBus.addListener(CreateDatagen::gatherRegistryEntries);
 		modEventBus.addListener(EventPriority.LOWEST, CreateDatagen::gatherData);
 		modEventBus.addListener(AllSoundEvents::register);
 

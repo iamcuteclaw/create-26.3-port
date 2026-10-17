@@ -1,6 +1,5 @@
 package com.simibubi.create.api.data.recipe;
 
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
@@ -12,8 +11,9 @@ import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
 import com.simibubi.create.foundation.data.recipe.CommonMetal;
 
 import net.createmod.catnip.api.lang.Lang;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
@@ -75,7 +75,7 @@ public abstract class CrushingRecipeGen extends StandardProcessingRecipeGen<Crus
 		TagKey<Item> tag = metal.ores.items();
 		return create(metal + "_ore", b -> {
 			return b.duration(400)
-				.withCondition(new NotCondition(new TagEmptyCondition(tag.location())))
+				.withCondition(new NotCondition(new TagEmptyCondition<>(tag)))
 				.require(tag)
 				.output(result.get(), 1)
 				.output(.75f, result.get(), 1)
@@ -114,15 +114,15 @@ public abstract class CrushingRecipeGen extends StandardProcessingRecipeGen<Crus
 			int amount = block ? 9 : 1;
 			TagKey<Item> material = block ? metal.rawStorageBlocks.items() : metal.rawOres;
 			return b.duration(400)
-				.withCondition(new NotCondition(new TagEmptyCondition(material.location())))
+				.withCondition(new NotCondition(new TagEmptyCondition<>(material)))
 				.require(material)
 				.output(result.get(), amount)
 				.output(.75f, AllItems.EXP_NUGGET.get(), amount);
 		});
 	}
 
-	public CrushingRecipeGen(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, String defaultNamespace) {
-		super(output, registries, defaultNamespace);
+	public CrushingRecipeGen(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements, String defaultNamespace) {
+		super(recipes, advancements, defaultNamespace);
 	}
 
 	@Override
