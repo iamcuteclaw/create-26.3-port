@@ -44,7 +44,6 @@ import net.neoforged.neoforge.client.extensions.common.IClientBlockExtensions;
 
 public class WaterWheelStructuralBlock extends DirectionalBlock implements IWrenchable, IProxyHoveringInformation {
 
-	public static final MapCodec<WaterWheelStructuralBlock> CODEC = simpleCodec(WaterWheelStructuralBlock::new);
 
 	public WaterWheelStructuralBlock(Properties p_52591_) {
 		super(p_52591_);

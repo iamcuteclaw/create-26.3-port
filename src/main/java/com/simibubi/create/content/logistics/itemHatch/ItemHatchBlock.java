@@ -53,7 +53,6 @@ import net.minecraft.world.InteractionResult;
 
 public class ItemHatchBlock extends HorizontalDirectionalBlock
 	implements IBE<ItemHatchBlockEntity>, IWrenchable, ProperWaterloggedBlock {
-	public static final MapCodec<ItemHatchBlock> CODEC = simpleCodec(ItemHatchBlock::new);
 
 	public static final BooleanProperty OPEN = BooleanProperty.create("open");
 

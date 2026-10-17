@@ -71,8 +71,7 @@ import net.minecraft.util.Prediction;
 
 public class FactoryPanelBlock extends FaceAttachedHorizontalDirectionalBlock
 	implements ProperWaterloggedBlock, IBE<FactoryPanelBlockEntity>, IWrenchable, SpecialBlockItemRequirement {
-    public static final MapCodec<FactoryPanelBlock> CODEC = simpleCodec(FactoryPanelBlock::new);
-
+    
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
 	public enum PanelSlot implements StringRepresentable {

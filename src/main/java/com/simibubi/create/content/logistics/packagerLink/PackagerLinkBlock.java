@@ -37,7 +37,6 @@ import net.minecraft.world.level.redstone.Orientation;
 
 public class PackagerLinkBlock extends FaceAttachedHorizontalDirectionalBlock
 	implements IBE<PackagerLinkBlockEntity>, ProperWaterloggedBlock, IWrenchable {
-	public static final MapCodec<PackagerLinkBlock> CODEC = simpleCodec(PackagerLinkBlock::new);
 
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 

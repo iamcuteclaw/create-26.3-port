@@ -52,7 +52,6 @@ public class ToolboxBlock extends HorizontalDirectionalBlock implements SimpleWa
 
 	protected final DyeColor color;
 
-	public static final MapCodec<ToolboxBlock> CODEC = simpleCodec(p -> new ToolboxBlock(p, DyeColor.WHITE));
 
 	public ToolboxBlock(Properties properties, DyeColor color) {
 		super(properties);

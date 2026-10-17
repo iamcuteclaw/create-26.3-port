@@ -16,7 +16,6 @@ import org.jetbrains.annotations.NotNull;
 
 public class WrenchableDirectionalBlock extends DirectionalBlock implements IWrenchable {
 
-	public static final MapCodec<WrenchableDirectionalBlock> CODEC = simpleCodec(WrenchableDirectionalBlock::new);
 
 	public WrenchableDirectionalBlock(Properties properties) {
 		super(properties);

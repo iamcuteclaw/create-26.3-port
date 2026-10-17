@@ -5,6 +5,7 @@ import static com.simibubi.create.foundation.data.CreateRegistrate.connectedText
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+import com.simibubi.create.foundation.render.CreateRenderLayers;
 import com.simibubi.create.AllSpriteShifts;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.decoration.palettes.ConnectedGlassBlock;
@@ -66,7 +67,7 @@ public class WindowGen {
 	}
 
 	public static BlockEntry<WindowBlock> woodenWindowBlock(WoodType woodType, Block planksBlock) {
-		return woodenWindowBlock(woodType, planksBlock, () -> RenderType::cutoutMipped, false);
+		return woodenWindowBlock(woodType, planksBlock, () -> CreateRenderLayers::cutoutMipped, false);
 	}
 
 	public static BlockBuilder<WindowBlock, CreateRegistrate> randomisedWindowBlock(String name,
@@ -162,7 +163,7 @@ public class WindowGen {
 		Identifier sideTexture = Create.asResource(palettesDir() + "framed_glass");
 		Identifier itemSideTexture = Create.asResource(palettesDir() + name);
 		Identifier topTexture = Create.asResource(palettesDir() + "framed_glass_pane_top");
-		Supplier<Supplier<RenderType>> renderType = () -> RenderType::cutoutMipped;
+		Supplier<Supplier<RenderType>> renderType = () -> CreateRenderLayers::cutoutMipped;
 		return connectedGlassPane(name, parent, ctshift, sideTexture, itemSideTexture, topTexture, renderType, true)
 			.register();
 	}
@@ -177,7 +178,7 @@ public class WindowGen {
 
 	public static BlockEntry<ConnectedGlassPaneBlock> woodenWindowPane(WoodType woodType,
 																	   Supplier<? extends Block> parent) {
-		return woodenWindowPane(woodType, parent, () -> RenderType::cutoutMipped);
+		return woodenWindowPane(woodType, parent, () -> CreateRenderLayers::cutoutMipped);
 	}
 
 	public static BlockEntry<ConnectedGlassPaneBlock> woodenWindowPane(WoodType woodType,

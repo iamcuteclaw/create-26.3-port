@@ -60,7 +60,6 @@ public class ElevatorContactBlock extends WrenchableDirectionalBlock
 	public static final BooleanProperty CALLING = BooleanProperty.create("calling");
 	public static final BooleanProperty POWERING = BrassDiodeBlock.POWERING;
 
-	public static final MapCodec<ElevatorContactBlock> CODEC = simpleCodec(ElevatorContactBlock::new);
 
 	public ElevatorContactBlock(Properties pProperties) {
 		super(pProperties);

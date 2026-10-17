@@ -57,7 +57,6 @@ public class SteamEngineBlock extends FaceAttachedHorizontalDirectionalBlock
 
 	private static final IPlacementHelper placementHelperId = PlacementHelpers.register(new PlacementHelper());
 
-	public static final MapCodec<SteamEngineBlock> CODEC = simpleCodec(SteamEngineBlock::new);
 
 	public SteamEngineBlock(Properties properties) {
 		super(properties);

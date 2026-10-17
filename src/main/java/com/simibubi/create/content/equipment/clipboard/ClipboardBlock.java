@@ -67,7 +67,6 @@ public class ClipboardBlock extends FaceAttachedHorizontalDirectionalBlock
 
 	public static final BooleanProperty WRITTEN = BooleanProperty.create("written");
 
-	public static final MapCodec<ClipboardBlock> CODEC = simpleCodec(ClipboardBlock::new);
 
 	public ClipboardBlock(Properties pProperties) {
 		super(pProperties);

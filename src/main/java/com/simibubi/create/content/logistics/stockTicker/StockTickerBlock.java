@@ -38,7 +38,6 @@ import net.minecraft.world.InteractionResult;
 
 public class StockTickerBlock extends HorizontalDirectionalBlock implements IBE<StockTickerBlockEntity>, IWrenchable {
 
-	public static final MapCodec<StockTickerBlock> CODEC = simpleCodec(StockTickerBlock::new);
 
 	public StockTickerBlock(Properties pProperties) {
 		super(pProperties);
