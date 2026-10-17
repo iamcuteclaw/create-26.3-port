@@ -21,10 +21,12 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import com.simibubi.create.foundation.transfer.IFluidHandler;
 import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 public abstract class FlowSource {
 
-	private static final ICapabilityProvider<IFluidHandler> EMPTY = null;
+	private static final ICapabilityProvider<ResourceHandler<FluidResource>> EMPTY = null;
 
 	BlockFace location;
 
@@ -33,10 +35,10 @@ public abstract class FlowSource {
 	}
 
 	public FluidStack provideFluid(Predicate<FluidStack> extractionPredicate) {
-		@Nullable ICapabilityProvider<IFluidHandler> tankCache = provideHandler();
+		@Nullable ICapabilityProvider<ResourceHandler<FluidResource>> tankCache = provideHandler();
 		if (tankCache == null)
 			return FluidStack.EMPTY;
-		IFluidHandler tank = tankCache.getCapability();
+		IFluidHandler tank = FluidHandlerAdapter.wrap(tankCache.getCapability());
 		if (tank == null)
 			return FluidStack.EMPTY;
 		FluidStack immediateFluid = tank.drain(1, FluidAction.SIMULATE);
@@ -67,13 +69,13 @@ public abstract class FlowSource {
 
 	public void whileFlowPresent(Level world, boolean pulling) {}
 
-	public @Nullable ICapabilityProvider<IFluidHandler> provideHandler() {
+	public @Nullable ICapabilityProvider<ResourceHandler<FluidResource>> provideHandler() {
 		return EMPTY;
 	}
 
 	public static class FluidHandler extends FlowSource {
 		@Nullable
-		ICapabilityProvider<IFluidHandler> fluidHandlerCache;
+		ICapabilityProvider<ResourceHandler<FluidResource>> fluidHandlerCache;
 
 		public FluidHandler(BlockFace location) {
 			super(location);
@@ -97,8 +99,11 @@ public abstract class FlowSource {
 							}
 						));
 					} else if (level instanceof PonderLevel) {
-						fluidHandlerCache = ICapabilityProvider.of(() -> FluidHandlerAdapter.get(level, blockEntity.getBlockPos(),
-							location.getOppositeFace()));
+						fluidHandlerCache = ICapabilityProvider.of(() -> {
+							IFluidHandler handler = FluidHandlerAdapter.get(level, blockEntity.getBlockPos(),
+								location.getOppositeFace());
+							return handler == null ? null : handler.asResourceHandler();
+						});
 					}
 				}
 			}
@@ -106,7 +111,7 @@ public abstract class FlowSource {
 
 		@Override
 		@Nullable
-		public ICapabilityProvider<IFluidHandler> provideHandler() {
+		public ICapabilityProvider<ResourceHandler<FluidResource>> provideHandler() {
 			return fluidHandlerCache;
 		}
 
