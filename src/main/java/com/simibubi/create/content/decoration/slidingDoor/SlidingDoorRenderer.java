@@ -9,6 +9,7 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.data.Couple;
 import net.createmod.catnip.api.data.Iterate;
 import net.createmod.catnip.api.math.AngleHelper;
+import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
@@ -55,7 +56,7 @@ public class SlidingDoorRenderer extends SafeBlockEntityRenderer<SlidingDoorBloc
 
 			boolean flip = blockState.getValue(DoorBlock.HINGE) == DoorHingeSide.RIGHT;
 			for (boolean left : Iterate.trueAndFalse) {
-				SuperByteBuffer partial = CachedBuffers.partial(partials.get(left ^ flip), blockState);
+				SuperByteBuffer partial = CreateBuffers.partial(partials.get(left ^ flip), blockState);
 				float f = flip ? -1 : 1;
 
 				partial.translate(0, -1 / 512f, 0)

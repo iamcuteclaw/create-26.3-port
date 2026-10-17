@@ -9,7 +9,7 @@ import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRender
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.api.animation.LerpedFloat;
 import net.createmod.catnip.api.data.Iterate;
-import net.createmod.catnip.api.client.render.CachedBuffers;
+import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.client.render.FluidRenderHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -97,13 +97,13 @@ public class FluidTankRenderer extends SafeBlockEntityRenderer<FluidTankBlockEnt
 				continue;
 			ms.pushPose();
 			float yRot = -d.toYRot() - 90;
-			CachedBuffers.partial(AllPartialModels.BOILER_GAUGE, blockState)
+			CreateBuffers.partial(AllPartialModels.BOILER_GAUGE, blockState)
 				.rotateYDegrees(yRot)
 				.uncenter()
 				.translate(be.width / 2f - 6 / 16f, 0, 0)
 				.light(light)
 				.renderInto(ms, vb);
-			CachedBuffers.partial(AllPartialModels.BOILER_GAUGE_DIAL, blockState)
+			CreateBuffers.partial(AllPartialModels.BOILER_GAUGE_DIAL, blockState)
 				.rotateYDegrees(yRot)
 				.uncenter()
 				.translate(be.width / 2f - 6 / 16f, 0, 0)

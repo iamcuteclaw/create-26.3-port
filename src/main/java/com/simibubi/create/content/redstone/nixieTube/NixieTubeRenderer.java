@@ -12,7 +12,7 @@ import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.data.Couple;
 import net.createmod.catnip.api.data.Iterate;
 import net.createmod.catnip.api.math.AngleHelper;
-import net.createmod.catnip.api.client.render.CachedBuffers;
+import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.theme.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -136,7 +136,7 @@ public class NixieTubeRenderer extends SafeBlockEntityRenderer<NixieTubeBlockEnt
 		boolean invertTubes =
 			facing == Direction.DOWN || blockState.getValue(NixieTubeBlock.FACE) == DoubleAttachFace.WALL_REVERSED;
 
-		CachedBuffers.partial(AllPartialModels.SIGNAL_PANEL, blockState)
+		CreateBuffers.partial(AllPartialModels.SIGNAL_PANEL, blockState)
 			.light(light)
 			.renderInto(ms, buffer.getBuffer(RenderType.solid()));
 
@@ -165,7 +165,7 @@ public class NixieTubeRenderer extends SafeBlockEntityRenderer<NixieTubeBlockEnt
 					float longSide = yellow ? 1 : 4;
 					float longSideGlow = yellow ? 2 : 5.125f;
 
-					CachedBuffers.partial(AllPartialModels.SIGNAL_WHITE_CUBE, blockState)
+					CreateBuffers.partial(AllPartialModels.SIGNAL_WHITE_CUBE, blockState)
 						.light(0xf000f0)
 						.disableDiffuse()
 						.scale(vert ? longSide : 1, vert ? 1 : longSide, 1)
@@ -209,7 +209,7 @@ public class NixieTubeRenderer extends SafeBlockEntityRenderer<NixieTubeBlockEnt
 					float width = horiz ? tubeDisplay.glowWidth : tubeDisplay.glowHeight;
 					float height = horiz ? tubeDisplay.glowHeight : tubeDisplay.glowWidth;
 
-					CachedBuffers.partial(AllPartialModels.SIGNAL_COMPUTER_WHITE_CUBE, blockState)
+					CreateBuffers.partial(AllPartialModels.SIGNAL_COMPUTER_WHITE_CUBE, blockState)
 						.light(0xf000f0)
 						.disableDiffuse()
 						.scale(width, height,  1)

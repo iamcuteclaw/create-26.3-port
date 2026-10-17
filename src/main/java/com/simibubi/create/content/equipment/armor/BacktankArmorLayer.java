@@ -6,6 +6,7 @@ import com.simibubi.create.foundation.mixin.accessor.EntityRenderDispatcherAcces
 
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.math.AngleHelper;
+import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import net.minecraft.client.model.EntityModel;
@@ -50,8 +51,8 @@ public class BacktankArmorLayer<T extends LivingEntity, M extends EntityModel<T>
 		BlockState renderedState = item.getBlock().defaultBlockState()
 			.setValue(BacktankBlock.HORIZONTAL_FACING, Direction.SOUTH);
 		SuperByteBuffer backtank = CachedBuffers.block(renderedState);
-		SuperByteBuffer cogs = CachedBuffers.partial(BacktankRenderer.getCogsModel(renderedState), renderedState);
-		SuperByteBuffer nob = CachedBuffers.partial(BacktankRenderer.getShaftModel(renderedState), renderedState);
+		SuperByteBuffer cogs = CreateBuffers.partial(BacktankRenderer.getCogsModel(renderedState), renderedState);
+		SuperByteBuffer nob = CreateBuffers.partial(BacktankRenderer.getShaftModel(renderedState), renderedState);
 
 		ms.pushPose();
 

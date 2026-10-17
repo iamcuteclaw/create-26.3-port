@@ -8,7 +8,7 @@ import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity.Phase;
 
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.api.client.render.CachedBuffers;
+import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.data.Iterate;
@@ -107,19 +107,19 @@ public class ArmRenderer extends KineticBlockEntityRenderer<ArmBlockEntity> {
 	private void renderArm(VertexConsumer builder, PoseStack ms, PoseStack msLocal, TransformStack msr,
 		BlockState blockState, int color, float baseAngle, float lowerArmAngle, float upperArmAngle, float headAngle,
 		boolean goggles, boolean inverted, boolean hasItem, boolean isBlockItem, int light) {
-		SuperByteBuffer base = CachedBuffers.partial(AllPartialModels.ARM_BASE, blockState)
+		SuperByteBuffer base = CreateBuffers.partial(AllPartialModels.ARM_BASE, blockState)
 			.light(light);
-		SuperByteBuffer lowerBody = CachedBuffers.partial(AllPartialModels.ARM_LOWER_BODY, blockState)
+		SuperByteBuffer lowerBody = CreateBuffers.partial(AllPartialModels.ARM_LOWER_BODY, blockState)
 			.light(light);
-		SuperByteBuffer upperBody = CachedBuffers.partial(AllPartialModels.ARM_UPPER_BODY, blockState)
+		SuperByteBuffer upperBody = CreateBuffers.partial(AllPartialModels.ARM_UPPER_BODY, blockState)
 			.light(light);
 		SuperByteBuffer claw = CachedBuffers
 			.partial(goggles ? AllPartialModels.ARM_CLAW_BASE_GOGGLES : AllPartialModels.ARM_CLAW_BASE, blockState)
 			.light(light);
-		SuperByteBuffer upperClawGrip = CachedBuffers.partial(AllPartialModels.ARM_CLAW_GRIP_UPPER,
+		SuperByteBuffer upperClawGrip = CreateBuffers.partial(AllPartialModels.ARM_CLAW_GRIP_UPPER,
 			blockState)
 			.light(light);
-		SuperByteBuffer lowerClawGrip = CachedBuffers.partial(AllPartialModels.ARM_CLAW_GRIP_LOWER, blockState)
+		SuperByteBuffer lowerClawGrip = CreateBuffers.partial(AllPartialModels.ARM_CLAW_GRIP_LOWER, blockState)
 			.light(light);
 
 		transformBase(msr, baseAngle);
@@ -195,7 +195,7 @@ public class ArmRenderer extends KineticBlockEntityRenderer<ArmBlockEntity> {
 
 	@Override
 	protected SuperByteBuffer getRotatedModel(ArmBlockEntity be, BlockState state) {
-		return CachedBuffers.partial(AllPartialModels.ARM_COG, state);
+		return CreateBuffers.partial(AllPartialModels.ARM_COG, state);
 	}
 
 }

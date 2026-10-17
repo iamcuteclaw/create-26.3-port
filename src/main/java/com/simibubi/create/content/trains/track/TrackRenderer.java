@@ -15,7 +15,7 @@ import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import net.createmod.catnip.api.data.Iterate;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.math.VecHelper;
-import net.createmod.catnip.api.client.render.CachedBuffers;
+import com.simibubi.create.foundation.render.CreateBuffers;
 import net.minecraft.client.renderer.LevelRenderer;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -59,7 +59,7 @@ public class TrackRenderer extends SafeBlockEntityRenderer<TrackBlockEntity> {
 
 			TrackMaterial.TrackModelHolder modelHolder = bc.getMaterial().getModelHolder();
 
-			CachedBuffers.partial(modelHolder.tie(), air)
+			CreateBuffers.partial(modelHolder.tie(), air)
 				.mulPose(segment.tieTransform[i].pose())
 				.mulNormal(segment.tieTransform[i].normal())
 				.light(light)
@@ -67,7 +67,7 @@ public class TrackRenderer extends SafeBlockEntityRenderer<TrackBlockEntity> {
 
 			for (boolean first : Iterate.trueAndFalse) {
 				Pose transform = segment.railTransforms[i].get(first);
-				CachedBuffers.partial(first ? modelHolder.leftSegment() : modelHolder.rightSegment(), air)
+				CreateBuffers.partial(first ? modelHolder.leftSegment() : modelHolder.rightSegment(), air)
 					.mulPose(transform.pose())
 					.mulNormal(transform.normal())
 					.light(light)
@@ -91,7 +91,7 @@ public class TrackRenderer extends SafeBlockEntityRenderer<TrackBlockEntity> {
 
 			for (boolean first : Iterate.trueAndFalse) {
 				Pose beamTransform = segment.beams[i].get(first);
-				CachedBuffers.partial(GIRDER_SEGMENT_MIDDLE, air)
+				CreateBuffers.partial(GIRDER_SEGMENT_MIDDLE, air)
 					.mulPose(beamTransform.pose())
 					.mulNormal(beamTransform.normal())
 					.light(light)
@@ -100,7 +100,7 @@ public class TrackRenderer extends SafeBlockEntityRenderer<TrackBlockEntity> {
 				for (boolean top : Iterate.trueAndFalse) {
 					Pose beamCapTransform = segment.beamCaps[i].get(top)
 						.get(first);
-					CachedBuffers.partial(top ? GIRDER_SEGMENT_TOP : GIRDER_SEGMENT_BOTTOM, air)
+					CreateBuffers.partial(top ? GIRDER_SEGMENT_TOP : GIRDER_SEGMENT_BOTTOM, air)
 						.mulPose(beamCapTransform.pose())
 						.mulNormal(beamCapTransform.normal())
 						.light(light)

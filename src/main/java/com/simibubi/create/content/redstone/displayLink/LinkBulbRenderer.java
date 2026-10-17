@@ -6,7 +6,7 @@ import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRender
 import com.simibubi.create.foundation.render.RenderTypes;
 
 import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.api.client.render.CachedBuffers;
+import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.minecraft.util.LightCoordsUtil;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
@@ -44,12 +44,12 @@ public class LinkBulbRenderer extends SafeBlockEntityRenderer<LinkWithBulbBlockE
 			.rotateXDegrees(-AngleHelper.verticalAngle(face) - 90)
 			.uncenter();
 
-		CachedBuffers.partial(AllPartialModels.DISPLAY_LINK_TUBE, blockState)
+		CreateBuffers.partial(AllPartialModels.DISPLAY_LINK_TUBE, blockState)
 			.translate(be.getBulbOffset(blockState))
 			.light(LightCoordsUtil.FULL_BRIGHT)
 			.renderInto(ms, buffer.getBuffer(RenderType.translucent()));
 
-		CachedBuffers.partial(AllPartialModels.DISPLAY_LINK_GLOW, blockState)
+		CreateBuffers.partial(AllPartialModels.DISPLAY_LINK_GLOW, blockState)
 			.translate(be.getBulbOffset(blockState))
 			.light(LightCoordsUtil.FULL_BRIGHT)
 			.color(color, color, color, 255)

@@ -58,7 +58,7 @@ import net.createmod.catnip.api.client.gui.UIRenderHelper;
 import net.createmod.catnip.api.client.gui.element.GuiGameElement;
 import net.createmod.catnip.api.lang.Lang;
 import net.createmod.catnip.api.math.AngleHelper;
-import net.createmod.catnip.api.client.render.CachedBuffers;
+import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.theme.Color;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -535,7 +535,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			Lighting.setupForEntityInInventory();
 
 			VertexConsumer cutout = graphics.bufferSource().getBuffer(RenderType.cutoutMipped());
-			CachedBuffers.partial(AllPartialModels.BLAZE_CAGE, keeperBE.getBlockState())
+			CreateBuffers.partial(AllPartialModels.BLAZE_CAGE, keeperBE.getBlockState())
 				.rotateCentered(horizontalAngle + Mth.PI, Direction.UP)
 				.light(LightCoordsUtil.FULL_BRIGHT)
 				.renderInto(ms, cutout);

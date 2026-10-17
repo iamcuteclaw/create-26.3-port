@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 
-import net.createmod.catnip.api.client.render.CachedBuffers;
+import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.math.AngleHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -33,7 +33,7 @@ public class DeskBellRenderer extends SmartBlockEntityRenderer<DeskBellBlockEnti
 
 		Direction facing = blockState.getValue(DeskBellBlock.FACING);
 
-		CachedBuffers.partial(AllPartialModels.DESK_BELL_PLUNGER, blockState)
+		CreateBuffers.partial(AllPartialModels.DESK_BELL_PLUNGER, blockState)
 			.center()
 			.rotateYDegrees(AngleHelper.horizontalAngle(facing))
 			.rotateXDegrees(AngleHelper.verticalAngle(facing) + 90)
@@ -43,7 +43,7 @@ public class DeskBellRenderer extends SmartBlockEntityRenderer<DeskBellBlockEnti
 			.overlay(overlay)
 			.renderInto(ms, buffer.getBuffer(RenderType.solid()));
 
-		CachedBuffers.partial(AllPartialModels.DESK_BELL_BELL, blockState)
+		CreateBuffers.partial(AllPartialModels.DESK_BELL_BELL, blockState)
 			.center()
 			.rotateYDegrees(AngleHelper.horizontalAngle(facing))
 			.rotateXDegrees(AngleHelper.verticalAngle(facing) + 90)

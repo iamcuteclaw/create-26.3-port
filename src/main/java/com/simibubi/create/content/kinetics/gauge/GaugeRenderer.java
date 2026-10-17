@@ -8,7 +8,7 @@ import com.simibubi.create.content.kinetics.gauge.GaugeBlock.Type;
 
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import net.createmod.catnip.api.client.render.CachedBuffers;
+import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import net.createmod.catnip.api.data.Iterate;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
@@ -46,8 +46,8 @@ public class GaugeRenderer extends ShaftRenderer<GaugeBlockEntity> {
 
         PartialModel partialModel = (type == Type.SPEED ? AllPartialModels.GAUGE_HEAD_SPEED : AllPartialModels.GAUGE_HEAD_STRESS);
 		SuperByteBuffer headBuffer =
-				CachedBuffers.partial(partialModel, gaugeState);
-		SuperByteBuffer dialBuffer = CachedBuffers.partial(AllPartialModels.GAUGE_DIAL, gaugeState);
+				CreateBuffers.partial(partialModel, gaugeState);
+		SuperByteBuffer dialBuffer = CreateBuffers.partial(AllPartialModels.GAUGE_DIAL, gaugeState);
 
 		float dialPivot = 5.75f / 16;
 		float progress = Mth.lerp(partialTicks, be.prevDialState, be.dialState);

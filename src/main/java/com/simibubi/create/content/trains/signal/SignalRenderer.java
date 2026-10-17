@@ -12,7 +12,7 @@ import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRender
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
-import net.createmod.catnip.api.client.render.CachedBuffers;
+import com.simibubi.create.foundation.render.CreateBuffers;
 import net.minecraft.util.LightCoordsUtil;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -39,11 +39,11 @@ public class SignalRenderer extends SafeBlockEntityRenderer<SignalBlockEntity> {
 
 		float renderTime = AnimationTickHolder.getRenderTime(be.getLevel());
 		if (signalState.isRedLight(renderTime))
-			CachedBuffers.partial(AllPartialModels.SIGNAL_ON, blockState)
+			CreateBuffers.partial(AllPartialModels.SIGNAL_ON, blockState)
 				.light(LightCoordsUtil.FULL_BLOCK)
 				.renderInto(ms, buffer.getBuffer(RenderType.solid()));
 		else
-			CachedBuffers.partial(AllPartialModels.SIGNAL_OFF, blockState)
+			CreateBuffers.partial(AllPartialModels.SIGNAL_OFF, blockState)
 				.light(light)
 				.renderInto(ms, buffer.getBuffer(RenderType.solid()));
 

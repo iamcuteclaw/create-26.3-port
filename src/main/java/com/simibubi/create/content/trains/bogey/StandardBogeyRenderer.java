@@ -7,6 +7,7 @@ import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.AllSpriteShifts;
 import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
 
+import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import net.createmod.catnip.api.data.Iterate;
@@ -43,13 +44,13 @@ public class StandardBogeyRenderer implements BogeyRenderer {
 
 			VertexConsumer buffer = bufferSource.getBuffer(RenderType.cutoutMipped());
 
-			CachedBuffers.partial(AllPartialModels.BOGEY_FRAME, Blocks.AIR.defaultBlockState())
+			CreateBuffers.partial(AllPartialModels.BOGEY_FRAME, Blocks.AIR.defaultBlockState())
 					.scale(1 - 1 / 512f)
 					.light(light)
 					.overlay(overlay)
 					.renderInto(poseStack, buffer);
 
-			SuperByteBuffer wheels = CachedBuffers.partial(AllPartialModels.SMALL_BOGEY_WHEELS, Blocks.AIR.defaultBlockState());
+			SuperByteBuffer wheels = CreateBuffers.partial(AllPartialModels.SMALL_BOGEY_WHEELS, Blocks.AIR.defaultBlockState());
 			for (int side : Iterate.positiveAndNegative) {
 				wheels.translate(0, 12 / 16f, side)
 					.rotateXDegrees(wheelAngle)
@@ -82,7 +83,7 @@ public class StandardBogeyRenderer implements BogeyRenderer {
 						.renderInto(poseStack, buffer);
 			}
 
-			CachedBuffers.partial(AllPartialModels.BOGEY_DRIVE, Blocks.AIR.defaultBlockState())
+			CreateBuffers.partial(AllPartialModels.BOGEY_DRIVE, Blocks.AIR.defaultBlockState())
 					.scale(1 - 1 / 512f)
 					.light(light)
 					.overlay(overlay)
@@ -97,27 +98,27 @@ public class StandardBogeyRenderer implements BogeyRenderer {
 			scroll = scroll - Mth.floor(scroll);
 			scroll = scroll * spriteSize * 0.5f;
 
-			CachedBuffers.partial(AllPartialModels.BOGEY_DRIVE_BELT, Blocks.AIR.defaultBlockState())
+			CreateBuffers.partial(AllPartialModels.BOGEY_DRIVE_BELT, Blocks.AIR.defaultBlockState())
 					.scale(1 - 1 / 512f)
 					.light(light)
 					.overlay(overlay)
 					.shiftUVScrolling(AllSpriteShifts.BOGEY_BELT, scroll)
 					.renderInto(poseStack, buffer);
 
-			CachedBuffers.partial(AllPartialModels.BOGEY_PISTON, Blocks.AIR.defaultBlockState())
+			CreateBuffers.partial(AllPartialModels.BOGEY_PISTON, Blocks.AIR.defaultBlockState())
 					.translate(0, 0, 1 / 4f * Math.sin(AngleHelper.rad(wheelAngle)))
 					.light(light)
 					.overlay(overlay)
 					.renderInto(poseStack, buffer);
 
-			CachedBuffers.partial(AllPartialModels.LARGE_BOGEY_WHEELS, Blocks.AIR.defaultBlockState())
+			CreateBuffers.partial(AllPartialModels.LARGE_BOGEY_WHEELS, Blocks.AIR.defaultBlockState())
 					.translate(0, 1, 0)
 					.rotateXDegrees(wheelAngle)
 					.light(light)
 					.overlay(overlay)
 					.renderInto(poseStack, buffer);
 
-			CachedBuffers.partial(AllPartialModels.BOGEY_PIN, Blocks.AIR.defaultBlockState())
+			CreateBuffers.partial(AllPartialModels.BOGEY_PIN, Blocks.AIR.defaultBlockState())
 					.translate(0, 1, 0)
 					.rotateXDegrees(wheelAngle)
 					.translate(0, 1 / 4f, 0)
