@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.fluids.FluidStack;
 import com.simibubi.create.foundation.transfer.IFluidHandler;
@@ -76,8 +77,8 @@ public class FluidTankRenderer extends SafeBlockEntityRenderer<FluidTankBlockEnt
 
 		ms.pushPose();
 		ms.translate(0, clampedLevel - totalHeight, 0);
-		FluidRenderHelper.renderFluidBox(fluidStack, xMin, yMin, zMin, xMax, yMax, zMax, buffer,
-			ms, light, false, true);
+		FluidRenderHelper.renderFluidBox(fluidStack.getFluid().defaultFluidState(), xMin, yMin, zMin, xMax, yMax,
+			zMax, buffer.getBuffer(RenderTypes.translucent()), ms, light, false, true);
 		ms.popPose();
 	}
 
@@ -120,8 +121,8 @@ public class FluidTankRenderer extends SafeBlockEntityRenderer<FluidTankBlockEnt
 	}
 
 	@Override
-	public boolean shouldRenderOffScreen(FluidTankBlockEntity be) {
-		return be.isController();
+	public boolean shouldRender(FluidTankBlockEntity be, Vec3 cameraPosition) {
+		return be.isController() || super.shouldRender(be, cameraPosition);
 	}
 
 }

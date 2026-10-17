@@ -10,6 +10,7 @@ import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour.TankSegment;
 import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
+import com.simibubi.create.foundation.render.RenderTypes;
 
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.api.math.VecHelper;
@@ -142,8 +143,8 @@ public class ItemDrainRenderer extends SmartBlockEntityRenderer<ItemDrainBlockEn
 			float yOffset = (7 / 16f) * level;
 			ms.pushPose();
 			ms.translate(0, yOffset, 0);
-			FluidRenderHelper.renderFluidBox(fluidStack, min, yMin - yOffset, min, max, yMin,
-				max, buffer, ms, light, false, false);
+			FluidRenderHelper.renderFluidBox(fluidStack.getFluid().defaultFluidState(), min, yMin - yOffset, min, max,
+				yMin, max, buffer.getBuffer(RenderTypes.translucent()), ms, light, false, false);
 			ms.popPose();
 		}
 
@@ -167,8 +168,9 @@ public class ItemDrainRenderer extends SmartBlockEntityRenderer<ItemDrainBlockEn
 		if (processingTicks != -1) {
 			radius = (float) (Math.pow(((2 * processingProgress) - 1), 2) - 1);
 			AABB bb = new AABB(0.5, 1.0, 0.5, 0.5, 0.25, 0.5).inflate(radius / 32f);
-			FluidRenderHelper.renderFluidBox(fluidStack2, (float) bb.minX, (float) bb.minY, (float) bb.minZ,
-				(float) bb.maxX, (float) bb.maxY, (float) bb.maxZ, buffer, ms, light, true, false);
+			FluidRenderHelper.renderFluidBox(fluidStack2.getFluid().defaultFluidState(), (float) bb.minX,
+				(float) bb.minY, (float) bb.minZ, (float) bb.maxX, (float) bb.maxY, (float) bb.maxZ,
+				buffer.getBuffer(RenderTypes.translucent()), ms, light, true, false);
 		}
 
 	}
