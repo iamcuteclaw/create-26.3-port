@@ -14,6 +14,7 @@ import com.simibubi.create.foundation.advancement.AdvancementBehaviour;
 import com.simibubi.create.foundation.advancement.AllAdvancements;
 import com.simibubi.create.foundation.fluid.FluidHelper;
 import com.simibubi.create.foundation.mixin.accessor.FlowingFluidAccessor;
+import com.simibubi.create.foundation.utility.NBTHelper;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.createmod.catnip.api.math.BlockFace;
@@ -37,7 +38,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 
 import net.neoforged.neoforge.fluids.FluidStack;
-import com.simibubi.create.foundation.transfer.IFluidHandler;
 import com.simibubi.create.foundation.transfer.IFluidHandler;
 
 public class OpenEndedPipe extends FlowSource {
@@ -96,17 +96,18 @@ public class OpenEndedPipe extends FlowSource {
 
 	public CompoundTag serializeNBT(HolderLookup.Provider registries) {
 		CompoundTag compound = new CompoundTag();
-		fluidHandler.writeToNBT(registries, compound);
+		compound.merge(NBTHelper.writeFluidStack(registries, fluidHandler.getFluid()));
 		compound.putBoolean("Pulling", wasPulling);
-		compound.put("Location", location.serializeNBT());
+		compound.store("Location", BlockFace.CODEC, location);
 		return compound;
 	}
 
 	public static OpenEndedPipe fromNBT(CompoundTag compound, HolderLookup.Provider registries, BlockPos blockEntityPos) {
-		BlockFace fromNBT = BlockFace.fromNBT(compound.getCompoundOrEmpty("Location"));
+		BlockFace fromNBT = compound.read("Location", BlockFace.CODEC)
+			.orElseThrow();
 		OpenEndedPipe oep = new OpenEndedPipe(new BlockFace(blockEntityPos, fromNBT.getFace()));
 
-		oep.fluidHandler.readFromNBT(registries, compound);
+		oep.fluidHandler.setFluid(NBTHelper.readFluidStack(registries, compound));
 		oep.wasPulling = compound.getBooleanOr("Pulling", false);
 		return oep;
 	}

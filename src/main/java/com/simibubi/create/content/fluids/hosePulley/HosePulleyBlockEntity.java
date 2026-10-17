@@ -5,6 +5,7 @@ import com.simibubi.create.foundation.transfer.FluidHandlerResourceView;
 import java.util.List;
 
 import com.simibubi.create.AllBlockEntityTypes;
+import com.simibubi.create.content.fluids.FluidNbtHelper;
 import com.simibubi.create.content.fluids.transfer.FluidDrainingBehaviour;
 import com.simibubi.create.content.fluids.transfer.FluidFillingBehaviour;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
@@ -12,6 +13,7 @@ import com.simibubi.create.foundation.advancement.AllAdvancements;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.fluid.SmartFluidTank;
 import com.simibubi.create.foundation.item.TooltipHelper;
+import com.simibubi.create.foundation.utility.NBTHelper;
 import com.simibubi.create.foundation.utility.ServerSpeedProvider;
 
 import net.createmod.catnip.api.animation.LerpedFloat;
@@ -160,8 +162,8 @@ public class HosePulleyBlockEntity extends KineticBlockEntity {
 	protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		if (clientPacket)
 			offset.forceNextSync();
-		compound.put("Offset", offset.writeNBT());
-		compound.put("Tank", internalTank.writeToNBT(registries, new CompoundTag()));
+		compound.put("Offset", FluidNbtHelper.writeLerpedFloat(offset, registries));
+		compound.put("Tank", NBTHelper.writeFluidStack(registries, internalTank.getFluid()));
 		super.write(compound, registries, clientPacket);
 		if (clientPacket)
 			compound.putBoolean("Infinite", infinite);
@@ -169,9 +171,9 @@ public class HosePulleyBlockEntity extends KineticBlockEntity {
 
 	@Override
 	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-		offset.readNBT(compound.getCompoundOrEmpty("Offset"), clientPacket);
+		FluidNbtHelper.readLerpedFloat(offset, compound.getCompoundOrEmpty("Offset"), registries, clientPacket);
 
-		internalTank.readFromNBT(registries, compound.getCompoundOrEmpty("Tank"));
+		internalTank.setFluid(NBTHelper.readFluidStack(registries, compound.getCompoundOrEmpty("Tank")));
 		super.read(compound, registries, clientPacket);
 		if (clientPacket)
 			infinite = compound.getBooleanOr("Infinite", false);
