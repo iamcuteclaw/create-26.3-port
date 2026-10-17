@@ -179,7 +179,7 @@ public class RadialWrenchMenu extends CreateSimiScreen {
 	public void tick() {
 		ticksOpen++;
 		if (!level.getBlockState(pos).is(state.getBlock()))
-			Minecraft.getInstance().setScreen(null);
+			Minecraft.getInstance().gui.setScreen(null);
 		super.tick();
 	}
 

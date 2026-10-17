@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei;
 
+import com.simibubi.create.foundation.recipe.CreateIngredients;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllTags;
 import com.simibubi.create.Create;
@@ -39,7 +40,7 @@ public final class ToolboxColoringRecipeMaker {
 				Ingredient colorIngredient = CompoundIngredient.of(Ingredient.of(dyeStack.getItem()),
 					Ingredient.of(AllTags.namedItems(colorTag)));
 				NonNullList<Ingredient> inputs =
-					NonNullList.of(Ingredient.EMPTY, baseShulkerIngredient, colorIngredient);
+					NonNullList.of(CreateIngredients.EMPTY, baseShulkerIngredient, colorIngredient);
 				Block coloredShulkerBox = AllBlocks.TOOLBOXES.get(color)
 					.get();
 				ItemStack output = new ItemStack(coloredShulkerBox);

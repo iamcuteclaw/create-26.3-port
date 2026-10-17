@@ -20,7 +20,7 @@ public record HighlightPacket(BlockPos pos) implements ClientboundPacketPayload 
 	@Override
 	@OnlyIn(Dist.CLIENT)
 	public void handle(LocalPlayer player) {
-		if (!player.clientLevel.isLoaded(pos)) {
+		if (!player.level().isLoaded(pos)) {
 			return;
 		}
 

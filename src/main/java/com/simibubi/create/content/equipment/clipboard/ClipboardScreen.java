@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.clipboard;
 
+import com.simibubi.create.foundation.utility.InteractionCompat;
 import com.simibubi.create.foundation.render.GlStates;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -136,7 +137,7 @@ public class ClipboardScreen extends CreateSimiScreen {
 		});
 		clearBtn.setToolTip(CreateLang.translateDirect("gui.clipboard.erase_checked"));
 		closeBtn = new IconButton(x + 234, y + 175, AllIcons.I_PRIORITY_VERY_LOW)
-			.withCallback(() -> minecraft.setScreen(null));
+			.withCallback(() -> minecraft.gui.setScreen(null));
 		closeBtn.setToolTip(CreateLang.translateDirect("station.close"));
 		addRenderableWidget(closeBtn);
 		addRenderableWidget(clearBtn);
@@ -159,12 +160,12 @@ public class ClipboardScreen extends CreateSimiScreen {
 		frameTick++;
 
 		if (targetedBlock != null) {
-			if (!minecraft.player.canInteractWithBlock(targetedBlock, 10)) {
-				minecraft.setScreen(null);
+			if (!InteractionCompat.canInteractWith(minecraft.player, targetedBlock, 10)) {
+				minecraft.gui.setScreen(null);
 				return;
 			}
 			if (!AllBlocks.CLIPBOARD.has(minecraft.level.getBlockState(targetedBlock))) {
-				minecraft.setScreen(null);
+				minecraft.gui.setScreen(null);
 				return;
 			}
 		}
@@ -477,17 +478,17 @@ public class ClipboardScreen extends CreateSimiScreen {
 				return true;
 			case 262:
 				if (Minecraft.getInstance().hasControlDown()) {
-					editContext.moveByWords(1, Screen.hasShiftDown());
+					editContext.moveByWords(1, Minecraft.getInstance().hasShiftDown());
 					return true;
 				}
-				editContext.moveByChars(1, Screen.hasShiftDown());
+				editContext.moveByChars(1, Minecraft.getInstance().hasShiftDown());
 				return true;
 			case 263:
 				if (Minecraft.getInstance().hasControlDown()) {
-					editContext.moveByWords(-1, Screen.hasShiftDown());
+					editContext.moveByWords(-1, Minecraft.getInstance().hasShiftDown());
 					return true;
 				}
-				editContext.moveByChars(-1, Screen.hasShiftDown());
+				editContext.moveByChars(-1, Minecraft.getInstance().hasShiftDown());
 				return true;
 			case 264:
 				keyDown();
@@ -518,20 +519,20 @@ public class ClipboardScreen extends CreateSimiScreen {
 	private void changeLine(int pYChange) {
 		int i = editContext.getCursorPos();
 		int j = getDisplayCache().changeLine(i, pYChange);
-		editContext.setCursorPos(j, Screen.hasShiftDown());
+		editContext.setCursorPos(j, Minecraft.getInstance().hasShiftDown());
 	}
 
 	private void keyHome() {
 		int i = editContext.getCursorPos();
 		int j = getDisplayCache().findLineStart(i);
-		editContext.setCursorPos(j, Screen.hasShiftDown());
+		editContext.setCursorPos(j, Minecraft.getInstance().hasShiftDown());
 	}
 
 	private void keyEnd() {
 		DisplayCache cache = getDisplayCache();
 		int i = editContext.getCursorPos();
 		int j = cache.findLineEnd(i);
-		editContext.setCursorPos(j, Screen.hasShiftDown());
+		editContext.setCursorPos(j, Minecraft.getInstance().hasShiftDown());
 	}
 
 	private void renderCursor(GuiGraphicsExtractor graphics, Pos2i pCursorPos, boolean pIsEndOfText) {
@@ -643,7 +644,7 @@ public class ClipboardScreen extends CreateSimiScreen {
 					editContext.selectAll();
 				}
 			} else {
-				editContext.setCursorPos(j, Screen.hasShiftDown());
+				editContext.setCursorPos(j, Minecraft.getInstance().hasShiftDown());
 			}
 
 			clearDisplayCache();

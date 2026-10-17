@@ -1,5 +1,6 @@
 package com.simibubi.create.content.contraptions.glue;
 
+import com.simibubi.create.foundation.utility.InteractionCompat;
 import com.simibubi.create.AllPackets;
 import com.simibubi.create.foundation.advancement.AllAdvancements;
 import com.simibubi.create.foundation.networking.ServerboundPacketPayload;
@@ -23,7 +24,7 @@ public record SuperGlueSelectionPacket(BlockPos from, BlockPos to) implements Se
 
 	@Override
 	public void handle(ServerPlayer player) {
-		if (!player.canInteractWithBlock(to, 2))
+		if (!InteractionCompat.canInteractWith(player, to, 2))
 			return;
 		if (!to.closerThan(from, 25))
 			return;

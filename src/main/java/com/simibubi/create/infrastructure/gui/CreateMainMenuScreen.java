@@ -217,7 +217,7 @@ public class CreateMainMenuScreen extends CreateSimiScreen {
 			if (p_213069_2_)
 				Util.getPlatform()
 					.openUri(url);
-			this.minecraft.setScreen(this);
+			this.minecraft.gui.setScreen(this);
 		}, url, true));
 	}
 

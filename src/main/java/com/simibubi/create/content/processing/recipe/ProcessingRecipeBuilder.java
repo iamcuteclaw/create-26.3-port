@@ -1,5 +1,6 @@
 package com.simibubi.create.content.processing.recipe;
 
+import com.simibubi.create.foundation.recipe.CreateIngredients;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -48,7 +49,7 @@ public abstract class ProcessingRecipeBuilder<P extends ProcessingRecipeParams, 
 	public abstract S self();
 
 	public S withItemIngredients(Ingredient... ingredients) {
-		return withItemIngredients(NonNullList.of(Ingredient.EMPTY, ingredients));
+		return withItemIngredients(NonNullList.of(CreateIngredients.EMPTY, ingredients));
 	}
 
 	public S withItemIngredients(NonNullList<Ingredient> ingredients) {

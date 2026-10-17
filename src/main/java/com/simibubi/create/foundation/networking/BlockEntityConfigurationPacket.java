@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.networking;
 
+import com.simibubi.create.foundation.utility.InteractionCompat;
 import com.simibubi.create.foundation.blockEntity.SyncedBlockEntity;
 
 import com.simibubi.create.foundation.utility.AdventureUtil;
@@ -25,7 +26,7 @@ public abstract class BlockEntityConfigurationPacket<BE extends SyncedBlockEntit
 		Level world = player.level();
 		if (!world.isLoaded(this.pos))
 			return;
-		if (!player.canInteractWithBlock(this.pos, maxRange()))
+		if (!InteractionCompat.canInteractWith(player, this.pos, maxRange()))
 			return;
 		BlockEntity blockEntity = world.getBlockEntity(this.pos);
 		if (blockEntity instanceof SyncedBlockEntity) {

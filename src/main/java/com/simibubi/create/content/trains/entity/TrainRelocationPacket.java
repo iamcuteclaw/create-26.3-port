@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains.entity;
 
+import com.simibubi.create.foundation.utility.InteractionCompat;
 import java.util.UUID;
 
 import com.simibubi.create.AllPackets;
@@ -58,7 +59,7 @@ public record TrainRelocationPacket(UUID trainId, BlockPos pos, Vec3 lookAngle, 
 			return;
 
 		int verifyDistance = AllConfigs.server().trains.maxTrackPlacementLength.get() * 2;
-		if (!sender.canInteractWithBlock(pos, verifyDistance)) {
+		if (!InteractionCompat.canInteractWith(sender, pos, verifyDistance)) {
 			Create.LOGGER.warn(messagePrefix + train.name.getString() + ": player too far from clicked pos");
 			return;
 		}

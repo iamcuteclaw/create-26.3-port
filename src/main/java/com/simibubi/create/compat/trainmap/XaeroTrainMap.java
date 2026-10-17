@@ -46,7 +46,7 @@ public class XaeroTrainMap {
 
 		Minecraft mc = Minecraft.getInstance();
 		try {
-			if (!(mc.screen instanceof GuiMap))
+			if (!(mc.gui.screen() instanceof GuiMap))
 				return;
 		} catch (Throwable e) {
 			Create.LOGGER.error("Failed to handle mouseClick for Xaero's World Map train map integration:", e);

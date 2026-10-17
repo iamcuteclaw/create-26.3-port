@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.stockTicker;
 
+import com.simibubi.create.foundation.utility.InteractionCompat;
 import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 
@@ -69,7 +70,7 @@ public class StockKeeperCategoryMenu extends MenuBase<StockTickerBlockEntity> {
 
 	@Override
 	public boolean stillValid(Player player) {
-		return !contentHolder.isRemoved() && player.canInteractWithBlock(contentHolder.getBlockPos(), 4);
+		return !contentHolder.isRemoved() && InteractionCompat.canInteractWith(player, contentHolder.getBlockPos(), 4);
 	}
 
 	class InactiveSlot extends Slot {

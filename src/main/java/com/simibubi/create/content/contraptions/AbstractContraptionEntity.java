@@ -1,5 +1,6 @@
 package com.simibubi.create.content.contraptions;
 
+import com.simibubi.create.foundation.utility.InteractionCompat;
 import java.util.Collection;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -336,7 +337,7 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 
 	public boolean canInteractWithBlock(Player player, Vec3 localPos, double distance) {
 		BlockPos pos = BlockPos.containing(toGlobalVector(localPos, 0));
-		return player.canInteractWithBlock(pos, distance);
+		return InteractionCompat.canInteractWith(player, pos, distance);
 	}
 
 	public Vec3 toGlobalVector(Vec3 localVec, float partialTicks) {

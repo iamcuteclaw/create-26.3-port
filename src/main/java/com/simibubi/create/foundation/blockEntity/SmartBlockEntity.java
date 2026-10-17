@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.blockEntity;
 
+import com.simibubi.create.foundation.utility.InteractionCompat;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -244,7 +245,7 @@ public abstract class SmartBlockEntity extends CachedRenderBBBlockEntity
 	@Override
 	public boolean canPlayerUse(Player player) {
 		if (level != null && level.getBlockEntity(worldPosition) == this) {
-			return player.canInteractWithBlock(worldPosition, 8);
+			return InteractionCompat.canInteractWith(player, worldPosition, 8);
 		}
 
 		return false;

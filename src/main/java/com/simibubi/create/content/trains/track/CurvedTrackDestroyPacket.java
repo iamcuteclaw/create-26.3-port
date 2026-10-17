@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains.track;
 
+import com.simibubi.create.foundation.utility.InteractionCompat;
 import com.simibubi.create.AllPackets;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.Create;
@@ -39,7 +40,7 @@ public class CurvedTrackDestroyPacket extends BlockEntityConfigurationPacket<Tra
 	@Override
 	protected void applySettings(ServerPlayer player, TrackBlockEntity be) {
 		int verifyDistance = AllConfigs.server().trains.maxTrackPlacementLength.get() * 4;
-		if (!player.canInteractWithBlock(be.getBlockPos(), verifyDistance)) {
+		if (!InteractionCompat.canInteractWith(player, be.getBlockPos(), verifyDistance)) {
 			Create.LOGGER.warn("{} too far away from destroyed Curve track", player.getScoreboardName());
 			return;
 		}

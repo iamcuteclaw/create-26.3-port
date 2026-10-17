@@ -75,7 +75,7 @@ public class AssemblyScreen extends AbstractStationScreen {
 		quitAssembly.setToolTip(CreateLang.translateDirect("station.cancel"));
 		quitAssembly.withCallback(() -> {
 			ClientNetworkHelper.INSTANCE.sendToServer(StationEditPacket.configure(blockEntity.getBlockPos(), false, station.name, null));
-			minecraft.setScreen(new StationScreen(blockEntity, station));
+			minecraft.gui.setScreen(new StationScreen(blockEntity, station));
 		});
 
 		addRenderableWidget(toggleAssemblyButton);
@@ -93,7 +93,7 @@ public class AssemblyScreen extends AbstractStationScreen {
 
 		if (train != null) {
 			ClientNetworkHelper.INSTANCE.sendToServer(StationEditPacket.configure(blockEntity.getBlockPos(), false, station.name, null));
-			minecraft.setScreen(new StationScreen(blockEntity, station));
+			minecraft.gui.setScreen(new StationScreen(blockEntity, station));
 			for (Carriage carriage : train.carriages)
 				carriage.updateConductors();
 		}
@@ -111,7 +111,7 @@ public class AssemblyScreen extends AbstractStationScreen {
 			});
 		} else {
 			ClientNetworkHelper.INSTANCE.sendToServer(StationEditPacket.configure(blockEntity.getBlockPos(), false, station.name, null));
-			minecraft.setScreen(new StationScreen(blockEntity, station));
+			minecraft.gui.setScreen(new StationScreen(blockEntity, station));
 		}
 	}
 

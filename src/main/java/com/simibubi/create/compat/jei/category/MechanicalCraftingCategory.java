@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei.category;
 
+import com.simibubi.create.foundation.recipe.CreateIngredients;
 import com.simibubi.create.foundation.recipe.RecipeCompat;
 import com.simibubi.create.foundation.render.GlStates;
 import java.util.ArrayList;
@@ -133,7 +134,7 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 
 		int amount = 0;
 		for (Ingredient ingredient : RecipeCompat.ingredients(recipe)) {
-			if (Ingredient.EMPTY == ingredient)
+			if (CreateIngredients.isEmpty(ingredient))
 				continue;
 			amount++;
 		}

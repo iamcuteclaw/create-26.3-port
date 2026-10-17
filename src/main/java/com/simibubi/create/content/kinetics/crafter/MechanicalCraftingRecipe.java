@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.crafter;
 
+import com.simibubi.create.foundation.recipe.CreateIngredients;
 import com.simibubi.create.foundation.recipe.RecipeCompat;
 import org.jetbrains.annotations.NotNull;
 
@@ -60,7 +61,7 @@ public class MechanicalCraftingRecipe extends ShapedRecipe {
 			for (int j = 0; j < input.height(); ++j) {
 				int k = i - p_77573_2_;
 				int l = j - p_77573_3_;
-				Ingredient ingredient = Ingredient.EMPTY;
+				Ingredient ingredient = CreateIngredients.EMPTY;
 				if (k >= 0 && l >= 0 && k < width && l < height)
 					ingredient = ingredients.get(k + l * width);
 				if (!ingredient.test(input.getItem(i + j * input.width())))

@@ -43,7 +43,7 @@ public class ComputerScreen extends CreateSimiScreen {
 	@Override
 	public void tick() {
 		if (!hasAttachedComputer.get())
-			minecraft.setScreen(previousScreen);
+			minecraft.gui.setScreen(previousScreen);
 
 		super.tick();
 	}

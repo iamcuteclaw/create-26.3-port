@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains.track;
 
+import com.simibubi.create.foundation.recipe.CreateIngredients;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
@@ -24,7 +25,7 @@ public class TrackMaterialFactory {
 	private final Identifier id;
 	private String langName;
 	private NonNullSupplier<NonNullSupplier<? extends TrackBlock>> trackBlock;
-	private Ingredient sleeperIngredient = Ingredient.EMPTY;
+	private Ingredient sleeperIngredient = CreateIngredients.EMPTY;
 	private Ingredient railsIngredient = CompoundIngredient.of(Ingredient.of(AllTags.namedItems(Items.NUGGETS_IRON)),
 		Ingredient.of(AllTags.namedItems(CommonMetal.ZINC.nuggets)));
 	private Identifier particle;
@@ -86,8 +87,8 @@ public class TrackMaterialFactory {
 	}
 
 	public TrackMaterialFactory noRecipeGen() {
-		this.railsIngredient = Ingredient.EMPTY;
-		this.sleeperIngredient = Ingredient.EMPTY;
+		this.railsIngredient = CreateIngredients.EMPTY;
+		this.sleeperIngredient = CreateIngredients.EMPTY;
 		return this;
 	}
 

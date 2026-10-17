@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.clipboard;
 
+import com.simibubi.create.foundation.utility.InteractionCompat;
 import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
@@ -37,7 +38,7 @@ public record ClipboardEditPacket(int hotbarSlot, @Nullable ClipboardContent cli
 			Level world = sender.level();
 			if (!world.isLoaded(targetedBlock))
 				return;
-			if (!sender.canInteractWithBlock(targetedBlock, 20))
+			if (!InteractionCompat.canInteractWith(sender, targetedBlock, 20))
 				return;
 			if (world.getBlockEntity(targetedBlock) instanceof ClipboardBlockEntity cbe) {
 				PatchedDataComponentMap map = new PatchedDataComponentMap(cbe.components());
