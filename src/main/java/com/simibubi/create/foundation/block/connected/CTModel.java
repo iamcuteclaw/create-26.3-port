@@ -6,39 +6,40 @@ import java.util.List;
 
 import com.simibubi.create.content.decoration.copycat.CopycatBlock;
 import com.simibubi.create.foundation.block.connected.ConnectedTextureBehaviour.CTContext;
-import com.simibubi.create.foundation.model.BakedModelWrapperWithData;
 import com.simibubi.create.foundation.model.BakedQuadHelper;
+import com.simibubi.create.foundation.model.SimpleModelPart;
+import com.simibubi.create.foundation.model.WrappedBlockModel;
 
 import net.createmod.catnip.api.data.Iterate;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.model.data.ModelData;
-import com.tterrag.registrate.builders.Builder;
-import net.neoforged.neoforge.model.data.ModelProperty;
 
-public class CTModel extends BakedModelWrapperWithData {
-
-	private static final ModelProperty<CTData> CT_PROPERTY = new ModelProperty<>();
+/**
+ * Rewrites quad sprites according to {@link ConnectedTextureBehaviour}.
+ * <p>
+ * On 26.3 the world-dependent part (which CT variant applies to which face) is no longer smuggled through
+ * {@code ModelData}; it is recomputed in {@link #collectParts(BlockAndTintGetter, BlockPos, BlockState,
+ * RandomSource, List)}, which already receives level, pos and state.
+ */
+public class CTModel extends WrappedBlockModel {
 
 	private final ConnectedTextureBehaviour behaviour;
 
-	public CTModel(BakedModel originalModel, ConnectedTextureBehaviour behaviour) {
+	public CTModel(BlockStateModel originalModel, ConnectedTextureBehaviour behaviour) {
 		super(originalModel);
 		this.behaviour = behaviour;
 	}
 
-	@Override
-	protected ModelData.Builder gatherModelData(Builder builder, BlockAndTintGetter world, BlockPos pos, BlockState state,
-		ModelData blockEntityData) {
-		return builder.with(CT_PROPERTY, createCTData(world, pos, state));
+	public ConnectedTextureBehaviour getBehaviour() {
+		return behaviour;
 	}
 
 	protected CTData createCTData(BlockAndTintGetter world, BlockPos pos, BlockState state) {
@@ -47,9 +48,9 @@ public class CTModel extends BakedModelWrapperWithData {
 		for (Direction face : Iterate.directions) {
 			BlockState actualState = world.getBlockState(pos);
 			if (!behaviour.buildContextForOccludedDirections()
-				&& !Block.shouldRenderFace(state, world, pos, face, mutablePos.setWithOffset(pos, face))
-				&& !(actualState.getBlock()instanceof CopycatBlock ufb
-					&& !ufb.canFaceBeOccluded(actualState, face)))
+				&& !Block.shouldRenderFace(world, pos, state, world.getBlockState(mutablePos.setWithOffset(pos, face)),
+					face)
+				&& !(actualState.getBlock()instanceof CopycatBlock ufb && !ufb.canFaceBeOccluded(actualState, face)))
 				continue;
 			CTType dataType = behaviour.getDataType(world, pos, state, face);
 			if (dataType == null)
@@ -61,44 +62,33 @@ public class CTModel extends BakedModelWrapperWithData {
 	}
 
 	@Override
-	public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand, ModelData extraData, RenderType renderType) {
-		List<BakedQuad> quads = super.getQuads(state, side, rand, extraData, renderType);
-		if (!extraData.has(CT_PROPERTY))
-			return quads;
+	public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
+		List<BlockStateModelPart> output) {
+		List<BlockStateModelPart> base = collectOriginal(level, pos, state, random);
+		if (base.isEmpty())
+			return;
 
-		CTData data = extraData.get(CT_PROPERTY);
-		quads = new ArrayList<>(quads);
-
-		for (int i = 0; i < quads.size(); i++) {
-			BakedQuad quad = quads.get(i);
-
-			int index = data.get(quad.getDirection());
-			if (index == -1)
-				continue;
-
-			CTSpriteShiftEntry spriteShift = behaviour.getShift(state, rand, quad.getDirection(), quad.getSprite());
-			if (spriteShift == null)
-				continue;
-			if (quad.getSprite() != spriteShift.getOriginal())
-				continue;
-
-			BakedQuad newQuad = BakedQuadHelper.clone(quad);
-			int[] vertexData = newQuad.getVertices();
-
-			for (int vertex = 0; vertex < 4; vertex++) {
-				float u = BakedQuadHelper.getU(vertexData, vertex);
-				float v = BakedQuadHelper.getV(vertexData, vertex);
-				BakedQuadHelper.setU(vertexData, vertex, spriteShift.getTargetU(u, index));
-				BakedQuadHelper.setV(vertexData, vertex, spriteShift.getTargetV(v, index));
-			}
-
-			quads.set(i, newQuad);
-		}
-
-		return quads;
+		CTData data = createCTData(level, pos, state);
+		for (BlockStateModelPart part : base)
+			output.add(SimpleModelPart.transform(part, quad -> applyCT(quad, state, random, data)));
 	}
 
-	private static class CTData {
+	protected BakedQuad applyCT(BakedQuad quad, BlockState state, RandomSource random, CTData data) {
+		int index = data.get(quad.direction());
+		if (index == -1)
+			return quad;
+
+		CTSpriteShiftEntry spriteShift = behaviour.getShift(state, random, quad.direction(),
+			BakedQuadHelper.getSprite(quad));
+		if (spriteShift == null)
+			return quad;
+		if (BakedQuadHelper.getSprite(quad) != spriteShift.getOriginal())
+			return quad;
+
+		return BakedQuadHelper.shift(quad, spriteShift, index);
+	}
+
+	protected static class CTData {
 		private final int[] indices;
 
 		public CTData() {
@@ -111,8 +101,18 @@ public class CTModel extends BakedModelWrapperWithData {
 		}
 
 		public int get(Direction face) {
-			return indices[face.get3DDataValue()];
+			return face == null ? -1 : indices[face.get3DDataValue()];
 		}
+	}
+
+	/** Exposes the base geometry (without CT rewrite) for subclasses that want to append their own quads. */
+	protected List<BakedQuad> collectBaseQuads(BlockAndTintGetter level, BlockPos pos, BlockState state,
+		RandomSource random) {
+		List<BakedQuad> quads = new ArrayList<>();
+		for (BlockStateModelPart part : collectOriginal(level, pos, state, random))
+			for (Direction direction : Iterate.directions)
+				quads.addAll(part.getQuads(direction));
+		return quads;
 	}
 
 }

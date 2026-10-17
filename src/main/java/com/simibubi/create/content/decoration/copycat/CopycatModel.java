@@ -1,67 +1,129 @@
 package com.simibubi.create.content.decoration.copycat;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import com.simibubi.create.AllBlocks;
-import com.simibubi.create.foundation.model.BakedModelWrapperWithData;
+import com.simibubi.create.foundation.model.BakedQuadHelper;
+import com.simibubi.create.foundation.model.SimpleModelPart;
+import com.simibubi.create.foundation.model.WrappedBlockModel;
 
 import net.createmod.catnip.api.data.Iterate;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-
-import net.neoforged.neoforge.client.model.QuadTransformers;
 import net.neoforged.neoforge.model.data.ModelData;
-import com.tterrag.registrate.builders.Builder;
 import net.neoforged.neoforge.model.data.ModelProperty;
 
-public abstract class CopycatModel extends BakedModelWrapperWithData {
+/**
+ * Base for the copycat family: renders the "material" block state stored on the block entity instead of the
+ * copycat's own geometry, cropped to the copycat shape.
+ * <p>
+ * 26.3 removed {@code BakedModel#getModelData}. The world-dependent inputs (material, occlusion, neighbour
+ * filter) are gathered in {@link #collectParts(BlockAndTintGetter, BlockPos, BlockState, RandomSource, List)},
+ * and material geometry is baked by calling {@code collectParts} on the material's model with a filtered
+ * world view.
+ */
+public abstract class CopycatModel extends WrappedBlockModel {
 
 	public static final ModelProperty<BlockState> MATERIAL_PROPERTY = new ModelProperty<>();
-	private static final ModelProperty<OcclusionData> OCCLUSION_PROPERTY = new ModelProperty<>();
-	private static final ModelProperty<ModelData> WRAPPED_DATA_PROPERTY = new ModelProperty<>();
-	private static final ModelProperty<Boolean> IS_EMISSIVE_PROPERTY = new ModelProperty<>();
 
-	public CopycatModel(BakedModel originalModel) {
+	public CopycatModel(BlockStateModel originalModel) {
 		super(originalModel);
 	}
 
 	@Override
-	protected Builder gatherModelData(Builder builder, BlockAndTintGetter world, BlockPos pos, BlockState state,
-		ModelData blockEntityData) {
-		BlockState material = getMaterial(blockEntityData);
-		builder.with(MATERIAL_PROPERTY, material);
+	public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
+		List<BlockStateModelPart> output) {
+		if (!(state.getBlock() instanceof CopycatBlock copycatBlock)) {
+			original.collectParts(level, pos, state, random, output);
+			return;
+		}
 
-		if (!(state.getBlock() instanceof CopycatBlock copycatBlock))
-			return builder;
-
+		BlockState material = getMaterial(level, pos);
 		OcclusionData occlusionData = new OcclusionData();
-		gatherOcclusionData(world, pos, state, material, occlusionData, copycatBlock);
-		builder.with(OCCLUSION_PROPERTY, occlusionData);
+		gatherOcclusionData(level, pos, state, material, occlusionData, copycatBlock);
 
-		ModelData wrappedData = getModelOf(material).getModelData(
-			new FilteredBlockAndTintGetter(world,
-				targetPos -> copycatBlock.canConnectTexturesToward(world, pos, targetPos, state)),
-			pos, material, ModelData.EMPTY);
-		builder.with(WRAPPED_DATA_PROPERTY, wrappedData);
+		BlockAndTintGetter materialLevel = new FilteredBlockAndTintGetter(level,
+			targetPos -> copycatBlock.canConnectTexturesToward(level, pos, targetPos, state));
 
-		boolean isEmissive = material.emissiveRendering(world, pos);
-		builder.with(IS_EMISSIVE_PROPERTY, isEmissive);
+		boolean emissive = material.emissiveRendering(level, pos);
 
-		return builder;
+		List<BakedQuad> unculled = new ArrayList<>(getCroppedQuads(state, null, random, material, materialLevel, pos));
+		Map<Direction, List<BakedQuad>> culled = new EnumMap<>(Direction.class);
+
+		for (Direction side : Iterate.directions) {
+			List<BakedQuad> quads;
+			if (copycatBlock.shouldFaceAlwaysRender(state, side)) {
+				// Rubidium/Embeddium render these during the unculled pass, to avoid being culled away
+				quads = List.of();
+				unculled.addAll(getCroppedQuads(state, side, random, material, materialLevel, pos));
+			} else if (occlusionData.isOccluded(side)) {
+				quads = getBaseQuads(level, pos, state, random, side);
+			} else {
+				quads = getCroppedQuads(state, side, random, material, materialLevel, pos);
+			}
+			culled.put(side, quads);
+		}
+
+		if (emissive) {
+			unculled = emissive(unculled);
+			culled.replaceAll((side, quads) -> emissive(quads));
+		}
+
+		output.add(SimpleModelPart.of(unculled, culled, useAmbientOcclusionForMaterials(),
+			particleMaterial(level, pos, state)));
+	}
+
+	private static List<BakedQuad> emissive(List<BakedQuad> quads) {
+		List<BakedQuad> result = new ArrayList<>(quads.size());
+		for (BakedQuad quad : quads)
+			result.add(BakedQuadHelper.withMaxEmissivity(quad));
+		return result;
+	}
+
+	private List<BakedQuad> getBaseQuads(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
+		@Nullable Direction side) {
+		List<BakedQuad> quads = new ArrayList<>();
+		for (BlockStateModelPart part : collectOriginal(level, pos, state, random))
+			quads.addAll(part.getQuads(side));
+		return quads;
+	}
+
+	/** Ambient occlusion flag used for the rebuilt part; {@link CopycatBarsModel} turns it off. */
+	protected boolean useAmbientOcclusionForMaterials() {
+		return true;
+	}
+
+	@Override
+	public Material.Baked particleMaterial(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+		return particleMaterialOf(getMaterial(level, pos), level, pos);
+	}
+
+	@Override
+	public Material.Baked particleMaterial() {
+		return particleMaterialOf(AllBlocks.COPYCAT_BASE.getDefaultState(), null, null);
+	}
+
+	protected Material.Baked particleMaterialOf(BlockState material, @Nullable BlockAndTintGetter level,
+		@Nullable BlockPos pos) {
+		BlockStateModel model = getModelOf(material);
+		return level == null || pos == null ? model.particleMaterial()
+			: model.particleMaterial(level, pos, material);
 	}
 
 	private void gatherOcclusionData(BlockAndTintGetter level, BlockPos pos, BlockState state, BlockState material,
@@ -81,94 +143,48 @@ public abstract class CopycatModel extends BakedModelWrapperWithData {
 
 			if (!copycatBlock.canFaceBeOccluded(state, face))
 				continue;
-			if (!Block.shouldRenderFace(material, level, pos, face, neighbourPos))
+			if (!Block.shouldRenderFace(level, pos, material, neighbourState, face))
 				occlusionData.occlude(face);
 		}
 	}
 
-	@Override
-	public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand) {
-		return getCroppedQuads(state, side, rand, getMaterial(ModelData.EMPTY), ModelData.EMPTY,
-			RenderType.cutoutMipped());
-	}
-
-	@Override
-	public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand, ModelData data, RenderType renderType) {
-
-		// Rubidium: see below
-		if (side != null && state.getBlock() instanceof CopycatBlock ccb && ccb.shouldFaceAlwaysRender(state, side))
-			return Collections.emptyList();
-
-		BlockState material = getMaterial(data);
-
-		if (material == null)
-			return super.getQuads(state, side, rand, data, renderType);
-
-		OcclusionData occlusionData = data.get(OCCLUSION_PROPERTY);
-		if (occlusionData != null && occlusionData.isOccluded(side))
-			return super.getQuads(state, side, rand, data, renderType);
-
-		ModelData wrappedData = data.get(WRAPPED_DATA_PROPERTY);
-		if (wrappedData == null)
-			wrappedData = ModelData.EMPTY;
-		if (renderType != null && !Minecraft.getInstance()
-			.getBlockRenderer()
-			.getBlockModel(material)
-			.getRenderTypes(material, rand, wrappedData)
-			.contains(renderType))
-			return super.getQuads(state, side, rand, data, renderType);
-
-		List<BakedQuad> croppedQuads = getCroppedQuads(state, side, rand, material, wrappedData, renderType);
-
-		// Rubidium: render side!=null versions of the base material during side==null,
-		// to avoid getting culled away
-		if (side == null && state.getBlock() instanceof CopycatBlock ccb) {
-			boolean immutable = true;
-			for (Direction nonOcclusionSide : Iterate.directions)
-				if (ccb.shouldFaceAlwaysRender(state, nonOcclusionSide)) {
-					if (immutable) {
-						croppedQuads = new ArrayList<>(croppedQuads);
-						immutable = false;
-					}
-					croppedQuads.addAll(getCroppedQuads(state, nonOcclusionSide, rand, material, wrappedData, renderType));
-				}
-		}
-
-		// Currently, it seems like there's no way to have different levels of emissivity in vanilla, if that changes,
-		// then this will need to aswell
-		if (Boolean.TRUE.equals(data.get(IS_EMISSIVE_PROPERTY)))
-			QuadTransformers.settingMaxEmissivity().processInPlace(croppedQuads);
-
-		return croppedQuads;
+	/**
+	 * Collects the geometry of the block state this copycat is imitating, for a single face.
+	 */
+	protected List<BakedQuad> materialQuads(BlockState material, @Nullable Direction side, RandomSource rand,
+		BlockAndTintGetter level, BlockPos pos) {
+		List<BlockStateModelPart> parts = new ArrayList<>();
+		getModelOf(material).collectParts(level, pos, material, rand, parts);
+		if (parts.isEmpty())
+			return List.of();
+		List<BakedQuad> quads = new ArrayList<>();
+		for (BlockStateModelPart part : parts)
+			quads.addAll(part.getQuads(side));
+		return quads;
 	}
 
 	/**
 	 * The returned list must not be mutated.
 	 */
-	protected abstract List<BakedQuad> getCroppedQuads(BlockState state, Direction side, RandomSource rand,
-		BlockState material, ModelData wrappedData, RenderType renderType);
-
-	@Override
-	public TextureAtlasSprite getParticleIcon(ModelData data) {
-		BlockState material = getMaterial(data);
-
-		ModelData wrappedData = data.get(WRAPPED_DATA_PROPERTY);
-		if (wrappedData == null)
-			wrappedData = ModelData.EMPTY;
-
-		return getModelOf(material).getParticleIcon(wrappedData);
-	}
+	protected abstract List<BakedQuad> getCroppedQuads(BlockState state, @Nullable Direction side, RandomSource rand,
+		BlockState material, BlockAndTintGetter level, BlockPos pos);
 
 	@NotNull
-	public static BlockState getMaterial(ModelData data) {
-		BlockState material = data == null ? null : data.get(MATERIAL_PROPERTY);
-		return material == null ? AllBlocks.COPYCAT_BASE.getDefaultState() : material;
+	public static BlockState getMaterial(@Nullable BlockAndTintGetter level, BlockPos pos) {
+		if (level != null && pos != null) {
+			ModelData data = level.getModelData(pos);
+			BlockState material = data.get(MATERIAL_PROPERTY);
+			if (material != null)
+				return material;
+		}
+		return AllBlocks.COPYCAT_BASE.getDefaultState();
 	}
 
-	public static BakedModel getModelOf(BlockState state) {
+	public static BlockStateModel getModelOf(BlockState state) {
 		return Minecraft.getInstance()
-			.getBlockRenderer()
-			.getBlockModel(state);
+			.getModelManager()
+			.getBlockStateModelSet()
+			.get(state);
 	}
 
 	private static class OcclusionData {
@@ -182,7 +198,7 @@ public abstract class CopycatModel extends BakedModelWrapperWithData {
 			occluded[face.get3DDataValue()] = true;
 		}
 
-		public boolean isOccluded(Direction face) {
+		public boolean isOccluded(@Nullable Direction face) {
 			return face != null && occluded[face.get3DDataValue()];
 		}
 	}

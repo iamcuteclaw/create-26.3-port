@@ -23,7 +23,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.core.Holder;
@@ -64,7 +65,7 @@ public class WaterWheelRenderer<T extends WaterWheelBlockEntity> extends Kinetic
 	protected SuperByteBuffer getRotatedModel(T be, BlockState state) {
 		ModelKey key = new ModelKey(large, state, be.material);
 		return SuperByteBufferCache.getInstance().get(WATER_WHEEL, key, () -> {
-			BakedModel model = generateModel(key);
+			BlockStateModel model = generateModel(key);
 			BlockState state1 = key.state();
 			Direction dir;
 			if (key.large()) {
@@ -77,15 +78,15 @@ public class WaterWheelRenderer<T extends WaterWheelBlockEntity> extends Kinetic
 		});
 	}
 
-	public static BakedModel generateModel(ModelKey key) {
+	public static BlockStateModel generateModel(ModelKey key) {
 		return generateModel(Variant.of(key.large(), key.state()), key.material());
 	}
 
-	public static BakedModel generateModel(Variant variant, BlockState material) {
+	public static BlockStateModel generateModel(Variant variant, BlockState material) {
 		return generateModel(variant.model(), material);
 	}
 
-	public static BakedModel generateModel(BakedModel template, BlockState planksBlockState) {
+	public static BlockStateModel generateModel(BlockStateModel template, BlockState planksBlockState) {
 		Block planksBlock = planksBlockState.getBlock();
 		Identifier id = RegisteredObjectsHelper.getKeyOrThrow(planksBlock);
 		String wood = plankStateToWoodName(planksBlockState);
@@ -139,28 +140,30 @@ public class WaterWheelRenderer<T extends WaterWheelBlockEntity> extends Kinetic
 	}
 
 	private static TextureAtlasSprite getSpriteOnSide(BlockState state, Direction side) {
-		BakedModel model = Minecraft.getInstance()
-			.getBlockRenderer()
-			.getBlockModel(state);
+		BlockStateModel model = Minecraft.getInstance()
+			.getModelManager()
+			.getBlockStateModelSet()
+			.get(state);
 		if (model == null)
 			return null;
 		RandomSource random = RandomSource.create();
+		List<BlockStateModelPart> parts = new java.util.ArrayList<>();
 		random.setSeed(42L);
-		List<BakedQuad> quads = model.getQuads(state, side, random, ModelData.EMPTY, null);
-		if (!quads.isEmpty()) {
-			return quads.get(0)
-				.getSprite();
+		model.collectParts(random, parts);
+		for (BlockStateModelPart part : parts) {
+			List<BakedQuad> quads = part.getQuads(side);
+			if (!quads.isEmpty())
+				return com.simibubi.create.foundation.model.BakedQuadHelper.getSprite(quads.get(0));
 		}
 		random.setSeed(42L);
-		quads = model.getQuads(state, null, random, ModelData.EMPTY, null);
-		if (!quads.isEmpty()) {
-			for (BakedQuad quad : quads) {
-				if (quad.getDirection() == side) {
-					return quad.getSprite();
-				}
+		for (BlockStateModelPart part : parts) {
+			for (BakedQuad quad : part.getQuads(null)) {
+				if (quad.direction() == side)
+					return com.simibubi.create.foundation.model.BakedQuadHelper.getSprite(quad);
 			}
 		}
-		return model.getParticleIcon(ModelData.EMPTY);
+		return model.particleMaterial()
+			.sprite();
 	}
 
 	public enum Variant {
@@ -175,7 +178,7 @@ public class WaterWheelRenderer<T extends WaterWheelBlockEntity> extends Kinetic
 			this.partial = partial;
 		}
 
-		public BakedModel model() {
+		public BlockStateModel model() {
 			return partial.get();
 		}
 

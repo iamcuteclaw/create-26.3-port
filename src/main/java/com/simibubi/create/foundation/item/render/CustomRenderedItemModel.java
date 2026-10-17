@@ -1,32 +1,38 @@
 package com.simibubi.create.foundation.item.render;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import net.minecraft.world.item.ItemStack;
 
-public class CustomRenderedItemModel extends BakedModelWrapper<BakedModel> {
+/**
+ * Marker wrapper for items rendered by a Create-authored renderer.
+ * <p>
+ * On 26.3 the old {@code BakedModel#isCustomRenderer} / {@code applyTransform} hooks are gone; custom item
+ * rendering is now expressed through {@code ItemStackRenderState} + a special model renderer. Until that
+ * rewrite lands this wrapper simply delegates, so the identity of the custom-rendered items is preserved for
+ * the renderer pipeline to pick up later.
+ */
+public class CustomRenderedItemModel implements ItemModel {
 
-	public CustomRenderedItemModel(BakedModel originalModel) {
-		super(originalModel);
+	protected final ItemModel originalModel;
+
+	public CustomRenderedItemModel(ItemModel originalModel) {
+		this.originalModel = originalModel;
 	}
 
 	@Override
-	public boolean isCustomRenderer() {
-		return true;
+	public void update(ItemStackRenderState output, ItemStack item, ItemModelResolver resolver,
+		ItemDisplayContext displayContext, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
+		originalModel.update(output, item, resolver, displayContext, level, owner, seed);
 	}
 
-	@Override
-	public BakedModel applyTransform(ItemDisplayContext cameraItemDisplayContext, PoseStack mat,
-		boolean leftHand) {
-		// Super call returns originalModel, but we want to return this, else BEWLR
-		// won't be used.
-		super.applyTransform(cameraItemDisplayContext, mat, leftHand);
-		return this;
-	}
-
-	public BakedModel getOriginalModel() {
+	public ItemModel getOriginalModel() {
 		return originalModel;
 	}
 
