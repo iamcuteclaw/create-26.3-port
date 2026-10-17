@@ -35,9 +35,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart.Type;
+import net.minecraft.world.entity.vehicle.minecart.Minecart;
+import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
+import net.minecraft.world.entity.vehicle.minecart.MinecartFurnace;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -58,18 +63,18 @@ import net.minecraft.util.Prediction;
 @EventBusSubscriber
 public class MinecartContraptionItem extends Item {
 
-	private final AbstractMinecart.Type minecartType;
+	private final EntityType<? extends AbstractMinecart> minecartType;
 
 	public static MinecartContraptionItem rideable(Properties builder) {
-		return new MinecartContraptionItem(Type.RIDEABLE, builder);
+		return new MinecartContraptionItem(EntityTypes.MINECART, builder);
 	}
 
 	public static MinecartContraptionItem furnace(Properties builder) {
-		return new MinecartContraptionItem(Type.FURNACE, builder);
+		return new MinecartContraptionItem(EntityTypes.FURNACE_MINECART, builder);
 	}
 
 	public static MinecartContraptionItem chest(Properties builder) {
-		return new MinecartContraptionItem(Type.CHEST, builder);
+		return new MinecartContraptionItem(EntityTypes.CHEST_MINECART, builder);
 	}
 
 	@Override
@@ -77,7 +82,7 @@ public class MinecartContraptionItem extends Item {
 		return AllConfigs.server().kinetics.minecartContraptionInContainers.get();
 	}
 
-	private MinecartContraptionItem(Type minecartTypeIn, Properties builder) {
+	private MinecartContraptionItem(EntityType<? extends AbstractMinecart> minecartTypeIn, Properties builder) {
 		super(builder);
 		this.minecartType = minecartTypeIn;
 		DispenserBlock.registerBehavior(this, DISPENSER_BEHAVIOR);
@@ -127,7 +132,9 @@ public class MinecartContraptionItem extends Item {
 			}
 
 			AbstractMinecart abstractminecartentity = AbstractMinecart.createMinecart(world, d0, d1 + d3, d2,
-				((MinecartContraptionItem) stack.getItem()).minecartType, stack, null);
+				((MinecartContraptionItem) stack.getItem()).minecartType, EntitySpawnReason.DISPENSER, stack, null);
+			if (abstractminecartentity == null)
+				return this.behaviourDefaultDispenseItem.dispense(source, stack);
 			if (stack.has(DataComponents.CUSTOM_NAME))
 				abstractminecartentity.setCustomName(stack.getHoverName());
 			world.addFreshEntity(abstractminecartentity);
@@ -165,7 +172,10 @@ public class MinecartContraptionItem extends Item {
 
 				AbstractMinecart abstractminecartentity =
 					AbstractMinecart.createMinecart(serverlevel, (double) blockpos.getX() + 0.5D,
-						(double) blockpos.getY() + 0.0625D + d0, (double) blockpos.getZ() + 0.5D, this.minecartType, itemstack, null);
+						(double) blockpos.getY() + 0.0625D + d0, (double) blockpos.getZ() + 0.5D, this.minecartType,
+						EntitySpawnReason.SPAWN_ITEM_USE, itemstack, context.getPlayer());
+				if (abstractminecartentity == null)
+					return InteractionResult.FAIL;
 				if (itemstack.has(DataComponents.CUSTOM_NAME))
 					abstractminecartentity.setCustomName(itemstack.getHoverName());
 				Player player = context.getPlayer();
@@ -198,11 +208,6 @@ public class MinecartContraptionItem extends Item {
 		}
 	}
 
-	@Override
-	public String getDescriptionId(ItemStack stack) {
-		return "item.create.minecart_contraption";
-	}
-
 	@SubscribeEvent
 	public static void wrenchCanBeUsedToPickUpMinecartContraptions(PlayerInteractEvent.EntityInteract event) {
 		Entity entity = event.getTarget();
@@ -223,8 +228,7 @@ public class MinecartContraptionItem extends Item {
 			return;
 		if (player instanceof DeployerFakePlayer dfp && dfp.onMinecartContraption)
 			return;
-		Type type = cart.getMinecartType();
-		if (type != Type.RIDEABLE && type != Type.FURNACE && type != Type.CHEST)
+		if (!(cart instanceof Minecart || cart instanceof MinecartFurnace || cart instanceof MinecartChest))
 			return;
 		List<Entity> passengers = cart.getPassengers();
 		if (passengers.isEmpty() || !(passengers.get(0) instanceof OrientedContraptionEntity oce))
@@ -250,7 +254,7 @@ public class MinecartContraptionItem extends Item {
 			if (MovementBehaviour.REGISTRY.get(pair.left.state()) instanceof PortableStorageInterfaceMovement psim)
 				psim.reset(pair.right);
 
-		ItemStack generatedStack = create(type, oce);
+		ItemStack generatedStack = create(cart, oce);
 		generatedStack.set(DataComponents.CUSTOM_NAME, entity.getCustomName());
 
 		if (ContraptionPickupLimiting.isTooLargeForPickup(NBTHelper.writeStack(event.getLevel().registryAccess(), generatedStack))) {
@@ -272,22 +276,15 @@ public class MinecartContraptionItem extends Item {
 		event.setCanceled(true);
 	}
 
-	public static ItemStack create(Type type, OrientedContraptionEntity entity) {
+	public static ItemStack create(AbstractMinecart cart, OrientedContraptionEntity entity) {
 		ItemStack stack = ItemStack.EMPTY;
 
-		switch (type) {
-			case RIDEABLE:
-				stack = AllItems.MINECART_CONTRAPTION.asStack();
-				break;
-			case FURNACE:
-				stack = AllItems.FURNACE_MINECART_CONTRAPTION.asStack();
-				break;
-			case CHEST:
-				stack = AllItems.CHEST_MINECART_CONTRAPTION.asStack();
-				break;
-			default:
-				break;
-		}
+		if (cart instanceof Minecart)
+			stack = AllItems.MINECART_CONTRAPTION.asStack();
+		else if (cart instanceof MinecartFurnace)
+			stack = AllItems.FURNACE_MINECART_CONTRAPTION.asStack();
+		else if (cart instanceof MinecartChest)
+			stack = AllItems.CHEST_MINECART_CONTRAPTION.asStack();
 
 		if (stack.isEmpty())
 			return stack;
