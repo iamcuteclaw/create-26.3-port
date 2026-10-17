@@ -27,7 +27,7 @@ import com.simibubi.create.foundation.gui.widget.IconButton;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import com.simibubi.create.foundation.utility.CreateLang;
 
-import net.createmod.catnip.api.client.gui.AbstractSimiScreen;
+import com.simibubi.create.foundation.gui.CreateSimiScreen;
 import net.createmod.catnip.api.network.NetworkHelper;
 import net.createmod.catnip.api.client.network.ClientNetworkHelper;
 import net.createmod.catnip.api.client.gui.element.GuiGameElement;
@@ -50,7 +50,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 
 import net.minecraft.world.item.crafting.ShapedRecipe;
 
-public class FactoryPanelScreen extends AbstractSimiScreen {
+public class FactoryPanelScreen extends CreateSimiScreen {
 
 	private AddressEditBox addressBox;
 	private IconButton confirmButton;

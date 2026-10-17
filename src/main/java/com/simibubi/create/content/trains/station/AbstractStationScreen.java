@@ -15,13 +15,13 @@ import com.simibubi.create.foundation.gui.widget.IconButton;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
-import net.createmod.catnip.api.client.gui.AbstractSimiScreen;
+import com.simibubi.create.foundation.gui.CreateSimiScreen;
 import net.createmod.catnip.api.client.gui.element.GuiGameElement;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-public abstract class AbstractStationScreen extends AbstractSimiScreen {
+public abstract class AbstractStationScreen extends CreateSimiScreen {
 
 	protected AllGuiTextures background;
 	protected StationBlockEntity blockEntity;

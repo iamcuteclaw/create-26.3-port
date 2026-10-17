@@ -34,7 +34,7 @@ import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.network.NetworkHelper;
 import net.createmod.catnip.api.client.network.ClientNetworkHelper;
-import net.createmod.catnip.api.client.gui.AbstractSimiScreen;
+import com.simibubi.create.foundation.gui.CreateSimiScreen;
 import net.createmod.catnip.api.client.gui.UIRenderHelper;
 import net.createmod.catnip.api.client.gui.element.GuiGameElement;
 import net.createmod.catnip.api.client.gui.element.RenderElement;
@@ -55,7 +55,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 
-public class RadialWrenchMenu extends AbstractSimiScreen {
+public class RadialWrenchMenu extends CreateSimiScreen {
 
 	public static final Map<Property<?>, String> VALID_PROPERTIES = new HashMap<>();
 
