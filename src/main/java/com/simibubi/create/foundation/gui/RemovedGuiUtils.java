@@ -13,6 +13,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTextTooltip;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
@@ -20,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
-import net.neoforged.neoforge.client.extensions.IGuiGraphicsExtension;
+import net.neoforged.neoforge.client.extensions.GuiGraphicsExtractorExtension;
 import net.neoforged.neoforge.common.NeoForge;
 
 public class RemovedGuiUtils {
@@ -38,7 +39,7 @@ public class RemovedGuiUtils {
 	public static void drawHoveringText(GuiGraphicsExtractor graphics, List<? extends FormattedText> textLines, int mouseX,
 		int mouseY, int screenWidth, int screenHeight, int maxTextWidth, Font font) {
 		drawHoveringText(graphics, textLines, mouseX, mouseY, screenWidth, screenHeight, maxTextWidth,
-			IGuiGraphicsExtension.DEFAULT_BACKGROUND_COLOR, IGuiGraphicsExtension.DEFAULT_BORDER_COLOR_START, IGuiGraphicsExtension.DEFAULT_BORDER_COLOR_END,
+			GuiGraphicsExtractorExtension.DEFAULT_BACKGROUND_COLOR, GuiGraphicsExtractorExtension.DEFAULT_BORDER_COLOR_START, GuiGraphicsExtractorExtension.DEFAULT_BORDER_COLOR_END,
 			font);
 	}
 
@@ -53,7 +54,7 @@ public class RemovedGuiUtils {
 		List<? extends FormattedText> textLines, int mouseX, int mouseY, int screenWidth, int screenHeight,
 		int maxTextWidth, Font font) {
 		drawHoveringText(stack, graphics, textLines, mouseX, mouseY, screenWidth, screenHeight, maxTextWidth,
-			IGuiGraphicsExtension.DEFAULT_BACKGROUND_COLOR, IGuiGraphicsExtension.DEFAULT_BORDER_COLOR_START, IGuiGraphicsExtension.DEFAULT_BORDER_COLOR_END,
+			GuiGraphicsExtractorExtension.DEFAULT_BACKGROUND_COLOR, GuiGraphicsExtractorExtension.DEFAULT_BORDER_COLOR_START, GuiGraphicsExtractorExtension.DEFAULT_BORDER_COLOR_END,
 			font);
 	}
 
@@ -149,17 +150,9 @@ public class RemovedGuiUtils {
 		else if (tooltipY + tooltipHeight + 4 > screenHeight)
 			tooltipY = screenHeight - tooltipHeight - 4;
 
-		final int zLevel = 400;
-		RenderTooltipEvent.Color colorEvent = new RenderTooltipEvent.Color(stack, graphics, tooltipX, tooltipY,
-			font, backgroundColor, borderColorStart, borderColorEnd, list);
-		NeoForge.EVENT_BUS.post(colorEvent);
-		backgroundColor = colorEvent.getBackgroundStart();
-		borderColorStart = colorEvent.getBorderStart();
-		borderColorEnd = colorEvent.getBorderEnd();
-
+		// 26.3 dropped RenderTooltipEvent.Color, so tooltip colours can no longer be adjusted
+		// from an event; the caller-provided values are used as-is.
 		pStack.pushPose();
-		Matrix4f mat = pStack.last()
-			.pose();
 		graphics.fillGradient(tooltipX - 3, tooltipY - 4, tooltipX + tooltipTextWidth + 3,
 			tooltipY - 3, backgroundColor, backgroundColor);
 		graphics.fillGradient(tooltipX - 3, tooltipY + tooltipHeight + 3,
@@ -178,22 +171,20 @@ public class RemovedGuiUtils {
 		graphics.fillGradient(tooltipX - 3, tooltipY + tooltipHeight + 2,
 			tooltipX + tooltipTextWidth + 3, tooltipY + tooltipHeight + 3, borderColorEnd, borderColorEnd);
 
-		DeferredBufferSource.BufferSource renderType = graphics.bufferSource();
-		pStack.translate(0.0D, 0.0D, zLevel);
-
+		// 26.3 has no immediate MultiBufferSource; custom tooltip components draw through
+		// SubmitNodeCollector, so only plain text lines are rendered here.
 		for (int lineNumber = 0; lineNumber < list.size(); ++lineNumber) {
 			ClientTooltipComponent line = list.get(lineNumber);
 
-			if (line != null)
-				line.renderText(font, tooltipX, tooltipY, mat, renderType);
+			if (line instanceof ClientTextTooltip text)
+				text.extractText(graphics, font, tooltipX, tooltipY);
 
 			if (lineNumber + 1 == titleLinesCount)
 				tooltipY += 2;
 
-			tooltipY += line == null ? 10 : line.getHeight();
+			tooltipY += line == null ? 10 : line.getHeight(font);
 		}
 
-		renderType.endBatch();
 		pStack.popPose();
 
 		GlStates.enableDepthTest();

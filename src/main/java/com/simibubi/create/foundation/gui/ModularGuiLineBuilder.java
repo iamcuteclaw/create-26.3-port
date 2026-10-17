@@ -64,16 +64,23 @@ public class ModularGuiLineBuilder {
 
 	public ModularGuiLineBuilder addIntegerTextInput(int x, int width, BiConsumer<EditBox, TooltipArea> inputTransform,
 													 String dataKey) {
-		return addTextInput(x, width, inputTransform.andThen((editBox, $) -> editBox.setFilter(s -> {
-			if (s.isEmpty())
-				return true;
-			try {
-				Integer.parseInt(s);
-				return true;
-			} catch (NumberFormatException e) {
-				return false;
-			}
-		})), dataKey);
+		// 26.3 replaced EditBox#setFilter with #setResponder, so invalid input is rejected by
+		// restoring the last accepted value instead of filtering the keystroke.
+		return addTextInput(x, width, inputTransform.andThen(editBox -> {
+			String[] lastValid = { "" };
+			editBox.setResponder(s -> {
+				if (s.isEmpty()) {
+					lastValid[0] = s;
+					return;
+				}
+				try {
+					Integer.parseInt(s);
+					lastValid[0] = s;
+				} catch (NumberFormatException e) {
+					editBox.setValue(lastValid[0]);
+				}
+			});
+		}), dataKey);
 	}
 
 	public ModularGuiLineBuilder addTextInput(int x, int width, BiConsumer<EditBox, TooltipArea> inputTransform,

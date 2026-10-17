@@ -14,13 +14,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.EnchantedCountIncreaseFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProvider;
 
 @Mixin(EnchantedCountIncreaseFunction.class)
 public abstract class EnchantedCountIncreaseFunctionMixin {
 	@Shadow
 	@Final
-	private NumberProvider value;
+	private Holder<ContextFloatProvider> count;
 
 	@Shadow
 	protected abstract boolean hasLimit();
@@ -35,7 +36,7 @@ public abstract class EnchantedCountIncreaseFunctionMixin {
 		if (damageSource != null && damageSource.is(AllDamageTypes.CRUSH)) {
 			int lootingLevel = 2;
 
-			float f = (float) lootingLevel * this.value.getFloatOr(context, 0f);
+			float f = (float) lootingLevel * this.count.value().getFloat(context);
 			stack.grow(Math.round(f));
 			if (this.hasLimit())
 				stack.limitSize(this.limit);
