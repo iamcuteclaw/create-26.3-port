@@ -127,7 +127,7 @@ public class TrainHUD {
 		if (localPos == null)
 			return;
 
-		PoseStack poseStack = guiGraphics.pose();
+		PoseStack poseStack = new PoseStack();
 		poseStack.pushPose();
 		poseStack.translate(guiGraphics.guiWidth() / 2 - 91, guiGraphics.guiHeight() - 29, 0);
 

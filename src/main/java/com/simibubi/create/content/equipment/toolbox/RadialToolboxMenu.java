@@ -79,7 +79,7 @@ public class RadialToolboxMenu extends CreateSimiScreen {
 		if (renderCenterSlot && distance <= 150)
 			hoveredSlot = UNEQUIP;
 
-		PoseStack ms = graphics.pose();
+		PoseStack ms = new PoseStack();
 		ms.pushPose();
 		ms.translate(width / 2, height / 2, 0);
 		Component tip = null;

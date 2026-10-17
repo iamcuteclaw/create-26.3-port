@@ -16,7 +16,7 @@ public class SchematicHotbarSlotOverlay  {
 		int x = mainWindow.getGuiScaledWidth() / 2 - 88;
 		int y = mainWindow.getGuiScaledHeight() - 19;
 		GlStates.enableDepthTest();
-		PoseStack ms = graphics.pose();
+		PoseStack ms = new PoseStack();
 		ms.pushPose();
 		ms.translate(0, 0, -300);
 		AllGuiTextures.SCHEMATIC_SLOT.render(graphics, x + 20 * slot, y);

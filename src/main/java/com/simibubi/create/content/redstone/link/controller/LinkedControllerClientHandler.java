@@ -223,7 +223,7 @@ public class LinkedControllerClientHandler {
 		if (MODE != Mode.BIND)
 			return;
 
-		PoseStack poseStack = guiGraphics.pose();
+		PoseStack poseStack = new PoseStack();
 		poseStack.pushPose();
 		Screen tooltipScreen = new Screen(CommonComponents.EMPTY) {
 		};

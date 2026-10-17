@@ -139,7 +139,7 @@ public class SymmetryWandScreen extends CreateSimiScreen {
 	}
 
 	protected void renderBlock(GuiGraphicsExtractor graphics, int x, int y) {
-		PoseStack ms = graphics.pose();
+		PoseStack ms = new PoseStack();
 
 		ms.pushPose();
 		ms.translate(x + 26, y + 39, 20);

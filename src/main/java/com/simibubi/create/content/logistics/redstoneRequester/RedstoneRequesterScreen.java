@@ -135,7 +135,7 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
 			ItemStack itemStack = menu.ghostInventory.getStackInSlot(i);
 			if (itemStack.isEmpty())
 				continue;
-			PoseStack ms = graphics.pose();
+			PoseStack ms = new PoseStack();
 			ms.pushPose();
 			ms.translate(0, 0, 100);
 			graphics.itemDecorations(font, itemStack, inputX, inputY, "" + amounts.get(i));

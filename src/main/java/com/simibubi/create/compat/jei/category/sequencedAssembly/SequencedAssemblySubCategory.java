@@ -49,7 +49,7 @@ public abstract class SequencedAssemblySubCategory {
 
 		@Override
 		public void draw(SequencedRecipe<?> recipe, GuiGraphicsExtractor graphics, double mouseX, double mouseY, int index) {
-			PoseStack ms = graphics.pose();
+			PoseStack ms = new PoseStack();
 			press.offset = index;
 			ms.pushPose();
 			ms.translate(-5, 50, 0);
@@ -80,7 +80,7 @@ public abstract class SequencedAssemblySubCategory {
 
 		@Override
 		public void draw(SequencedRecipe<?> recipe, GuiGraphicsExtractor graphics, double mouseX, double mouseY, int index) {
-			PoseStack ms = graphics.pose();
+			PoseStack ms = new PoseStack();
 			spout.offset = index;
 			ms.pushPose();
 			ms.translate(-7, 50, 0);
@@ -120,7 +120,7 @@ public abstract class SequencedAssemblySubCategory {
 
 		@Override
 		public void draw(SequencedRecipe<?> recipe, GuiGraphicsExtractor graphics, double mouseX, double mouseY, int index) {
-			PoseStack ms = graphics.pose();
+			PoseStack ms = new PoseStack();
 			deployer.offset = index;
 			ms.pushPose();
 			ms.translate(-7, 50, 0);
@@ -142,7 +142,7 @@ public abstract class SequencedAssemblySubCategory {
 
 		@Override
 		public void draw(SequencedRecipe<?> recipe, GuiGraphicsExtractor graphics, double mouseX, double mouseY, int index) {
-			PoseStack ms = graphics.pose();
+			PoseStack ms = new PoseStack();
 			ms.pushPose();
 			ms.translate(0, 51.5f, 0);
 			ms.scale(.6f, .6f, .6f);

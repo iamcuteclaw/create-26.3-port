@@ -111,7 +111,7 @@ public class SequencedAssemblyCategory extends CreateRecipeCategory<SequencedAss
 	public void draw(SequencedAssemblyRecipe recipe, IRecipeSlotsView iRecipeSlotsView, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
 		Font font = Minecraft.getInstance().font;
 
-		PoseStack matrixStack = graphics.pose();
+		PoseStack matrixStack = new PoseStack();
 		matrixStack.pushPose();
 
 		matrixStack.pushPose();

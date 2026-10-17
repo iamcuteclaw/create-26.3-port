@@ -465,7 +465,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 
 	@Override
 	public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-		PoseStack ms = guiGraphics.pose();
+		PoseStack ms = new PoseStack();
 		ms.pushPose();
 		ms.translate(0, 0, -300);
 		super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
@@ -477,7 +477,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		if (this != minecraft.gui.screen())
 			return; // stencil buffer does not cooperate with ponders gui fade out
 
-		PoseStack ms = graphics.pose();
+		PoseStack ms = new PoseStack();
 		float currentScroll = itemScroll.getValue(partialTicks);
 		Couple<Integer> hoveredSlot = getHoveredSlot(mouseX, mouseY);
 
@@ -874,7 +874,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		}
 
 		boolean craftable = entry instanceof CraftableBigItemStack;
-		PoseStack ms = graphics.pose();
+		PoseStack ms = new PoseStack();
 		ms.pushPose();
 
 		float scaleFromHover = 1;

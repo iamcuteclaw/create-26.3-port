@@ -297,7 +297,7 @@ public class StationScreen extends AbstractStationScreen {
 
 		float position = trainPosition.getValue(partialTicks);
 
-		PoseStack ms = graphics.pose();
+		PoseStack ms = new PoseStack();
 		ms.pushPose();
 		GlStates.enableBlend();
 		ms.translate(position, 0, 0);

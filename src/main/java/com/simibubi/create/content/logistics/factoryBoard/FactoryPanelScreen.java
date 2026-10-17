@@ -319,7 +319,7 @@ public class FactoryPanelScreen extends CreateSimiScreen {
 			}
 		}
 
-		PoseStack ms = graphics.pose();
+		PoseStack ms = new PoseStack();
 		ms.pushPose();
 		ms.translate(0, 0, 10);
 

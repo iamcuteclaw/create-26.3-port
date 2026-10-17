@@ -31,7 +31,7 @@ public class ItemIcon implements IDrawable {
 
 	@Override
 	public void draw(GuiGraphicsExtractor graphics, int xOffset, int yOffset) {
-		PoseStack matrixStack = graphics.pose();
+		PoseStack matrixStack = new PoseStack();
 		if (stack == null) {
 			stack = supplier.get();
 		}

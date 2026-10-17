@@ -323,7 +323,7 @@ public class FrogAndConveyorScenes {
 		@Override
 		protected void renderLast(PonderLevel world, DeferredBufferSource buffer, GuiGraphicsExtractor graphics, float fade,
 								  float pt) {
-			PoseStack poseStack = graphics.pose();
+			PoseStack poseStack = new PoseStack();
 			EntityRenderDispatcher entityrenderermanager = Minecraft.getInstance()
 				.getEntityRenderDispatcher();
 

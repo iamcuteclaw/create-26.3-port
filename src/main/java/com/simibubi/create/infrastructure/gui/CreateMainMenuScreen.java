@@ -102,7 +102,7 @@ public class CreateMainMenuScreen extends CreateSimiScreen {
 
 		GlStates.enableDepthTest();
 
-		PoseStack ms = graphics.pose();
+		PoseStack ms = new PoseStack();
 
 		for (int side : Iterate.positiveAndNegative) {
 			ms.pushPose();
@@ -240,7 +240,7 @@ public class CreateMainMenuScreen extends CreateSimiScreen {
 		@Override
 		protected void renderWidget(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pt) {
 			super.renderWidget(graphics, pMouseX, pMouseY, pt);
-			PoseStack pPoseStack = graphics.pose();
+			PoseStack pPoseStack = new PoseStack();
 			pPoseStack.pushPose();
 			pPoseStack.translate(getX() + width / 2 - (icon.getWidth() * scale) / 2, getY() + height / 2 - (icon.getHeight() * scale) / 2, 0);
 			pPoseStack.scale(scale, scale, 1);

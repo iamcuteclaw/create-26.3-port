@@ -61,7 +61,7 @@ public class ToolSelectionScreen extends Screen {
 	}
 
 	private void draw(GuiGraphicsExtractor graphics, float partialTicks) {
-		PoseStack matrixStack = graphics.pose();
+		PoseStack matrixStack = new PoseStack();
 		Window mainWindow = minecraft.getWindow();
 		if (!initialized)
 			init(minecraft, mainWindow.getGuiScaledWidth(), mainWindow.getGuiScaledHeight());

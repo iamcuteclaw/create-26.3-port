@@ -126,7 +126,7 @@ public abstract class ZapperScreen extends CreateSimiScreen {
 	}
 
 	protected void renderBlock(GuiGraphicsExtractor graphics, int x, int y) {
-		PoseStack ms = graphics.pose();
+		PoseStack ms = new PoseStack();
 		ms.pushPose();
 		ms.translate(x + 32, y + 42, 120);
 		ms.rotate(Axis.XP.rotationDegrees(-25f));

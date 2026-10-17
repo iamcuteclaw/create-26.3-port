@@ -101,7 +101,7 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 	@Override
 	public void draw(CraftingRecipe recipe, IRecipeSlotsView iRecipeSlotsView, GuiGraphicsExtractor graphics, double mouseX,
 		double mouseY) {
-		PoseStack matrixStack = graphics.pose();
+		PoseStack matrixStack = new PoseStack();
 		matrixStack.pushPose();
 		float scale = getScale(recipe);
 		matrixStack.translate(getXPadding(recipe), getYPadding(recipe), 0);
@@ -155,7 +155,7 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 
 		@Override
 		public void extractRenderState(GuiGraphicsExtractor graphics, @NotNull ItemStack ingredient) {
-			PoseStack matrixStack = graphics.pose();
+			PoseStack matrixStack = new PoseStack();
 			matrixStack.pushPose();
 			float scale = getScale(recipe);
 			matrixStack.scale(scale, scale, scale);

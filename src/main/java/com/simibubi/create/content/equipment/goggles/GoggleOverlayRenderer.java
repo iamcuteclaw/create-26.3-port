@@ -172,7 +172,7 @@ public class GoggleOverlayRenderer {
 			return;
 		}
 
-		PoseStack poseStack = guiGraphics.pose();
+		PoseStack poseStack = new PoseStack();
 		poseStack.pushPose();
 
 		int tooltipTextWidth = 0;

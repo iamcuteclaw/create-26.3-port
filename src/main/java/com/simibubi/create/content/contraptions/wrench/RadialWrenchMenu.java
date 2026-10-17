@@ -188,7 +188,7 @@ public class RadialWrenchMenu extends CreateSimiScreen {
 		int x = this.width / 2;
 		int y = this.height / 2;
 
-		PoseStack ms = graphics.pose();
+		PoseStack ms = new PoseStack();
 
 		ms.pushPose();
 		ms.translate(x, y, 0);
@@ -242,7 +242,7 @@ public class RadialWrenchMenu extends CreateSimiScreen {
 		if (sectors < 2)
 			return;
 
-		PoseStack poseStack = graphics.pose();
+		PoseStack poseStack = new PoseStack();
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null)
 			return;
@@ -320,7 +320,7 @@ public class RadialWrenchMenu extends CreateSimiScreen {
 	}
 
 	private void renderDirectionIndicator(GuiGraphicsExtractor graphics, double theta) {
-		PoseStack poseStack = graphics.pose();
+		PoseStack poseStack = new PoseStack();
 
 		float r = 0.8f;
 		float g = 0.8f;

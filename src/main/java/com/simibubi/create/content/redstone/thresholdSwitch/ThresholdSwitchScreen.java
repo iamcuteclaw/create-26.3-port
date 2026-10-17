@@ -201,7 +201,7 @@ public class ThresholdSwitchScreen extends CreateSimiScreen {
 		AllGuiTextures.THRESHOLD_SWITCH_CURRENT_STATE.render(graphics, torchX - 3,
 			torchY - 4 + (highlightTopRow ? 0 : 24));
 
-		PoseStack ms = graphics.pose();
+		PoseStack ms = new PoseStack();
 		ms.pushPose();
 		ms.translate(torchX - 5, torchY + 14, 200);
 		TransformStack.of(ms)

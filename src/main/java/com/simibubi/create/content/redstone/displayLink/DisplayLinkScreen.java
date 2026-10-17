@@ -269,7 +269,7 @@ public class DisplayLinkScreen extends CreateSimiScreen {
 		if (target == null)
 			graphics.text(font, CreateLang.translateDirect("display_link.no_target"), x + 65, y + 109, 0xD3D3D3);
 
-		PoseStack ms = graphics.pose();
+		PoseStack ms = new PoseStack();
 		ms.pushPose();
 		ms.translate(0, topPos + 46, 0);
 		configWidgets.getFirst()

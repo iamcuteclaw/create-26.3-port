@@ -70,7 +70,7 @@ public class RemovedGuiUtils {
 		if (NeoForge.EVENT_BUS.post(event).isCanceled())
 			return;
 
-		PoseStack pStack = graphics.pose();
+		PoseStack pStack = new PoseStack();
 
 		mouseX = event.getX();
 		mouseY = event.getY();

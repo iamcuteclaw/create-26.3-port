@@ -99,7 +99,7 @@ public abstract class AbstractStationScreen extends CreateSimiScreen {
 	}
 
 	private void renderAdditional(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, int leftPos, int topPos, AllGuiTextures background) {
-		PoseStack ms = graphics.pose();
+		PoseStack ms = new PoseStack();
 		ms.pushPose();
 		var msr = TransformStack.of(ms);
 		msr.pushPose()

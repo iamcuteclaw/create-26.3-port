@@ -179,7 +179,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 	}
 
 	protected void renderCategories(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		PoseStack matrixStack = graphics.pose();
+		PoseStack matrixStack = new PoseStack();
 
 		int yOffset = 25;
 		List<ItemStack> entries = schedule;
@@ -217,7 +217,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 		int cardHeader = CARD_HEADER;
 		int cardHeight = cardHeader;
 
-		PoseStack matrixStack = graphics.pose();
+		PoseStack matrixStack = new PoseStack();
 		matrixStack.pushPose();
 		matrixStack.translate(leftPos + 7, topPos + yOffset, 0);
 
