@@ -337,7 +337,7 @@ public class FrogportBlockEntity extends PackagePortBlockEntity implements IHave
 		super.write(tag, registries, clientPacket);
 		tag.putFloat("PlacedYaw", passiveYaw);
 		if (animatedPackage != null && isAnimationInProgress()) {
-			tag.put("AnimatedPackage", animatedPackage.saveOptional(registries));
+			tag.store("AnimatedPackage", ItemStack.OPTIONAL_CODEC, animatedPackage);
 			tag.putBoolean("Deposit", currentlyDepositing);
 		}
 		if (sendAnticipate) {
@@ -360,7 +360,7 @@ public class FrogportBlockEntity extends PackagePortBlockEntity implements IHave
 			animatedPackage = null;
 		if (tag.contains("AnimatedPackage")) {
 			deferAnimationInward = tag.getBooleanOr("Deposit", false);
-			deferAnimationStart = ItemStack.parseOptional(registries, tag.getCompound("AnimatedPackage"));
+			deferAnimationStart = tag.read("AnimatedPackage", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
 		}
 		if (clientPacket && tag.contains("Anticipate"))
 			anticipate();

@@ -46,7 +46,7 @@ public record FilterScreenPacket(Option option, @Nullable CompoundTag data) impl
 			if (this.option == Option.UPDATE_FILTER_ITEM)
 				c.ghostInventory.setStackInSlot(
 					tag.getInt("Slot"),
-					ItemStack.parseOptional(player.registryAccess(), tag.getCompound("Item"))
+					tag.read("Item", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY)
 				);
 		}
 

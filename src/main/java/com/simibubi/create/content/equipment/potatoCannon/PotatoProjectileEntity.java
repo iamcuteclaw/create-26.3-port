@@ -91,7 +91,7 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 
 	@Override
 	public void readAdditionalSaveData(CompoundTag nbt) {
-		setItem(ItemStack.parseOptional(this.registryAccess(), nbt.getCompound("Item")));
+		setItem(nbt.read("Item", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
 		additionalDamageMult = nbt.getFloatOr("AdditionalDamage", 0f);
 		additionalKnockback = nbt.getFloatOr("AdditionalKnockback", 0f);
 		recoveryChance = nbt.getFloatOr("Recovery", 0f);
