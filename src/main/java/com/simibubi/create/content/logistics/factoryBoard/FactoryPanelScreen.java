@@ -34,6 +34,7 @@ import net.createmod.catnip.api.network.NetworkHelper;
 import net.createmod.catnip.api.client.network.ClientNetworkHelper;
 import net.createmod.catnip.api.client.gui.element.GuiGameElement;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -549,7 +550,9 @@ public class FactoryPanelScreen extends CreateSimiScreen {
 	//
 
 	@Override
-	public boolean mouseClicked(double mouseX, double mouseY, int pButton) {
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		double mouseX = event.x(), mouseY = event.y();
+		int pButton = event.button();
 		if (getFocused() != null && !getFocused().isMouseOver(mouseX, mouseY))
 			setFocused(null);
 
@@ -587,7 +590,7 @@ public class FactoryPanelScreen extends CreateSimiScreen {
 			return true;
 		}
 
-		return super.mouseClicked(mouseX, mouseY, pButton);
+		return super.mouseClicked(event, doubleClick);
 	}
 
 	public void playButtonSound() {

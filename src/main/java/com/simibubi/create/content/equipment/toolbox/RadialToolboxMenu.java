@@ -25,6 +25,8 @@ import net.createmod.catnip.api.client.gui.element.GuiGameElement;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.theme.Color;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -308,7 +310,9 @@ public class RadialToolboxMenu extends CreateSimiScreen {
 	}
 
 	@Override
-	public boolean mouseClicked(double x, double y, int button) {
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		double x = event.x(), y = event.y();
+		int button = event.button();
 		int selected = scrollMode ? scrollSlot : hoveredSlot;
 
 		if (button == 0) {
@@ -353,7 +357,7 @@ public class RadialToolboxMenu extends CreateSimiScreen {
 			}
 		}
 
-		return super.mouseClicked(x, y, button);
+		return super.mouseClicked(event, doubleClick);
 	}
 
 	@Override
@@ -376,7 +380,7 @@ public class RadialToolboxMenu extends CreateSimiScreen {
 
 				scrollMode = true;
 				scrollSlot = i;
-				mouseClicked(0, 0, 0);
+				mouseClicked(new MouseButtonEvent(0, 0, new MouseButtonInfo(0, 0)), false);
 				return true;
 			}
 		}

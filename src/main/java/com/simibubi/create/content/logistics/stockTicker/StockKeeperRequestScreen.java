@@ -63,6 +63,7 @@ import net.createmod.catnip.api.math.AngleHelper;
 import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.theme.Color;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -1098,7 +1099,9 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 	}
 
 	@Override
-	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		double pMouseX = event.x(), pMouseY = event.y();
+		int pButton = event.button();
 		boolean lmb = pButton == GLFW.GLFW_MOUSE_BUTTON_LEFT;
 		boolean rmb = pButton == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
 
@@ -1113,14 +1116,14 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		}
 
 		if (addressBox.isFocused()) {
-			boolean result = addressBox.mouseClicked(pMouseX, pMouseY, pButton);
+			boolean result = addressBox.mouseClicked(event, false);
 			if (addressBox.isHovered() || result)
 				return result;
 			addressBox.setFocused(false);
 		}
 		if (searchBox.isFocused()) {
 			if (searchBox.isHovered())
-				return searchBox.mouseClicked(pMouseX, pMouseY, pButton);
+				return searchBox.mouseClicked(event, false);
 			searchBox.setFocused(false);
 		}
 
@@ -1197,7 +1200,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		}
 
 		if (hoveredSlot == noneHovered || !lmb && !rmb)
-			return super.mouseClicked(pMouseX, pMouseY, pButton);
+			return super.mouseClicked(event, doubleClick);
 
 		// Items
 		boolean orderClicked = hoveredSlot.getFirst() == -1;

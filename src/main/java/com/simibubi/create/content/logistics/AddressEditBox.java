@@ -12,6 +12,8 @@ import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import com.simibubi.create.foundation.utility.CreateLang;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -43,7 +45,7 @@ public class AddressEditBox extends EditBox {
 		setResponder(mainResponder);
 		setBordered(false);
 		setFocused(false);
-		mouseClicked(0, 0, 0);
+		mouseClicked(new MouseButtonEvent(0, 0, new MouseButtonInfo(0, 0)), false);
 		setMaxLength(25);
 	}
 
@@ -54,7 +56,7 @@ public class AddressEditBox extends EditBox {
 		if (isFocused() && pKeyCode == GLFW.GLFW_KEY_ENTER) {
 			setFocused(false);
 			moveCursorToEnd(false);
-			mouseClicked(0, 0, 0);
+			mouseClicked(new MouseButtonEvent(0, 0, new MouseButtonInfo(0, 0)), false);
 			return true;
 		}
 		return super.keyPressed(pKeyCode, pScanCode, pModifiers);
@@ -68,7 +70,9 @@ public class AddressEditBox extends EditBox {
 	}
 
 	@Override
-	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		double pMouseX = event.x(), pMouseY = event.y();
+		int pButton = event.button();
 		if (pButton == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
 			if (isMouseOver(pMouseX, pMouseY)) {
 				setValue("");
@@ -77,14 +81,14 @@ public class AddressEditBox extends EditBox {
 		}
 
 		boolean wasFocused = isFocused();
-		if (super.mouseClicked(pMouseX, pMouseY, pButton)) {
+		if (super.mouseClicked(event, doubleClick)) {
 			if (!wasFocused) {
 				setHighlightPos(0);
 				setCursorPosition(getValue().length());
 			}
 			return true;
 		}
-		if (destinationSuggestions.mouseClicked((int) pMouseX, (int) pMouseY, pButton))
+		if (destinationSuggestions.mouseClicked(event))
 			return true;
 		return false;
 	}

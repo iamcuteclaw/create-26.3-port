@@ -35,6 +35,7 @@ import com.simibubi.create.foundation.gui.CreateSimiScreen;
 import net.createmod.catnip.api.network.NetworkHelper;
 import net.createmod.catnip.api.client.network.ClientNetworkHelper;
 import net.minecraft.util.Util;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.Font;
@@ -583,8 +584,10 @@ public class ClipboardScreen extends CreateSimiScreen {
 			pLocalScreenPos.y + 32 + 24 + yOffsetOfEditingEntry() + topPos - 14);
 	}
 
-	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
-		if (super.mouseClicked(pMouseX, pMouseY, pButton))
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		double pMouseX = event.x(), pMouseY = event.y();
+		int pButton = event.button();
+		if (super.mouseClicked(event, doubleClick))
 			return true;
 		if (pButton != 0)
 			return true;

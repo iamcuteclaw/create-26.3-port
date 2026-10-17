@@ -43,6 +43,7 @@ import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
 import net.createmod.catnip.api.theme.Color;
 import net.createmod.ponder.impl.client.gui.element.PonderGuiTextures;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
@@ -399,7 +400,9 @@ public class RadialWrenchMenu extends CreateSimiScreen {
 	}
 
 	@Override
-	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		double pMouseX = event.x(), pMouseY = event.y();
+		int pButton = event.button();
 		if (pButton == InputConstants.MOUSE_BUTTON_LEFT) {
 			submitChange();
 			return true;
@@ -408,7 +411,7 @@ public class RadialWrenchMenu extends CreateSimiScreen {
 			return true;
 		}
 
-		return super.mouseClicked(pMouseX, pMouseY, pButton);
+		return super.mouseClicked(event, doubleClick);
 	}
 
 	@Override

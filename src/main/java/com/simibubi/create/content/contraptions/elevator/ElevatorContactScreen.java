@@ -18,6 +18,8 @@ import com.simibubi.create.foundation.utility.CreateLang;
 import net.createmod.catnip.api.data.Pair;
 import com.simibubi.create.foundation.gui.CreateSimiScreen;
 import net.createmod.catnip.api.client.gui.element.GuiGameElement;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -114,7 +116,7 @@ public class ElevatorContactScreen extends CreateSimiScreen {
 		editBox.setBordered(false);
 		editBox.setMaxLength(chars);
 		editBox.setFocused(false);
-		editBox.mouseClicked(0, 0, 0);
+		editBox.mouseClicked(new MouseButtonEvent(0, 0, new MouseButtonInfo(0, 0)), false);
 		addRenderableWidget(editBox);
 		return editBox;
 	}
@@ -139,8 +141,10 @@ public class ElevatorContactScreen extends CreateSimiScreen {
 	}
 
 	@Override
-	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
-		boolean consumed = super.mouseClicked(pMouseX, pMouseY, pButton);
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		double pMouseX = event.x(), pMouseY = event.y();
+		int pButton = event.button();
+		boolean consumed = super.mouseClicked(event, doubleClick);
 
 		if (!shortNameInput.isFocused()) {
 			int length = shortNameInput.getValue()
@@ -150,7 +154,7 @@ public class ElevatorContactScreen extends CreateSimiScreen {
 		}
 
 		if (shortNameInput.isHoveredOrFocused())
-			longNameInput.mouseClicked(0, 0, 0);
+			longNameInput.mouseClicked(new MouseButtonEvent(0, 0, new MouseButtonInfo(0, 0)), false);
 
 		if (!consumed && pMouseX > leftPos + 22 && pMouseY > topPos + 24 && pMouseX < leftPos + 50
 			&& pMouseY < topPos + 40) {
