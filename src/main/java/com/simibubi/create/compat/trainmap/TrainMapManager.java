@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.trainmap;
 
+import com.simibubi.create.foundation.render.GlStates;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -98,7 +99,7 @@ public class TrainMapManager {
 		boolean enabled = AllConfigs.client().showTrainMapOverlay.get();
 		if (CreateClient.RAILWAYS.trackNetworks.isEmpty())
 			return;
-		RenderSystem.enableBlend();
+		GlStates.enableBlend();
 		PoseStack pose = graphics.pose();
 		pose.pushPose();
 		pose.translate(0, 0, 300);
@@ -244,7 +245,7 @@ public class TrainMapManager {
 	private static Object drawPoints(GuiGraphicsExtractor graphics, int mouseX, int mouseY, Object hoveredElement,
 		Rect2i bounds) {
 		PoseStack pose = graphics.pose();
-		RenderSystem.enableDepthTest();
+		GlStates.enableDepthTest();
 
 		for (TrackGraph graph : CreateClient.RAILWAYS.trackNetworks.values()) {
 			for (GlobalStation station : graph.getPoints(EdgePointType.STATION)) {
@@ -312,8 +313,8 @@ public class TrainMapManager {
 	private static Object drawTrains(GuiGraphicsExtractor graphics, int mouseX, int mouseY, Object hoveredElement,
 		Rect2i bounds) {
 		PoseStack pose = graphics.pose();
-		RenderSystem.enableDepthTest();
-		RenderSystem.enableBlend();
+		GlStates.enableDepthTest();
+		GlStates.enableBlend();
 
 		int spriteYOffset = -3;
 

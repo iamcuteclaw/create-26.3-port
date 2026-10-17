@@ -1,5 +1,6 @@
 package com.simibubi.create.infrastructure.command;
 
+import net.minecraft.server.permissions.Permissions;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 
@@ -13,7 +14,7 @@ import net.neoforged.neoforge.common.NeoForgeConfig;
 public class FixLightingCommand {
 	static ArgumentBuilder<CommandSourceStack, ?> register() {
 		return Commands.literal("fixLighting")
-			.requires(cs -> cs.hasPermission(0))
+			.requires(cs -> true)
 			.executes(ctx -> {
 				NeoForgeConfig.CLIENT.experimentalForgeLightPipelineEnabled.set(true);
 				Minecraft.getInstance().levelRenderer.allChanged();

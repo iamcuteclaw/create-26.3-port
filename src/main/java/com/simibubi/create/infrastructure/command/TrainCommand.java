@@ -1,5 +1,6 @@
 package com.simibubi.create.infrastructure.command;
 
+import net.minecraft.server.permissions.Permissions;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,7 +26,7 @@ public class TrainCommand {
 
 	static ArgumentBuilder<CommandSourceStack, ?> register() {
 		return Commands.literal("train")
-			.requires(cs -> cs.hasPermission(2))
+			.requires(cs -> cs.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
 			.then(Commands.literal("remove")
 				.then(Commands.argument("train", UuidArgument.uuid())
 					.executes(ctx -> runDelete(ctx.getSource(), UuidArgument.getUuid(ctx, "train")))

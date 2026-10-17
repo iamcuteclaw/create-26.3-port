@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.gui;
 
+import com.simibubi.create.foundation.render.GlStates;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -78,7 +79,7 @@ public class RemovedGuiUtils {
 		font = event.getFont();
 
 		// RenderSystem.disableRescaleNormal();
-		RenderSystem.disableDepthTest();
+		GlStates.disableDepthTest();
 		int tooltipTextWidth = 0;
 
 		for (FormattedText textLine : textLines) {
@@ -196,6 +197,6 @@ public class RemovedGuiUtils {
 		renderType.endBatch();
 		pStack.popPose();
 
-		RenderSystem.enableDepthTest();
+		GlStates.enableDepthTest();
 	}
 }

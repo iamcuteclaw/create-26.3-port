@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains.station;
 
+import com.simibubi.create.foundation.render.GlStates;
 import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.function.Consumer;
@@ -298,26 +299,26 @@ public class StationScreen extends AbstractStationScreen {
 
 		PoseStack ms = graphics.pose();
 		ms.pushPose();
-		RenderSystem.enableBlend();
+		GlStates.enableBlend();
 		ms.translate(position, 0, 0);
 		TrainIconType icon = train.icon;
 		int offset = 0;
 
 		List<Carriage> carriages = train.carriages;
 		for (int i = carriages.size() - 1; i > 0; i--) {
-			RenderSystem.setShaderColor(1, 1, 1, Math.min(1f,
+			GlStates.setShaderColor(1, 1, 1, Math.min(1f,
 				Math.min((position + offset - 10) / 30f, (background.getWidth() - 40 - position - offset) / 30f)));
 			Carriage carriage = carriages.get(blockEntity.trainBackwards ? carriages.size() - i - 1 : i);
 			offset += icon.render(carriage.bogeySpacing, graphics, x + offset, y + 20) + 1;
 		}
 
-		RenderSystem.setShaderColor(1, 1, 1,
+		GlStates.setShaderColor(1, 1, 1,
 			Math.min(1f, Math.min((position + offset - 10) / 30f, (background.getWidth() - 40 - position - offset) / 30f)));
 		offset += icon.render(TrainIconType.ENGINE, graphics, x + offset, y + 20);
-		RenderSystem.disableBlend();
+		GlStates.disableBlend();
 		ms.popPose();
 
-		RenderSystem.setShaderColor(1, 1, 1, 1);
+		GlStates.setShaderColor(1, 1, 1, 1);
 
 		AllGuiTextures.STATION_TEXTBOX_TOP.render(graphics, x + 21, y + 42);
 		UIRenderHelper.drawStretched(graphics, x + 21, y + 60, 150, 26, 0, AllGuiTextures.STATION_TEXTBOX_MIDDLE);

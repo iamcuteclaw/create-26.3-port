@@ -1,5 +1,6 @@
 package com.simibubi.create.infrastructure.command;
 
+import net.minecraft.server.permissions.Permissions;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.simibubi.create.content.contraptions.glue.SuperGlueEntity;
 
@@ -12,7 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 public class GlueCommand {
 	public static ArgumentBuilder<CommandSourceStack, ?> register() {
 		return Commands.literal("glue")
-			.requires(cs -> cs.hasPermission(2))
+			.requires(cs -> cs.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
 			.then(Commands.argument("from", BlockPosArgument.blockPos())
 				.then(Commands.argument("to", BlockPosArgument.blockPos())
 					.executes(ctx -> {

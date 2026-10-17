@@ -1,5 +1,6 @@
 package com.simibubi.create.infrastructure.command;
 
+import net.minecraft.server.permissions.Permissions;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.contraptions.actors.seat.SeatBlock;
@@ -22,7 +23,7 @@ import net.minecraft.world.item.DyeColor;
 public class DebugHatsCommand {
 	public static ArgumentBuilder<CommandSourceStack, ?> register() {
 		return Commands.literal("debugHats")
-			.requires(cs -> cs.hasPermission(4))
+			.requires(cs -> cs.permissions().hasPermission(Permissions.COMMANDS_OWNER))
 			.then(Commands.argument("pos", BlockPosArgument.blockPos())
 				.executes((ctx) -> {
 					BlockPos origin = BlockPosArgument.getLoadedBlockPos(ctx, "pos");

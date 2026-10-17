@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei;
 
+import com.simibubi.create.foundation.render.GlStates;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -35,7 +36,7 @@ public class ItemIcon implements IDrawable {
 			stack = supplier.get();
 		}
 
-		RenderSystem.enableDepthTest();
+		GlStates.enableDepthTest();
 		matrixStack.pushPose();
 		matrixStack.translate(xOffset + 1, yOffset + 1, 0);
 

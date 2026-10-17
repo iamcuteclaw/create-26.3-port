@@ -1,5 +1,6 @@
 package com.simibubi.create.infrastructure.command;
 
+import net.minecraft.server.permissions.Permissions;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 
@@ -13,7 +14,7 @@ public class DebugValueCommand {
 
 	public static ArgumentBuilder<CommandSourceStack, ?> register() {
 		return Commands.literal("debugValue")
-			.requires(cs -> cs.hasPermission(4))
+			.requires(cs -> cs.permissions().hasPermission(Permissions.COMMANDS_OWNER))
 			.then(Commands.argument("value", FloatArgumentType.floatArg())
 				.executes((ctx) -> {
 					value = FloatArgumentType.getFloat(ctx, "value");

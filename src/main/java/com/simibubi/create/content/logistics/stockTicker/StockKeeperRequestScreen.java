@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.stockTicker;
 
+import com.simibubi.create.foundation.render.GlStates;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -938,7 +939,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 					break;
 			}
 
-			RenderSystem.enableBlend();
+			GlStates.enableBlend();
 			graphics.blit(NUMBERS.location, 14 + x, 10, 0, NUMBERS.getStartX() + xOffset, NUMBERS.getStartY(),
 				spriteWidth, NUMBERS.getHeight(), 256, 256);
 			x += spriteWidth - 1;

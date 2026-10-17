@@ -1,5 +1,6 @@
 package com.simibubi.create.compat.jei.category;
 
+import com.simibubi.create.foundation.render.GlStates;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -160,15 +161,15 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 			if (ingredient != null) {
 				Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
 				modelViewStack.pushMatrix();
-				RenderSystem.applyModelViewMatrix();
-				RenderSystem.enableDepthTest();
+				GlStates.applyModelViewMatrix();
+				GlStates.enableDepthTest();
 				Minecraft minecraft = Minecraft.getInstance();
 				Font font = getFontRenderer(minecraft, ingredient);
 				graphics.item(ingredient, 0, 0);
 				graphics.itemDecorations(font, ingredient, 0, 0, null);
-				RenderSystem.disableBlend();
+				GlStates.disableBlend();
 				modelViewStack.popMatrix();
-				RenderSystem.applyModelViewMatrix();
+				GlStates.applyModelViewMatrix();
 			}
 
 			matrixStack.popPose();

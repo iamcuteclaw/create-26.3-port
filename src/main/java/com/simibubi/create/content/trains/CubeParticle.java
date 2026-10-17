@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains;
 
+import com.simibubi.create.foundation.render.GlStates;
 import org.jetbrains.annotations.NotNull;
 
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
@@ -50,18 +51,18 @@ public class CubeParticle extends Particle {
 			PonderSpecialTextures.BLANK.bind();
 
 			// transparent, additive blending
-			RenderSystem.depthMask(false);
-			RenderSystem.enableBlend();
-			RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
+			GlStates.depthMask(false);
+			GlStates.enableBlend();
+			// TODO(mc26.3): RenderSystem.blendFunc 已由 RenderPipeline 接管
 
 			// opaque
-//			RenderSystem.depthMask(true);
-//			RenderSystem.disableBlend();
+//			GlStates.depthMask(true);
+//			GlStates.disableBlend();
 //			RenderSystem.enableLighting();
 
 			BufferBuilder builder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
 
-			RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+			// TODO(mc26.3): RenderSystem.blendFunc 已由 RenderPipeline 接管
 
 			return builder;
 		}

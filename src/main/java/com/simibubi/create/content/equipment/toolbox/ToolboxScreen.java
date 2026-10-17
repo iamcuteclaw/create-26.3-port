@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.toolbox;
 
+import com.simibubi.create.foundation.render.GlStates;
 import java.util.Collections;
 import java.util.List;
 
@@ -110,7 +111,7 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 				String s = String.valueOf(count);
 				ms.pushPose();
 				ms.translate(0, 0, 100);
-				RenderSystem.enableDepthTest();
+				GlStates.enableDepthTest();
 				graphics.item(minecraft.player, itemstack, i, j, 0);
 				graphics.itemDecorations(font, itemstack, i, j, s);
 				ms.popPose();
@@ -118,12 +119,12 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 
 			if (isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY)) {
 				hoveredToolboxSlot = slot;
-				RenderSystem.disableDepthTest();
-				RenderSystem.colorMask(true, true, true, false);
+				GlStates.disableDepthTest();
+				GlStates.colorMask(true, true, true, false);
 				int slotColor = this.getSlotColor(baseIndex);
 				graphics.fillGradient(i, j, i + 16, j + 16, slotColor, slotColor);
-				RenderSystem.colorMask(true, true, true, true);
-				RenderSystem.enableDepthTest();
+				GlStates.colorMask(true, true, true, true);
+				GlStates.enableDepthTest();
 			}
 		}
 	}

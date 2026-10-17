@@ -42,28 +42,31 @@ public class CreateDatagen {
 		DataGenerator generator = event.getGenerator();
 		PackOutput output = generator.getPackOutput();
 		CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
+		// 26.3 起 GatherDataEvent 不再有 includeServer()/includeClient()，改由 Server/Client 子类区分
+		boolean server = event instanceof GatherDataEvent.Server;
+		boolean client = event instanceof GatherDataEvent.Client;
 
-		generator.addProvider(event.includeClient(), AllSoundEvents.provider(generator));
+		generator.addProvider(client, AllSoundEvents.provider(generator));
 
 		GeneratedEntriesProvider generatedEntriesProvider = new GeneratedEntriesProvider(output, lookupProvider);
 		lookupProvider = generatedEntriesProvider.getRegistryProvider();
-		generator.addProvider(event.includeServer(), generatedEntriesProvider);
+		generator.addProvider(server, generatedEntriesProvider);
 
-		generator.addProvider(event.includeServer(), new CreateRecipeSerializerTagsProvider(output, lookupProvider));
-		generator.addProvider(event.includeServer(), new CreateContraptionTypeTagsProvider(output, lookupProvider));
-		generator.addProvider(event.includeServer(), new CreateMountedItemStorageTypeTagsProvider(output, lookupProvider));
-		generator.addProvider(event.includeServer(), new DamageTypeTagGen(output, lookupProvider));
-		generator.addProvider(event.includeServer(), new AllAdvancements(output, lookupProvider));
-		generator.addProvider(event.includeServer(), new CreateStandardRecipeGen(output, lookupProvider));
-		generator.addProvider(event.includeServer(), new CreateMechanicalCraftingRecipeGen(output, lookupProvider));
-		generator.addProvider(event.includeServer(), new CreateSequencedAssemblyRecipeGen(output, lookupProvider));
-		generator.addProvider(event.includeServer(), new CreateDatamapProvider(output, lookupProvider));
-		generator.addProvider(event.includeServer(), new VanillaHatOffsetGenerator(output, lookupProvider));
-		generator.addProvider(event.includeServer(), new CuriosDataGenerator(output, lookupProvider));
-		generator.addProvider(event.includeServer(), new CreateEnchantmentTagsProvider(output, lookupProvider));
-		generator.addProvider(event.includeClient(), new CreateWikiBlockInfoProvider(output));
+		generator.addProvider(server, new CreateRecipeSerializerTagsProvider(output, lookupProvider));
+		generator.addProvider(server, new CreateContraptionTypeTagsProvider(output, lookupProvider));
+		generator.addProvider(server, new CreateMountedItemStorageTypeTagsProvider(output, lookupProvider));
+		generator.addProvider(server, new DamageTypeTagGen(output, lookupProvider));
+		generator.addProvider(server, new AllAdvancements(output, lookupProvider));
+		generator.addProvider(server, new CreateStandardRecipeGen(output, lookupProvider));
+		generator.addProvider(server, new CreateMechanicalCraftingRecipeGen(output, lookupProvider));
+		generator.addProvider(server, new CreateSequencedAssemblyRecipeGen(output, lookupProvider));
+		generator.addProvider(server, new CreateDatamapProvider(output, lookupProvider));
+		generator.addProvider(server, new VanillaHatOffsetGenerator(output, lookupProvider));
+		generator.addProvider(server, new CuriosDataGenerator(output, lookupProvider));
+		generator.addProvider(server, new CreateEnchantmentTagsProvider(output, lookupProvider));
+		generator.addProvider(client, new CreateWikiBlockInfoProvider(output));
 
-		if (event.includeServer()) {
+		if (server) {
 			CreateRecipeProvider.registerAllProcessing(generator, output, lookupProvider);
 		}
 	}

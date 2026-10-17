@@ -1,5 +1,6 @@
 package com.simibubi.create.infrastructure.command;
 
+import net.minecraft.server.permissions.Permissions;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 
@@ -17,7 +18,7 @@ public abstract class ConfigureConfigCommand {
 
 	ArgumentBuilder<CommandSourceStack, ?> register() {
 		return Commands.literal(this.commandLiteral)
-			.requires(cs -> cs.hasPermission(0))
+			.requires(cs -> true)
 			.then(Commands.literal("on")
 				.executes(ctx -> {
 					ServerPlayer player = ctx.getSource()

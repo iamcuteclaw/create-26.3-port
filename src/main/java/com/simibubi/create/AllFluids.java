@@ -226,9 +226,7 @@ public class AllFluids {
 					float modifier = TintedFluidType.this.getFogDistanceModifier();
 					float baseWaterFog = 96.0f;
 					if (modifier != 1f) {
-						RenderSystem.setShaderFogShape(FogShape.CYLINDER);
-						RenderSystem.setShaderFogStart(-8);
-						RenderSystem.setShaderFogEnd(baseWaterFog * modifier);
+						// TODO(mc26.3): setShaderFog* / FogShape 已移除，雾效现由统一数据驱动
 					}
 				}
 

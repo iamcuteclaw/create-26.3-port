@@ -1,5 +1,6 @@
 package com.simibubi.create.infrastructure.command;
 
+import net.minecraft.server.permissions.Permissions;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.simibubi.create.content.equipment.goggles.GoggleConfigScreen;
@@ -13,7 +14,7 @@ import net.minecraft.network.chat.Component;
 public class OverlayConfigCommand {
 	public static ArgumentBuilder<CommandSourceStack, ?> register() {
 		return Commands.literal("overlay")
-			.requires(cs -> cs.hasPermission(0))
+			.requires(cs -> true)
 			.then(Commands.literal("reset")
 				.executes(ctx -> {
 					AllConfigs.client().overlayOffsetX.set(0);

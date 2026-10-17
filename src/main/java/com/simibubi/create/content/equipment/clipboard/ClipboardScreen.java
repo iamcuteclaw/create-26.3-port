@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.clipboard;
 
+import com.simibubi.create.foundation.render.GlStates;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -296,7 +297,7 @@ public class ClipboardScreen extends CreateSimiScreen {
 				.isBlank();
 
 			if (isAddress) {
-				RenderSystem.enableBlend();
+				GlStates.enableBlend();
 				(checked ? AllGuiTextures.CLIPBOARD_ADDRESS_INACTIVE : AllGuiTextures.CLIPBOARD_ADDRESS)
 					.render(graphics, x + 44, y + 50);
 				text = Component.literal(string.substring(1)
@@ -547,11 +548,11 @@ public class ClipboardScreen extends CreateSimiScreen {
 	private void renderHighlight(Rect2i[] pSelected) {
 		Tesselator tesselator = Tesselator.getInstance();
 		BufferBuilder bufferbuilder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-		RenderSystem.setShader(GameRenderer::getPositionShader);
-		RenderSystem.setShaderColor(0.0F, 0.0F, 255.0F, 255.0F);
+		// TODO(mc26.3): setShader(Supplier<ShaderInstance>) 已移除，着色器由 RenderPipeline 决定
+		GlStates.setShaderColor(0.0F, 0.0F, 255.0F, 255.0F);
 //		RenderSystem.disableTexture();
-		RenderSystem.enableColorLogicOp();
-		RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
+		GlStates.enableColorLogicOp();
+		// TODO(mc26.3): RenderSystem.logicOp 与 GlStateManager 已移除
 
 		for (Rect2i rect2i : pSelected) {
 			int i = rect2i.getX();
@@ -567,7 +568,7 @@ public class ClipboardScreen extends CreateSimiScreen {
 		@Nullable MeshData meshData = bufferbuilder.build();
 		if (meshData != null)
 			BufferUploader.drawWithShader(meshData);
-		RenderSystem.disableColorLogicOp();
+		GlStates.disableColorLogicOp();
 //		RenderSystem.enableTexture();
 	}
 

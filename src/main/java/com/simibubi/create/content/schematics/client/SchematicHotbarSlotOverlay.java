@@ -1,5 +1,6 @@
 package com.simibubi.create.content.schematics.client;
 
+import com.simibubi.create.foundation.render.GlStates;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -14,7 +15,7 @@ public class SchematicHotbarSlotOverlay  {
 		Window mainWindow = Minecraft.getInstance().getWindow();
 		int x = mainWindow.getGuiScaledWidth() / 2 - 88;
 		int y = mainWindow.getGuiScaledHeight() - 19;
-		RenderSystem.enableDepthTest();
+		GlStates.enableDepthTest();
 		PoseStack ms = graphics.pose();
 		ms.pushPose();
 		ms.translate(0, 0, -300);

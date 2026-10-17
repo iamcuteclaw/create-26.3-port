@@ -1,5 +1,6 @@
 package com.simibubi.create.infrastructure.command;
 
+import net.minecraft.server.permissions.Permissions;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
@@ -14,7 +15,7 @@ import net.minecraft.network.chat.MutableComponent;
 public class ToggleDebugCommand {
 	public static ArgumentBuilder<CommandSourceStack, ?> register() {
 		return Commands.literal("rainbowDebug")
-			.requires(cs -> cs.hasPermission(0))
+			.requires(cs -> true)
 			.then(Commands.argument("status", BoolArgumentType.bool())
 				.executes(ctx -> {
 					KineticDebugger.rainbowDebug = BoolArgumentType.getBool(ctx, "status");

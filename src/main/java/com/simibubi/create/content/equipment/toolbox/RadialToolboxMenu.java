@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.toolbox;
 
+import com.simibubi.create.foundation.render.GlStates;
 import static com.simibubi.create.content.equipment.toolbox.ToolboxInventory.STACKS_PER_COMPARTMENT;
 
 import java.util.List;
@@ -200,13 +201,13 @@ public class RadialToolboxMenu extends CreateSimiScreen {
 			if (i1 > 8) {
 				ms.pushPose();
 				ms.translate((float) (width / 2), (float) (height - 68), 0.0F);
-				RenderSystem.enableBlend();
-				RenderSystem.defaultBlendFunc();
+				GlStates.enableBlend();
+				GlStates.defaultBlendFunc();
 				int k1 = 16777215;
 				int k = i1 << 24 & -16777216;
 				int l = font.width(tip);
 				graphics.text(font, tip, Math.round(-l / 2f), -4, k1 | k, false);
-				RenderSystem.disableBlend();
+				GlStates.disableBlend();
 				ms.popPose();
 			}
 		}

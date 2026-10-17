@@ -1,5 +1,6 @@
 package com.simibubi.create.content.contraptions.wrench;
 
+import com.simibubi.create.foundation.render.GlStates;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -192,8 +193,8 @@ public class RadialWrenchMenu extends CreateSimiScreen {
 		ms.pushPose();
 		ms.translate(x, y, 0);
 
-		RenderSystem.enableBlend();
-		RenderSystem.defaultBlendFunc();
+		GlStates.enableBlend();
+		GlStates.defaultBlendFunc();
 
 		int mouseOffsetX = mouseX - this.width / 2;
 		int mouseOffsetY = mouseY - this.height / 2;
@@ -331,7 +332,7 @@ public class RadialWrenchMenu extends CreateSimiScreen {
 			.translateY(innerRadius + 3)
 			.translateZ(15);
 
-		RenderSystem.setShader(GameRenderer::getPositionColorShader);
+		// TODO(mc26.3): setShader(Supplier<ShaderInstance>) 已移除，着色器由 RenderPipeline 决定
 
 		Tesselator tesselator = Tesselator.getInstance();
 		BufferBuilder bufferbuilder = tesselator.begin(Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);

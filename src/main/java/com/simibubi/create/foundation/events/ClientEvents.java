@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.events;
 
+import com.simibubi.create.foundation.render.GlStates;
 import java.util.function.Supplier;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -252,7 +253,7 @@ public class ClientEvents {
 		ChainConveyorInteractionHandler.drawCustomBlockSelection(ms, buffer, camera);
 
 		buffer.draw();
-		RenderSystem.enableCull();
+		GlStates.enableCull();
 		ms.popPose();
 
 		ContraptionPlayerPassengerRotation.frame();
