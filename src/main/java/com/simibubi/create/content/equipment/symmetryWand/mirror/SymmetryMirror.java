@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.Vec3;
 
@@ -140,19 +140,30 @@ public abstract class SymmetryMirror {
 			if (property == BlockStateProperties.HALF)
 				return in.cycle(property);
 			// Directional Blocks
-			if (property instanceof DirectionProperty) {
+			if (property instanceof EnumProperty<?> enumProperty && isDirectionProperty(enumProperty)) {
 				if (in.getValue(property) == Direction.DOWN) {
-					return in.setValue((DirectionProperty) property, Direction.UP);
+					return setDirection(in, property, Direction.UP);
 				} else if (in.getValue(property) == Direction.UP) {
-					return in.setValue((DirectionProperty) property, Direction.DOWN);
+					return setDirection(in, property, Direction.DOWN);
 				}
 			}
 		}
 		return in;
 	}
 
+	private static boolean isDirectionProperty(EnumProperty<?> property) {
+		List<?> values = property.getPossibleValues();
+		return !values.isEmpty() && values.get(0) instanceof Direction;
+	}
+
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	private static BlockState setDirection(BlockState state, Property<?> property, Direction direction) {
+		return state.setValue((Property) property, (Comparable) direction);
+	}
+
 	protected BlockState flipZ(BlockState in) {
 		return in.mirror(Mirror.LEFT_RIGHT);
+
 	}
 
 	@SuppressWarnings("deprecation")

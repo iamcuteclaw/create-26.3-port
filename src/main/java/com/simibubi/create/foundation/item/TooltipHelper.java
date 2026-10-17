@@ -28,11 +28,11 @@ public class TooltipHelper {
 	}
 
 	public static void addHint(List<Component> tooltip, String hintKey, Object... messageParams) {
-		CreateLang.translate(hintKey + ".title").style(ChatFormatting.GOLD).forGoggles(tooltip);
+		CreateLang.translate(hintKey + ".title").style(ChatFormatting.GOLD).addTo(tooltip);
 		Component hint = CreateLang.translateDirect(hintKey);
 		List<Component> cutComponent = cutTextComponent(hint, FontHelper.Palette.GRAY_AND_WHITE);
 		for (Component component : cutComponent)
-			CreateLang.builder().add(component).forGoggles(tooltip);
+			CreateLang.builder().add(component).addTo(tooltip);
 	}
 
 	public static String makeProgressBar(int length, int filledLength) {

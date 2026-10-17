@@ -81,7 +81,7 @@ public class AnalogLeverBlockEntity extends SmartBlockEntity implements IHaveGog
 
 	@Override
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-		CreateLang.translate("tooltip.analogStrength", this.state).forGoggles(tooltip);
+		CreateLang.translate("tooltip.analogStrength", this.state).addTo(tooltip);
 
 		return true;
 	}

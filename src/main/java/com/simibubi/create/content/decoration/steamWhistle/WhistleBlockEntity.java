@@ -112,7 +112,7 @@ public class WhistleBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 		String[] pitches = CreateLang.translateDirect("generic.notes")
 			.getString()
 			.split(";");
-		CreateLang.translate("generic.pitch", pitches[pitch % pitches.length]).forGoggles(tooltip);
+		CreateLang.translate("generic.pitch", pitches[pitch % pitches.length]).addTo(tooltip);
 		return true;
 	}
 

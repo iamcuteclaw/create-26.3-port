@@ -84,9 +84,9 @@ public class SpeedGaugeBlockEntity extends GaugeBlockEntity {
 		super.addToGoggleTooltip(tooltip, isPlayerSneaking);
 		CreateLang.translate("gui.speedometer.title")
 			.style(ChatFormatting.GRAY)
-			.forGoggles(tooltip);
+			.addTo(tooltip);
 		SpeedLevel.getFormattedSpeedText(speed, isOverStressed())
-			.forGoggles(tooltip);
+			.addTo(tooltip);
 		return true;
 	}
 

@@ -22,12 +22,12 @@ public interface IDisplayAssemblyExceptions {
 			tooltip.add(CommonComponents.EMPTY);
 
 		CreateLang.translate("gui.assembly.exception").style(ChatFormatting.GOLD)
-			.forGoggles(tooltip);
+			.addTo(tooltip);
 
 		String text = e.component.getString();
 		Arrays.stream(text.split("\n"))
 			.forEach(l -> TooltipHelper.cutStringTextComponent(l, Palette.GRAY_AND_WHITE)
-				.forEach(c -> CreateLang.builder().add(c).forGoggles(tooltip)));
+				.forEach(c -> CreateLang.builder().add(c).addTo(tooltip)));
 
 		return true;
 	}

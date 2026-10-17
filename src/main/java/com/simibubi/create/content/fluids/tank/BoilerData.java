@@ -198,10 +198,10 @@ public class BoilerData {
 		calcMinMaxForSize(boilerSize);
 
 		CreateLang.translate("boiler.status", getHeatLevelTextComponent().withStyle(ChatFormatting.GREEN))
-			.forGoggles(tooltip);
-		CreateLang.builder().add(getSizeComponent(true, false)).forGoggles(tooltip, 1);
-		CreateLang.builder().add(getWaterComponent(true, false)).forGoggles(tooltip, 1);
-		CreateLang.builder().add(getHeatComponent(true, false)).forGoggles(tooltip, 1);
+			.addTo(tooltip);
+		CreateLang.builder().add(getSizeComponent(true, false)).addTo(tooltip);
+		CreateLang.builder().add(getWaterComponent(true, false)).addTo(tooltip);
+		CreateLang.builder().add(getHeatComponent(true, false)).addTo(tooltip);
 
 		if (attachedEngines == 0)
 			return true;
@@ -215,7 +215,7 @@ public class BoilerData {
 		if (attachedEngines > 0 && maxHeatForSize > 0 && maxHeatForWater == 0 && (passiveHeat ? 1 : activeHeat) > 0) {
 			CreateLang.translate("boiler.water_input_rate")
 				.style(ChatFormatting.GRAY)
-				.forGoggles(tooltip);
+				.addTo(tooltip);
 			CreateLang.number(waterSupply)
 				.style(ChatFormatting.BLUE)
 				.add(CreateLang.translate("generic.unit.millibuckets"))
@@ -224,13 +224,13 @@ public class BoilerData {
 				.add(CreateLang.translate("boiler.per_tick", CreateLang.number(waterSupplyPerLevel)
 						.add(CreateLang.translate("generic.unit.millibuckets")))
 					.style(ChatFormatting.DARK_GRAY))
-				.forGoggles(tooltip, 1);
+				.addTo(tooltip);
 			return true;
 		}
 
 		CreateLang.translate("tooltip.capacityProvided")
 			.style(ChatFormatting.GRAY)
-			.forGoggles(tooltip);
+			.addTo(tooltip);
 
 		CreateLang.number(totalSU)
 			.translate("generic.unit.stress")
@@ -238,7 +238,7 @@ public class BoilerData {
 			.space()
 			.add((attachedEngines == 1 ? CreateLang.translate("boiler.via_one_engine")
 				: CreateLang.translate("boiler.via_engines", attachedEngines)).style(ChatFormatting.DARK_GRAY))
-			.forGoggles(tooltip, 1);
+			.addTo(tooltip);
 
 		return true;
 	}

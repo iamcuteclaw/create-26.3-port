@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.box;
 
+import net.minecraft.world.item.ItemStackTemplate;
 import com.simibubi.create.AllPackets;
 
 import net.createmod.catnip.api.data.codec.stream.CatnipStreamCodecs;
@@ -36,7 +37,7 @@ public record PackageDestroyPacket(Vec3 location, ItemStack box) implements Clie
 		ClientLevel level = Minecraft.getInstance().level;
 		Vec3 motion = VecHelper.offsetRandomly(Vec3.ZERO, level.getRandom(), .125f);
 		Vec3 pos = location.add(motion.scale(4));
-		level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, box), pos.x, pos.y,
+		level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(box)), pos.x, pos.y,
 			pos.z, motion.x, motion.y, motion.z);
 	}
 }

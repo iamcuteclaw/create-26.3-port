@@ -255,7 +255,7 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 
 		CreateLang.translate("stock_ticker.contains_payments")
 			.style(ChatFormatting.WHITE)
-			.forGoggles(tooltip);
+			.addTo(tooltip);
 
 		InventorySummary summary = new InventorySummary();
 		for (int i = 0; i < receivedPayments.getSlots(); i++)
@@ -265,11 +265,11 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 				.text(Component.translatable(entry.stack.getDescriptionId())
 					.getString() + " x" + entry.count)
 				.style(ChatFormatting.GREEN)
-				.forGoggles(tooltip);
+				.addTo(tooltip);
 
 		CreateLang.translate("stock_ticker.click_to_retrieve")
 			.style(ChatFormatting.GRAY)
-			.forGoggles(tooltip);
+			.addTo(tooltip);
 		return true;
 	}
 

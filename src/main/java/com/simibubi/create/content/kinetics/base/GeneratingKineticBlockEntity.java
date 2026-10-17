@@ -64,10 +64,10 @@ public abstract class GeneratingKineticBlockEntity extends KineticBlockEntity {
 			return added;
 
 		CreateLang.translate("gui.goggles.generator_stats")
-			.forGoggles(tooltip);
+			.addTo(tooltip);
 		CreateLang.translate("tooltip.capacityProvided")
 			.style(ChatFormatting.GRAY)
-			.forGoggles(tooltip);
+			.addTo(tooltip);
 
 		float speed = getTheoreticalSpeed();
 		if (speed != getGeneratedSpeed() && speed != 0)
@@ -81,7 +81,7 @@ public abstract class GeneratingKineticBlockEntity extends KineticBlockEntity {
 			.space()
 			.add(CreateLang.translate("gui.goggles.at_current_speed")
 				.style(ChatFormatting.DARK_GRAY))
-			.forGoggles(tooltip, 1);
+			.addTo(tooltip);
 
 		return true;
 	}

@@ -420,21 +420,21 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 		if (overStressed && AllConfigs.client().enableOverstressedTooltip.get()) {
 			CreateLang.translate("gui.stressometer.overstressed")
 				.style(GOLD)
-				.forGoggles(tooltip);
+				.addTo(tooltip);
 			Component hint = CreateLang.translateDirect("gui.contraptions.network_overstressed");
 			List<Component> cutString = TooltipHelper.cutTextComponent(hint, Palette.GRAY_AND_WHITE);
 			for (Component component : cutString)
 				CreateLang.builder()
 					.add(component
 						.copy())
-					.forGoggles(tooltip);
+					.addTo(tooltip);
 			return true;
 		}
 
 		if (notFastEnough) {
 			CreateLang.translate("tooltip.speedRequirement")
 				.style(GOLD)
-				.forGoggles(tooltip);
+				.addTo(tooltip);
 			MutableComponent hint =
 				CreateLang.translateDirect("gui.contraptions.not_fast_enough", I18n.get(getBlockState().getBlock()
 					.getDescriptionId()));
@@ -443,7 +443,7 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 				CreateLang.builder()
 					.add(component
 						.copy())
-					.forGoggles(tooltip);
+					.addTo(tooltip);
 			return true;
 		}
 
@@ -459,7 +459,7 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 			return false;
 
 		CreateLang.translate("gui.goggles.kinetic_stats")
-			.forGoggles(tooltip);
+			.addTo(tooltip);
 
 		addStressImpactStats(tooltip, stressAtBase);
 
@@ -470,7 +470,7 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 	protected void addStressImpactStats(List<Component> tooltip, float stressAtBase) {
 		CreateLang.translate("tooltip.stressImpact")
 			.style(GRAY)
-			.forGoggles(tooltip);
+			.addTo(tooltip);
 
 		float stressTotal = stressAtBase * Math.abs(getTheoreticalSpeed());
 
@@ -480,7 +480,7 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 			.space()
 			.add(CreateLang.translate("gui.goggles.at_current_speed")
 				.style(ChatFormatting.DARK_GRAY))
-			.forGoggles(tooltip, 1);
+			.addTo(tooltip);
 	}
 
 	public void clearKineticInformation() {

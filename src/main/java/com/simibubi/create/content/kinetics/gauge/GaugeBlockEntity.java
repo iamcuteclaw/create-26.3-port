@@ -49,7 +49,7 @@ public abstract class GaugeBlockEntity extends KineticBlockEntity implements IHa
 
 	@Override
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-		CreateLang.translate("gui.gauge.info_header").forGoggles(tooltip);
+		CreateLang.translate("gui.gauge.info_header").addTo(tooltip);
 
 		return true;
 	}

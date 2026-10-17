@@ -164,7 +164,7 @@ public class GoggleOverlayRenderer {
 
 			CreateLang.translate("gui.goggles.pole_length")
 				.text(" " + poles)
-				.forGoggles(tooltip);
+				.addTo(tooltip);
 		}
 
 		if (tooltip.isEmpty()) {

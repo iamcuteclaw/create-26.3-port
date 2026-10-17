@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.mixer;
 
+import net.minecraft.world.item.ItemStackTemplate;
 import java.util.List;
 import java.util.Optional;
 
@@ -195,7 +196,7 @@ public class MechanicalMixerBlockEntity extends BasinOperatingBlockEntity {
 				ItemStack stackInSlot = inv.getItem(slot);
 				if (stackInSlot.isEmpty())
 					continue;
-				ItemParticleOption data = new ItemParticleOption(ParticleTypes.ITEM, stackInSlot);
+				ItemParticleOption data = new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(stackInSlot));
 				spillParticle(data);
 			}
 		}

@@ -37,7 +37,7 @@ public non-sealed interface IHaveGoggleInformation extends IHaveCustomOverlayIco
 
 		LangBuilder mb = CreateLang.translate("generic.unit.millibuckets");
 		CreateLang.translate("gui.goggles.fluid_container")
-			.forGoggles(tooltip);
+			.addTo(tooltip);
 
 		boolean isEmpty = true;
 		for (int i = 0; i < handler.getTanks(); i++) {
@@ -47,7 +47,7 @@ public non-sealed interface IHaveGoggleInformation extends IHaveCustomOverlayIco
 
 			CreateLang.fluidName(fluidStack)
 				.style(ChatFormatting.GRAY)
-				.forGoggles(tooltip, 1);
+				.addTo(tooltip);
 
 			CreateLang.builder()
 				.add(CreateLang.number(fluidStack.getAmount())
@@ -57,7 +57,7 @@ public non-sealed interface IHaveGoggleInformation extends IHaveCustomOverlayIco
 				.add(CreateLang.number(handler.getTankCapacity(i))
 					.add(mb)
 					.style(ChatFormatting.DARK_GRAY))
-				.forGoggles(tooltip, 1);
+				.addTo(tooltip);
 
 			isEmpty = false;
 		}
@@ -76,7 +76,7 @@ public non-sealed interface IHaveGoggleInformation extends IHaveCustomOverlayIco
 				.add(mb)
 				.style(ChatFormatting.GOLD))
 			.style(ChatFormatting.GRAY)
-			.forGoggles(tooltip, 1);
+			.addTo(tooltip);
 
 		return true;
 	}

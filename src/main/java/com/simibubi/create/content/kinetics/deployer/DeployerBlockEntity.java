@@ -507,17 +507,17 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 	@Override
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
 		CreateLang.translate("tooltip.deployer.header")
-			.forGoggles(tooltip);
+			.addTo(tooltip);
 
 		CreateLang.translate("tooltip.deployer." + (mode == Mode.USE ? "using" : "punching"))
 			.style(ChatFormatting.YELLOW)
-			.forGoggles(tooltip);
+			.addTo(tooltip);
 
 		if (!heldItem.isEmpty())
 			CreateLang.translate("tooltip.deployer.contains", Component.translatable(heldItem.getDescriptionId())
 					.getString(), heldItem.getCount())
 				.style(ChatFormatting.GREEN)
-				.forGoggles(tooltip);
+				.addTo(tooltip);
 
 		float stressAtBase = calculateStressApplied();
 		if (StressImpact.isEnabled() && !Mth.equal(stressAtBase, 0)) {

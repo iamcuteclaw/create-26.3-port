@@ -748,7 +748,7 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 	@Override
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
 		CreateLang.translate("gui.goggles.basin_contents")
-			.forGoggles(tooltip);
+			.addTo(tooltip);
 
 		if (itemCapability == null)
 			itemCapability = new ItemStackHandler();
@@ -766,7 +766,7 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 					.withStyle(ChatFormatting.GRAY))
 				.add(CreateLang.text(" x" + stackInSlot.getCount())
 					.style(ChatFormatting.GREEN))
-				.forGoggles(tooltip, 1);
+				.addTo(tooltip);
 			isEmpty = false;
 		}
 
@@ -782,7 +782,7 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 					.add(CreateLang.number(fluidStack.getAmount())
 						.add(mb)
 						.style(ChatFormatting.BLUE)))
-				.forGoggles(tooltip, 1);
+				.addTo(tooltip);
 			isEmpty = false;
 		}
 

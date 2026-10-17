@@ -107,19 +107,19 @@ public class StressGaugeBlockEntity extends GaugeBlockEntity {
 
 		CreateLang.translate("gui.stressometer.title")
 			.style(ChatFormatting.GRAY)
-			.forGoggles(tooltip);
+			.addTo(tooltip);
 
 		if (getTheoreticalSpeed() == 0)
 			CreateLang.text(TooltipHelper.makeProgressBar(3, 0))
 				.translate("gui.stressometer.no_rotation")
 				.style(ChatFormatting.DARK_GRAY)
-				.forGoggles(tooltip);
+				.addTo(tooltip);
 		else {
 			StressImpact.getFormattedStressText(stressFraction)
-				.forGoggles(tooltip);
+				.addTo(tooltip);
 			CreateLang.translate("gui.stressometer.capacity")
 				.style(ChatFormatting.GRAY)
-				.forGoggles(tooltip);
+				.addTo(tooltip);
 
 			double remainingCapacity = capacity - getNetworkStress();
 
@@ -135,7 +135,7 @@ public class StressGaugeBlockEntity extends GaugeBlockEntity {
 						.add(su)
 						.style(ChatFormatting.DARK_GRAY));
 
-			stressTip.forGoggles(tooltip, 1);
+			stressTip.addTo(tooltip);
 		}
 
 		if (!worldPosition.equals(lastSent))

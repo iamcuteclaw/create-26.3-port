@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.chute;
 
+import net.minecraft.world.item.ItemStackTemplate;
 import java.util.EnumMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -575,7 +576,7 @@ public class ChuteBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 			Vec3 p = VecHelper.getCenterOf(worldPosition);
 			p = VecHelper.offsetRandomly(p, level.getRandom(), .5f);
 			Vec3 m = Vec3.ZERO;
-			level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, item), p.x, p.y, p.z, m.x, m.y, m.z);
+			level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(item)), p.x, p.y, p.z, m.x, m.y, m.z);
 		}
 	}
 
@@ -737,30 +738,30 @@ public class ChuteBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
 		boolean downward = getItemMotion() < 0;
 		CreateLang.translate("tooltip.chute.header")
-			.forGoggles(tooltip);
+			.addTo(tooltip);
 
 		if (pull == 0 && push == 0)
 			CreateLang.translate("tooltip.chute.no_fans_attached")
 				.style(ChatFormatting.GRAY)
-				.forGoggles(tooltip);
+				.addTo(tooltip);
 		if (pull != 0)
 			CreateLang.translate("tooltip.chute.fans_" + (pull > 0 ? "pull_up" : "push_down"))
 				.style(ChatFormatting.GRAY)
-				.forGoggles(tooltip);
+				.addTo(tooltip);
 		if (push != 0)
 			CreateLang.translate("tooltip.chute.fans_" + (push > 0 ? "push_up" : "pull_down"))
 				.style(ChatFormatting.GRAY)
-				.forGoggles(tooltip);
+				.addTo(tooltip);
 
 		CreateLang.text("-> ")
 			.add(CreateLang.translate("tooltip.chute.items_move_" + (downward ? "down" : "up")))
 			.style(ChatFormatting.YELLOW)
-			.forGoggles(tooltip);
+			.addTo(tooltip);
 		if (!item.isEmpty())
 			CreateLang.translate("tooltip.chute.contains", Component.translatable(item.getDescriptionId())
 					.getString(), item.getCount())
 				.style(ChatFormatting.GREEN)
-				.forGoggles(tooltip);
+				.addTo(tooltip);
 
 		return true;
 	}
