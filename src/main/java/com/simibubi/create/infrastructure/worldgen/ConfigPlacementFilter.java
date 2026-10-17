@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementFilter;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 
 public class ConfigPlacementFilter extends PlacementFilter {
 	public static final ConfigPlacementFilter INSTANCE = new ConfigPlacementFilter();
@@ -20,7 +19,7 @@ public class ConfigPlacementFilter extends PlacementFilter {
 	}
 
 	@Override
-	public PlacementModifierType<?> type() {
-		return AllPlacementModifiers.CONFIG_FILTER.get();
+	public MapCodec<? extends net.minecraft.world.level.levelgen.placement.PlacementModifier> codec() {
+		return CODEC;
 	}
 }

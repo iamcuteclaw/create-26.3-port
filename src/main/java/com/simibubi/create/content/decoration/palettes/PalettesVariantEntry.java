@@ -56,7 +56,7 @@ public class PalettesVariantEntry {
 				.ifPresent(b -> builder.onRegister(connectedTextures(b)));
 
 			builder.recipe((c, p) -> {
-				p.stonecutting(DataIngredient.tag(paletteStoneVariants.materialTag), RecipeCategory.BUILDING_BLOCKS, c);
+				p.stonecutting(DataIngredient.tag(com.simibubi.create.AllTags.namedItems(paletteStoneVariants.materialTag)), RecipeCategory.BUILDING_BLOCKS, c);
 				pattern.addRecipes(baseBlock, c, p);
 			});
 
@@ -70,7 +70,7 @@ public class PalettesVariantEntry {
 		}
 
 		REGISTRATE.addDataGenerator(ProviderType.RECIPE,
-			p -> p.stonecutting(DataIngredient.tag(paletteStoneVariants.materialTag), RecipeCategory.BUILDING_BLOCKS,
+			p -> p.stonecutting(DataIngredient.tag(com.simibubi.create.AllTags.namedItems(paletteStoneVariants.materialTag)), RecipeCategory.BUILDING_BLOCKS,
 				baseBlock));
 		REGISTRATE.addDataGenerator(ProviderType.ITEM_TAGS, p -> p.addTag(paletteStoneVariants.materialTag)
 			.add(baseBlock.get()

@@ -18,6 +18,10 @@ import com.simibubi.create.content.decoration.palettes.AllPaletteStoneTypes;
 import com.simibubi.create.foundation.data.recipe.CommonMetal;
 
 import net.createmod.catnip.api.lang.Lang;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -404,5 +408,13 @@ public class AllTags {
 		public boolean matches(MountedItemStorageType<?> type) {
 			return type.is(this.tag);
 		}
+	}
+
+	/**
+	 * 26.3 moved tag lookups from {@code TagKey} to {@code HolderSet.Named}; this is the bridge used by the
+	 * recipe datagen.
+	 */
+	public static HolderSet.Named<Item> namedItems(TagKey<Item> tag) {
+		return BuiltInRegistries.ITEM.getOrThrow(tag);
 	}
 }

@@ -264,6 +264,12 @@ public class BlockStateGen {
 	}
 
 	public static void horizontalFace(RegistrateBlockModelGenerator prov, Block block, MultiVariant variant) {
+		horizontalFace(prov, block, state -> variant);
+	}
+
+	/** Variant-selecting overload, for models whose base variant depends on the block state. */
+	public static void horizontalFace(RegistrateBlockModelGenerator prov, Block block,
+		Function<BlockState, MultiVariant> variantFunc) {
 		variants(prov, block, state -> {
 			Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
 			AttachFace face = state.getValue(BlockStateProperties.ATTACH_FACE);
@@ -275,7 +281,7 @@ public class BlockStateGen {
 			int yRot = (int) facing.toYRot();
 			if (face == AttachFace.CEILING)
 				yRot += 180;
-			return rotate(variant, xRot, yRot % 360);
+			return rotate(variantFunc.apply(state), xRot, yRot % 360);
 		});
 	}
 

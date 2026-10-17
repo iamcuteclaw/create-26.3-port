@@ -142,10 +142,10 @@ public class CopperBlockSet {
 			builder.recipe((ctx, prov) -> {
 				if (waxed) {
 					Block unwaxed = get(variant, state, false).get();
-					ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, ctx.get())
+					ShapelessRecipeBuilder.shapeless(prov.itemLookup(), RecipeCategory.BUILDING_BLOCKS, ctx.get())
 						.requires(unwaxed)
 						.requires(Items.HONEYCOMB)
-						.unlockedBy("has_unwaxed", RegistrateRecipeProvider.has(unwaxed))
+						.unlockedBy("has_unwaxed", prov.has(unwaxed))
 						.save(prov, Identifier.fromNamespaceAndPath(ctx.getId()
 							.getNamespace(), "crafting/" + generalDirectory + ctx.getName() + "_from_honeycomb"));
 				}

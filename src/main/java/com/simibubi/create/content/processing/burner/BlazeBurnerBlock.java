@@ -2,6 +2,7 @@ package com.simibubi.create.content.processing.burner;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import com.simibubi.create.foundation.item.ItemHelper;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.minecraft.core.Direction;
 
 import org.jetbrains.annotations.Nullable;
@@ -54,7 +55,6 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -292,7 +292,7 @@ public class BlazeBurnerBlock extends HorizontalDirectionalBlock implements IBE<
 					.setProperties(StatePropertiesPredicate.Builder.properties()
 						.hasProperty(HEAT_LEVEL, level))));
 		}
-		builder.withPool(poolBuilder.setRolls(ConstantValue.exactly(1)));
+		builder.withPool(poolBuilder.setRolls(ContextIntProviders.exactly(1)));
 		return builder;
 	}
 

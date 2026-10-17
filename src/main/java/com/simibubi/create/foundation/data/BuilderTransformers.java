@@ -60,6 +60,7 @@ import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction.Axis;
@@ -89,7 +90,6 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue;
 
 import net.neoforged.neoforge.common.Tags;
 
@@ -436,9 +436,9 @@ public class BuilderTransformers {
 				LootItemCondition.Builder survivesExplosion = ExplosionCondition.survivesExplosion();
 				lt.add(block, builder.withPool(LootPool.lootPool()
 					.when(survivesExplosion)
-					.setRolls(ConstantValue.exactly(1))
+					.setRolls(ContextIntProviders.exactly(1))
 					.add(LootItem.lootTableItem(drop.get())
-						.apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+						.apply(CopyComponentsFunction.copyComponentsFromBlockEntity(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)
 							.include(AllDataComponents.BACKTANK_AIR)))));
 			});
 	}
@@ -503,9 +503,9 @@ public class BuilderTransformers {
 			return item.model(() -> (c, p) -> p.withExistingParent(name + "_table_cloth", p.modLoc("block/table_cloth/item"))
 					.texture("0", p.modLoc("block/table_cloth/" + name)))
 				.tag(AllItemTags.TABLE_CLOTHS.tag)
-				.recipe((c, p) -> ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, c.get())
+				.recipe((c, p) -> ShapelessRecipeBuilder.shapeless(p.itemLookup(), RecipeCategory.MISC, c.get())
 					.requires(c.get())
-					.unlockedBy("has_" + c.getName(), RegistrateRecipeProvider.has(c.get()))
+					.unlockedBy("has_" + c.getName(), p.has(c.get()))
 					.save(p, Create.asResource("crafting/logistics/" + c.getName() + "_clear")))
 				.build();
 		};
@@ -533,7 +533,7 @@ public class BuilderTransformers {
 			.blockstate(() -> (c, p) -> BlockStateGen.simple(p, c.get(), BlockStateGen.models(p)
 				.cubeColumn(c.getName(), p.modLoc("block/" + c.getName()), p.modLoc("block/" + c.getName() + "_top"))))
 			.tag(AllBlockTags.WRENCH_PICKUP.tag)
-			.recipe((c, p) -> p.stonecutting(DataIngredient.tag(Tags.Items.INGOTS_IRON), RecipeCategory.BUILDING_BLOCKS,
+			.recipe((c, p) -> p.stonecutting(DataIngredient.tag(com.simibubi.create.AllTags.namedItems(Tags.Items.INGOTS_IRON)), RecipeCategory.BUILDING_BLOCKS,
 				c::get, 2))
 			.simpleItem();
 	}
