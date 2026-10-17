@@ -7,12 +7,15 @@ import org.jetbrains.annotations.Nullable;
 
 import com.simibubi.create.content.fluids.transfer.FluidDrainingBehaviour;
 import com.simibubi.create.content.fluids.transfer.FluidFillingBehaviour;
+import com.simibubi.create.foundation.transfer.FluidHandlerResourceView;
 import com.simibubi.create.foundation.fluid.FluidHelper;
 import com.simibubi.create.foundation.fluid.SmartFluidTank;
+import com.simibubi.create.foundation.transfer.IFluidHandler;
 
 import net.minecraft.core.BlockPos;
 import net.neoforged.neoforge.fluids.FluidStack;
-import com.simibubi.create.foundation.transfer.IFluidHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 public class HosePulleyFluidHandler implements IFluidHandler {
 
@@ -50,6 +53,11 @@ public class HosePulleyFluidHandler implements IFluidHandler {
 	}
 
 	@Override
+	public int fill(int tank, FluidStack resource, FluidAction action) {
+		return tank == 0 ? fill(resource, action) : 0;
+	}
+
+	@Override
 	public FluidStack getFluidInTank(int tank) {
 		if (internalTank.isEmpty())
 			return drainer.getDrainableFluid(rootPosGetter.get());
@@ -59,6 +67,11 @@ public class HosePulleyFluidHandler implements IFluidHandler {
 	@Override
 	public FluidStack drain(FluidStack resource, FluidAction action) {
 		return drainInternal(resource.getAmount(), resource, action);
+	}
+
+	@Override
+	public FluidStack drain(int tank, FluidStack resource, FluidAction action) {
+		return tank == 0 ? drain(resource, action) : FluidStack.EMPTY;
 	}
 
 	@Override
@@ -116,6 +129,11 @@ public class HosePulleyFluidHandler implements IFluidHandler {
 	@Override
 	public int getTanks() {
 		return internalTank.getTanks();
+	}
+
+	@Override
+	public ResourceHandler<FluidResource> asResourceHandler() {
+		return FluidHandlerResourceView.of(this);
 	}
 
 	@Override

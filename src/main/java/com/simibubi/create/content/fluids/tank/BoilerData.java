@@ -20,6 +20,7 @@ import com.simibubi.create.foundation.advancement.AdvancementBehaviour;
 import com.simibubi.create.foundation.advancement.AllAdvancements;
 import com.simibubi.create.foundation.fluid.FluidHelper;
 import com.simibubi.create.foundation.utility.CreateLang;
+import com.simibubi.create.foundation.transfer.FluidHandlerResourceView;
 
 import joptsimple.internal.Strings;
 import net.createmod.catnip.api.animation.LerpedFloat;
@@ -41,6 +42,8 @@ import net.minecraft.world.phys.AABB;
 
 import net.neoforged.neoforge.fluids.FluidStack;
 import com.simibubi.create.foundation.transfer.IFluidHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 public class BoilerData {
 
@@ -484,6 +487,11 @@ public class BoilerData {
 		}
 
 		@Override
+		public int fill(int tank, FluidStack resource, FluidAction action) {
+			return tank == 0 ? fill(resource, action) : 0;
+		}
+
+		@Override
 		public FluidStack drain(FluidStack resource, FluidAction action) {
 			return FluidStack.EMPTY;
 		}
@@ -491,6 +499,16 @@ public class BoilerData {
 		@Override
 		public FluidStack drain(int maxDrain, FluidAction action) {
 			return FluidStack.EMPTY;
+		}
+
+		@Override
+		public FluidStack drain(int tank, FluidStack resource, FluidAction action) {
+			return FluidStack.EMPTY;
+		}
+
+		@Override
+		public ResourceHandler<FluidResource> asResourceHandler() {
+			return FluidHandlerResourceView.of(this);
 		}
 
 	}

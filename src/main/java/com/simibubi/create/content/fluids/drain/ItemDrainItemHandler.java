@@ -3,11 +3,14 @@ package com.simibubi.create.content.fluids.drain;
 import com.simibubi.create.content.fluids.transfer.GenericItemEmptying;
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.simibubi.create.foundation.item.ItemHelper;
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import com.simibubi.create.foundation.transfer.IItemHandler;
 import com.simibubi.create.foundation.transfer.ItemHandlerHelper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 public class ItemDrainItemHandler implements IItemHandler {
 
@@ -76,6 +79,11 @@ public class ItemDrainItemHandler implements IItemHandler {
 	@Override
 	public boolean isItemValid(int slot, ItemStack stack) {
 		return true;
+	}
+
+	@Override
+	public ResourceHandler<ItemResource> asResourceHandler() {
+		return ItemHandlerResourceView.of(this);
 	}
 
 }
