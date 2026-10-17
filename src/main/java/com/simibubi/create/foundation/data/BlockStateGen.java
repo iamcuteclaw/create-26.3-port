@@ -28,7 +28,6 @@ import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
-import com.tterrag.registrate.util.nullness.NonnullType;
 
 import net.createmod.catnip.api.data.Iterate;
 import net.createmod.catnip.api.math.Pointing;
@@ -538,7 +537,7 @@ public class BlockStateGen {
 			.end();
 	}
 
-	public static Function<BlockState, ConfiguredModel[]> mapToAir(@NonnullType RegistrateBlockstateProvider p) {
+	public static Function<BlockState, ConfiguredModel[]> mapToAir(RegistrateBlockstateProvider p) {
 		return state -> ConfiguredModel.builder()
 			.modelFile(p.models()
 				.getExistingFile(p.mcLoc("block/air")))

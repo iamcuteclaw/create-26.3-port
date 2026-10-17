@@ -17,7 +17,7 @@ import com.simibubi.create.foundation.gui.AllGuiTextures;
 import net.createmod.catnip.api.client.gui.ScreenOpener;
 import net.createmod.catnip.api.network.NetworkHelper;
 import net.createmod.catnip.api.client.network.ClientNetworkHelper;
-import net.createmod.catnip.api.nbt.NBTHelper;
+import com.simibubi.create.foundation.utility.NBTHelper;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;

@@ -8,7 +8,7 @@ import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.utility.CreateLang;
 
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.api.nbt.NBTHelper;
+import com.simibubi.create.foundation.utility.NBTHelper;
 import net.createmod.catnip.api.client.outliner.Outliner;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -79,7 +79,7 @@ public abstract class ClickToLinkBlockItem extends BlockItem {
 		}
 
 		Identifier placedDim = level.dimension()
-			.location();
+			.identifier();
 
 		if (!stack.has(AllDataComponents.CLICK_TO_LINK_DATA)) {
 			if (!isValidTarget(level, pos)) {

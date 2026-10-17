@@ -30,7 +30,7 @@ import com.simibubi.create.foundation.ponder.instruction.AnimateBlockEntityInstr
 
 import net.createmod.catnip.api.data.FunctionalHelper;
 import net.createmod.catnip.api.math.VecHelper;
-import net.createmod.catnip.api.nbt.NBTHelper;
+import com.simibubi.create.foundation.utility.NBTHelper;
 import net.createmod.ponder.api.client.element.ElementLink;
 import net.createmod.ponder.api.client.element.ParrotElement;
 import net.createmod.ponder.api.client.element.ParrotPose;
@@ -122,7 +122,6 @@ public class CreateSceneBuilder extends PonderSceneBuilder {
 		public void rotationDirectionIndicator(BlockPos pos) {
 			rotationIndicator(pos, true, pos);
 		}
-
 
 	}
 

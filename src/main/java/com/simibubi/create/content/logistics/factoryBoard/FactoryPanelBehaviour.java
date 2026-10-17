@@ -56,7 +56,7 @@ import net.createmod.catnip.api.animation.LerpedFloat.Chaser;
 import net.createmod.catnip.api.data.codec.CatnipCodecUtils;
 import net.createmod.catnip.api.data.codec.CatnipCodecs;
 import net.createmod.catnip.api.client.gui.ScreenOpener;
-import net.createmod.catnip.api.nbt.NBTHelper;
+import com.simibubi.create.foundation.utility.NBTHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -437,7 +437,6 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 				return;
 
 			ItemStack item = source.getFilter();
-
 
 			Map<ItemStack, ItemStackConnections> networkItemCounts = consolidated.computeIfAbsent(source.network, $ -> new Object2ObjectOpenCustomHashMap<>(ItemStackLinkedSet.TYPE_AND_TAG));
 			networkItemCounts.computeIfAbsent(item, $ -> new ItemStackConnections(item));

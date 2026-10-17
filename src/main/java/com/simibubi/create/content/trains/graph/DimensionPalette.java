@@ -5,7 +5,7 @@ import java.util.List;
 
 import io.netty.buffer.ByteBuf;
 import net.createmod.catnip.api.data.codec.stream.CatnipStreamCodecBuilders;
-import net.createmod.catnip.api.nbt.NBTHelper;
+import com.simibubi.create.foundation.utility.NBTHelper;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -46,7 +46,7 @@ public class DimensionPalette {
 
 	public void send(FriendlyByteBuf buffer) {
 		buffer.writeInt(gatheredDims.size());
-		gatheredDims.forEach(rk -> buffer.writeResourceLocation(rk.location()));
+		gatheredDims.forEach(rk -> buffer.writeResourceLocation(rk.identifier()));
 	}
 
 	public static DimensionPalette receive(FriendlyByteBuf buffer) {
@@ -60,7 +60,7 @@ public class DimensionPalette {
 	public void write(CompoundTag tag) {
 		tag.put("DimensionPalette", NBTHelper.writeCompoundList(gatheredDims, rk -> {
 			CompoundTag c = new CompoundTag();
-			c.putString("Id", rk.location()
+			c.putString("Id", rk.identifier()
 				.toString());
 			return c;
 		}));

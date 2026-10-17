@@ -52,8 +52,6 @@ public class PalettesVariantEntry {
 
 			itemBuilder.tag(paletteStoneVariants.materialTag);
 
-			if (pattern.isTranslucent())
-				builder.addLayer(() -> RenderType::translucent);
 			pattern.createCTBehaviour(name)
 				.ifPresent(b -> builder.onRegister(connectedTextures(b)));
 

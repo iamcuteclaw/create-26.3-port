@@ -18,7 +18,7 @@ import com.simibubi.create.content.trains.signal.SignalBlockEntity.SignalState;
 
 import net.createmod.catnip.api.data.Couple;
 import net.createmod.catnip.api.data.Iterate;
-import net.createmod.catnip.api.nbt.NBTHelper;
+import com.simibubi.create.foundation.utility.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;

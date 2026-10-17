@@ -23,7 +23,7 @@ import dev.engine_room.flywheel.lib.visualization.VisualizationHelper;
 import net.createmod.catnip.api.data.Pair;
 import net.createmod.catnip.api.platform.services.PlatformHelper;
 import net.createmod.catnip.api.network.NetworkHelper;
-import net.createmod.catnip.api.nbt.NBTHelper;
+import com.simibubi.create.foundation.utility.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.HolderLookup;
@@ -199,7 +199,7 @@ public class TrackBlockEntity extends SmartBlockEntity implements TransformableB
 			return;
 		tag.store("BoundLocation", BlockPos.CODEC, boundLocation.getSecond());
 		tag.putString("BoundDimension", boundLocation.getFirst()
-			.location()
+			.identifier()
 			.toString());
 	}
 

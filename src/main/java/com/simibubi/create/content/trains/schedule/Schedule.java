@@ -23,7 +23,7 @@ import com.simibubi.create.content.trains.schedule.destination.FetchPackagesInst
 import com.simibubi.create.content.trains.schedule.destination.ScheduleInstruction;
 
 import net.createmod.catnip.api.data.codec.stream.CatnipStreamCodecBuilders;
-import net.createmod.catnip.api.nbt.NBTHelper;
+import com.simibubi.create.foundation.utility.NBTHelper;
 import net.createmod.catnip.api.data.Pair;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;

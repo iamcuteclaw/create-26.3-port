@@ -13,7 +13,7 @@ import com.simibubi.create.foundation.utility.ServerSpeedProvider;
 
 import net.createmod.catnip.api.network.NetworkHelper;
 import net.createmod.catnip.api.math.VecHelper;
-import net.createmod.catnip.api.nbt.NBTHelper;
+import com.simibubi.create.foundation.utility.NBTHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

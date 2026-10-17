@@ -83,7 +83,7 @@ import net.createmod.catnip.api.data.Iterate;
 import net.createmod.catnip.api.data.UniqueLinkedList;
 import net.createmod.catnip.api.math.BBHelper;
 import net.createmod.catnip.api.math.BlockFace;
-import net.createmod.catnip.api.nbt.NBTHelper;
+import com.simibubi.create.foundation.utility.NBTHelper;
 import net.createmod.catnip.api.nbt.NBTProcessors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -418,8 +418,8 @@ public abstract class Contraption {
 			boolean brittle = BlockMovementChecks.isBrittle(blockState);
 			boolean canStick = !brittle && state.canStickTo(blockState) && blockState.canStickTo(state);
 			if (canStick) {
-				if (state.getPistonPushReaction() == PushReaction.PUSH_ONLY
-					|| blockState.getPistonPushReaction() == PushReaction.PUSH_ONLY) {
+				if (state.getPistonPushReaction() == PushReaction.PUSH
+					|| blockState.getPistonPushReaction() == PushReaction.PUSH) {
 					canStick = false;
 				}
 				if (BlockMovementChecks.isNotSupportive(state, offset)) {
@@ -1132,7 +1132,7 @@ public abstract class Contraption {
 					.isEmpty()
 					&& !blockState.getCollisionShape(world, targetPos)
 					.isEmpty())) {
-					if (targetPos.getY() == world.getMinBuildHeight())
+					if (targetPos.getY() == world.getMinY())
 						targetPos = targetPos.above();
 					world.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, targetPos, Block.getId(state));
 					if (shouldDropBlocks) {

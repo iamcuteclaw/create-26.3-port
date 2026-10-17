@@ -11,7 +11,7 @@ import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.animation.LerpedFloat;
 import net.createmod.catnip.api.animation.LerpedFloat.Chaser;
 import net.createmod.catnip.api.math.VecHelper;
-import net.createmod.catnip.api.nbt.NBTHelper;
+import com.simibubi.create.foundation.utility.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
@@ -71,7 +71,6 @@ public class CuckooClockBlockEntity extends KineticBlockEntity {
 		super.tick();
 		if (getSpeed() == 0)
 			return;
-
 
 		boolean isNatural = level.dimensionType().natural();
 		int dayTime = (int) ((level.getDayTime() * (isNatural ? 1 : 24)) % 24000);

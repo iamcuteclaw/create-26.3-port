@@ -13,7 +13,7 @@ import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 
 import net.createmod.catnip.api.data.Iterate;
-import net.createmod.catnip.api.nbt.NBTHelper;
+import com.simibubi.create.foundation.utility.NBTHelper;
 import net.createmod.catnip.api.math.Pointing;
 import net.createmod.catnip.api.math.VecHelper;
 import net.createmod.ponder.api.client.PonderPalette;

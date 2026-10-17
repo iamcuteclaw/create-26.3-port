@@ -14,7 +14,7 @@ import com.simibubi.create.foundation.utility.BlockHelper;
 import net.createmod.catnip.api.data.Couple;
 import net.createmod.catnip.api.data.IntAttached;
 import net.createmod.catnip.api.data.WorldAttached;
-import net.createmod.catnip.api.nbt.NBTHelper;
+import com.simibubi.create.foundation.utility.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -91,7 +91,7 @@ public class ElevatorColumn {
 	}
 
 	public void gatherAll() {
-		BlockPos.betweenClosedStream(contactAt(level.getMinBuildHeight()), contactAt(level.getMaxBuildHeight()))
+		BlockPos.betweenClosedStream(contactAt(level.getMinY()), contactAt(level.getMaxBuildHeight()))
 			.filter(p -> coords.equals(ElevatorContactBlock.getColumnCoords(level, p)))
 			.forEach(p -> level.setBlock(p,
 				BlockHelper.copyProperties(level.getBlockState(p), AllBlocks.ELEVATOR_CONTACT.getDefaultState()), 3));
