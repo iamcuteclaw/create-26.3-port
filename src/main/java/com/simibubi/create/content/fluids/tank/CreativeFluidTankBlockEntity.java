@@ -72,9 +72,9 @@ public class CreativeFluidTankBlockEntity extends FluidTankBlockEntity {
 		}
 
 		public void setContainedFluid(FluidStack fluidStack) {
-			fluid = fluidStack.copy();
+			this.fluidStack = fluidStack.copy();
 			if (!fluidStack.isEmpty())
-				fluid.setAmount(getTankCapacity(0));
+				this.fluidStack.setAmount(getTankCapacity(0));
 			onContentsChanged();
 		}
 
