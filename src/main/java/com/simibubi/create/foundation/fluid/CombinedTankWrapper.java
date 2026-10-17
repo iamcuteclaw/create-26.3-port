@@ -3,10 +3,13 @@ package com.simibubi.create.foundation.fluid;
 import com.simibubi.create.foundation.transfer.CombinedInvWrapper;
 import com.simibubi.create.foundation.transfer.EmptyFluidHandler;
 import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
+import java.util.Objects;
 import net.createmod.catnip.api.data.Iterate;
 import net.neoforged.neoforge.fluids.FluidStack;
 import com.simibubi.create.foundation.transfer.IFluidHandler;
-import net.neoforged.neoforge.transfer.fluid.templates.EmptyFluidHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /**
  * Combines multiple IFluidHandlers into one interface (See CombinedInvWrapper
@@ -18,6 +21,50 @@ public class CombinedTankWrapper implements IFluidHandler {
 	protected final int[] baseIndex;
 	protected final int tankCount;
 	protected boolean enforceVariety;
+	private final ResourceHandler<FluidResource> resourceHandler = new ResourceHandler<>() {
+		@Override
+		public int size() {
+			return tankCount;
+		}
+
+		@Override
+		public FluidResource getResource(int tank) {
+			Objects.checkIndex(tank, tankCount);
+			return FluidResource.of(getFluidInTank(tank));
+		}
+
+		@Override
+		public long getAmountAsLong(int tank) {
+			Objects.checkIndex(tank, tankCount);
+			return getFluidInTank(tank).getAmount();
+		}
+
+		@Override
+		public long getCapacityAsLong(int tank, FluidResource resource) {
+			Objects.checkIndex(tank, tankCount);
+			return getTankCapacity(tank);
+		}
+
+		@Override
+		public boolean isValid(int tank, FluidResource resource) {
+			Objects.checkIndex(tank, tankCount);
+			return !resource.isEmpty() && isFluidValid(tank, resource.toStack(1));
+		}
+
+		@Override
+		public int insert(int tank, FluidResource resource, int amount, TransactionContext transaction) {
+			Objects.checkIndex(tank, tankCount);
+			return getHandlerFromIndex(getIndexForSlot(tank)).asResourceHandler()
+				.insert(getSlotFromIndex(tank, getIndexForSlot(tank)), resource, amount, transaction);
+		}
+
+		@Override
+		public int extract(int tank, FluidResource resource, int amount, TransactionContext transaction) {
+			Objects.checkIndex(tank, tankCount);
+			return getHandlerFromIndex(getIndexForSlot(tank)).asResourceHandler()
+				.extract(getSlotFromIndex(tank, getIndexForSlot(tank)), resource, amount, transaction);
+		}
+	};
 
 	public CombinedTankWrapper(IFluidHandler... fluidHandlers) {
 		this.itemHandler = fluidHandlers;
@@ -28,6 +75,11 @@ public class CombinedTankWrapper implements IFluidHandler {
 			baseIndex[i] = index;
 		}
 		this.tankCount = index;
+	}
+
+	@Override
+	public ResourceHandler<FluidResource> asResourceHandler() {
+		return resourceHandler;
 	}
 
 	public CombinedTankWrapper enforceVariety() {
@@ -62,6 +114,12 @@ public class CombinedTankWrapper implements IFluidHandler {
 		IFluidHandler handler = getHandlerFromIndex(index);
 		int localSlot = getSlotFromIndex(tank, index);
 		return handler.isFluidValid(localSlot, stack);
+	}
+
+	@Override
+	public int fill(int tank, FluidStack resource, FluidAction action) {
+		int index = getIndexForSlot(tank);
+		return getHandlerFromIndex(index).fill(getSlotFromIndex(tank, index), resource, action);
 	}
 
 	@Override
@@ -111,7 +169,7 @@ public class CombinedTankWrapper implements IFluidHandler {
 			resource.shrink(amount);
 
 			if (!drainedFromCurrent.isEmpty() && (drained.isEmpty() || FluidStack.isSameFluidSameComponents(drainedFromCurrent, drained)))
-				drained = new FluidStack(drainedFromCurrent.getFluidHolder(), amount + drained.getAmount(),
+				drained = new FluidStack(drainedFromCurrent.getFluid(), amount + drained.getAmount(),
 					drainedFromCurrent.getComponentsPatch());
 			if (resource.isEmpty())
 				break;
@@ -130,13 +188,19 @@ public class CombinedTankWrapper implements IFluidHandler {
 			maxDrain -= amount;
 
 			if (!drainedFromCurrent.isEmpty() && (drained.isEmpty() || FluidStack.isSameFluidSameComponents(drainedFromCurrent, drained)))
-				drained = new FluidStack(drainedFromCurrent.getFluidHolder(), amount + drained.getAmount(),
+				drained = new FluidStack(drainedFromCurrent.getFluid(), amount + drained.getAmount(),
 					drainedFromCurrent.getComponentsPatch());
 			if (maxDrain == 0)
 				break;
 		}
 
 		return drained;
+	}
+
+	@Override
+	public FluidStack drain(int tank, FluidStack resource, FluidAction action) {
+		int index = getIndexForSlot(tank);
+		return getHandlerFromIndex(index).drain(getSlotFromIndex(tank, index), resource, action);
 	}
 
 	protected int getIndexForSlot(int slot) {
