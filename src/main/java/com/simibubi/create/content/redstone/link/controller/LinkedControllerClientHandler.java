@@ -217,7 +217,7 @@ public class LinkedControllerClientHandler {
 		int width1 = guiGraphics.guiWidth();
 									 int height1 = guiGraphics.guiHeight();
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.options.hideGui)
+		if (mc.gui.hud.isHidden())
 			return;
 
 		if (MODE != Mode.BIND)

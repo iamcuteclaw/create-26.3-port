@@ -119,7 +119,7 @@ public class ValueSettingsClient implements GuiLayer {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.options.hideGui || !ValueSettingsInputHandler.canInteract(mc.player))
+		if (mc.gui.hud.isHidden() || !ValueSettingsInputHandler.canInteract(mc.player))
 			return;
 		if (hoverTicks == 0 || lastHoverTip == null)
 			return;
