@@ -36,10 +36,9 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent.Block;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem;
@@ -49,11 +48,11 @@ public class ClipboardValueSettingsHandler {
 
 	@SubscribeEvent
 	@OnlyIn(Dist.CLIENT)
-	public static void drawCustomBlockSelection(Block event) {
+	public static void drawCustomBlockSelection(ExtractBlockOutlineRenderStateEvent event) {
 		Minecraft mc = Minecraft.getInstance();
-		BlockHitResult target = event.getTarget();
-		BlockPos pos = target.getBlockPos();
-		BlockState blockstate = mc.level.getBlockState(pos);
+		BlockHitResult target = event.getHitResult();
+		BlockPos pos = event.getBlockPos();
+		BlockState blockstate = event.getBlockState();
 
 		if (mc.player == null || mc.player.isSpectator())
 			return;
@@ -75,19 +74,15 @@ public class ClipboardValueSettingsHandler {
 		if (shape.isEmpty())
 			return;
 
-		VertexConsumer vb = event.getMultiBufferSource()
-			.getBuffer(RenderTypes.lines());
-		Vec3 camPos = event.getCamera()
-			.getPosition();
-
-		PoseStack ms = event.getPoseStack();
-
-		ms.pushPose();
-		ms.translate(pos.getX() - camPos.x, pos.getY() - camPos.y, pos.getZ() - camPos.z);
-		TrackBlockOutline.renderShape(shape, ms, vb, true);
-		event.setCanceled(true);
-
-		ms.popPose();
+		event.addCustomRenderer((renderState, submitNodeCollector, poseStack, levelRenderState) -> {
+			Vec3 camPos = levelRenderState.cameraRenderState.pos;
+			poseStack.pushPose();
+			poseStack.translate(pos.getX() - camPos.x, pos.getY() - camPos.y, pos.getZ() - camPos.z);
+			submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.lines(),
+				(transform, vb) -> TrackBlockOutline.renderShape(shape, transform, vb, true));
+			poseStack.popPose();
+			return true;
+		});
 	}
 
 	@OnlyIn(Dist.CLIENT)
@@ -126,9 +121,9 @@ public class ClipboardValueSettingsHandler {
 		boolean canPaste = tagElement != null && (smartBE.getAllBehaviours()
 			.stream()
 			.anyMatch(b -> b instanceof ClipboardCloneable cc && cc.readFromClipboard(mc.level.registryAccess(),
-				tagElement.getCompound(cc.getClipboardKey()), mc.player, target.getDirection(), true))
+				tagElement.getCompoundOrEmpty(cc.getClipboardKey()), mc.player, target.getDirection(), true))
 			|| smartBE instanceof ClipboardCloneable ccbe && ccbe.readFromClipboard(mc.level.registryAccess(),
-				tagElement.getCompound(ccbe.getClipboardKey()), mc.player, target.getDirection(), true));
+				tagElement.getCompoundOrEmpty(ccbe.getClipboardKey()), mc.player, target.getDirection(), true));
 
 		if (!canCopy && !canPaste)
 			return;
@@ -175,7 +170,6 @@ public class ClipboardValueSettingsHandler {
 				cancellableEvent.setCanceled(true);
 
 				switch (event) {
-					case EntityInteractSpecific e -> e.setCancellationResult(InteractionResult.SUCCESS);
 					case EntityInteract e -> e.setCancellationResult(InteractionResult.SUCCESS);
 					case RightClickBlock e -> e.setCancellationResult(InteractionResult.SUCCESS);
 					case RightClickItem e -> e.setCancellationResult(InteractionResult.SUCCESS);

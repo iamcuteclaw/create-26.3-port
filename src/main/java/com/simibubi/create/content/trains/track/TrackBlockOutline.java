@@ -38,7 +38,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import net.neoforged.neoforge.client.CustomBlockOutlineRenderer;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 
 @EventBusSubscriber(Dist.CLIENT)
 public class TrackBlockOutline {
@@ -162,16 +163,16 @@ public class TrackBlockOutline {
 			.translate(-.5, -.125f, -.5);
 
 		boolean holdingTrack = AllTags.AllBlockTags.TRACKS.matches(Minecraft.getInstance().player.getMainHandItem());
-		renderShape(AllShapes.TRACK_ORTHO.get(Direction.SOUTH), ms, vb, holdingTrack ? false : null);
+		renderShape(AllShapes.TRACK_ORTHO.get(Direction.SOUTH), ms.last(), vb, holdingTrack ? false : null);
 		ms.popPose();
 	}
 
 	@SubscribeEvent
-	public static void drawCustomBlockSelection(RenderHighlightEvent.Block event) {
+	public static void drawCustomBlockSelection(ExtractBlockOutlineRenderStateEvent event) {
 		Minecraft mc = Minecraft.getInstance();
-		BlockHitResult target = event.getTarget();
-		BlockPos pos = target.getBlockPos();
-		BlockState blockstate = mc.level.getBlockState(pos);
+		BlockHitResult target = event.getHitResult();
+		BlockPos pos = event.getBlockPos();
+		BlockState blockstate = event.getBlockState();
 
 		if (!(blockstate.getBlock() instanceof TrackBlock))
 			return;
@@ -179,31 +180,24 @@ public class TrackBlockOutline {
 			.isWithinBounds(pos))
 			return;
 
-		VertexConsumer vb = event.getMultiBufferSource()
-			.getBuffer(RenderTypes.lines());
-		Vec3 camPos = event.getCamera()
-			.getPosition();
-
-		PoseStack ms = event.getPoseStack();
-
-		ms.pushPose();
-		ms.translate(pos.getX() - camPos.x, pos.getY() - camPos.y, pos.getZ() - camPos.z);
-
-		boolean holdingTrack = AllTags.AllBlockTags.TRACKS.matches(Minecraft.getInstance().player.getMainHandItem());
+		boolean holdingTrack = AllTags.AllBlockTags.TRACKS.matches(mc.player.getMainHandItem());
 		TrackShape shape = blockstate.getValue(TrackBlock.SHAPE);
 		boolean canConnectFrom = !shape.isJunction()
 			&& !(mc.level.getBlockEntity(pos)instanceof TrackBlockEntity tbe && tbe.isTilted());
+		Boolean valid = holdingTrack ? canConnectFrom : null;
 
-		walkShapes(shape, TransformStack.of(ms), s -> {
-			renderShape(s, ms, vb, holdingTrack ? canConnectFrom : null);
-			event.setCanceled(true);
+		event.addCustomRenderer((CustomBlockOutlineRenderer) (renderState, submitNodeCollector, poseStack, levelRenderState) -> {
+			Vec3 camPos = levelRenderState.cameraRenderState.pos;
+			poseStack.pushPose();
+			poseStack.translate(pos.getX() - camPos.x, pos.getY() - camPos.y, pos.getZ() - camPos.z);
+			walkShapes(shape, TransformStack.of(poseStack), s -> submitNodeCollector.submitCustomGeometry(poseStack,
+				RenderTypes.lines(), (transform, vb) -> renderShape(s, transform, vb, valid)));
+			poseStack.popPose();
+			return true;
 		});
-
-		ms.popPose();
 	}
 
-	public static void renderShape(VoxelShape s, PoseStack ms, VertexConsumer vb, Boolean valid) {
-		PoseStack.Pose transform = ms.last();
+	public static void renderShape(VoxelShape s, PoseStack.Pose transform, VertexConsumer vb, Boolean valid) {
 		s.forAllEdges((x1, y1, z1, x2, y2, z2) -> {
 			float xDiff = (float) (x2 - x1);
 			float yDiff = (float) (y2 - y1);

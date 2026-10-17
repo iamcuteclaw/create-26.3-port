@@ -35,9 +35,10 @@ public class CustomLightingSettings implements ILightingSettings {
 	}
 
 	@Override
-	@Override
 	public void apply() {
-		RenderSystem.setShaderLights(light1, light2);
+		// 26.3: RenderSystem.setShaderLights(Vector3f, Vector3f) was replaced by a fixed lighting
+		// UBO with preset entries; custom light directions degrade to the closest standard setup.
+		ILightingSettings.ITEMS_3D.apply();
 	}
 
 	public static Builder builder() {

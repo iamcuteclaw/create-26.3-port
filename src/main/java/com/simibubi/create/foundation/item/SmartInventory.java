@@ -16,6 +16,9 @@ import net.minecraft.world.item.ItemStack;
 import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
 import com.simibubi.create.foundation.transfer.IItemHandler;
 
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+
 public class SmartInventory extends ItemHandlerContainer
 	implements IItemHandlerModifiable {
 
@@ -139,6 +142,11 @@ public class SmartInventory extends ItemHandlerContainer
 
 	private SyncedStackHandler getInv() {
 		return (SyncedStackHandler) inv;
+	}
+
+	@Override
+	public ResourceHandler<ItemResource> asResourceHandler() {
+		return inv.asResourceHandler();
 	}
 
 	protected static class SyncedStackHandler extends ItemStackHandler {

@@ -279,12 +279,6 @@ public class ValueSettingsScreen extends CreateSimiScreen {
 	}
 
 	@Override
-	public void renderBackground(@NotNull GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
-		int a = ((int) (0x50 * Math.min(1, (ticksOpen + AnimationTickHolder.getPartialTicks()) / 20f))) << 24;
-		graphics.fillGradient(0, 0, this.width, this.height, 0x101010 | a, 0x101010 | a);
-	}
-
-	@Override
 	public void tick() {
 		ticksOpen++;
 		if (soundCoolDown > 0)
@@ -312,7 +306,7 @@ public class ValueSettingsScreen extends CreateSimiScreen {
 			saveAndClose(x, y);
 			return true;
 		}
-		return super.keyReleased(pKeyCode, pScanCode, pModifiers);
+		return super.keyReleased(event);
 	}
 
 	@Override
