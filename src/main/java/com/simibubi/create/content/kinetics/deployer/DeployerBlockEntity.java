@@ -70,7 +70,7 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
 import com.simibubi.create.foundation.transfer.IItemHandler;
-import net.neoforged.neoforge.transfer.item.RecipeWrapper;
+import com.simibubi.create.foundation.transfer.RecipeWrapper;
 import net.minecraft.core.UUIDUtil;
 
 public class DeployerBlockEntity extends KineticBlockEntity implements Clearable {

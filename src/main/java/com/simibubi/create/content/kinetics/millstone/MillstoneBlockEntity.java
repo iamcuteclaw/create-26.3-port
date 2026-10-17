@@ -38,8 +38,8 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import com.simibubi.create.foundation.transfer.IItemHandler;
 import com.simibubi.create.foundation.transfer.ItemHandlerHelper;
 import com.simibubi.create.foundation.transfer.IItemHandler;
-import net.neoforged.neoforge.transfer.item.CombinedInvWrapper;
-import net.neoforged.neoforge.transfer.item.RecipeWrapper;
+import com.simibubi.create.foundation.transfer.CombinedInvWrapper;
+import com.simibubi.create.foundation.transfer.RecipeWrapper;
 
 public class MillstoneBlockEntity extends KineticBlockEntity implements Clearable {
 	public ItemStackHandler inputInv;

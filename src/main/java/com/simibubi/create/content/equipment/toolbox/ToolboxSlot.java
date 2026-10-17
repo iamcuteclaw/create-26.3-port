@@ -2,7 +2,7 @@ package com.simibubi.create.content.equipment.toolbox;
 
 import net.minecraft.world.item.ItemStack;
 import com.simibubi.create.foundation.transfer.IItemHandler;
-import net.neoforged.neoforge.transfer.SlotItemHandler;
+import com.simibubi.create.foundation.transfer.SlotItemHandler;
 
 public class ToolboxSlot extends SlotItemHandler {
 

@@ -27,7 +27,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import com.simibubi.create.foundation.transfer.IItemHandler;
 import com.simibubi.create.foundation.transfer.IItemHandler;
-import net.neoforged.neoforge.transfer.SlotItemHandler;
+import com.simibubi.create.foundation.transfer.SlotItemHandler;
 
 import java.util.Optional;
 

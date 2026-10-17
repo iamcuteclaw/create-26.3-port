@@ -21,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
 
 import com.simibubi.create.foundation.transfer.IItemHandler;
 import com.simibubi.create.foundation.transfer.IItemHandler;
-import net.neoforged.neoforge.transfer.SlotItemHandler;
+import com.simibubi.create.foundation.transfer.SlotItemHandler;
 
 public class StockKeeperCategoryMenu extends MenuBase<StockTickerBlockEntity> {
 	public boolean slotsActive = true;

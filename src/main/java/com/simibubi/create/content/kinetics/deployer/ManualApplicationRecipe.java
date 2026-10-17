@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.transfer.item.RecipeWrapper;
+import com.simibubi.create.foundation.transfer.RecipeWrapper;
 
 @EventBusSubscriber
 public class ManualApplicationRecipe extends ItemApplicationRecipe {

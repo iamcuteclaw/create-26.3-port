@@ -27,8 +27,8 @@ import net.minecraft.world.phys.Vec3;
 
 import com.simibubi.create.foundation.transfer.IItemHandler;
 import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
-import net.neoforged.neoforge.transfer.item.CombinedInvWrapper;
-import net.neoforged.neoforge.transfer.item.InvWrapper;
+import com.simibubi.create.foundation.transfer.CombinedInvWrapper;
+import com.simibubi.create.foundation.transfer.InvWrapper;
 
 /**
  * Mounted storage that handles opening a combined GUI for double chests.

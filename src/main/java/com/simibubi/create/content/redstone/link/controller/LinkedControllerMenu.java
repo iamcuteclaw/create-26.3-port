@@ -12,7 +12,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 
 import com.simibubi.create.foundation.transfer.IItemHandler;
-import net.neoforged.neoforge.transfer.SlotItemHandler;
+import com.simibubi.create.foundation.transfer.SlotItemHandler;
 
 public class LinkedControllerMenu extends HeldItemGhostItemMenu {
 

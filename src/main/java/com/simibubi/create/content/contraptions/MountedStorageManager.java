@@ -52,7 +52,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
 import com.simibubi.create.foundation.transfer.IItemHandler;
-import net.neoforged.neoforge.transfer.item.CombinedInvWrapper;
+import com.simibubi.create.foundation.transfer.CombinedInvWrapper;
 
 public class MountedStorageManager {
 	// builders used during assembly, null afterward

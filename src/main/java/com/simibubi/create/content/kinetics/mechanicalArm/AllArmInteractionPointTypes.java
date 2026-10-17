@@ -60,7 +60,7 @@ import net.minecraft.world.phys.Vec3;
 
 import com.simibubi.create.foundation.transfer.IItemHandler;
 import com.simibubi.create.foundation.transfer.ItemHandlerHelper;
-import net.neoforged.neoforge.transfer.item.SidedInvWrapper;
+import com.simibubi.create.foundation.transfer.SidedInvWrapper;
 import net.minecraft.world.InteractionResult;
 
 public class AllArmInteractionPointTypes {

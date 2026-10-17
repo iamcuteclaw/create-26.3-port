@@ -49,7 +49,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.transfer.item.RecipeWrapper;
+import com.simibubi.create.foundation.transfer.RecipeWrapper;
 import net.minecraft.core.UUIDUtil;
 
 public class CrushingWheelControllerBlockEntity extends SmartBlockEntity implements Clearable {

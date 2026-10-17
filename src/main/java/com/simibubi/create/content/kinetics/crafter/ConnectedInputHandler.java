@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import com.simibubi.create.foundation.transfer.IItemHandler;
 import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
-import net.neoforged.neoforge.transfer.item.CombinedInvWrapper;
+import com.simibubi.create.foundation.transfer.CombinedInvWrapper;
 
 public class ConnectedInputHandler {
 

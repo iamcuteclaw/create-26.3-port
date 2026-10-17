@@ -5,7 +5,7 @@ import com.google.common.collect.ImmutableMap;
 import net.minecraft.core.BlockPos;
 
 import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
-import net.neoforged.neoforge.transfer.item.CombinedInvWrapper;
+import com.simibubi.create.foundation.transfer.CombinedInvWrapper;
 
 /**
  * Wrapper around many MountedItemStorages, providing access to all of them as one storage.

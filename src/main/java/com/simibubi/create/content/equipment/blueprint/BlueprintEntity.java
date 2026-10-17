@@ -68,7 +68,7 @@ import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import net.neoforged.neoforge.event.EventHooks;
 import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
 import com.simibubi.create.foundation.transfer.IItemHandler;
-import net.neoforged.neoforge.transfer.item.InvWrapper;
+import com.simibubi.create.foundation.transfer.InvWrapper;
 import net.minecraft.util.Prediction;
 
 public class BlueprintEntity extends HangingEntity
