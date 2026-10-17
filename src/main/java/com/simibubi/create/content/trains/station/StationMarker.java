@@ -33,7 +33,7 @@ public class StationMarker {
 	public static StationMarker load(CompoundTag tag, HolderLookup.Provider registries) {
 		BlockPos source = NBTHelper.readBlockPos(tag, "source");
 		BlockPos target = NBTHelper.readBlockPos(tag, "target");
-		Component name = Component.Serializer.fromJson(tag.getString("name"), registries);
+		Component name = NBTHelper.componentFromJson(tag.getString("name"), registries);
 		if (name == null) name = CommonComponents.EMPTY;
 
 		return new StationMarker(source, target, name);
@@ -55,7 +55,7 @@ public class StationMarker {
 		CompoundTag tag = new CompoundTag();
 		tag.store("source", BlockPos.CODEC, source);
 		tag.store("target", BlockPos.CODEC, target);
-		tag.putString("name", Component.Serializer.toJson(name, registries));
+		tag.putString("name", NBTHelper.componentToJson(name, registries));
 
 		return tag;
 	}

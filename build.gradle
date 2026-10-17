@@ -171,6 +171,10 @@ dependencies {
 
     compileOnly("maven.modrinth:sodium:mc$minecraft_version-$sodium_version-neoforge")
 
+    // 26.3 的 ModDev 产物不再把 LWJGL 传到编译类路径，但 AllKeys 需要用 GLFW 的键位常量。
+    // 运行时由游戏本身提供，所以只声明 compileOnly。
+    compileOnly("org.lwjgl:lwjgl-glfw:3.3.2")
+
     if (cc_tweaked_enable.toBoolean()) {
         compileOnly("cc.tweaked:cc-tweaked-$minecraft_version-core-api:$cc_tweaked_version")
         compileOnly("cc.tweaked:cc-tweaked-$minecraft_version-forge-api:$cc_tweaked_version")

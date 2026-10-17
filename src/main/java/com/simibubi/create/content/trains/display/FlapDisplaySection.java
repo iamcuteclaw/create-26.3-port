@@ -132,7 +132,7 @@ public class FlapDisplaySection {
 		if (wideFlaps)
 			NBTHelper.putMarker(tag, "Wide");
 		if (component != null)
-			tag.putString("Text", Component.Serializer.toJson(component, registries));
+			tag.putString("Text", NBTHelper.componentToJson(component, registries));
 		if (sendTransition)
 			NBTHelper.putMarker(tag, "Transition");
 		sendTransition = false;
@@ -153,7 +153,7 @@ public class FlapDisplaySection {
 		if (!tag.contains("Text"))
 			return section;
 
-		section.component = Component.Serializer.fromJson(tag.getString("Text"), registries);
+		section.component = NBTHelper.componentFromJson(tag.getString("Text"), registries);
 		section.refresh(tag.getBooleanOr("Transition", false));
 		return section;
 	}
@@ -161,7 +161,7 @@ public class FlapDisplaySection {
 	public void update(CompoundTag tag, HolderLookup.Provider registries) {
 		String text = tag.getStringOr("Text", "");
 		if (!text.isEmpty())
-			component = Component.Serializer.fromJson(text, registries);
+			component = NBTHelper.componentFromJson(text, registries);
 		if (cyclingOptions == null)
 			cyclingOptions = getFlapCycle(cycle);
 		refresh(tag.getBooleanOr("Transition", false));

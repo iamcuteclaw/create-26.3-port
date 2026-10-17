@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.toolbox;
 
+import com.simibubi.create.foundation.utility.NBTHelper;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -288,7 +289,7 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 		if (compound.contains("UniqueId", 11))
 			this.uniqueId = compound.read("UniqueId", UUIDUtil.CODEC).orElse(null);
 		if (compound.contains("CustomName", 8))
-			this.customName = Component.Serializer.fromJson(compound.getString("CustomName"), registries);
+			this.customName = NBTHelper.componentFromJson(compound.getString("CustomName"), registries);
 	}
 
 	@Override
@@ -300,7 +301,7 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 		compound.store("UniqueId", UUIDUtil.CODEC, uniqueId);
 
 		if (customName != null)
-			compound.putString("CustomName", Component.Serializer.toJson(customName, registries));
+			compound.putString("CustomName", NBTHelper.componentToJson(customName, registries));
 		super.write(compound, registries, clientPacket);
 	}
 
