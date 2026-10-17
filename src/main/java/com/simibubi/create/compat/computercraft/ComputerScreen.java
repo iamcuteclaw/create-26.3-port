@@ -71,7 +71,7 @@ public class ComputerScreen extends CreateSimiScreen {
 
 
 	@Override
-	protected void extractScaledRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		int x = leftPos;
 		int y = topPos;
 

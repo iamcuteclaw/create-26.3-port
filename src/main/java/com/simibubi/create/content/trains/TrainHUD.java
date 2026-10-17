@@ -201,9 +201,7 @@ public class TrainHUD {
 		float angle = diff + angleOffset;
 		float snappedAngle = (snapSize * Math.round(angle / snapSize)) % 360f;
 
-		poseStack.translate(91, -9, 0);
-		poseStack.scale(0.925f, 0.925f, 1);
-		PlacementClient.textured(poseStack, 0, 0, 1, snappedAngle);
+		PlacementClient.textured(guiGraphics, 91, -9, 1, snappedAngle);
 
 		poseStack.popPose();
 	}

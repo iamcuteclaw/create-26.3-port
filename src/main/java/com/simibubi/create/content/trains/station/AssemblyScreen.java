@@ -116,8 +116,8 @@ public class AssemblyScreen extends AbstractStationScreen {
 	}
 
 	@Override
-	protected void extractScaledRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractScaledRenderState(graphics, mouseX, mouseY, partialTicks);
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 		int x = leftPos;
 		int y = topPos;
 

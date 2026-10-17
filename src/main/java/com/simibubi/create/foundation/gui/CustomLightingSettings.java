@@ -35,7 +35,8 @@ public class CustomLightingSettings implements ILightingSettings {
 	}
 
 	@Override
-	public void applyLighting() {
+	@Override
+	public void apply() {
 		RenderSystem.setShaderLights(light1, light2);
 	}
 

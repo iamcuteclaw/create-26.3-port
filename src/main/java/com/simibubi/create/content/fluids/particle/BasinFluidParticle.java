@@ -1,21 +1,23 @@
 package com.simibubi.create.content.fluids.particle;
 
-import org.joml.Quaternionf;
-
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.processing.basin.BasinBlock;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 
 import net.createmod.catnip.api.math.VecHelper;
-import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 
+/**
+ * 26.3: particles no longer {@code render(...)} directly; the fixed diagonal rotation this
+ * particle used to apply around the camera is now expressed as a custom
+ * {@link SingleQuadParticle.FacingCameraMode}.
+ */
 public class BasinFluidParticle extends FluidStackParticle {
 
 	BlockPos basinPos;
@@ -84,14 +86,9 @@ public class BasinFluidParticle extends FluidStackParticle {
 	}
 
 	@Override
-	public void render(VertexConsumer vb, Camera info, float pt) {
-		Quaternionf rotation = info.rotation();
-		Quaternionf prevRotation = new Quaternionf(rotation);
-		rotation.set(-1, 0, 0, 1);
-		rotation.normalize();
-		super.render(vb, info, pt);
-		rotation.set(0, 0, 0, 1);
-		rotation.mul(prevRotation);
+	public SingleQuadParticle.FacingCameraMode getFacingCameraMode() {
+		return (target, camera, partialTickTime) -> target.set(-1, 0, 0, 1)
+			.normalize();
 	}
 
 	@Override

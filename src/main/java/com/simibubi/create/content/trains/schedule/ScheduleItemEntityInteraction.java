@@ -19,13 +19,13 @@ import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract;
 
 @EventBusSubscriber
 public class ScheduleItemEntityInteraction {
 
 	@SubscribeEvent
-	public static void interactWithConductor(EntityInteractSpecific event) {
+	public static void interactWithConductor(EntityInteract event) {
 		Entity entity = event.getTarget();
 		Player player = event.getEntity();
 		if (player == null || entity == null)
@@ -39,7 +39,7 @@ public class ScheduleItemEntityInteraction {
 		if (!(entity instanceof LivingEntity living))
 			return;
 		if (player.getCooldowns()
-			.isOnCooldown(AllItems.SCHEDULE.get()))
+			.isOnCooldown(new ItemStack(AllItems.SCHEDULE.get())))
 			return;
 
 		ItemStack itemStack = event.getItemStack();
@@ -47,7 +47,7 @@ public class ScheduleItemEntityInteraction {
 			InteractionResult result = si.handScheduleTo(itemStack, player, living, event.getHand());
 			if (result.consumesAction()) {
 				player.getCooldowns()
-					.addCooldown(AllItems.SCHEDULE.get(), 5);
+					.addCooldown(new ItemStack(AllItems.SCHEDULE.get()), 5);
 				event.setCancellationResult(result);
 				event.setCanceled(true);
 				return;
@@ -87,7 +87,7 @@ public class ScheduleItemEntityInteraction {
 			}
 
 			player.getCooldowns()
-				.addCooldown(AllItems.SCHEDULE.get(), 5);
+				.addCooldown(new ItemStack(AllItems.SCHEDULE.get()), 5);
 			event.setCancellationResult(InteractionResult.SUCCESS);
 			event.setCanceled(true);
 			return;
@@ -115,7 +115,7 @@ public class ScheduleItemEntityInteraction {
 		}
 
 		player.getCooldowns()
-			.addCooldown(AllItems.SCHEDULE.get(), 5);
+			.addCooldown(new ItemStack(AllItems.SCHEDULE.get()), 5);
 		event.setCancellationResult(InteractionResult.SUCCESS);
 		event.setCanceled(true);
 		return;

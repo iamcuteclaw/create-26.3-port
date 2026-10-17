@@ -1,28 +1,27 @@
 package com.simibubi.create.content.fluids.particle;
 
-import net.minecraft.core.particles.ColorParticleOption;
-
-import org.jetbrains.annotations.NotNull;
-
 import com.simibubi.create.AllParticleTypes;
+import com.simibubi.create.content.fluids.FluidModelRegistration;
 import com.simibubi.create.content.fluids.potion.PotionFluid;
 
 import net.createmod.catnip.api.theme.Color;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.world.inventory.InventoryMenu;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-public class FluidStackParticle extends TextureSheetParticle {
+/**
+ * 26.3: {@code TextureSheetParticle} was folded into {@link SingleQuadParticle}, which now
+ * takes its atlas sprite in the constructor and asks for a render
+ * {@link SingleQuadParticle.Layer} instead of a {@code ParticleRenderType}. Fluid sprites
+ * are resolved through the baked fluid model set (see {@link FluidModelRegistration}).
+ */
+public class FluidStackParticle extends SingleQuadParticle {
 	private final float uo;
 	private final float vo;
 	private final FluidStack fluid;
-	private final IClientFluidTypeExtensions clientFluid;
 
 	public static FluidStackParticle create(ParticleType<FluidParticleData> type, ClientLevel world, FluidStack fluid,
 		double x, double y, double z, double vx, double vy, double vz) {
@@ -33,20 +32,16 @@ public class FluidStackParticle extends TextureSheetParticle {
 
 	public FluidStackParticle(ClientLevel world, FluidStack fluid, double x, double y, double z, double vx, double vy,
 		double vz) {
-		super(world, x, y, z, vx, vy, vz);
-
-		clientFluid = IClientFluidTypeExtensions.of(fluid.getFluid());
+		super(world, x, y, z, vx, vy, vz, FluidModelRegistration.getStillSprite(fluid.getFluid()
+			.defaultFluidState()));
 
 		this.fluid = fluid;
-		this.setSprite(Minecraft.getInstance()
-			.getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-			.apply(clientFluid.getStillTexture(fluid)));
 
 		this.gravity = 1.0F;
 		this.rCol = 0.8F;
 		this.gCol = 0.8F;
 		this.bCol = 0.8F;
-		this.multiplyColor(clientFluid.getTintColor(fluid));
+		this.multiplyColor(FluidModelRegistration.getTintColor(fluid));
 
 		this.xd = vx;
 		this.yd = vy;
@@ -58,13 +53,13 @@ public class FluidStackParticle extends TextureSheetParticle {
 	}
 
 	@Override
-	protected int getLightCoords(float p_189214_1_) {
-		int brightnessForRender = super.getLightCoords(p_189214_1_);
+	protected int getLightCoords(float partialTicks) {
+		int brightnessForRender = super.getLightCoords(partialTicks);
 		int skyLight = brightnessForRender >> 20;
 		int blockLight = (brightnessForRender >> 4) & 0xf;
 		blockLight = Math.max(blockLight, fluid.getFluid()
 			.getFluidType()
-			.getLightLevel(fluid));
+			.getLightLevel());
 		return (skyLight << 20) | (blockLight << 4);
 	}
 
@@ -102,7 +97,7 @@ public class FluidStackParticle extends TextureSheetParticle {
 		if (!onGround && level.getRandom().nextFloat() < 1 / 8f)
 			return;
 
-		Color color = new Color(clientFluid.getTintColor(fluid));
+		Color color = new Color(FluidModelRegistration.getTintColor(fluid));
 		level.addParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, color.getRedAsFloat(), color.getGreenAsFloat(), color.getBlueAsFloat()), x, y, z, 0, 0, 0);
 	}
 
@@ -111,8 +106,8 @@ public class FluidStackParticle extends TextureSheetParticle {
 	}
 
 	@Override
-	public @NotNull ParticleRenderType getRenderType() {
-		return ParticleRenderType.TERRAIN_SHEET;
+	public SingleQuadParticle.Layer getLayer() {
+		return SingleQuadParticle.Layer.bySprite(this.sprite);
 	}
 
 }

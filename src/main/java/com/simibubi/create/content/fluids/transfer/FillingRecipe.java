@@ -1,6 +1,5 @@
 package com.simibubi.create.content.fluids.transfer;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -68,8 +67,12 @@ public class FillingRecipe extends StandardProcessingRecipe<SingleRecipeInput> i
 	@Override
 	@OnlyIn(Dist.CLIENT)
 	public Component getDescriptionForAssembly() {
-		List<FluidStack> matchingFluidStacks = Arrays.asList(fluidIngredients.get(0)
-			.getFluids());
+		SizedFluidIngredient requiredFluid = fluidIngredients.get(0);
+		List<FluidStack> matchingFluidStacks = requiredFluid.ingredient()
+			.fluids()
+			.stream()
+			.map(fluid -> new FluidStack(fluid, requiredFluid.amount()))
+			.toList();
 		if (matchingFluidStacks.size() == 0) {
             return Component.literal("Invalid");
         }

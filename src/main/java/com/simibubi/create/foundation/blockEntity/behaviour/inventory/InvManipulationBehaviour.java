@@ -17,8 +17,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import com.simibubi.create.foundation.transfer.IItemHandler;
 import com.simibubi.create.foundation.transfer.ItemHandlerHelper;
+import com.simibubi.create.foundation.transfer.ResourceHandlerAdapter;
 
 public class InvManipulationBehaviour extends CapManipulationBehaviourBase<IItemHandler, InvManipulationBehaviour> {
 
@@ -58,8 +61,13 @@ public class InvManipulationBehaviour extends CapManipulationBehaviourBase<IItem
 	}
 
 	@Override
-	protected BlockCapability<IItemHandler, Direction> capability() {
+	protected BlockCapability<ResourceHandler<ItemResource>, Direction> capability() {
 		return Capabilities.Item.BLOCK;
+	}
+
+	@Override
+	protected IItemHandler adapt(@Nullable Object resolved) {
+		return ResourceHandlerAdapter.wrap((ResourceHandler<ItemResource>) resolved);
 	}
 
 	public ItemStack extract() {

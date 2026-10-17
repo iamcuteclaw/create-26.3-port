@@ -13,6 +13,9 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -30,7 +33,9 @@ public abstract class SyncedBlockEntity extends BlockEntity {
 
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-		return writeClient(new CompoundTag(), registries);
+		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+		saveAdditional(output);
+		return output.buildResult();
 	}
 
 	@Override
@@ -39,14 +44,30 @@ public abstract class SyncedBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
-		readClient(tag, registries);
+	public void handleUpdateTag(ValueInput input) {
+		readClient(loadTag(input), registriesOf(input));
 	}
 
 	@Override
-	public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider registries) {
-		CompoundTag tag = pkt.getTag();
-		readClient(tag == null ? new CompoundTag() : tag, registries);
+	public void onDataPacket(Connection net, ValueInput input) {
+		readClient(loadTag(input), registriesOf(input));
+	}
+
+	/**
+	 * {@return the registry access carried by a client update payload}
+	 *
+	 * <p>26.3 dropped the {@code HolderLookup.Provider} argument from the network hooks, so the provider
+	 * is recovered from the level the block entity belongs to, falling back to the running server and
+	 * finally to the one attached to the incoming {@link ValueInput}.
+	 */
+	protected HolderLookup.Provider registriesOf(ValueInput input) {
+		Level currentLevel = getLevel();
+		if (currentLevel != null)
+			return currentLevel.registryAccess();
+		MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+		if (server != null)
+			return server.registryAccess();
+		return input.lookup();
 	}
 
 	/**
@@ -65,6 +86,14 @@ public abstract class SyncedBlockEntity extends BlockEntity {
 	protected static CompoundTag loadTag(ValueInput input) {
 		return input.read(CREATE_DATA, CompoundTag.CODEC)
 			.orElseGet(CompoundTag::new);
+	}
+
+	/**
+	 * Accepts both the nested {@code CreateData} tree written by {@link #saveTag} and a flat tag
+	 * that already holds Create's own keys, so older payloads keep loading.
+	 */
+	protected static CompoundTag unwrapTag(CompoundTag tag) {
+		return tag.getCompound(CREATE_DATA).orElse(tag);
 	}
 
 	// Special handling for client update packets
@@ -93,6 +122,6 @@ public abstract class SyncedBlockEntity extends BlockEntity {
 	}
 
 	public HolderGetter<Block> blockHolderGetter() {
-		return level != null ? level.holderLookup(Registries.BLOCK) : BuiltInRegistries.BLOCK.asLookup();
+		return level != null ? level.holderLookup(Registries.BLOCK) : BuiltInRegistries.BLOCK;
 	}
 }

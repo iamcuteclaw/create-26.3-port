@@ -40,7 +40,16 @@ public abstract class CapManipulationBehaviourBase<T, S extends CapManipulationB
 		filter = Predicates.alwaysTrue();
 	}
 
-	protected abstract BlockCapability<T, Direction> capability();
+	protected abstract BlockCapability<?, Direction> capability();
+
+	/**
+	 * 26.3's block capabilities expose the unified {@code ResourceHandler} API; subclasses that
+	 * keep Create's slot-oriented view adapt the resolved capability here.
+	 */
+	@SuppressWarnings("unchecked")
+	protected T adapt(@Nullable Object resolved) {
+		return (T) resolved;
+	}
 
 	@Override
 	public void initialize() {
@@ -147,8 +156,8 @@ public abstract class CapManipulationBehaviourBase<T, S extends CapManipulationB
 		BlockEntity invBE = world.getBlockEntity(pos);
 		if (!filter.test(invBE))
 			return;
-		BlockCapability<T, Direction> capability = capability();
-		targetCapability = world.getCapability(capability, pos, bypassSided ? null : targetBlockFace.getFace());
+		BlockCapability<?, Direction> capability = capability();
+		targetCapability = adapt(world.getCapability(capability, pos, bypassSided ? null : targetBlockFace.getFace()));
 	}
 
 	@FunctionalInterface

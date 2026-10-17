@@ -6,6 +6,9 @@ import net.minecraft.world.item.ItemStack;
 import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
 import com.simibubi.create.foundation.transfer.ItemHandlerHelper;
 
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+
 public class VersionedInventoryWrapper implements IItemHandlerModifiable {
 
 	public static final AtomicInteger idGenerator = new AtomicInteger();
@@ -30,6 +33,11 @@ public class VersionedInventoryWrapper implements IItemHandlerModifiable {
 
 	public int getId() {
 		return id;
+	}
+
+	@Override
+	public ResourceHandler<ItemResource> asResourceHandler() {
+		return inventory.asResourceHandler();
 	}
 
 	//

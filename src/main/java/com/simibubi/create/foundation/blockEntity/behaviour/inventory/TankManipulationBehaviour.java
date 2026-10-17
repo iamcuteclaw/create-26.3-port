@@ -5,7 +5,10 @@ import java.util.function.Predicate;
 import net.minecraft.core.Direction;
 import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.fluids.FluidStack;
+import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
 import com.simibubi.create.foundation.transfer.IFluidHandler;
 import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 import com.google.common.base.Predicates;
@@ -57,8 +60,13 @@ public class TankManipulationBehaviour extends CapManipulationBehaviourBase<IFlu
 	}
 
 	@Override
-	protected BlockCapability<IFluidHandler, Direction> capability() {
+	protected BlockCapability<ResourceHandler<FluidResource>, Direction> capability() {
 		return Capabilities.Fluid.BLOCK;
+	}
+
+	@Override
+	protected IFluidHandler adapt(@Nullable Object resolved) {
+		return FluidHandlerAdapter.wrap((ResourceHandler<FluidResource>) resolved);
 	}
 
 	@Override

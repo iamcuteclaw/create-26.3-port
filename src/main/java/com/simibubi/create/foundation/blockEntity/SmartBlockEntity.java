@@ -26,6 +26,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -185,7 +186,7 @@ public abstract class SmartBlockEntity extends CachedRenderBBBlockEntity
 
 	@Override
 	public final void readClient(CompoundTag tag, HolderLookup.Provider registries) {
-		read(tag, registries, true);
+		read(unwrapTag(tag), registries, true);
 	}
 
 	@Override

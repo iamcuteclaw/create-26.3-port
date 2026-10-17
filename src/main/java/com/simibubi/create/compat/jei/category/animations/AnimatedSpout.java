@@ -65,7 +65,7 @@ public class AnimatedSpout extends AnimatedKinetics {
 			.scale(scale)
 			.submit(graphics);
 
-		AnimatedKinetics.DEFAULT_LIGHTING.applyLighting();
+		AnimatedKinetics.DEFAULT_LIGHTING.apply();
 		matrixStack.pushPose();
 		UIRenderHelper.flipForGuiRender(matrixStack);
 		matrixStack.scale(16, 16, 16);

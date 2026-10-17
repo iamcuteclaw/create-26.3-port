@@ -47,8 +47,8 @@ public class FillingBySpout {
 				return requiredFluid.amount();
 		}
 
-		for (RecipeHolder<Recipe<SingleRecipeInput>> recipe : CreateRecipeAccess.of(world)
-			.getRecipesFor(AllRecipeTypes.FILLING.getType(), input, world)) {
+		for (RecipeHolder<Recipe<SingleRecipeInput>> recipe : CreateRecipeAccess
+			.<Recipe<SingleRecipeInput>>allRecipesFor(world, AllRecipeTypes.FILLING.getType())) {
 			FillingRecipe fillingRecipe = (FillingRecipe) recipe.value();
 			SizedFluidIngredient requiredFluid = fillingRecipe.getRequiredFluid();
 			if (requiredFluid.ingredient().test(availableFluid))
@@ -69,8 +69,8 @@ public class FillingBySpout {
 			.filter(fr -> fr.value().getRequiredFluid()
 					.test(toFill))
 				.orElseGet(() -> {
-					for (RecipeHolder<Recipe<SingleRecipeInput>> recipe : CreateRecipeAccess.of(level)
-						.getRecipesFor(AllRecipeTypes.FILLING.getType(), input, level)) {
+					for (RecipeHolder<Recipe<SingleRecipeInput>> recipe : CreateRecipeAccess
+						.<Recipe<SingleRecipeInput>>allRecipesFor(level, AllRecipeTypes.FILLING.getType())) {
 						FillingRecipe fr = (FillingRecipe) recipe.value();
 						SizedFluidIngredient requiredFluid = fr.getRequiredFluid();
 						if (requiredFluid.test(toFill))

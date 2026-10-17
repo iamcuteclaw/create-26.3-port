@@ -54,11 +54,6 @@ public class BacktankItem extends BaseArmorItem {
 	}
 
 	@Override
-	public boolean isEnchantable(ItemStack p_77616_1_) {
-		return true;
-	}
-
-	@Override
 	public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
 		if (enchantment.is(Enchantments.MENDING) || enchantment.is(Enchantments.UNBREAKING))
 			return false;
@@ -94,11 +89,6 @@ public class BacktankItem extends BaseArmorItem {
 		public BacktankBlockItem(Block block, Supplier<Item> actualItem, Properties properties) {
 			super(block, properties);
 			this.actualItem = actualItem;
-		}
-
-		@Override
-		public String getDescriptionId() {
-			return this.getOrCreateDescriptionId();
 		}
 
 		public Item getActualItem() {

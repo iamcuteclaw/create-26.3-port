@@ -24,6 +24,8 @@ import net.createmod.catnip.api.client.gui.UIRenderHelper;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -134,7 +136,7 @@ public class ValueSettingsScreen extends CreateSimiScreen {
 	}
 
 	@Override
-	protected void extractScaledRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		int x = leftPos;
 		int y = topPos;
 		int milestoneCount = board.maxValue() / board.milestoneInterval() + 1;
@@ -182,11 +184,11 @@ public class ValueSettingsScreen extends CreateSimiScreen {
 			int valueBarX = x + maxLabelWidth + 14 + 4;
 
 			if (!iconMode) {
-				UIRenderHelper.drawCropped(graphics, x - 4, y, maxLabelWidth + 8, 11, zLevel,
+				UIRenderHelper.drawCropped(graphics, x - 4, y, maxLabelWidth + 8, 11,
 					AllGuiTextures.VALUE_SETTINGS_LABEL_BG);
 				for (int w = 0; w < valueBarWidth; w += AllGuiTextures.VALUE_SETTINGS_BAR.getWidth() - 1)
 					UIRenderHelper.drawCropped(graphics, valueBarX + w, y + 1,
-						Math.min(AllGuiTextures.VALUE_SETTINGS_BAR.getWidth() - 1, valueBarWidth - w), 8, zLevel,
+						Math.min(AllGuiTextures.VALUE_SETTINGS_BAR.getWidth() - 1, valueBarWidth - w), 8,
 						AllGuiTextures.VALUE_SETTINGS_BAR);
 				graphics.text(font, component, x, y + 1, 0x442000, false);
 			}
@@ -249,7 +251,7 @@ public class ValueSettingsScreen extends CreateSimiScreen {
 		}
 
 		AllGuiTextures.VALUE_SETTINGS_CURSOR_LEFT.render(graphics, cursorX - 3, cursorY);
-		UIRenderHelper.drawCropped(graphics, cursorX, cursorY, cursorWidth, 14, zLevel,
+		UIRenderHelper.drawCropped(graphics, cursorX, cursorY, cursorWidth, 14,
 			AllGuiTextures.VALUE_SETTINGS_CURSOR);
 		AllGuiTextures.VALUE_SETTINGS_CURSOR_RIGHT.render(graphics, cursorX + cursorWidth, cursorY);
 
@@ -270,8 +272,8 @@ public class ValueSettingsScreen extends CreateSimiScreen {
 		}
 
 		if (w > 8) {
-			UIRenderHelper.drawCropped(graphics, x + 4, y, w - 8, 3, zLevel, AllGuiTextures.BRASS_FRAME_TOP);
-			UIRenderHelper.drawCropped(graphics, x + 4, y + h - 3, w - 8, 3, zLevel, AllGuiTextures.BRASS_FRAME_BOTTOM);
+			UIRenderHelper.drawCropped(graphics, x + 4, y, w - 8, 3, AllGuiTextures.BRASS_FRAME_TOP);
+			UIRenderHelper.drawCropped(graphics, x + 4, y + h - 3, w - 8, 3, AllGuiTextures.BRASS_FRAME_BOTTOM);
 		}
 
 	}
@@ -302,8 +304,8 @@ public class ValueSettingsScreen extends CreateSimiScreen {
 	}
 
 	@Override
-	public boolean keyReleased(int pKeyCode, int pScanCode, int pModifiers) {
-		if (minecraft.options.keyUse.matches(pKeyCode, pScanCode)) {
+	public boolean keyReleased(KeyEvent event) {
+		if (minecraft.options.keyUse.matches(event)) {
 			Window window = minecraft.getWindow();
 			double x = minecraft.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth();
 			double y = minecraft.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight();
@@ -314,12 +316,12 @@ public class ValueSettingsScreen extends CreateSimiScreen {
 	}
 
 	@Override
-	public boolean mouseReleased(double pMouseX, double pMouseY, int pButton) {
-		if (minecraft.options.keyUse.matchesMouse(pButton)) {
-			saveAndClose(pMouseX, pMouseY);
+	public boolean mouseReleased(MouseButtonEvent event) {
+		if (minecraft.options.keyUse.matchesMouse(event)) {
+			saveAndClose(event.x(), event.y());
 			return true;
 		}
-		return super.mouseReleased(pMouseX, pMouseY, pButton);
+		return super.mouseReleased(event);
 	}
 
 	protected void saveAndClose(double pMouseX, double pMouseY) {

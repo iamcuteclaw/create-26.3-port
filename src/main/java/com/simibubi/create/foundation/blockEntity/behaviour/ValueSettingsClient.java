@@ -94,8 +94,7 @@ public class ValueSettingsClient implements GuiLayer {
 			return;
 		}
 
-		if (interactHeldTicks > 3)
-			player.swinging = false;
+		// 26.3: no writable swing state; the brief arm swing on interaction start is accepted
 		if (interactHeldTicks++ < 5)
 			return;
 		ScreenOpener.open(new ValueSettingsScreen(interactHeldPos,
@@ -117,7 +116,7 @@ public class ValueSettingsClient implements GuiLayer {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
+	public void render(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.gui.hud.isHidden() || !ValueSettingsInputHandler.canInteract(mc.player))
 			return;
