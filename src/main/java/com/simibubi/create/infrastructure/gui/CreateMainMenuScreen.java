@@ -113,11 +113,11 @@ public class CreateMainMenuScreen extends CreateSimiScreen {
 				.rotateXDegrees(45);
 			GuiGameElement.of(AllBlocks.LARGE_COGWHEEL.getDefaultState())
 				.rotateBlock(0, Util.getMillis() / 32f * side, 0)
-				.render(graphics);
+				.submit(graphics);
 			ms.translate(-1, 0, -1);
 			GuiGameElement.of(AllBlocks.COGWHEEL.getDefaultState())
 				.rotateBlock(0, Util.getMillis() / -16f * side + 22.5f, 0)
-				.render(graphics);
+				.submit(graphics);
 			ms.popPose();
 		}
 
@@ -133,7 +133,7 @@ public class CreateMainMenuScreen extends CreateSimiScreen {
 			.flatBorder(new Color(0x01_000000))
 			.at(-32, 56, 100)
 			.withBounds(128, 11)
-			.render(graphics);
+			.submit(graphics);
 		ms.popPose();
 
 		ms.pushPose();

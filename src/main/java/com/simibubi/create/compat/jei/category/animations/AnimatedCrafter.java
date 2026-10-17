@@ -25,12 +25,12 @@ public class AnimatedCrafter extends AnimatedKinetics {
 		blockElement(cogwheel())
 			.rotateBlock(90, 0, getCurrentAngle())
 			.scale(scale)
-			.render(graphics);
+			.submit(graphics);
 
 		blockElement(AllBlocks.MECHANICAL_CRAFTER.getDefaultState())
 			.rotateBlock(0, 180, 0)
 			.scale(scale)
-			.render(graphics);
+			.submit(graphics);
 
 		matrixStack.popPose();
 	}

@@ -162,7 +162,7 @@ public class SchematicEditScreen extends CreateSimiScreen {
 		GuiGameElement.of(AllItems.SCHEMATIC.asStack())
 			.<GuiGameElement.GuiRenderBuilder>at(x + background.getWidth() + 6, y + background.getHeight() - 40, -200)
 			.scale(3)
-			.render(graphics);
+			.submit(graphics);
 	}
 
 	@Override

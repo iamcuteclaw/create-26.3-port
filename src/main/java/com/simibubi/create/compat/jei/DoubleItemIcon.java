@@ -47,14 +47,14 @@ public class DoubleItemIcon implements IDrawable {
 		matrixStack.pushPose();
 		matrixStack.translate(1, 1, 0);
 		GuiGameElement.of(primaryStack)
-			.render(graphics);
+			.submit(graphics);
 		matrixStack.popPose();
 
 		matrixStack.pushPose();
 		matrixStack.translate(10, 10, 100);
 		matrixStack.scale(.5f, .5f, .5f);
 		GuiGameElement.of(secondaryStack)
-			.render(graphics);
+			.submit(graphics);
 		matrixStack.popPose();
 
 		matrixStack.popPose();

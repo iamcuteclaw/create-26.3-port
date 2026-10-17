@@ -181,7 +181,7 @@ public class SequencedGearshiftScreen extends CreateSimiScreen {
 		GuiGameElement.of(renderedItem).<GuiGameElement
 				.GuiRenderBuilder>at(leftPos + background.getWidth() + 6, topPos + background.getHeight() - 56, 100)
 			.scale(5)
-			.render(graphics);
+			.submit(graphics);
 	}
 
 	private void label(GuiGraphicsExtractor graphics, int x, int y, Component text) {
