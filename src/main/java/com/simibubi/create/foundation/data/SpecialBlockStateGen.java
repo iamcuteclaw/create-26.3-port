@@ -1,14 +1,13 @@
 package com.simibubi.create.foundation.data;
 
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
+import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator;
 
+import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
 
 public abstract class SpecialBlockStateGen {
 
@@ -16,15 +15,9 @@ public abstract class SpecialBlockStateGen {
 		return new Property<?>[0];
 	}
 
-	public final <T extends Block> void generate(DataGenContext<Block, T> ctx, RegistrateBlockstateProvider prov) {
-		prov.getVariantBuilder(ctx.getEntry())
-			.forAllStatesExcept(state -> {
-				return ConfiguredModel.builder()
-					.modelFile(getModel(ctx, prov, state))
-					.rotationX((getXRotation(state) + 360) % 360)
-					.rotationY((getYRotation(state) + 360) % 360)
-					.build();
-			}, getIgnoredProperties());
+	public final <T extends Block> void generate(DataGenContext<Block, T> ctx, RegistrateBlockModelGenerator prov) {
+		BlockStateGen.variants(prov, ctx.getEntry(), state -> BlockStateGen.rotate(getModel(ctx, prov, state),
+			(getXRotation(state) + 360) % 360, (getYRotation(state) + 360) % 360), getIgnoredProperties());
 	}
 
 	protected int horizontalAngle(Direction direction) {
@@ -38,7 +31,7 @@ public abstract class SpecialBlockStateGen {
 
 	protected abstract int getYRotation(BlockState state);
 
-	public abstract <T extends Block> ModelFile getModel(DataGenContext<Block, T> ctx,
-		RegistrateBlockstateProvider prov, BlockState state);
+	public abstract <T extends Block> MultiVariant getModel(DataGenContext<Block, T> ctx,
+		RegistrateBlockModelGenerator prov, BlockState state);
 
 }

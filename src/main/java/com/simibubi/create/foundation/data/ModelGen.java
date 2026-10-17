@@ -3,30 +3,31 @@ package com.simibubi.create.foundation.data;
 import com.simibubi.create.Create;
 import com.tterrag.registrate.builders.ItemBuilder;
 import com.tterrag.registrate.providers.DataGenContext;
+import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
 
+import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
 
 public class ModelGen {
 
-	public static ModelFile createOvergrown(DataGenContext<Block, ? extends Block> ctx, BlockStateProvider prov,
-		Identifier block, Identifier overlay) {
+	public static MultiVariant createOvergrown(DataGenContext<Block, ? extends Block> ctx,
+		RegistrateBlockModelGenerator prov, Identifier block, Identifier overlay) {
 		return createOvergrown(ctx, prov, block, block, block, overlay);
 	}
 
-	public static ModelFile createOvergrown(DataGenContext<Block, ? extends Block> ctx, BlockStateProvider prov,
-		Identifier side, Identifier top, Identifier bottom, Identifier overlay) {
-		return prov.models()
-			.withExistingParent(ctx.getName(), Create.asResource("block/overgrown"))
+	public static MultiVariant createOvergrown(DataGenContext<Block, ? extends Block> ctx,
+		RegistrateBlockModelGenerator prov, Identifier side, Identifier top, Identifier bottom, Identifier overlay) {
+		return BlockStateGen.model(prov, ctx.getName())
+			.parent(Create.asResource("block/overgrown"))
 			.texture("particle", side)
 			.texture("side", side)
 			.texture("top", top)
 			.texture("bottom", bottom)
-			.texture("overlay", overlay);
+			.texture("overlay", overlay)
+			.build();
 	}
 
 	public static <I extends BlockItem, P> NonNullFunction<ItemBuilder<I, P>, P> customItemModel() {
