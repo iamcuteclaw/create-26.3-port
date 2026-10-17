@@ -9,9 +9,10 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.math.AngleHelper;
 import com.simibubi.create.foundation.render.CreateBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,7 +28,7 @@ public class BacktankRenderer extends KineticBlockEntityRenderer<BacktankBlockEn
 		super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
 
 		BlockState blockState = be.getBlockState();
-		SuperByteBuffer cogs = CreateBuffers.partial(getCogsModel(blockState), blockState);
+		CreateBuffer cogs = CreateBuffers.partial(getCogsModel(blockState), blockState);
 		cogs.center()
 			.rotateYDegrees(180 + AngleHelper.horizontalAngle(blockState.getValue(BacktankBlock.HORIZONTAL_FACING)))
 			.uncenter()
@@ -36,11 +37,11 @@ public class BacktankRenderer extends KineticBlockEntityRenderer<BacktankBlockEn
 				Direction.EAST)
 			.translate(0, -6.5f / 16, -11f / 16);
 		cogs.light(light)
-			.renderInto(ms, buffer.getBuffer(RenderType.solid()));
+			.renderInto(ms, buffer.getBuffer(RenderTypes.solid()));
 	}
 
 	@Override
-	protected SuperByteBuffer getRotatedModel(BacktankBlockEntity be, BlockState state) {
+	protected CreateBuffer getRotatedModel(BacktankBlockEntity be, BlockState state) {
 		return CreateBuffers.partial(getShaftModel(state), state);
 	}
 

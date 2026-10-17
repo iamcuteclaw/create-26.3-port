@@ -8,10 +8,11 @@ import com.simibubi.create.content.kinetics.clock.CuckooClockBlockEntity.Animati
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import com.simibubi.create.foundation.render.CreateBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import net.createmod.catnip.api.math.AngleHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -33,11 +34,11 @@ public class CuckooClockRenderer extends KineticBlockEntityRenderer<CuckooClockB
 		BlockState blockState = be.getBlockState();
 		Direction direction = blockState.getValue(CuckooClockBlock.HORIZONTAL_FACING);
 
-		VertexConsumer vb = buffer.getBuffer(RenderType.solid());
+		VertexConsumer vb = buffer.getBuffer(RenderTypes.solid());
 
 		// Render Hands
-		SuperByteBuffer hourHand = CreateBuffers.partial(AllPartialModels.CUCKOO_HOUR_HAND, blockState);
-		SuperByteBuffer minuteHand = CreateBuffers.partial(AllPartialModels.CUCKOO_MINUTE_HAND, blockState);
+		CreateBuffer hourHand = CreateBuffers.partial(AllPartialModels.CUCKOO_HOUR_HAND, blockState);
+		CreateBuffer minuteHand = CreateBuffers.partial(AllPartialModels.CUCKOO_MINUTE_HAND, blockState);
 		float hourAngle = be.hourHand.getValue(partialTicks);
 		float minuteAngle = be.minuteHand.getValue(partialTicks);
 		rotateHand(hourHand, hourAngle, direction).light(light)
@@ -46,8 +47,8 @@ public class CuckooClockRenderer extends KineticBlockEntityRenderer<CuckooClockB
 				.renderInto(ms, vb);
 
 		// Doors
-		SuperByteBuffer leftDoor = CreateBuffers.partial(AllPartialModels.CUCKOO_LEFT_DOOR, blockState);
-		SuperByteBuffer rightDoor = CreateBuffers.partial(AllPartialModels.CUCKOO_RIGHT_DOOR, blockState);
+		CreateBuffer leftDoor = CreateBuffers.partial(AllPartialModels.CUCKOO_LEFT_DOOR, blockState);
+		CreateBuffer rightDoor = CreateBuffers.partial(AllPartialModels.CUCKOO_RIGHT_DOOR, blockState);
 		float angle = 0;
 		float offset = 0;
 
@@ -77,7 +78,7 @@ public class CuckooClockRenderer extends KineticBlockEntityRenderer<CuckooClockB
 		if (be.animationType != Animation.NONE) {
 			offset = -(angle / 135) * 1 / 2f + 10 / 16f;
 			PartialModel partialModel = (be.animationType == Animation.PIG ? AllPartialModels.CUCKOO_PIG : AllPartialModels.CUCKOO_CREEPER);
-			SuperByteBuffer figure =
+			CreateBuffer figure =
 					CreateBuffers.partial(partialModel, blockState);
 			figure.rotateCentered(AngleHelper.rad(AngleHelper.horizontalAngle(direction.getCounterClockWise())), Direction.UP);
 			figure.translate(offset, 0, 0);
@@ -88,13 +89,13 @@ public class CuckooClockRenderer extends KineticBlockEntityRenderer<CuckooClockB
 	}
 
 	@Override
-	protected SuperByteBuffer getRotatedModel(CuckooClockBlockEntity be, BlockState state) {
+	protected CreateBuffer getRotatedModel(CuckooClockBlockEntity be, BlockState state) {
 		return CreateBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state, state
 				.getValue(CuckooClockBlock.HORIZONTAL_FACING)
 				.getOpposite());
 	}
 
-	private SuperByteBuffer rotateHand(SuperByteBuffer buffer, float angle, Direction facing) {
+	private CreateBuffer rotateHand(CreateBuffer buffer, float angle, Direction facing) {
 		float pivotX = 2 / 16f;
 		float pivotY = 6 / 16f;
 		float pivotZ = 8 / 16f;
@@ -105,7 +106,7 @@ public class CuckooClockRenderer extends KineticBlockEntityRenderer<CuckooClockB
 		return buffer;
 	}
 
-	private SuperByteBuffer rotateDoor(SuperByteBuffer buffer, float angle, boolean left, Direction facing) {
+	private CreateBuffer rotateDoor(CreateBuffer buffer, float angle, boolean left, Direction facing) {
 		float pivotX = 2 / 16f;
 		float pivotY = 0;
 		float pivotZ = (left ? 6 : 10) / 16f;

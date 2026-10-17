@@ -3,9 +3,10 @@ package com.simibubi.create.foundation.blockEntity.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -20,15 +21,15 @@ public abstract class ColoredOverlayBlockEntityRenderer<T extends BlockEntity> e
 
 		if (VisualizationManager.supportsVisualization(be.getLevel())) return;
 
-		SuperByteBuffer render = render(getOverlayBuffer(be), getColor(be, partialTicks), light);
-		render.renderInto(ms, buffer.getBuffer(RenderType.solid()));
+		CreateBuffer render = render(getOverlayBuffer(be), getColor(be, partialTicks), light);
+		render.renderInto(ms, buffer.getBuffer(RenderTypes.solid()));
 	}
 
 	protected abstract int getColor(T be, float partialTicks);
 
-	protected abstract SuperByteBuffer getOverlayBuffer(T be);
+	protected abstract CreateBuffer getOverlayBuffer(T be);
 
-	public static SuperByteBuffer render(SuperByteBuffer buffer, int color, int light) {
+	public static CreateBuffer render(CreateBuffer buffer, int color, int light) {
 		return buffer.color(color).light(light);
 	}
 

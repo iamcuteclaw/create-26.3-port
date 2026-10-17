@@ -12,9 +12,10 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import net.createmod.catnip.api.math.AngleHelper;
 import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.client.render.SpriteShiftEntry;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -36,7 +37,7 @@ public class ElevatorPulleyRenderer extends KineticBlockEntityRenderer<ElevatorP
 
 		SpriteShiftEntry beltShift = AllSpriteShifts.ELEVATOR_BELT;
 		SpriteShiftEntry coilShift = AllSpriteShifts.ELEVATOR_COIL;
-		VertexConsumer vb = buffer.getBuffer(RenderType.solid());
+		VertexConsumer vb = buffer.getBuffer(RenderTypes.solid());
 		Level world = be.getLevel();
 		BlockState blockState = be.getBlockState();
 		BlockPos pos = be.getBlockPos();
@@ -44,13 +45,13 @@ public class ElevatorPulleyRenderer extends KineticBlockEntityRenderer<ElevatorP
 		float blockStateAngle =
 			180 + AngleHelper.horizontalAngle(blockState.getValue(ElevatorPulleyBlock.HORIZONTAL_FACING));
 
-		SuperByteBuffer magnet = CreateBuffers.partial(AllPartialModels.ELEVATOR_MAGNET, blockState);
+		CreateBuffer magnet = CreateBuffers.partial(AllPartialModels.ELEVATOR_MAGNET, blockState);
 		if (running || offset == 0)
 			AbstractPulleyRenderer.renderAt(world, magnet.center()
 				.rotateYDegrees(blockStateAngle)
 				.uncenter(), offset, pos, ms, vb);
 
-		SuperByteBuffer rotatedCoil = getRotatedCoil(be);
+		CreateBuffer rotatedCoil = getRotatedCoil(be);
 		if (offset == 0) {
 			rotatedCoil.light(light)
 				.renderInto(ms, vb);
@@ -67,8 +68,8 @@ public class ElevatorPulleyRenderer extends KineticBlockEntityRenderer<ElevatorP
 				.getV0();
 
 		double beltScroll = (-(offset + .5) - Math.floor(-(offset + .5))) / 2;
-		SuperByteBuffer halfRope = CreateBuffers.partial(AllPartialModels.ELEVATOR_BELT_HALF, blockState);
-		SuperByteBuffer rope = CreateBuffers.partial(AllPartialModels.ELEVATOR_BELT, blockState);
+		CreateBuffer halfRope = CreateBuffers.partial(AllPartialModels.ELEVATOR_BELT_HALF, blockState);
+		CreateBuffer rope = CreateBuffers.partial(AllPartialModels.ELEVATOR_BELT, blockState);
 
 		float f = offset % 1;
 		if (f < .25f || f > .75f) {
@@ -97,7 +98,7 @@ public class ElevatorPulleyRenderer extends KineticBlockEntityRenderer<ElevatorP
 		return shaft(getRotationAxisOf(be));
 	}
 
-	protected SuperByteBuffer getRotatedCoil(KineticBlockEntity be) {
+	protected CreateBuffer getRotatedCoil(KineticBlockEntity be) {
 		BlockState blockState = be.getBlockState();
 		return CreateBuffers.partialFacing(AllPartialModels.ELEVATOR_COIL, blockState,
 			blockState.getValue(ElevatorPulleyBlock.HORIZONTAL_FACING));

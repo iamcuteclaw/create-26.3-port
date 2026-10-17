@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 
@@ -85,7 +86,7 @@ public class AnimatedBlazeBurner extends AnimatedKinetics {
 		CreateBuffers.partial(AllPartialModels.BLAZE_BURNER_FLAME, Blocks.AIR.defaultBlockState())
 		.shiftUVScrolling(spriteShift, (float) uScroll, (float) vScroll)
 		.light(LightCoordsUtil.FULL_BRIGHT)
-			.renderInto(matrixStack, graphics.bufferSource().getBuffer(RenderType.cutoutMipped()));
+			.renderInto(matrixStack, graphics.bufferSource().getBuffer(RenderTypes.cutoutMipped()));
 		matrixStack.popPose();
 	}
 

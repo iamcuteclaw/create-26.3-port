@@ -1,0 +1,286 @@
+package com.simibubi.create.foundation.render;
+
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+
+import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import net.createmod.catnip.api.theme.Color;
+import net.createmod.catnip.api.client.render.SpriteShiftEntry;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.BlockAndTintGetter;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * 26.3 的 {@link SuperByteBuffer} 只剩渲染状态设置，所有链式几何变换被移除。
+ * 这里包一层 {@link CreateBuffer}：几何操作写进 {@code getTransforms()} 这个
+ * {@link PoseStack}（实现里会把它乘进模型矩阵），其余状态直接委托，
+ * 从而让 Create 里上千处旧写法保持原样。
+ */
+public class CreateBuffer implements SuperByteBuffer {
+	private final SuperByteBuffer delegate;
+
+	public CreateBuffer(SuperByteBuffer delegate) {
+		this.delegate = delegate;
+	}
+
+	public SuperByteBuffer delegate() {
+		return delegate;
+	}
+
+	public PoseStack transforms() {
+		return delegate.getTransforms();
+	}
+
+	// ==== 几何变换 ====
+
+	public CreateBuffer translate(double x, double y, double z) {
+		transforms().translate(x, y, z);
+		return this;
+	}
+
+	public CreateBuffer translate(float x, float y, float z) {
+		transforms().translate(x, y, z);
+		return this;
+	}
+
+	public CreateBuffer translate(Vec3 offset) {
+		return translate(offset.x, offset.y, offset.z);
+	}
+
+	public CreateBuffer translate(Direction axis, float amount) {
+		Vec3 vec = Vec3.atLowerCornerOf(axis.getNormal());
+		return translate(vec.scale(amount));
+	}
+
+	public CreateBuffer center() {
+		return translate(0.5, 0.5, 0.5);
+	}
+
+	public CreateBuffer uncenter() {
+		return translate(-0.5, -0.5, -0.5);
+	}
+
+	public CreateBuffer scale(float x, float y, float z) {
+		transforms().scale(x, y, z);
+		return this;
+	}
+
+	public CreateBuffer scale(float factor) {
+		return scale(factor, factor, factor);
+	}
+
+	public CreateBuffer mulPose(Matrix4f matrix) {
+		transforms().last()
+			.pose()
+			.mul(matrix);
+		// 法线矩阵同步，避免缩放/镜像后法线方向错误
+		Matrix3f normal = new Matrix3f(matrix);
+		transforms().last()
+			.normal()
+			.mul(normal.invert()
+				.transpose());
+		return this;
+	}
+
+	public CreateBuffer mulPose(Quaternionf quaternion) {
+		transforms().rotate(quaternion);
+		return this;
+	}
+
+	public CreateBuffer rotate(Quaternionf quaternion) {
+		transforms().rotate(quaternion);
+		return this;
+	}
+
+	/** 绕给定方向轴旋转 radians 弧度。 */
+	public CreateBuffer rotate(float radians, Direction axis) {
+		transforms().rotate(new Quaternionf().rotateAxis(radians, axisVec(axis)));
+		return this;
+	}
+
+	public CreateBuffer rotate(Direction axis, float radians) {
+		return rotate(radians, axis);
+	}
+
+	public CreateBuffer rotateX(float radians) {
+		return rotate(radians, Direction.EAST);
+	}
+
+	public CreateBuffer rotateY(float radians) {
+		return rotate(radians, Direction.UP);
+	}
+
+	public CreateBuffer rotateZ(float radians) {
+		return rotate(radians, Direction.SOUTH);
+	}
+
+	public CreateBuffer rotateXDegrees(float degrees) {
+		transforms().rotateDegrees(Axis.XP, degrees);
+		return this;
+	}
+
+	public CreateBuffer rotateYDegrees(float degrees) {
+		transforms().rotateDegrees(Axis.YP, degrees);
+		return this;
+	}
+
+	public CreateBuffer rotateZDegrees(float degrees) {
+		transforms().rotateDegrees(Axis.ZP, degrees);
+		return this;
+	}
+
+	public CreateBuffer rotateCentered(float radians, Direction axis) {
+		return center().rotate(radians, axis)
+			.uncenter();
+	}
+
+	public CreateBuffer rotateCentered(Direction facing, float radians) {
+		return rotateCentered(radians, facing);
+	}
+
+	public CreateBuffer rotateCentered(Quaternionf quaternion) {
+		return center().mulPose(quaternion)
+			.uncenter();
+	}
+
+	/** 把模型从朝 {@code target} 转向朝 {@code face}。 */
+	public CreateBuffer rotateToFace(Direction face, Direction target) {
+		return rotateCentered(new Quaternionf().rotateTo(vecOf(target), vecOf(face)));
+	}
+
+	public CreateBuffer rotateToFace(Direction face) {
+		return rotateToFace(face, Direction.SOUTH);
+	}
+
+	public CreateBuffer transform(Matrix4f matrix) {
+		return mulPose(matrix);
+	}
+
+	public CreateBuffer transform(PoseStack stack) {
+		if (stack == null)
+			return this;
+		transforms().last()
+			.pose()
+			.mul(stack.last()
+				.pose());
+		transforms().last()
+			.normal()
+			.mul(stack.last()
+				.normal());
+		return this;
+	}
+
+	public CreateBuffer applyInstance(PoseStack stack) {
+		return transform(stack);
+	}
+
+	private static Vector3fc axisVec(Direction direction) {
+		return new Vector3f(direction.getStepX(), direction.getStepY(), direction.getStepZ());
+	}
+
+	private static Vector3fc vecOf(Direction direction) {
+		return new Vector3f(direction.getStepX(), direction.getStepY(), direction.getStepZ());
+	}
+
+	// ==== 渲染状态：直接委托 ====
+
+	@Override
+	public void renderInto(PoseStack ms, VertexConsumer consumer) {
+		delegate.renderInto(ms, consumer);
+	}
+
+	@Override
+	public boolean isEmpty() {
+		return delegate.isEmpty();
+	}
+
+	@Override
+	public PoseStack getTransforms() {
+		return delegate.getTransforms();
+	}
+
+	@Override
+	public CreateBuffer reset() {
+		delegate.reset();
+		return this;
+	}
+
+	@Override
+	public CreateBuffer color(int color) {
+		delegate.color(color);
+		return this;
+	}
+
+	@Override
+	public CreateBuffer color(int r, int g, int b, int a) {
+		delegate.color(r, g, b, a);
+		return this;
+	}
+
+	@Override
+	public CreateBuffer disableDiffuse() {
+		delegate.disableDiffuse();
+		return this;
+	}
+
+	@Override
+	public CreateBuffer shiftUV(SpriteShiftEntry entry) {
+		delegate.shiftUV(entry);
+		return this;
+	}
+
+	@Override
+	public CreateBuffer shiftUVScrolling(SpriteShiftEntry entry, float scrollU, float scrollV) {
+		delegate.shiftUVScrolling(entry, scrollU, scrollV);
+		return this;
+	}
+
+	@Override
+	public CreateBuffer shiftUVtoSheet(SpriteShiftEntry entry, float uTarget, float vTarget, int sheetSize) {
+		delegate.shiftUVtoSheet(entry, uTarget, vTarget, sheetSize);
+		return this;
+	}
+
+	@Override
+	public CreateBuffer overlay(int overlay) {
+		delegate.overlay(overlay);
+		return this;
+	}
+
+	@Override
+	public CreateBuffer light(int packedLight) {
+		delegate.light(packedLight);
+		return this;
+	}
+
+	@Override
+	public CreateBuffer useLevelLight(BlockAndTintGetter level) {
+		delegate.useLevelLight(level);
+		return this;
+	}
+
+	@Override
+	public CreateBuffer useLevelLight(BlockAndTintGetter level, Matrix4f lightTransform) {
+		delegate.useLevelLight(level, lightTransform);
+		return this;
+	}
+
+	@Override
+	public CreateBuffer color(Color color) {
+		delegate.color(color);
+		return this;
+	}
+
+	@Override
+	public CreateBuffer shiftUVScrolling(SpriteShiftEntry entry, float scrollV) {
+		delegate.shiftUVScrolling(entry, scrollV);
+		return this;
+	}
+}

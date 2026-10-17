@@ -4,7 +4,7 @@ import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.foundation.blockEntity.renderer.ColoredOverlayBlockEntityRenderer;
 
 import com.simibubi.create.foundation.render.CreateBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import net.createmod.catnip.api.theme.Color;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 
@@ -20,7 +20,7 @@ public class BrassDiodeRenderer extends ColoredOverlayBlockEntityRenderer<BrassD
 	}
 
 	@Override
-	protected SuperByteBuffer getOverlayBuffer(BrassDiodeBlockEntity be) {
+	protected CreateBuffer getOverlayBuffer(BrassDiodeBlockEntity be) {
 		return CreateBuffers.partial(AllPartialModels.FLEXPEATER_INDICATOR, be.getBlockState());
 	}
 

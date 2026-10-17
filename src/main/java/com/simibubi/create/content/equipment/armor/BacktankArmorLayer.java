@@ -8,7 +8,7 @@ import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.math.AngleHelper;
 import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
@@ -50,9 +50,9 @@ public class BacktankArmorLayer<T extends LivingEntity, M extends EntityModel<T>
 		VertexConsumer vc = ItemRenderer.getFoilBuffer(buffer, Sheets.cutoutBlockSheet(), false, hasGlint);
 		BlockState renderedState = item.getBlock().defaultBlockState()
 			.setValue(BacktankBlock.HORIZONTAL_FACING, Direction.SOUTH);
-		SuperByteBuffer backtank = CachedBuffers.block(renderedState);
-		SuperByteBuffer cogs = CreateBuffers.partial(BacktankRenderer.getCogsModel(renderedState), renderedState);
-		SuperByteBuffer nob = CreateBuffers.partial(BacktankRenderer.getShaftModel(renderedState), renderedState);
+		CreateBuffer backtank = CreateBuffers.wrap(CachedBuffers.block(renderedState));
+		CreateBuffer cogs = CreateBuffers.partial(BacktankRenderer.getCogsModel(renderedState), renderedState);
+		CreateBuffer nob = CreateBuffers.partial(BacktankRenderer.getShaftModel(renderedState), renderedState);
 
 		ms.pushPose();
 

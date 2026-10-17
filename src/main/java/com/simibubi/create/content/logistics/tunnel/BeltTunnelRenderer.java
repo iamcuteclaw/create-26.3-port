@@ -8,10 +8,11 @@ import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRende
 
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import com.simibubi.create.foundation.render.CreateBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import net.createmod.catnip.api.data.Iterate;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 
@@ -29,8 +30,8 @@ public class BeltTunnelRenderer extends SmartBlockEntityRenderer<BeltTunnelBlock
 		if (VisualizationManager.supportsVisualization(be.getLevel()))
 			return;
 
-		SuperByteBuffer flapBuffer = CreateBuffers.partial(AllPartialModels.BELT_TUNNEL_FLAP, be.getBlockState());
-		VertexConsumer vb = buffer.getBuffer(RenderType.solid());
+		CreateBuffer flapBuffer = CreateBuffers.partial(AllPartialModels.BELT_TUNNEL_FLAP, be.getBlockState());
+		VertexConsumer vb = buffer.getBuffer(RenderTypes.solid());
 
 		for (Direction direction : Iterate.directions) {
 			if (!be.flaps.containsKey(direction))

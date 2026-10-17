@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
@@ -41,7 +42,7 @@ public class TableClothRenderer extends SmartBlockEntityRenderer<TableClothBlock
 				.rotateCentered(rotationInRadians, Direction.UP)
 				.light(light)
 				.overlay(overlay)
-				.renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+				.renderInto(ms, buffer.getBuffer(RenderTypes.cutout()));
 		}
 
 		ms.pushPose();

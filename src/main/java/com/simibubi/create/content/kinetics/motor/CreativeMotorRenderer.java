@@ -4,7 +4,7 @@ import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 
 import com.simibubi.create.foundation.render.CreateBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -15,7 +15,7 @@ public class CreativeMotorRenderer extends KineticBlockEntityRenderer<CreativeMo
 	}
 
 	@Override
-	protected SuperByteBuffer getRotatedModel(CreativeMotorBlockEntity be, BlockState state) {
+	protected CreateBuffer getRotatedModel(CreativeMotorBlockEntity be, BlockState state) {
 		return CreateBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state);
 	}
 

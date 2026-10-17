@@ -9,7 +9,7 @@ import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity.Phase;
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import com.simibubi.create.foundation.render.CreateBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.data.Iterate;
 import net.createmod.catnip.api.theme.Color;
@@ -17,6 +17,7 @@ import net.minecraft.client.Minecraft;
 import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.BlockItem;
@@ -45,7 +46,7 @@ public class ArmRenderer extends KineticBlockEntityRenderer<ArmBlockEntity> {
 
 		boolean isBlockItem = hasItem && (item.getItem() instanceof BlockItem) && ItemRenderHelper.isGui3d(item);
 
-		VertexConsumer builder = buffer.getBuffer(be.goggles ? RenderType.cutout() : RenderType.solid());
+		VertexConsumer builder = buffer.getBuffer(be.goggles ? RenderTypes.cutout() : RenderTypes.solid());
 		BlockState blockState = be.getBlockState();
 
 		PoseStack msLocal = new PoseStack();
@@ -107,19 +108,19 @@ public class ArmRenderer extends KineticBlockEntityRenderer<ArmBlockEntity> {
 	private void renderArm(VertexConsumer builder, PoseStack ms, PoseStack msLocal, TransformStack msr,
 		BlockState blockState, int color, float baseAngle, float lowerArmAngle, float upperArmAngle, float headAngle,
 		boolean goggles, boolean inverted, boolean hasItem, boolean isBlockItem, int light) {
-		SuperByteBuffer base = CreateBuffers.partial(AllPartialModels.ARM_BASE, blockState)
+		CreateBuffer base = CreateBuffers.partial(AllPartialModels.ARM_BASE, blockState)
 			.light(light);
-		SuperByteBuffer lowerBody = CreateBuffers.partial(AllPartialModels.ARM_LOWER_BODY, blockState)
+		CreateBuffer lowerBody = CreateBuffers.partial(AllPartialModels.ARM_LOWER_BODY, blockState)
 			.light(light);
-		SuperByteBuffer upperBody = CreateBuffers.partial(AllPartialModels.ARM_UPPER_BODY, blockState)
+		CreateBuffer upperBody = CreateBuffers.partial(AllPartialModels.ARM_UPPER_BODY, blockState)
 			.light(light);
-		SuperByteBuffer claw = CachedBuffers
+		CreateBuffer claw = CachedBuffers
 			.partial(goggles ? AllPartialModels.ARM_CLAW_BASE_GOGGLES : AllPartialModels.ARM_CLAW_BASE, blockState)
 			.light(light);
-		SuperByteBuffer upperClawGrip = CreateBuffers.partial(AllPartialModels.ARM_CLAW_GRIP_UPPER,
+		CreateBuffer upperClawGrip = CreateBuffers.partial(AllPartialModels.ARM_CLAW_GRIP_UPPER,
 			blockState)
 			.light(light);
-		SuperByteBuffer lowerClawGrip = CreateBuffers.partial(AllPartialModels.ARM_CLAW_GRIP_LOWER, blockState)
+		CreateBuffer lowerClawGrip = CreateBuffers.partial(AllPartialModels.ARM_CLAW_GRIP_LOWER, blockState)
 			.light(light);
 
 		transformBase(msr, baseAngle);
@@ -194,7 +195,7 @@ public class ArmRenderer extends KineticBlockEntityRenderer<ArmBlockEntity> {
 	}
 
 	@Override
-	protected SuperByteBuffer getRotatedModel(ArmBlockEntity be, BlockState state) {
+	protected CreateBuffer getRotatedModel(ArmBlockEntity be, BlockState state) {
 		return CreateBuffers.partial(AllPartialModels.ARM_COG, state);
 	}
 

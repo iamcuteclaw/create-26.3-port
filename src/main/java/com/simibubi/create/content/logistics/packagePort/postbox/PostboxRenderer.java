@@ -7,9 +7,10 @@ import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRende
 
 import dev.engine_room.flywheel.lib.transform.Transform;
 import com.simibubi.create.foundation.render.CreateBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -28,7 +29,7 @@ public class PostboxRenderer extends SmartBlockEntityRenderer<PostboxBlockEntity
             renderNameplateOnHover(blockEntity, Component.literal(blockEntity.addressFilter), 1, ms, buffer, light);
         }
 
-		SuperByteBuffer sbb = CreateBuffers.partial(AllPartialModels.POSTBOX_FLAG, blockEntity.getBlockState());
+		CreateBuffer sbb = CreateBuffers.partial(AllPartialModels.POSTBOX_FLAG, blockEntity.getBlockState());
 
 		sbb.light(light)
 			.overlay(overlay)
@@ -38,7 +39,7 @@ public class PostboxRenderer extends SmartBlockEntityRenderer<PostboxBlockEntity
 
 		transformFlag(sbb, blockEntity, partialTicks);
 
-		sbb.renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+		sbb.renderInto(ms, buffer.getBuffer(RenderTypes.cutout()));
 	}
 
 	public static void transformFlag(Transform<?> flag, PostboxBlockEntity be, float partialTicks) {

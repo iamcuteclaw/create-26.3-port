@@ -9,11 +9,12 @@ import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
 
 import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import net.createmod.catnip.api.data.Iterate;
 import net.createmod.catnip.api.math.AngleHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
@@ -22,10 +23,10 @@ import net.minecraft.world.level.block.Blocks;
 public class StandardBogeyRenderer implements BogeyRenderer {
 	@Override
 	public void render(CompoundTag bogeyData, float wheelAngle, float partialTick, PoseStack poseStack, DeferredBufferSource bufferSource, int light, int overlay, boolean inContraption) {
-		VertexConsumer buffer = bufferSource.getBuffer(RenderType.cutoutMipped());
+		VertexConsumer buffer = bufferSource.getBuffer(RenderTypes.cutoutMipped());
 
-		SuperByteBuffer shaft = CachedBuffers.block(AllBlocks.SHAFT.getDefaultState()
-				.setValue(ShaftBlock.AXIS, Direction.Axis.Z));
+		CreateBuffer shaft = CreateBuffers.wrap(CachedBuffers.block(AllBlocks.SHAFT.getDefaultState()
+				.setValue(ShaftBlock.AXIS, Direction.Axis.Z)));
 		for (int i : Iterate.zeroAndOne) {
 			shaft.translate(-.5f, .25f, i * -1)
 					.center()
@@ -42,7 +43,7 @@ public class StandardBogeyRenderer implements BogeyRenderer {
 		public void render(CompoundTag bogeyData, float wheelAngle, float partialTick, PoseStack poseStack, DeferredBufferSource bufferSource, int light, int overlay, boolean inContraption) {
 			super.render(bogeyData, wheelAngle, partialTick, poseStack, bufferSource, light, overlay, inContraption);
 
-			VertexConsumer buffer = bufferSource.getBuffer(RenderType.cutoutMipped());
+			VertexConsumer buffer = bufferSource.getBuffer(RenderTypes.cutoutMipped());
 
 			CreateBuffers.partial(AllPartialModels.BOGEY_FRAME, Blocks.AIR.defaultBlockState())
 					.scale(1 - 1 / 512f)
@@ -50,7 +51,7 @@ public class StandardBogeyRenderer implements BogeyRenderer {
 					.overlay(overlay)
 					.renderInto(poseStack, buffer);
 
-			SuperByteBuffer wheels = CreateBuffers.partial(AllPartialModels.SMALL_BOGEY_WHEELS, Blocks.AIR.defaultBlockState());
+			CreateBuffer wheels = CreateBuffers.partial(AllPartialModels.SMALL_BOGEY_WHEELS, Blocks.AIR.defaultBlockState());
 			for (int side : Iterate.positiveAndNegative) {
 				wheels.translate(0, 12 / 16f, side)
 					.rotateXDegrees(wheelAngle)
@@ -69,10 +70,10 @@ public class StandardBogeyRenderer implements BogeyRenderer {
 		public void render(CompoundTag bogeyData, float wheelAngle, float partialTick, PoseStack poseStack, DeferredBufferSource bufferSource, int light, int overlay, boolean inContraption) {
 			super.render(bogeyData, wheelAngle, partialTick, poseStack, bufferSource, light, overlay, inContraption);
 
-			VertexConsumer buffer = bufferSource.getBuffer(RenderType.cutoutMipped());
+			VertexConsumer buffer = bufferSource.getBuffer(RenderTypes.cutoutMipped());
 
-			SuperByteBuffer secondaryShaft = CachedBuffers.block(AllBlocks.SHAFT.getDefaultState()
-					.setValue(ShaftBlock.AXIS, Direction.Axis.X));
+			CreateBuffer secondaryShaft = CreateBuffers.wrap(CachedBuffers.block(AllBlocks.SHAFT.getDefaultState()
+					.setValue(ShaftBlock.AXIS, Direction.Axis.X)));
 			for (int i : Iterate.zeroAndOne) {
 				secondaryShaft.translate(-.5f, .25f, .5f + i * -2)
 						.center()

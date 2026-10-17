@@ -8,9 +8,10 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import com.simibubi.create.foundation.render.CreateBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,9 +35,9 @@ public class MechanicalMixerRenderer extends KineticBlockEntityRenderer<Mechanic
 
 		BlockState blockState = be.getBlockState();
 
-		VertexConsumer vb = buffer.getBuffer(RenderType.solid());
+		VertexConsumer vb = buffer.getBuffer(RenderTypes.solid());
 
-		SuperByteBuffer superBuffer = CreateBuffers.partial(AllPartialModels.SHAFTLESS_COGWHEEL, blockState);
+		CreateBuffer superBuffer = CreateBuffers.partial(AllPartialModels.SHAFTLESS_COGWHEEL, blockState);
 		standardKineticRotationTransform(superBuffer, be, light).renderInto(ms, vb);
 
 		float renderedHeadOffset = be.getRenderedHeadOffset(partialTicks);
@@ -44,13 +45,13 @@ public class MechanicalMixerRenderer extends KineticBlockEntityRenderer<Mechanic
 		float time = AnimationTickHolder.getRenderTime(be.getLevel());
 		float angle = ((time * speed * 6 / 10f) % 360) / 180 * (float) Math.PI;
 
-		SuperByteBuffer poleRender = CreateBuffers.partial(AllPartialModels.MECHANICAL_MIXER_POLE, blockState);
+		CreateBuffer poleRender = CreateBuffers.partial(AllPartialModels.MECHANICAL_MIXER_POLE, blockState);
 		poleRender.translate(0, -renderedHeadOffset, 0)
 				.light(light)
 				.renderInto(ms, vb);
 
-		VertexConsumer vbCutout = buffer.getBuffer(RenderType.cutoutMipped());
-		SuperByteBuffer headRender = CreateBuffers.partial(AllPartialModels.MECHANICAL_MIXER_HEAD, blockState);
+		VertexConsumer vbCutout = buffer.getBuffer(RenderTypes.cutoutMipped());
+		CreateBuffer headRender = CreateBuffers.partial(AllPartialModels.MECHANICAL_MIXER_HEAD, blockState);
 		headRender.rotateCentered(angle, Direction.UP)
 				.translate(0, -renderedHeadOffset, 0)
 				.light(light)

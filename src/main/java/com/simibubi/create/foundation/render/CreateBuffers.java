@@ -7,6 +7,7 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import net.createmod.catnip.api.math.AngleHelper;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -19,29 +20,37 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class CreateBuffers {
 
-	public static SuperByteBuffer partial(PartialModel model, BlockState referenceState) {
-		return CachedBuffers.blockStateModel(model.get(), referenceState);
+	public static CreateBuffer partial(PartialModel model, BlockState referenceState) {
+		return wrap(CachedBuffers.blockStateModel(model.get(), referenceState));
 	}
 
-	public static SuperByteBuffer block(BlockState state) {
-		return CachedBuffers.block(state);
+	public static CreateBuffer block(BlockState state) {
+		return wrap(CachedBuffers.block(state));
 	}
 
-	public static SuperByteBuffer partialFacing(PartialModel model, BlockState referenceState, Direction facing) {
+	public static CreateBuffer blockStateModel(BlockStateModel model, BlockState referenceState) {
+		return wrap(CachedBuffers.blockStateModel(model, referenceState));
+	}
+
+	public static CreateBuffer partialFacing(PartialModel model, BlockState referenceState, Direction facing) {
 		return rotateToFace(partial(model, referenceState), facing, 0);
 	}
 
-	public static SuperByteBuffer partialFacingVertical(PartialModel model, BlockState referenceState, Direction facing) {
+	public static CreateBuffer partialFacingVertical(PartialModel model, BlockState referenceState, Direction facing) {
 		return rotateToFace(partial(model, referenceState), facing, 90);
 	}
 
-	public static SuperByteBuffer rotateToFace(SuperByteBuffer buffer, Direction facing, float extraVertical) {
+	public static CreateBuffer rotateToFace(CreateBuffer buffer, Direction facing, float extraVertical) {
 		PoseStack transforms = buffer.getTransforms();
 		transforms.translate(0.5, 0.5, 0.5);
 		transforms.rotateDegrees(Axis.YP, AngleHelper.horizontalAngle(facing));
 		transforms.rotateDegrees(Axis.XP, AngleHelper.verticalAngle(facing) + extraVertical);
 		transforms.translate(-0.5, -0.5, -0.5);
 		return buffer;
+	}
+
+	public static CreateBuffer wrap(SuperByteBuffer buffer) {
+		return buffer instanceof CreateBuffer createBuffer ? createBuffer : new CreateBuffer(buffer);
 	}
 
 }

@@ -9,7 +9,7 @@ import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRende
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import net.minecraft.client.renderer.LevelRenderer;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.Sheets;
@@ -44,7 +44,7 @@ public class SpeedControllerRenderer extends SmartBlockEntityRenderer<SpeedContr
 		BlockState blockState = blockEntity.getBlockState();
 		boolean alongX = blockState.getValue(SpeedControllerBlock.HORIZONTAL_AXIS) == Axis.X;
 
-		SuperByteBuffer bracket = CreateBuffers.partial(AllPartialModels.SPEED_CONTROLLER_BRACKET, blockState);
+		CreateBuffer bracket = CreateBuffers.partial(AllPartialModels.SPEED_CONTROLLER_BRACKET, blockState);
 		bracket.translate(0, 1, 0);
 		bracket.rotateCentered(
 				(float) (alongX ? Math.PI : Math.PI / 2), Direction.UP);
@@ -52,9 +52,9 @@ public class SpeedControllerRenderer extends SmartBlockEntityRenderer<SpeedContr
 		bracket.renderInto(ms, builder);
 	}
 
-	private SuperByteBuffer getRotatedModel(SpeedControllerBlockEntity blockEntity) {
-		return CachedBuffers.block(KineticBlockEntityRenderer.KINETIC_BLOCK,
-				KineticBlockEntityRenderer.shaft(KineticBlockEntityRenderer.getRotationAxisOf(blockEntity)));
+	private CreateBuffer getRotatedModel(SpeedControllerBlockEntity blockEntity) {
+		return CreateBuffers.wrap(CachedBuffers.block(KineticBlockEntityRenderer.KINETIC_BLOCK,
+			KineticBlockEntityRenderer.shaft(KineticBlockEntityRenderer.getRotationAxisOf(blockEntity))));
 	}
 
 }

@@ -23,7 +23,7 @@ import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SpriteShiftEntry;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import net.createmod.catnip.api.data.Iterate;
 import net.createmod.catnip.api.level.wrapper.WrappedLevel;
 import net.createmod.catnip.api.math.AngleHelper;
@@ -33,6 +33,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
@@ -79,7 +80,7 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 
 			PoseStack localTransforms = new PoseStack();
 			var msr = TransformStack.of(localTransforms);
-			VertexConsumer vb = buffer.getBuffer(RenderType.solid());
+			VertexConsumer vb = buffer.getBuffer(RenderTypes.solid());
 			float renderTick = AnimationTickHolder.getRenderTime(be.getLevel());
 
 			msr.center()
@@ -100,7 +101,7 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 
 				PartialModel beltPartial = getBeltPartial(diagonal, start, end, bottom);
 
-				SuperByteBuffer beltBuffer = CreateBuffers.partial(beltPartial, blockState)
+				CreateBuffer beltBuffer = CreateBuffers.partial(beltPartial, blockState)
 					.light(light);
 
 				SpriteShiftEntry spriteShift = getSpriteShiftEntry(color, diagonal, bottom);
@@ -152,8 +153,8 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 					return stack;
 				};
 
-				SuperByteBuffer superBuffer = CachedBuffers.partialDirectional(AllPartialModels.BELT_PULLEY,
-					blockState, dir, matrixStackSupplier);
+				CreateBuffer superBuffer = CreateBuffers.partial(AllPartialModels.BELT_PULLEY, blockState);
+				superBuffer.transform(matrixStackSupplier.get());
 				KineticBlockEntityRenderer.standardKineticRotationTransform(superBuffer, be, light)
 					.renderInto(ms, vb);
 			}

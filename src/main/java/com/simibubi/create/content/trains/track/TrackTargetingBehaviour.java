@@ -35,6 +35,7 @@ import net.createmod.ponder.api.client.level.PonderLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
@@ -335,7 +336,7 @@ public class TrackTargetingBehaviour<T extends TrackEdgePoint> extends BlockEnti
 				.scale(scale)
 				.translate(-.5, 0, -.5)
 				.light(LevelRenderer.getLightColor(level, pos))
-				.renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
+				.renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMipped()));
 		ms.popPose();
 	}
 

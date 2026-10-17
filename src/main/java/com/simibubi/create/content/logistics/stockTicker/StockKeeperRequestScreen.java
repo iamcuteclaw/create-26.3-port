@@ -68,6 +68,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -534,7 +535,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			int hashCode = keeperBE.hashCode();
 			Lighting.setupForEntityInInventory();
 
-			VertexConsumer cutout = graphics.bufferSource().getBuffer(RenderType.cutoutMipped());
+			VertexConsumer cutout = graphics.bufferSource().getBuffer(RenderTypes.cutoutMipped());
 			CreateBuffers.partial(AllPartialModels.BLAZE_CAGE, keeperBE.getBlockState())
 				.rotateCentered(horizontalAngle + Mth.PI, Direction.UP)
 				.light(LightCoordsUtil.FULL_BRIGHT)

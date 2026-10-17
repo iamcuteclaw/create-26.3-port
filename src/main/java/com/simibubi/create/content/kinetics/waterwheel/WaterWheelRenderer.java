@@ -17,7 +17,7 @@ import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.StitchedSprite;
 import net.createmod.catnip.api.client.render.SuperBufferFactory;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import net.createmod.catnip.api.client.render.SuperByteBufferCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
@@ -62,7 +62,7 @@ public class WaterWheelRenderer<T extends WaterWheelBlockEntity> extends Kinetic
 	}
 
 	@Override
-	protected SuperByteBuffer getRotatedModel(T be, BlockState state) {
+	protected CreateBuffer getRotatedModel(T be, BlockState state) {
 		ModelKey key = new ModelKey(large, state, be.material);
 		return SuperByteBufferCache.getInstance().get(WATER_WHEEL, key, () -> {
 			BlockStateModel model = generateModel(key);
@@ -74,7 +74,8 @@ public class WaterWheelRenderer<T extends WaterWheelBlockEntity> extends Kinetic
 				dir = state1.getValue(WaterWheelBlock.FACING);
 			}
 			PoseStack transform = CachedBuffers.rotateToFaceVertical(dir).get();
-			return SuperBufferFactory.getInstance().createForBlock(model, Blocks.AIR.defaultBlockState(), transform);
+			return CreateBuffers.wrap(SuperBufferFactory.getInstance()
+				.createForBlock(model, Blocks.AIR.defaultBlockState(), transform));
 		});
 	}
 

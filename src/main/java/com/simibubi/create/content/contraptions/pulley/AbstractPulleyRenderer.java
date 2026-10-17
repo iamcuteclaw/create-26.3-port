@@ -10,10 +10,11 @@ import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.client.render.SpriteShiftEntry;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import net.minecraft.client.renderer.LevelRenderer;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -51,7 +52,7 @@ public abstract class AbstractPulleyRenderer<T extends KineticBlockEntity> exten
 		float offset = getOffset(be, partialTicks);
 		boolean running = isRunning(be);
 
-		VertexConsumer vb = buffer.getBuffer(RenderType.solid());
+		VertexConsumer vb = buffer.getBuffer(RenderTypes.solid());
 		scrollCoil(getRotatedCoil(be), getCoilShift(), offset, 1)
 			.light(light)
 			.renderInto(ms, vb);
@@ -60,10 +61,10 @@ public abstract class AbstractPulleyRenderer<T extends KineticBlockEntity> exten
 		BlockState blockState = be.getBlockState();
 		BlockPos pos = be.getBlockPos();
 
-		SuperByteBuffer halfMagnet = CreateBuffers.partial(this.halfMagnet, blockState);
-		SuperByteBuffer halfRope = CreateBuffers.partial(this.halfRope, blockState);
-		SuperByteBuffer magnet = renderMagnet(be);
-		SuperByteBuffer rope = renderRope(be);
+		CreateBuffer halfMagnet = CreateBuffers.partial(this.halfMagnet, blockState);
+		CreateBuffer halfRope = CreateBuffers.partial(this.halfRope, blockState);
+		CreateBuffer magnet = renderMagnet(be);
+		CreateBuffer rope = renderRope(be);
 
 		if (running || offset == 0)
 			renderAt(world, offset > .25f ? magnet : halfMagnet, offset, pos, ms, vb);
@@ -79,7 +80,7 @@ public abstract class AbstractPulleyRenderer<T extends KineticBlockEntity> exten
 			renderAt(world, rope, offset - i - 1, pos, ms, vb);
 	}
 
-	public static void renderAt(LevelAccessor world, SuperByteBuffer partial, float offset, BlockPos pulleyPos,
+	public static void renderAt(LevelAccessor world, CreateBuffer partial, float offset, BlockPos pulleyPos,
 		PoseStack ms, VertexConsumer buffer) {
 		BlockPos actualPos = pulleyPos.below((int) offset);
 		int light = LevelRenderer.getLightColor(world, world.getBlockState(actualPos), actualPos);
@@ -94,9 +95,9 @@ public abstract class AbstractPulleyRenderer<T extends KineticBlockEntity> exten
 
 	protected abstract SpriteShiftEntry getCoilShift();
 
-	protected abstract SuperByteBuffer renderRope(T be);
+	protected abstract CreateBuffer renderRope(T be);
 
-	protected abstract SuperByteBuffer renderMagnet(T be);
+	protected abstract CreateBuffer renderMagnet(T be);
 
 	protected abstract float getOffset(T be, float partialTicks);
 
@@ -107,13 +108,13 @@ public abstract class AbstractPulleyRenderer<T extends KineticBlockEntity> exten
 		return shaft(getShaftAxis(be));
 	}
 
-	protected SuperByteBuffer getRotatedCoil(T be) {
+	protected CreateBuffer getRotatedCoil(T be) {
 		BlockState blockState = be.getBlockState();
 		return CreateBuffers.partialFacing(getCoil(), blockState,
 			Direction.get(AxisDirection.POSITIVE, getShaftAxis(be)));
 	}
 
-	public static SuperByteBuffer scrollCoil(SuperByteBuffer sbb, SpriteShiftEntry coilShift, float offset, float speedModifier) {
+	public static CreateBuffer scrollCoil(CreateBuffer sbb, SpriteShiftEntry coilShift, float offset, float speedModifier) {
 		if (offset == 0)
 			return sbb;
 		float spriteSize = coilShift.getTarget()

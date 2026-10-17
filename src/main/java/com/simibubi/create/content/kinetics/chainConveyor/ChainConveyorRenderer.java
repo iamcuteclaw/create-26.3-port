@@ -20,7 +20,7 @@ import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.math.VecHelper;
 import com.simibubi.create.foundation.render.CreateBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.LightCoordsUtil;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
@@ -60,7 +60,7 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 		CreateBuffers.partial(AllPartialModels.CHAIN_CONVEYOR_WHEEL, be.getBlockState())
 			.light(light)
 			.overlay(overlay)
-			.renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
+			.renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMipped()));
 
 		for (ChainConveyorPackage box : be.loopingPackages)
 			renderBox(be, ms, buffer, overlay, pos, box, partialTicks);
@@ -99,9 +99,9 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 			physicsData.modelKey = key;
 		}
 
-		SuperByteBuffer rigBuffer =
+		CreateBuffer rigBuffer =
 			CreateBuffers.partial(AllPartialModels.PACKAGE_RIGGING.get(physicsData.modelKey), blockState);
-		SuperByteBuffer boxBuffer =
+		CreateBuffer boxBuffer =
 			CreateBuffers.partial(AllPartialModels.PACKAGES.get(physicsData.modelKey), blockState);
 
 		Vec3 dangleDiff = VecHelper.rotate(targetPosition.add(0, 0.5, 0)
@@ -111,7 +111,7 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 		zRot = Mth.clamp(zRot, -25, 25);
 		xRot = Mth.clamp(xRot, -25, 25);
 
-		for (SuperByteBuffer buf : new SuperByteBuffer[] { rigBuffer, boxBuffer }) {
+		for (CreateBuffer buf : new CreateBuffer[] { rigBuffer, boxBuffer }) {
 			buf.translate(offset);
 			buf.translate(0, 10 / 16f, 0);
 			buf.rotateYDegrees(yaw);
@@ -127,7 +127,7 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 
 			buf.light(light)
 				.overlay(overlay)
-				.renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
+				.renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMipped()));
 		}
 	}
 
@@ -157,7 +157,7 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 				.subtract(Vec3.atCenterOf(tilePos));
 
 			if (!VisualizationManager.supportsVisualization(be.getLevel())) {
-				SuperByteBuffer guard =
+				CreateBuffer guard =
 					CreateBuffers.partial(AllPartialModels.CHAIN_CONVEYOR_GUARD, be.getBlockState());
 				guard.center();
 				guard.rotateYDegrees((float) yaw);
@@ -165,7 +165,7 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 				guard.uncenter();
 				guard.light(light)
 					.overlay(overlay)
-					.renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
+					.renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMipped()));
 			}
 
 			ms.pushPose();
@@ -259,13 +259,13 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 	}
 
 	@Override
-	protected SuperByteBuffer getRotatedModel(ChainConveyorBlockEntity be, BlockState state) {
+	protected CreateBuffer getRotatedModel(ChainConveyorBlockEntity be, BlockState state) {
 		return CreateBuffers.partial(AllPartialModels.CHAIN_CONVEYOR_SHAFT, state);
 	}
 
 	@Override
 	protected RenderType getRenderType(ChainConveyorBlockEntity be, BlockState state) {
-		return RenderType.cutoutMipped();
+		return RenderTypes.cutoutMipped();
 	}
 
 }

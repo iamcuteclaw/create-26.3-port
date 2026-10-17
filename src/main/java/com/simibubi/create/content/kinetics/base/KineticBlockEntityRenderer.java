@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.base;
 
+import com.simibubi.create.foundation.render.CreateBuffers;
 import org.apache.commons.lang3.ArrayUtils;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -11,12 +12,13 @@ import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRender
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import net.createmod.catnip.api.client.render.SuperByteBufferCache;
 import net.createmod.catnip.api.theme.Color;
 import net.minecraft.client.Minecraft;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
@@ -66,20 +68,20 @@ public class KineticBlockEntityRenderer<T extends KineticBlockEntity> extends Sa
 		for (RenderType type : REVERSED_CHUNK_BUFFER_LAYERS)
 			if (typeSet.contains(type))
 				return type;
-		return RenderType.cutoutMipped();
+		return RenderTypes.cutoutMipped();
 	}
 
-	protected SuperByteBuffer getRotatedModel(T be, BlockState state) {
-		return CachedBuffers.block(KINETIC_BLOCK, state);
+	protected CreateBuffer getRotatedModel(T be, BlockState state) {
+		return CreateBuffers.wrap(CachedBuffers.block(KINETIC_BLOCK, state));
 	}
 
 	public static void renderRotatingKineticBlock(KineticBlockEntity be, BlockState renderedState, PoseStack ms,
 												  VertexConsumer buffer, int light) {
-		SuperByteBuffer superByteBuffer = CachedBuffers.block(KINETIC_BLOCK, renderedState);
+		CreateBuffer superByteBuffer = CreateBuffers.wrap(CachedBuffers.block(KINETIC_BLOCK, renderedState));
 		renderRotatingBuffer(be, superByteBuffer, ms, buffer, light);
 	}
 
-	public static void renderRotatingBuffer(KineticBlockEntity be, SuperByteBuffer superBuffer, PoseStack ms,
+	public static void renderRotatingBuffer(KineticBlockEntity be, CreateBuffer superBuffer, PoseStack ms,
 											VertexConsumer buffer, int light) {
 		standardKineticRotationTransform(superBuffer, be, light).renderInto(ms, buffer);
 	}
@@ -91,7 +93,7 @@ public class KineticBlockEntityRenderer<T extends KineticBlockEntity> extends Sa
 		return angle;
 	}
 
-	public static SuperByteBuffer standardKineticRotationTransform(SuperByteBuffer buffer, KineticBlockEntity be,
+	public static CreateBuffer standardKineticRotationTransform(CreateBuffer buffer, KineticBlockEntity be,
 																   int light) {
 		final BlockPos pos = be.getBlockPos();
 		Axis axis = ((IRotate) be.getBlockState()
@@ -99,7 +101,7 @@ public class KineticBlockEntityRenderer<T extends KineticBlockEntity> extends Sa
 		return kineticRotationTransform(buffer, be, axis, getAngleForBe(be, pos, axis), light);
 	}
 
-	public static SuperByteBuffer kineticRotationTransform(SuperByteBuffer buffer, KineticBlockEntity be, Axis axis,
+	public static CreateBuffer kineticRotationTransform(CreateBuffer buffer, KineticBlockEntity be, Axis axis,
 														   float angle, int light) {
 		buffer.light(light);
 		buffer.rotateCentered(angle, Direction.get(AxisDirection.POSITIVE, axis));

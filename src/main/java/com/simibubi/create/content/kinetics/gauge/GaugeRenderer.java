@@ -9,10 +9,11 @@ import com.simibubi.create.content.kinetics.gauge.GaugeBlock.Type;
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import com.simibubi.create.foundation.render.CreateBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import net.createmod.catnip.api.data.Iterate;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -45,9 +46,9 @@ public class GaugeRenderer extends ShaftRenderer<GaugeBlockEntity> {
 		BlockState gaugeState = be.getBlockState();
 
         PartialModel partialModel = (type == Type.SPEED ? AllPartialModels.GAUGE_HEAD_SPEED : AllPartialModels.GAUGE_HEAD_STRESS);
-		SuperByteBuffer headBuffer =
+		CreateBuffer headBuffer =
 				CreateBuffers.partial(partialModel, gaugeState);
-		SuperByteBuffer dialBuffer = CreateBuffers.partial(AllPartialModels.GAUGE_DIAL, gaugeState);
+		CreateBuffer dialBuffer = CreateBuffers.partial(AllPartialModels.GAUGE_DIAL, gaugeState);
 
 		float dialPivot = 5.75f / 16;
 		float progress = Mth.lerp(partialTicks, be.prevDialState, be.dialState);
@@ -57,7 +58,7 @@ public class GaugeRenderer extends ShaftRenderer<GaugeBlockEntity> {
 					facing))
 				continue;
 
-			VertexConsumer vb = buffer.getBuffer(RenderType.solid());
+			VertexConsumer vb = buffer.getBuffer(RenderTypes.solid());
 			rotateBufferTowards(dialBuffer, facing).translate(0, dialPivot, dialPivot)
 				.rotate((float) (Math.PI / 2 * -progress), Direction.EAST)
 				.translate(0, -dialPivot, -dialPivot)
@@ -68,7 +69,7 @@ public class GaugeRenderer extends ShaftRenderer<GaugeBlockEntity> {
 		}
 	}
 
-	protected SuperByteBuffer rotateBufferTowards(SuperByteBuffer buffer, Direction target) {
+	protected CreateBuffer rotateBufferTowards(CreateBuffer buffer, Direction target) {
 		return buffer.rotateCentered((float) ((-target.toYRot() - 90) / 180 * Math.PI), Direction.UP);
 	}
 

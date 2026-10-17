@@ -11,6 +11,7 @@ import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.client.render.FluidRenderHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
@@ -83,7 +84,7 @@ public class SpoutRenderer extends SafeBlockEntityRenderer<SpoutBlockEntity> {
 		for (PartialModel bit : BITS) {
 			CreateBuffers.partial(bit, be.getBlockState())
 					.light(light)
-					.renderInto(ms, buffer.getBuffer(RenderType.solid()));
+					.renderInto(ms, buffer.getBuffer(RenderTypes.solid()));
 			ms.translate(0, -3 * squeeze / 32f, 0);
 		}
 		ms.popPose();

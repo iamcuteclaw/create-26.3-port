@@ -12,7 +12,7 @@ import com.simibubi.create.foundation.render.BlockEntityRenderHelper;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.level.wrapper.SchematicLevel;
 import net.createmod.catnip.api.client.render.ShadedBlockSbbBuilder;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import net.createmod.catnip.render.SuperRenderTypeBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -33,7 +33,7 @@ public class SchematicRenderer {
 
 	private static final ThreadLocal<ThreadLocalObjects> THREAD_LOCAL_OBJECTS = ThreadLocal.withInitial(ThreadLocalObjects::new);
 
-	private final Map<RenderType, SuperByteBuffer> bufferCache = new LinkedHashMap<>(getLayerCount());
+	private final Map<RenderType, CreateBuffer> bufferCache = new LinkedHashMap<>(getLayerCount());
 	private boolean changed;
 	protected final SchematicLevel schematic;
 	private final BlockPos anchor;
@@ -78,13 +78,13 @@ public class SchematicRenderer {
 		bufferCache.clear();
 
 		for (RenderType layer : RenderType.chunkBufferLayers()) {
-			SuperByteBuffer buffer = drawLayer(layer);
+			CreateBuffer buffer = drawLayer(layer);
 			if (!buffer.isEmpty())
 				bufferCache.put(layer, buffer);
 		}
 	}
 
-	protected SuperByteBuffer drawLayer(RenderType layer) {
+	protected CreateBuffer drawLayer(RenderType layer) {
 		BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
 		ModelBlockRenderer renderer = dispatcher.getModelRenderer();
 		ThreadLocalObjects objects = THREAD_LOCAL_OBJECTS.get();

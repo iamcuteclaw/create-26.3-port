@@ -16,7 +16,7 @@ import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.client.render.ShadedBlockSbbBuilder;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import net.createmod.catnip.api.client.render.SuperByteBufferCache;
 import net.minecraft.client.Minecraft;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
@@ -47,11 +47,11 @@ public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> exte
 		super(context);
 	}
 
-	public static SuperByteBuffer getBuffer(Contraption contraption, VirtualRenderWorld renderWorld, RenderType renderType) {
+	public static CreateBuffer getBuffer(Contraption contraption, VirtualRenderWorld renderWorld, RenderType renderType) {
 		return SuperByteBufferCache.getInstance().get(CONTRAPTION, Pair.of(contraption, renderType), () -> buildStructureBuffer(contraption, renderWorld, renderType));
 	}
 
-	private static SuperByteBuffer buildStructureBuffer(Contraption contraption, VirtualRenderWorld renderWorld, RenderType layer) {
+	private static CreateBuffer buildStructureBuffer(Contraption contraption, VirtualRenderWorld renderWorld, RenderType layer) {
 		BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
 		ModelBlockRenderer renderer = dispatcher.getModelRenderer();
 		ThreadLocalObjects objects = THREAD_LOCAL_OBJECTS.get();
@@ -117,7 +117,7 @@ public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> exte
 
 		if (!VisualizationManager.supportsVisualization(level)) {
 			for (RenderType renderType : RenderType.chunkBufferLayers()) {
-				SuperByteBuffer sbb = getBuffer(contraption, renderWorld, renderType);
+				CreateBuffer sbb = getBuffer(contraption, renderWorld, renderType);
 				if (!sbb.isEmpty()) {
 					VertexConsumer vc = buffers.getBuffer(renderType);
 					sbb.transform(matrices.getModel())

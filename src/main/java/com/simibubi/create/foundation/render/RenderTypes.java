@@ -1,96 +1,73 @@
 package com.simibubi.create.foundation.render;
 
-import java.io.IOException;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.textures.AddressMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import com.simibubi.create.Create;
 
-import net.minecraft.util.Util;
-import net.minecraft.client.renderer.RenderStateShard;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.ResourceProvider;
+import net.minecraft.util.Util;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+/**
+ * 26.3 起 {@link RenderType} 不再是 "顶点格式 + 一堆 RenderStateShard" 的组合体，
+ * 也没有 {@code solid() / cutout() / cutoutMipped() / translucent()} 这类全局静态实例：
+ * 每个 RenderType 必须显式绑定 Sampler0 纹理并关联一条 {@link RenderPipeline}。
+ *
+ * 这里集中提供 Create 需要的等价物，让调用侧无需改动。
+ */
+public class RenderTypes {
+	private static final String BLOCK_ATLAS_SAMPLER = "Sampler0";
 
-public class RenderTypes extends RenderStateShard {
-	public static final RenderStateShard.ShaderStateShard GLOWING_SHADER = new RenderStateShard.ShaderStateShard(() -> Shaders.glowingShader);
+	// 用于替换已删除的 RenderType.solid() / cutout() / cutoutMipped() / translucent()
+	private static final RenderType SOLID = blockType(RenderPipelines.SOLID_BLOCK, "solid", false, false);
+	private static final RenderType CUTOUT = blockType(RenderPipelines.CUTOUT_BLOCK, "cutout", false, true);
+	private static final RenderType CUTOUT_MIPPED = blockType(RenderPipelines.CUTOUT_BLOCK, "cutout_mipped", false, true);
+	private static final RenderType TRANSLUCENT =
+		blockType(RenderPipelines.TRANSLUCENT_BLOCK, "translucent", true, true);
 
-	private static final RenderType ENTITY_SOLID_BLOCK_MIPPED = RenderType.create(createLayerName("entity_solid_block_mipped"),
-			DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, false,
-			RenderType.CompositeState.builder()
-				.setShaderState(RENDERTYPE_ENTITY_SOLID_SHADER)
-				.setTextureState(BLOCK_SHEET_MIPPED)
-				.setTransparencyState(NO_TRANSPARENCY)
-				.setLightmapState(LIGHTMAP)
-				.setOverlayState(OVERLAY)
-				.createCompositeState(true));
+	// Create 自身的自定义 RenderType
+	private static final RenderType ENTITY_SOLID_BLOCK_MIPPED =
+		entityType(RenderPipelines.ENTITY_SOLID, "entity_solid_block_mipped", false);
+	private static final RenderType ENTITY_CUTOUT_BLOCK_MIPPED =
+		entityType(RenderPipelines.ENTITY_CUTOUT, "entity_cutout_block_mipped", false);
+	private static final RenderType ENTITY_TRANSLUCENT_BLOCK_MIPPED =
+		entityType(RenderPipelines.ENTITY_TRANSLUCENT, "entity_translucent_block_mipped", true);
 
-	private static final RenderType ENTITY_CUTOUT_BLOCK_MIPPED = RenderType.create(createLayerName("entity_cutout_block_mipped"),
-			DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, false,
-			RenderType.CompositeState.builder()
-				.setShaderState(RENDERTYPE_ENTITY_CUTOUT_SHADER)
-				.setTextureState(BLOCK_SHEET_MIPPED)
-				.setTransparencyState(NO_TRANSPARENCY)
-				.setLightmapState(LIGHTMAP)
-				.setOverlayState(OVERLAY)
-				.createCompositeState(true));
+	// TODO(mc26.3): glowing_shader 目前仍需自定义 shader state，这里先退化为标准实体管线。
+	private static final RenderType ITEM_GLOWING_SOLID = entityType(RenderPipelines.ENTITY_SOLID, "item_glowing_solid", false);
+	private static final RenderType ITEM_GLOWING_TRANSLUCENT =
+		entityType(RenderPipelines.ENTITY_TRANSLUCENT, "item_glowing_translucent", true);
 
-	private static final RenderType ENTITY_TRANSLUCENT_BLOCK_MIPPED = RenderType.create(createLayerName("entity_translucent_block_mipped"),
-			DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, true,
-			RenderType.CompositeState.builder()
-				.setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_CULL_SHADER)
-				.setTextureState(BLOCK_SHEET_MIPPED)
-				.setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-				.setLightmapState(LIGHTMAP)
-				.setOverlayState(OVERLAY)
-				.createCompositeState(true));
+	private static final RenderType ADDITIVE = additive();
 
-	private static final RenderType ADDITIVE = RenderType.create(createLayerName("additive"), DefaultVertexFormat.BLOCK,
-		VertexFormat.Mode.QUADS, 256, true, true, RenderType.CompositeState.builder()
-			.setShaderState(RENDERTYPE_SOLID_SHADER)
-			.setTextureState(BLOCK_SHEET)
-			.setTransparencyState(ADDITIVE_TRANSPARENCY)
-			.setCullState(NO_CULL)
-			.setLightmapState(LIGHTMAP)
-			.setOverlayState(OVERLAY)
-			.createCompositeState(true));
+	private static final Function<Identifier, RenderType> CHAIN = Util.memoize(location -> blockType(
+		RenderPipelines.CUTOUT_BLOCK, "chain_conveyor_chain", false, true));
 
-	private static final RenderType ITEM_GLOWING_SOLID = RenderType.create(createLayerName("item_glowing_solid"),
-		DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, false, RenderType.CompositeState.builder()
-			.setShaderState(GLOWING_SHADER)
-			.setTextureState(BLOCK_SHEET)
-			.setLightmapState(LIGHTMAP)
-			.setOverlayState(OVERLAY)
-			.createCompositeState(true));
+	public static final BiFunction<Identifier, Boolean, RenderType> TRAIN_MAP = Util.memoize(RenderTypes::getTrainMap);
 
-	private static final RenderType ITEM_GLOWING_TRANSLUCENT = RenderType.create(createLayerName("item_glowing_translucent"),
-		DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, true, RenderType.CompositeState.builder()
-			.setShaderState(GLOWING_SHADER)
-			.setTextureState(BLOCK_SHEET)
-			.setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-			.setLightmapState(LIGHTMAP)
-			.setOverlayState(OVERLAY)
-			.createCompositeState(true));
+	public static RenderType solid() {
+		return SOLID;
+	}
 
-	private static final Function<Identifier, RenderType> CHAIN = Util.memoize((p_234330_) -> {
-		return RenderType.create("chain_conveyor_chain", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 256, false,
-			true, RenderType.CompositeState.builder()
-				.setShaderState(RENDERTYPE_CUTOUT_MIPPED_SHADER)
-				.setTextureState(new RenderStateShard.TextureStateShard(p_234330_, false, true))
-				.setTransparencyState(NO_TRANSPARENCY)
-				.setWriteMaskState(COLOR_DEPTH_WRITE)
-				.setLightmapState(LIGHTMAP)
-				.setOverlayState(OVERLAY)
-				.createCompositeState(false));
-	});
+	public static RenderType cutout() {
+		return CUTOUT;
+	}
+
+	public static RenderType cutoutMipped() {
+		return CUTOUT_MIPPED;
+	}
+
+	public static RenderType translucent() {
+		return TRANSLUCENT;
+	}
 
 	public static RenderType entitySolidBlockMipped() {
 		return ENTITY_SOLID_BLOCK_MIPPED;
@@ -104,23 +81,6 @@ public class RenderTypes extends RenderStateShard {
 		return ENTITY_TRANSLUCENT_BLOCK_MIPPED;
 	}
 
-	public static RenderType additive() {
-		return ADDITIVE;
-	}
-
-	public static BiFunction<Identifier, Boolean, RenderType> TRAIN_MAP = Util.memoize(RenderTypes::getTrainMap);
-
-	private static RenderType getTrainMap(Identifier locationIn, boolean linearFiltering) {
-		RenderType.CompositeState rendertype$state = RenderType.CompositeState.builder()
-			.setShaderState(RENDERTYPE_TEXT_SHADER)
-			.setTextureState(new RenderStateShard.TextureStateShard(locationIn, linearFiltering, false))
-			.setTransparencyState(NO_TRANSPARENCY)
-			.setLightmapState(LIGHTMAP)
-			.createCompositeState(false);
-		return RenderType.create("create_train_map", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
-			VertexFormat.Mode.QUADS, 256, false, true, rendertype$state);
-	}
-
 	public static RenderType itemGlowingSolid() {
 		return ITEM_GLOWING_SOLID;
 	}
@@ -129,28 +89,57 @@ public class RenderTypes extends RenderStateShard {
 		return ITEM_GLOWING_TRANSLUCENT;
 	}
 
-	public static RenderType chain(Identifier pLocation) {
-		return CHAIN.apply(pLocation);
+	public static RenderType additive() {
+		return ADDITIVE;
 	}
 
-	private static String createLayerName(String name) {
-		return Create.ID + ":" + name;
+	public static RenderType chain(Identifier location) {
+		return CHAIN.apply(location);
 	}
 
-	// Mmm gimme those protected fields
-	private RenderTypes() {
-		super(null, null, null);
+	private static RenderType blockType(RenderPipeline pipeline, String name, boolean sortOnUpload, boolean mipmaps) {
+		RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(pipeline)
+			.withTexture(BLOCK_ATLAS_SAMPLER, TextureAtlas.LOCATION_BLOCKS, () -> RenderSystem.getSamplerCache()
+				.getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE,
+					mipmaps ? FilterMode.LINEAR : FilterMode.NEAREST, mipmaps ? FilterMode.LINEAR : FilterMode.NEAREST,
+					mipmaps))
+			.useLightmap()
+			.useOverlay()
+			.affectsCrumbling()
+			.setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE);
+		if (sortOnUpload)
+			setup.sortOnUpload();
+		return RenderType.create(Create.asResource(name)
+			.toString(), setup.createRenderSetup());
 	}
 
-	@EventBusSubscriber(Dist.CLIENT)
-	private static class Shaders {
-		private static ShaderInstance glowingShader;
+	private static RenderType entityType(RenderPipeline pipeline, String name, boolean sortOnUpload) {
+		RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(pipeline)
+			.withTexture(BLOCK_ATLAS_SAMPLER, TextureAtlas.LOCATION_BLOCKS, () -> RenderSystem.getSamplerCache()
+				.getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.LINEAR,
+					true))
+			.useLightmap()
+			.useOverlay()
+			.affectsCrumbling()
+			.setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE);
+		if (sortOnUpload)
+			setup.sortOnUpload();
+		return RenderType.create(Create.asResource(name)
+			.toString(), setup.createRenderSetup());
+	}
 
-		@SubscribeEvent
-		public static void onRegisterShaders(RegisterShadersEvent event) throws IOException {
-			ResourceProvider resourceProvider = event.getResourceProvider();
-			event.registerShader(new ShaderInstance(resourceProvider, Create.asResource("glowing_shader"),
-				DefaultVertexFormat.NEW_ENTITY), shader -> glowingShader = shader);
-		}
+	// TODO(mc26.3): 26.3 的 additive 混合需要注册一条自定义 RenderPipeline，这里先退化为半透明方块管线。
+	private static RenderType additive() {
+		return blockType(RenderPipelines.TRANSLUCENT_BLOCK, "additive", true, false);
+	}
+
+	private static RenderType getTrainMap(Identifier locationIn, boolean linearFiltering) {
+		return RenderType.create(Create.asResource("train_map")
+			.toString(), RenderSetup.builder(RenderPipelines.GUI_TEXTURED)
+				.withTexture(BLOCK_ATLAS_SAMPLER, locationIn, () -> RenderSystem.getSamplerCache()
+					.getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE,
+						linearFiltering ? FilterMode.LINEAR : FilterMode.NEAREST,
+						linearFiltering ? FilterMode.LINEAR : FilterMode.NEAREST, false))
+				.createRenderSetup());
 	}
 }

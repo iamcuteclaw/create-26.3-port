@@ -18,10 +18,11 @@ import net.createmod.catnip.api.animation.LerpedFloat;
 import net.createmod.catnip.api.math.AngleHelper;
 import com.simibubi.create.foundation.utility.NBTHelper;
 import com.simibubi.create.foundation.render.CreateBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import net.minecraft.client.renderer.LevelRenderer;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -40,7 +41,7 @@ public class PortableStorageInterfaceRenderer extends SafeBlockEntityRenderer<Po
 
 		BlockState blockState = be.getBlockState();
 		float progress = be.getExtensionDistance(partialTicks);
-		VertexConsumer vb = buffer.getBuffer(RenderType.solid());
+		VertexConsumer vb = buffer.getBuffer(RenderTypes.solid());
 		render(blockState, be.isConnected(), progress, null, sbb -> sbb.light(light)
 			.renderInto(ms, vb));
 	}
@@ -48,7 +49,7 @@ public class PortableStorageInterfaceRenderer extends SafeBlockEntityRenderer<Po
 	public static void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld,
 		ContraptionMatrices matrices, DeferredBufferSource buffer) {
 		BlockState blockState = context.state;
-		VertexConsumer vb = buffer.getBuffer(RenderType.solid());
+		VertexConsumer vb = buffer.getBuffer(RenderTypes.solid());
 		float renderPartialTicks = AnimationTickHolder.getPartialTicks();
 
 		LerpedFloat animation = PortableStorageInterfaceMovement.getAnimation(context);
@@ -61,9 +62,9 @@ public class PortableStorageInterfaceRenderer extends SafeBlockEntityRenderer<Po
 	}
 
 	private static void render(BlockState blockState, boolean lit, float progress, PoseStack local,
-		Consumer<SuperByteBuffer> drawCallback) {
-		SuperByteBuffer middle = CreateBuffers.partial(getMiddleForState(blockState, lit), blockState);
-		SuperByteBuffer top = CreateBuffers.partial(getTopForState(blockState), blockState);
+		Consumer<CreateBuffer> drawCallback) {
+		CreateBuffer middle = CreateBuffers.partial(getMiddleForState(blockState, lit), blockState);
+		CreateBuffer top = CreateBuffers.partial(getTopForState(blockState), blockState);
 
 		if (local != null) {
 			middle.transform(local);
@@ -79,7 +80,7 @@ public class PortableStorageInterfaceRenderer extends SafeBlockEntityRenderer<Po
 		drawCallback.accept(top);
 	}
 
-	private static void rotateToFacing(SuperByteBuffer buffer, Direction facing) {
+	private static void rotateToFacing(CreateBuffer buffer, Direction facing) {
 		buffer.center()
 			.rotateYDegrees(AngleHelper.horizontalAngle(facing))
 			.rotateXDegrees(facing == Direction.UP ? 0 : facing == Direction.DOWN ? 180 : 90)

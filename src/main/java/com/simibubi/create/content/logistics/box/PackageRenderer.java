@@ -8,9 +8,10 @@ import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.math.AngleHelper;
 import com.simibubi.create.foundation.render.CreateBuffers;
-import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import com.simibubi.create.foundation.render.CreateBuffer;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import com.simibubi.create.foundation.render.RenderTypes;
 import com.simibubi.create.foundation.entity.renderer.SafeEntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
@@ -43,12 +44,12 @@ public class PackageRenderer extends SafeEntityRenderer<PackageEntity> {
 		PartialModel model) {
 		if (model == null)
 			return;
-		SuperByteBuffer sbb = CreateBuffers.partial(model, Blocks.AIR.defaultBlockState());
+		CreateBuffer sbb = CreateBuffers.partial(model, Blocks.AIR.defaultBlockState());
 		sbb.translate(-.5, 0, -.5)
 			.rotateCentered(-AngleHelper.rad(yaw + 90), Direction.UP)
 			.light(light)
 			.nudge(entity.getId());
-		sbb.renderInto(ms, buffer.getBuffer(RenderType.solid()));
+		sbb.renderInto(ms, buffer.getBuffer(RenderTypes.solid()));
 	}
 
 
