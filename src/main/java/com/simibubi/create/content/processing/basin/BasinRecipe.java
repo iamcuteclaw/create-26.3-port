@@ -1,5 +1,7 @@
 package com.simibubi.create.content.processing.basin;
 
+import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
+
 import com.simibubi.create.foundation.transfer.ItemHandlerCapability;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -66,7 +68,7 @@ public class BasinRecipe extends StandardProcessingRecipe<RecipeInput> {
 	private static boolean apply(BasinBlockEntity basin, Recipe<?> recipe, boolean test) {
 		boolean isBasinRecipe = recipe instanceof BasinRecipe;
 		IItemHandler availableItems = ItemHandlerCapability.get(basin.getLevel(), basin.getBlockPos(), null);
-		IFluidHandler availableFluids = basin.getLevel().getCapability(Capabilities.Fluid.BLOCK, basin.getBlockPos(), null);
+		IFluidHandler availableFluids = basin.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, basin.getBlockPos(), null));
 
 		if (availableItems == null || availableFluids == null)
 			return false;

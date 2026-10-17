@@ -1,5 +1,7 @@
 package com.simibubi.create.foundation.transfer;
 
+import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
@@ -25,7 +27,9 @@ public final class FluidHandlerAdapter implements IFluidHandler {
 	}
 
 	/** Wraps the given handler, returning it unchanged when it already speaks the tank-oriented view. */
-	public static IFluidHandler wrap(ResourceHandler<FluidResource> handler) {
+	public static @Nullable IFluidHandler wrap(@Nullable ResourceHandler<FluidResource> handler) {
+		if (handler == null)
+			return null;
 		return handler instanceof IFluidHandler tankView ? tankView : new FluidHandlerAdapter(handler);
 	}
 
@@ -141,7 +145,7 @@ public final class FluidHandlerAdapter implements IFluidHandler {
 
 	/** {@return the fluid handler of a block, or {@code null} if it exposes none} */
 	public static @Nullable IFluidHandler get(BlockGetter level, BlockPos pos, @Nullable Direction side) {
-		ResourceHandler<FluidResource> handler = level.getCapability(Capabilities.Fluid.BLOCK, pos, side);
+		ResourceHandler<FluidResource> handler = FluidHandlerAdapter.wrap(level.getCapability(Capabilities.Fluid.BLOCK, pos, side));
 		return handler == null ? null : wrap(handler);
 	}
 
@@ -149,7 +153,7 @@ public final class FluidHandlerAdapter implements IFluidHandler {
 	public static @Nullable IFluidHandler get(BlockGetter level, BlockPos pos, BlockState state,
 		@Nullable BlockEntity blockEntity, @Nullable Direction side) {
 		ResourceHandler<FluidResource> handler =
-			level.getCapability(Capabilities.Fluid.BLOCK, pos, state, blockEntity, side);
+			FluidHandlerAdapter.wrap(level.getCapability(Capabilities.Fluid.BLOCK, pos, state, blockEntity, side));
 		return handler == null ? null : wrap(handler);
 	}
 }

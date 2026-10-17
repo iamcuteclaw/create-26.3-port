@@ -1,5 +1,7 @@
 package com.simibubi.create.content.fluids;
 
+import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
+
 import java.lang.ref.WeakReference;
 import java.util.function.Predicate;
 
@@ -95,11 +97,11 @@ public abstract class FlowSource {
 							}
 						));
 					} else if (level instanceof PonderLevel) {
-						fluidHandlerCache = ICapabilityProvider.of(() -> level.getCapability(
+						fluidHandlerCache = ICapabilityProvider.of(() -> FluidHandlerAdapter.wrap(level.getCapability(
 							Capabilities.Fluid.BLOCK,
 							blockEntity.getBlockPos(),
 							location.getOppositeFace()
-						));
+						)));
 					}
 				}
 			}

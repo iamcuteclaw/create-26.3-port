@@ -1,5 +1,7 @@
 package com.simibubi.create.infrastructure.gametest;
 
+import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
+
 import com.simibubi.create.foundation.transfer.ItemHandlerCapability;
 import java.util.Arrays;
 import java.util.List;
@@ -251,7 +253,7 @@ public class CreateGameTestHelper extends GameTestHelper {
 		BlockEntity be = getBlockEntity(pos);
 		if (be == null)
 			fail("BlockEntity not present");
-		IFluidHandler handler = be.getLevel().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null);
+		IFluidHandler handler = be.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
 		if (handler == null)
 			fail("handler not present");
 		return handler;

@@ -1,5 +1,7 @@
 package com.simibubi.create.content.fluids.drain;
 
+import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
+
 import com.simibubi.create.foundation.transfer.FluidHandlerResourceView;
 
 import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
@@ -314,7 +316,7 @@ public class ItemDrainBlockEntity extends SmartBlockEntity implements IHaveGoggl
 
 	@Override
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-		return containedFluidTooltip(tooltip, isPlayerSneaking, level.getCapability(Capabilities.Fluid.BLOCK, worldPosition, null));
+		return containedFluidTooltip(tooltip, isPlayerSneaking, FluidHandlerAdapter.wrap(level.getCapability(Capabilities.Fluid.BLOCK, worldPosition, null)));
 	}
 
 }

@@ -1,5 +1,7 @@
 package com.simibubi.create.content.processing.basin;
 
+import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
+
 import com.simibubi.create.foundation.transfer.FluidHandlerResourceView;
 
 import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
@@ -402,7 +404,7 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 			.orElse(inserter == null ? null : inserter.getInventory());
 
 		IFluidHandler targetTank = be == null ? null
-			: level.getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), direction.getOpposite());
+			: FluidHandlerAdapter.wrap(level.getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), direction.getOpposite()));
 
 		boolean update = false;
 
@@ -552,7 +554,7 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 				: Optional.ofNullable(ItemHandlerCapability.get(level, be.getBlockPos(), direction.getOpposite()))
 				.orElse(inserter == null ? null : inserter.getInventory());
 			IFluidHandler targetTank = be == null ? null
-				: level.getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), direction.getOpposite());
+				: FluidHandlerAdapter.wrap(level.getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), direction.getOpposite()));
 			boolean externalTankNotPresent = targetTank == null;
 
 			if (!outputItems.isEmpty() && targetInv == null)

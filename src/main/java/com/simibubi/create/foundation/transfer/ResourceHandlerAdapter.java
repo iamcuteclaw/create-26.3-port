@@ -3,6 +3,7 @@ package com.simibubi.create.foundation.transfer;
 import java.util.Objects;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -27,7 +28,9 @@ public final class ResourceHandlerAdapter implements IItemHandlerModifiable {
 	/**
 	 * Wraps the given handler, returning it unchanged when it already speaks the slot-oriented view.
 	 */
-	public static @NotNull IItemHandler wrap(ResourceHandler<ItemResource> handler) {
+	public static @Nullable IItemHandler wrap(@Nullable ResourceHandler<ItemResource> handler) {
+		if (handler == null)
+			return null;
 		return handler instanceof IItemHandler slotView ? slotView : new ResourceHandlerAdapter(handler);
 	}
 

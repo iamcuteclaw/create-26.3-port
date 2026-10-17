@@ -1,5 +1,7 @@
 package com.simibubi.create.foundation.item;
 
+import com.simibubi.create.foundation.transfer.ResourceHandlerAdapter;
+
 import net.minecraft.world.item.ItemStackTemplate;
 import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.ArrayList;
@@ -102,7 +104,7 @@ public class ItemHelper {
 
 	public static <T extends IBE<? extends BlockEntity>> int calcRedstoneFromBlockEntity(T ibe, Level level, BlockPos pos) {
 		return ibe.getBlockEntityOptional(level, pos)
-			.map(be -> level.getCapability(Item.BLOCK, pos, null))
+			.map(be -> ResourceHandlerAdapter.wrap(level.getCapability(Item.BLOCK, pos, null)))
 			.map(ItemHelper::calcRedstoneFromInventory)
 			.orElse(0);
 	}

@@ -1,5 +1,7 @@
 package com.simibubi.create.content.fluids.tank;
 
+import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
+
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import com.simibubi.create.AllBlockEntityTypes;
@@ -166,7 +168,7 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
 		if (be == null)
 			return InteractionResult.FAIL;
 
-		IFluidHandler tankCapability = level.getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null);
+		IFluidHandler tankCapability = FluidHandlerAdapter.wrap(level.getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
 		if (tankCapability == null)
 			return InteractionResult.PASS;
 		FluidStack prevFluidInTank = tankCapability.getFluidInTank(0)

@@ -1,5 +1,7 @@
 package com.simibubi.create.content.processing.basin;
 
+import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
+
 import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 import net.minecraft.server.level.ServerLevel;
 import com.simibubi.create.foundation.transfer.ItemStackHandler;
@@ -100,7 +102,7 @@ public class BasinBlock extends Block implements IBE<BasinBlockEntity>, IWrencha
 					|| GenericItemFilling.canItemBeFilled(level, stack))
 					return InteractionResult.SUCCESS;
 				if (stack.getItem().equals(Items.SPONGE)) {
-					IFluidHandler fluidHandler = level.getCapability(Capabilities.Fluid.BLOCK, pos, null);
+					IFluidHandler fluidHandler = FluidHandlerAdapter.wrap(level.getCapability(Capabilities.Fluid.BLOCK, pos, null));
 					if (fluidHandler != null) {
 					FluidStack drained = fluidHandler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
 					if (!drained.isEmpty()) {

@@ -1,5 +1,7 @@
 package com.simibubi.create.foundation.transfer;
 
+import com.simibubi.create.foundation.transfer.ResourceHandlerAdapter;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
@@ -23,7 +25,7 @@ public final class ItemHandlerCapability {
 
 	/** {@return the item handler of a block, or {@code null} if it exposes none} */
 	public static @Nullable IItemHandler get(BlockGetter level, BlockPos pos, @Nullable Direction side) {
-		ResourceHandler<ItemResource> handler = level.getCapability(Capabilities.Item.BLOCK, pos, side);
+		ResourceHandler<ItemResource> handler = ResourceHandlerAdapter.wrap(level.getCapability(Capabilities.Item.BLOCK, pos, side));
 		return handler == null ? null : ResourceHandlerAdapter.wrap(handler);
 	}
 
@@ -31,7 +33,7 @@ public final class ItemHandlerCapability {
 	public static @Nullable IItemHandler get(BlockGetter level, BlockPos pos, BlockState state,
 		@Nullable BlockEntity blockEntity, @Nullable Direction side) {
 		ResourceHandler<ItemResource> handler =
-			level.getCapability(Capabilities.Item.BLOCK, pos, state, blockEntity, side);
+			ResourceHandlerAdapter.wrap(level.getCapability(Capabilities.Item.BLOCK, pos, state, blockEntity, side));
 		return handler == null ? null : ResourceHandlerAdapter.wrap(handler);
 	}
 }

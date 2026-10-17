@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.packagePort.frogport;
 
+import com.simibubi.create.foundation.transfer.ResourceHandlerAdapter;
+
 import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
 
 import java.util.List;
@@ -331,7 +333,7 @@ public class FrogportBlockEntity extends PackagePortBlockEntity implements IHave
 		BlockEntity blockEntity = level.getBlockEntity(worldPosition.relative(side));
 		if (blockEntity == null || blockEntity instanceof FrogportBlockEntity)
 			return null;
-		return level.getCapability(Item.BLOCK, blockEntity.getBlockPos(), side.getOpposite());
+		return ResourceHandlerAdapter.wrap(level.getCapability(Item.BLOCK, blockEntity.getBlockPos(), side.getOpposite()));
 	}
 
 	@Override

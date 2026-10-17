@@ -1,5 +1,7 @@
 package com.simibubi.create.content.fluids.tank;
 
+import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
+
 import com.simibubi.create.foundation.transfer.FluidHandlerResourceView;
 
 import com.simibubi.create.foundation.transfer.FluidTank;
@@ -406,7 +408,7 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 		if (controllerBE.boiler.addToGoggleTooltip(tooltip, isPlayerSneaking, controllerBE.getTotalTankSize()))
 			return true;
 		return containedFluidTooltip(tooltip, isPlayerSneaking,
-			level.getCapability(Capabilities.Fluid.BLOCK, controllerBE.getBlockPos(), null));
+			FluidHandlerAdapter.wrap(level.getCapability(Capabilities.Fluid.BLOCK, controllerBE.getBlockPos(), null)));
 	}
 
 	@Override

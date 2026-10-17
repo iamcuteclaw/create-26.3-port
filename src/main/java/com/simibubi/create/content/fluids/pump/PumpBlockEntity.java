@@ -1,5 +1,7 @@
 package com.simibubi.create.content.fluids.pump;
 
+import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -288,7 +290,7 @@ public class PumpBlockEntity extends KineticBlockEntity {
 
 		// fluid handler endpoint
 		if (blockEntity != null) {
-			IFluidHandler capability = blockEntity.getLevel().getCapability(Capabilities.Fluid.BLOCK, blockEntity.getBlockPos(), face.getOpposite());
+			IFluidHandler capability = blockEntity.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, blockEntity.getBlockPos(), face.getOpposite()));
 			if (capability != null)
 				return true;
 		}

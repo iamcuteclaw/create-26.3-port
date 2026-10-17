@@ -1,5 +1,7 @@
 package com.simibubi.create.impl.unpacking;
 
+import com.simibubi.create.foundation.transfer.ResourceHandlerAdapter;
+
 import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
@@ -27,7 +29,7 @@ public enum DefaultUnpackingHandler implements UnpackingHandler {
 		if (targetBE == null)
 			return false;
 
-		IItemHandler targetInv = level.getCapability(Item.BLOCK, pos, state, targetBE, side);
+		IItemHandler targetInv = ResourceHandlerAdapter.wrap(level.getCapability(Item.BLOCK, pos, state, targetBE, side));
 		if (targetInv == null)
 			return false;
 

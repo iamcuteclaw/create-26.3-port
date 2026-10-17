@@ -1,5 +1,7 @@
 package com.simibubi.create.infrastructure.ponder.scenes.highLogistics;
 
+import com.simibubi.create.foundation.transfer.ResourceHandlerAdapter;
+
 import java.util.List;
 
 import com.simibubi.create.content.kinetics.crafter.MechanicalCrafterBlockEntity;
@@ -384,7 +386,7 @@ public class RepackagerScenes {
 		scene.world()
 			.modifyBlockEntity(util.grid()
 				.at(3, 2, 5), BlockEntity.class, be -> {
-					IItemHandler handler = be.getLevel().getCapability(Item.BLOCK, be.getBlockPos(), null);
+					IItemHandler handler = be.getLevel(ResourceHandlerAdapter.wrap().getCapability(Item.BLOCK, be.getBlockPos(), null));
 					if (handler == null)
 						return;
 					ItemHandlerHelper.insertItemStacked(handler, stack, false);

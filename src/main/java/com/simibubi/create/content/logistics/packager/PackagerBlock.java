@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.packager;
 
+import com.simibubi.create.foundation.transfer.ResourceHandlerAdapter;
+
 import com.simibubi.create.AllBlockEntityTypes;
 import net.minecraft.server.level.ServerLevel;
 import com.simibubi.create.AllBlocks;
@@ -68,7 +70,7 @@ public class PackagerBlock extends WrenchableDirectionalBlock implements IBE<Pac
 					.relative(face));
 			if (be instanceof PackagerBlockEntity)
 				continue;
-			if (be != null && be.hasLevel() &&be.getLevel().getCapability(Item.BLOCK, be.getBlockPos(), null) != null) {
+			if (be != null && be.hasLevel() &&be.getLevel(ResourceHandlerAdapter.wrap().getCapability(Item.BLOCK, be.getBlockPos(), null)) != null) {
 				preferredFacing = face.getOpposite();
 				break;
 			}

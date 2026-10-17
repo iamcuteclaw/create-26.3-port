@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.itemHatch;
 
+import com.simibubi.create.foundation.transfer.ResourceHandlerAdapter;
+
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import java.util.ArrayList;
@@ -102,7 +104,7 @@ public class ItemHatchBlock extends HorizontalDirectionalBlock
 		BlockEntity blockEntity = level.getBlockEntity(pos.relative(state.getValue(FACING)));
 		if (blockEntity == null)
 			return InteractionResult.FAIL;
-		IItemHandler targetInv = level.getCapability(Item.BLOCK, blockEntity.getBlockPos(), null);
+		IItemHandler targetInv = ResourceHandlerAdapter.wrap(level.getCapability(Item.BLOCK, blockEntity.getBlockPos(), null));
 		if (targetInv == null)
 			return InteractionResult.FAIL;
 

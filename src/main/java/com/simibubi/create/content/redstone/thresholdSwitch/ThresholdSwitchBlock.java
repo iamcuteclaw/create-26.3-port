@@ -1,5 +1,7 @@
 package com.simibubi.create.content.redstone.thresholdSwitch;
 
+import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
+
 import com.simibubi.create.foundation.transfer.ItemHandlerCapability;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllItems;
@@ -101,7 +103,7 @@ public class ThresholdSwitchBlock extends DirectedDirectionalBlock implements IB
 				.getBlockEntity(context.getClickedPos()
 					.relative(face));
 			if (be != null && (ItemHandlerCapability.get(be.getLevel(), be.getBlockPos(), null) != null ||
-					be.getLevel().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null) != null)) {
+					be.getLevel(FluidHandlerAdapter.wrap().getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null)) != null)) {
 				preferredFacing = face;
 				break;
 			}

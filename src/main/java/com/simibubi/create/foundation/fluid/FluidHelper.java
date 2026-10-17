@@ -1,5 +1,7 @@
 package com.simibubi.create.foundation.fluid;
 
+import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
+
 import org.jetbrains.annotations.Nullable;
 
 import com.simibubi.create.content.fluids.tank.CreativeFluidTankBlockEntity;
@@ -127,7 +129,7 @@ public class FluidHelper {
 			return false;
 
 		Pair<FluidStack, ItemStack> emptyingResult = GenericItemEmptying.emptyItem(worldIn, heldItem, true);
-		IFluidHandler capability = worldIn.getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null);
+		IFluidHandler capability = FluidHandlerAdapter.wrap(worldIn.getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
 		FluidStack fluidStack = emptyingResult.getFirst();
 
 		if (capability == null || fluidStack.getAmount() != capability.fill(fluidStack, FluidAction.SIMULATE))
@@ -156,7 +158,7 @@ public class FluidHelper {
 		if (!GenericItemFilling.canItemBeFilled(world, heldItem))
 			return false;
 
-		IFluidHandler capability = world.getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null);
+		IFluidHandler capability = FluidHandlerAdapter.wrap(world.getCapability(Capabilities.Fluid.BLOCK, be.getBlockPos(), null));
 
 		if (capability == null)
 			return false;
