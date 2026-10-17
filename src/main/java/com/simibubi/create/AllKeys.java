@@ -2,13 +2,10 @@ package com.simibubi.create;
 
 import java.util.function.BiConsumer;
 
-import org.lwjgl.glfw.GLFW;
-
 import com.mojang.blaze3d.platform.InputConstants;
 
-import net.createmod.catnip.api.client.gui.ConflictSafeKeyMapping;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
+import org.lwjgl.sdl.SDLMouse;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -19,14 +16,15 @@ import net.neoforged.neoforge.client.settings.KeyModifier;
 @EventBusSubscriber(Dist.CLIENT)
 public enum AllKeys {
 
-	TOOL_MENU("toolmenu", GLFW.GLFW_KEY_LEFT_ALT, "Focus Schematic Overlay"),
-	ACTIVATE_TOOL(GLFW.GLFW_KEY_LEFT_CONTROL),
-	TOOLBELT("toolbelt", GLFW.GLFW_KEY_LEFT_ALT, "Access Nearby Toolboxes"),
-	ROTATE_MENU("rotate_menu", GLFW.GLFW_KEY_UNKNOWN, "Open Block Rotation Menu"),
+	TOOL_MENU("toolmenu", InputConstants.KEY_LALT, "Focus Schematic Overlay"),
+	ACTIVATE_TOOL(InputConstants.KEY_LCONTROL),
+	TOOLBELT("toolbelt", InputConstants.KEY_LALT, "Access Nearby Toolboxes"),
+	// 0 == InputConstants.UNKNOWN, which is a Key rather than a raw keycode
+	ROTATE_MENU("rotate_menu", 0, "Open Block Rotation Menu"),
 
-	SHIFT_MODIFIER("shift_modifier", GLFW.GLFW_KEY_LEFT_SHIFT, "Shift Modifier", true),
-	CTRL_MODIFIER("ctrl_modifier", GLFW.GLFW_KEY_LEFT_CONTROL, "Ctrl Modifier", true),
-	ALT_MODIFIER("alt_modifier", GLFW.GLFW_KEY_LEFT_ALT, "Alt Modifier", true),
+	SHIFT_MODIFIER("shift_modifier", InputConstants.KEY_LSHIFT, "Shift Modifier"),
+	CTRL_MODIFIER("ctrl_modifier", InputConstants.KEY_LCONTROL, "Ctrl Modifier"),
+	ALT_MODIFIER("alt_modifier", InputConstants.KEY_LALT, "Alt Modifier"),
 	;
 
 	private KeyMapping keybind;
@@ -34,22 +32,16 @@ public enum AllKeys {
 	private final String translation;
 	private final int key;
 	private final boolean modifiable;
-	private final boolean conflictSafe;
 
 	AllKeys(int defaultKey) {
 		this("", defaultKey, "");
 	}
 
 	AllKeys(String description, int defaultKey, String translation) {
-		this(description, defaultKey, translation, false);
-	}
-
-	AllKeys(String description, int defaultKey, String translation, boolean conflictSafe) {
 		this.description = Create.ID + ".keyinfo." + description;
 		this.key = defaultKey;
 		this.modifiable = !description.isEmpty();
 		this.translation = translation;
-		this.conflictSafe = conflictSafe;
 	}
 
 	public static void provideLang(BiConsumer<String, String> consumer) {
@@ -58,14 +50,13 @@ public enum AllKeys {
 				consumer.accept(key.description, key.translation);
 	}
 
+	private static final KeyMapping.Category CATEGORY =
+		KeyMapping.Category.register(Create.asResource("keys"));
+
 	@SubscribeEvent
 	public static void register(RegisterKeyMappingsEvent event) {
 		for (AllKeys key : values()) {
-			if (key.conflictSafe) {
-				key.keybind = new ConflictSafeKeyMapping(key.description, key.key, Create.NAME);
-			} else {
-				key.keybind = new KeyMapping(key.description, key.key, Create.NAME);
-			}
+			key.keybind = new KeyMapping(key.description, key.key, CATEGORY);
 			if (!key.modifiable)
 				continue;
 
@@ -104,15 +95,12 @@ public enum AllKeys {
 	}
 
 	public static boolean isKeyDown(int key) {
-		return InputConstants.isKeyDown(Minecraft.getInstance()
-			.getWindow()
-			.handle(), key);
+		return InputConstants.isKeyDown(key);
 	}
 
 	public static boolean isMouseButtonDown(int button) {
-		return GLFW.glfwGetMouseButton(Minecraft.getInstance()
-			.getWindow()
-			.handle(), button) == 1;
+		int mask = SDLMouse.SDL_GetMouseState(null, null);
+		return (mask & (1 << button)) != 0;
 	}
 
 	public static boolean ctrlDown() {

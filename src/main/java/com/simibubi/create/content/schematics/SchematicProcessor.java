@@ -23,17 +23,16 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
-public class SchematicProcessor extends StructureProcessor {
+public class SchematicProcessor implements StructureProcessor {
 	public static final SchematicProcessor INSTANCE = new SchematicProcessor();
 	public static final MapCodec<SchematicProcessor> CODEC = MapCodec.unit(() -> INSTANCE);
 
 	private SchematicProcessor() {
 	}
 
-	@Nullable
 	@Override
-	public StructureTemplate.StructureBlockInfo process(LevelReader world, BlockPos pos, BlockPos anotherPos, StructureTemplate.StructureBlockInfo rawInfo,
-			StructureTemplate.StructureBlockInfo info, StructurePlaceSettings settings, @Nullable StructureTemplate template) {
+	public StructureTemplate.@Nullable StructureBlockInfo processBlock(LevelReader world, BlockPos pos, BlockPos anotherPos,
+			BlockPos templateRelativePos, StructureTemplate.StructureBlockInfo info, StructurePlaceSettings settings) {
 		if (info.nbt() != null && info.state().hasBlockEntity()) {
 			BlockEntity be = ((EntityBlock) info.state().getBlock()).newBlockEntity(info.pos(), info.state());
 			if (be != null) {
@@ -45,14 +44,13 @@ public class SchematicProcessor extends StructureProcessor {
 		return info;
 	}
 
-	@Nullable
 	@Override
 	public StructureTemplate.StructureEntityInfo processEntity(LevelReader world, BlockPos pos, StructureTemplate.StructureEntityInfo rawInfo,
 			StructureTemplate.StructureEntityInfo info, StructurePlaceSettings settings, StructureTemplate template) {
 		return EntityType.by(NbtCompat.input(world.registryAccess(), info.nbt)).flatMap(type -> {
-			if (world instanceof Level) {
+			if (world instanceof Level && !type.onlyOpCanSetNbt()) {
 				Entity e = type.create((Level) world, EntitySpawnReason.STRUCTURE);
-				if (e != null && !e.onlyOpCanSetNbt()) {
+				if (e != null) {
 					return Optional.of(info);
 				}
 			}
@@ -61,7 +59,7 @@ public class SchematicProcessor extends StructureProcessor {
 	}
 
 	@Override
-	protected StructureProcessorType<?> getType() {
-		return AllStructureProcessorTypes.SCHEMATIC.get();
+	public MapCodec<? extends StructureProcessor> codec() {
+		return CODEC;
 	}
 }

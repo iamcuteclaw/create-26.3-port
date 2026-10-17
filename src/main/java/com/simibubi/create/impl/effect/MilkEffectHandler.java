@@ -8,7 +8,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
-import net.neoforged.neoforge.common.EffectCures;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 public class MilkEffectHandler implements OpenPipeEffectHandler {
@@ -19,7 +18,10 @@ public class MilkEffectHandler implements OpenPipeEffectHandler {
 
 		List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, area, LivingEntity::isAffectedByPotions);
 		for (LivingEntity entity : entities) {
-			entity.removeEffectsCuredBy(EffectCures.MILK);
+			// 26.3 removed NeoForge's EffectCures; drinking a milk bucket is now modelled as a
+			// ConsumeEffect (Consumables.MILK_BUCKET -> ClearAllStatusEffectsConsumeEffect), which is
+			// exactly LivingEntity#removeAllEffects().
+			entity.removeAllEffects();
 		}
 	}
 }

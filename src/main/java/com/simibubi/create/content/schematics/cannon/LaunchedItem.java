@@ -1,6 +1,5 @@
 package com.simibubi.create.content.schematics.cannon;
 
-import java.util.Arrays;
 import java.util.Optional;
 
 import com.simibubi.create.AllBlocks;
@@ -22,12 +21,16 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 
 public abstract class LaunchedItem {
 
@@ -142,16 +145,18 @@ public abstract class LaunchedItem {
 		public CompoundTag serializeNBT(HolderLookup.Provider registries) {
 			CompoundTag serializeNBT = super.serializeNBT(registries);
 			serializeNBT.putInt("Length", length);
-			serializeNBT.putIntArray("Casing", Arrays.stream(casings)
-				.map(CasingType::ordinal)
-				.toList());
+			int[] casingOrdinals = new int[casings.length];
+			for (int i = 0; i < casings.length; i++)
+				casingOrdinals[i] = casings[i].ordinal();
+			serializeNBT.putIntArray("Casing", casingOrdinals);
 			return serializeNBT;
 		}
 
 		@Override
 		void readNBT(CompoundTag nbt, HolderLookup.Provider registries, HolderGetter<Block> holderGetter) {
 			length = nbt.getIntOr("Length", 0);
-			int[] intArray = nbt.getIntArray("Casing");
+			int[] intArray = nbt.getIntArray("Casing")
+				.orElse(new int[0]);
 			casings = new CasingType[length];
 			for (int i = 0; i < casings.length; i++)
 				casings[i] = i >= intArray.length ? CasingType.NONE
@@ -206,7 +211,9 @@ public abstract class LaunchedItem {
 		public boolean update(Level world) {
 			if (deferredTag != null && entity == null) {
 				try {
-					Optional<Entity> loadEntityUnchecked = EntityType.create(deferredTag, world);
+					Optional<Entity> loadEntityUnchecked = EntityType.create(
+					TagValueInput.create(ProblemReporter.DISCARDING, world.registryAccess(), deferredTag),
+					world, new EntitySpawnRequest(EntitySpawnReason.LOAD, true));
 					if (!loadEntityUnchecked.isPresent())
 						return true;
 					entity = loadEntityUnchecked.get();
@@ -221,8 +228,12 @@ public abstract class LaunchedItem {
 		@Override
 		public CompoundTag serializeNBT(HolderLookup.Provider registries) {
 			CompoundTag serializeNBT = super.serializeNBT(registries);
-			if (entity != null)
-				serializeNBT.put("Entity", entity.serializeNBT(registries));
+			if (entity != null) {
+				TagValueOutput entityOut = TagValueOutput.createWithContext(
+					ProblemReporter.DISCARDING, registries);
+				entity.saveWithoutId(entityOut);
+				serializeNBT.put("Entity", entityOut.buildResult());
+			}
 			return serializeNBT;
 		}
 

@@ -1,6 +1,5 @@
 package com.simibubi.create;
 
-import com.simibubi.create.foundation.render.GlStates;
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.compat.Mods;
@@ -15,7 +14,6 @@ import com.simibubi.create.content.equipment.bell.SoulPulseEffectHandler;
 import com.simibubi.create.content.equipment.potatoCannon.PotatoCannonRenderHandler;
 import com.simibubi.create.content.equipment.zapper.ZapperRenderHandler;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
-import com.simibubi.create.content.kinetics.simpleRelays.CogWheelBlock;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelRenderer;
 import com.simibubi.create.content.schematics.client.ClientSchematicLoader;
 import com.simibubi.create.content.schematics.client.SchematicAndQuillHandler;
@@ -29,13 +27,10 @@ import com.simibubi.create.foundation.render.AllInstanceTypes;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import com.simibubi.create.infrastructure.gui.CreateMainMenuScreen;
 
-import net.createmod.catnip.impl.client.gui.config.ConfigScreen;
-import net.createmod.catnip.impl.client.gui.config.ConfigScreen;
-import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SuperByteBufferCache;
 import net.createmod.ponder.api.client.PonderIndex;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.GraphicsStatus;
+import net.minecraft.client.GraphicsPreset;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.ClickEvent;
@@ -43,7 +38,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.client.renderer.RenderPipelines;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -98,7 +92,7 @@ public class CreateClient {
 
 	private static void registerClientExtensions(RegisterClientExtensionsEvent event) {
 		event.registerItem(IClientItemExtensions.of(AllItems.POTATO_CANNON.get()), AllItems.POTATO_CANNON.get());
-		event.registerItem(IClientItemExtensions.of(AllItems.ZAPPER.get()), AllItems.ZAPPER.get());
+		event.registerItem(IClientItemExtensions.of(AllItems.WORLDSHAPER.get()), AllItems.WORLDSHAPER.get());
 	}
 
 	public static void clientInit(final FMLClientSetupEvent event) {
@@ -110,8 +104,6 @@ public class CreateClient {
 		//BUFFER_CACHE.registerCompartment(ContraptionRenderInfo.CONTRAPTION, 20);
 		//BUFFER_CACHE.registerCompartment(WorldSectionElement.DOC_WORLD_SECTION, 20);
 
-		SuperByteBufferCache.getInstance().registerCompartment(CachedBuffers.PARTIAL);
-		SuperByteBufferCache.getInstance().registerCompartment(CachedBuffers.DIRECTIONAL_PARTIAL);
 		SuperByteBufferCache.getInstance().registerCompartment(KineticBlockEntityRenderer.KINETIC_BLOCK);
 		SuperByteBufferCache.getInstance().registerCompartment(WaterWheelRenderer.WATER_WHEEL);
 		SuperByteBufferCache.getInstance().registerCompartment(ContraptionEntityRenderer.CONTRAPTION, 20);
@@ -125,7 +117,6 @@ public class CreateClient {
 		//PonderIndex.register();
 		PonderIndex.addPlugin(new CreatePonderPlugin());
 
-		setupConfigUIBackground();
 	}
 
 	/// Binds every clientbound payload to its own {@code handle(LocalPlayer)} method. Catnip only
@@ -141,26 +132,6 @@ public class CreateClient {
 		}
 	}
 
-	private static void setupConfigUIBackground() {
-		ConfigScreen.backgrounds.put(Create.ID, (screen, graphics, partialTicks) -> {
-			CreateMainMenuScreen.PANORAMA.render(graphics, screen.width, screen.height, 1, partialTicks);
-
-			//GlStates.setShaderTexture(0, CreateMainMenuScreen.PANORAMA_OVERLAY_TEXTURES);
-			GlStates.enableBlend();
-			// TODO(mc26.3): RenderSystem.blendFunc 已由 RenderPipeline 接管
-			graphics.blit(RenderPipelines.GUI_TEXTURED, CreateMainMenuScreen.PANORAMA_OVERLAY_TEXTURES, 0, 0, 0.0F, 0.0F, screen.width, screen.height, 16, 128, 16, 128);
-
-			graphics.fill(0, 0, screen.width, screen.height, 0x90_282c34);
-		});
-
-		ConfigScreen.shadowState = AllBlocks.LARGE_COGWHEEL.getDefaultState().setValue(CogWheelBlock.AXIS, Direction.Axis.Y);
-
-		BaseConfigScreen.setDefaultActionFor(Create.ID, base -> base
-				.withButtonLabels("Client Settings", "World Generation Settings", "Gameplay Settings")
-				.withSpecs(AllConfigs.client().specification, AllConfigs.common().specification, AllConfigs.server().specification)
-		);
-	}
-
 	public static void invalidateRenderers() {
 		SCHEMATIC_HANDLER.updateRenderers();
 	}
@@ -170,7 +141,7 @@ public class CreateClient {
 		if (mc.player == null)
 			return;
 
-		if (mc.options.graphicsMode().get() != GraphicsStatus.FABULOUS)
+		if (mc.options.graphicsPreset().get() != GraphicsPreset.FABULOUS)
 			return;
 
 		if (AllConfigs.client().ignoreFabulousWarning.get())
@@ -181,8 +152,8 @@ public class CreateClient {
 			.append(Component.literal(" Some of Create's visual features will not be available while Fabulous graphics are enabled!"))
 			.withStyle(style -> {
                 return style
-                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/create dismissFabulousWarning"))
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                    .withClickEvent(new ClickEvent.RunCommand("/create dismissFabulousWarning"))
+                    .withHoverEvent(new HoverEvent.ShowText(
                             Component.literal("Click here to disable this warning")));
             });
 

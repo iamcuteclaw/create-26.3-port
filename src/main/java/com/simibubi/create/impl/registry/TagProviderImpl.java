@@ -47,6 +47,7 @@ public class TagProviderImpl<K, V> implements SimpleRegistry.Provider<K, V> {
 		ResourceKey<BlockEntityType<?>> key = BuiltInRegistries.BLOCK_ENTITY_TYPE.getResourceKey(type)
 			.orElseThrow(() -> new IllegalStateException("Unregistered BlockEntityType: " + type));
 
-		return BuiltInRegistries.BLOCK_ENTITY_TYPE.getHolder(key).orElseThrow();
+		// 26.3 renamed Registry#getHolder(ResourceKey) to HolderGetter#get(ResourceKey).
+		return BuiltInRegistries.BLOCK_ENTITY_TYPE.get(key).orElseThrow();
 	}
 }

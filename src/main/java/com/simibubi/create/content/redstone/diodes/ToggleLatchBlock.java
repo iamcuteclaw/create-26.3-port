@@ -2,7 +2,6 @@ package com.simibubi.create.content.redstone.diodes;
 
 import org.jetbrains.annotations.NotNull;
 
-import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllItems;
 
 import net.minecraft.core.BlockPos;
@@ -35,10 +34,6 @@ public class ToggleLatchBlock extends AbstractDiodeBlock {
 			.setValue(POWERED, false));
 	}
 
-	@Override
-	protected @NotNull MapCodec<? extends DiodeBlock> codec() {
-		return CODEC;
-	}
 
 	@Override
 	protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {

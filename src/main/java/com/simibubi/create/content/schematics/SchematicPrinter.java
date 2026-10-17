@@ -21,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -35,6 +36,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.TagValueInput;
 
 public class SchematicPrinter {
 
@@ -113,8 +115,9 @@ public class SchematicPrinter {
 			return;
 		}
 
-		BlockPos extraBounds = StructureTemplate.calculateRelativePosition(settings, BlockPos.containing(activeTemplate.getSize())
-			.offset(-1, -1, -1));
+		Vec3i size = activeTemplate.getSize();
+		BlockPos extraBounds = StructureTemplate.calculateRelativePosition(settings,
+			new BlockPos(size.getX() - 1, size.getY() - 1, size.getZ() - 1));
 		blockReader.setBounds(BBHelper.encapsulate(blockReader.getBounds(), extraBounds));
 
 		StructureTransform transform = new StructureTransform(settings.getRotationPivot(), Direction.Axis.Y,
@@ -254,7 +257,8 @@ public class SchematicPrinter {
 			blockEntity = ((EntityBlock) blockState.getBlock()).newBlockEntity(target, blockState);
 			CompoundTag data = BlockHelper.prepareBlockEntityData(blockReader, blockState, blockReader.getBlockEntity(target));
 			if (blockEntity != null && data != null)
-				blockEntity.loadWithComponents(data, blockReader.registryAccess());
+				blockEntity.loadWithComponents(TagValueInput.create(
+					ProblemReporter.DISCARDING, blockReader.registryAccess(), data));
 		}
 		return ItemRequirement.of(blockState, blockEntity);
 	}

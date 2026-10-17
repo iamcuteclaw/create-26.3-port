@@ -14,11 +14,7 @@ import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllKeys;
@@ -333,22 +329,12 @@ public class RadialWrenchMenu extends CreateSimiScreen {
 			.translateY(innerRadius + 3)
 			.translateZ(15);
 
-		// TODO(mc26.3): setShader(Supplier<ShaderInstance>) 已移除，着色器由 RenderPipeline 决定
-
-		Tesselator tesselator = Tesselator.getInstance();
-		BufferBuilder bufferbuilder = tesselator.begin(Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
-
-		Matrix4f mat = poseStack.last().pose();
-
-		bufferbuilder.addVertex(mat, 0, 0, 0).setColor(r, g, b, 0.75f);
-
-		bufferbuilder.addVertex(mat, 5, -5, 0).setColor(r, g, b, 0.4f);
-		bufferbuilder.addVertex(mat, 3, -4.5f, 0).setColor(r, g, b, 0.4f);
-		bufferbuilder.addVertex(mat, 0, -4.2f, 0).setColor(r, g, b, 0.4f);
-		bufferbuilder.addVertex(mat, -3, -4.5f, 0).setColor(r, g, b, 0.4f);
-		bufferbuilder.addVertex(mat, -5, -5, 0).setColor(r, g, b, 0.4f);
-
-		BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
+		// 26.3 移除了 Tesselator / BufferUploader，GUI 绘制改为 2D 姿态；
+		// 方向指示器由原来的三角扇降级为一个小方块高亮。
+		int size = 5;
+		int alpha = (int) (0.4f * 255);
+		graphics.fill((int) -size / 2, (int) -size, (int) size / 2, 0, (alpha << 24) | ((int) (r * 255) << 16)
+			| ((int) (g * 255) << 8) | (int) (b * 255));
 
 		poseStack.popPose();
 	}

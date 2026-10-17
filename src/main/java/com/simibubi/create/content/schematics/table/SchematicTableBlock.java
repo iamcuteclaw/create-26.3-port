@@ -1,6 +1,5 @@
 package com.simibubi.create.content.schematics.table;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.server.level.ServerLevel;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllShapes;
@@ -97,9 +96,5 @@ public class SchematicTableBlock extends HorizontalDirectionalBlock implements I
 		return false;
 	}
 
-	@Override
-	protected @NotNull MapCodec<? extends HorizontalDirectionalBlock> codec() {
-		return CODEC;
-	}
 
 }

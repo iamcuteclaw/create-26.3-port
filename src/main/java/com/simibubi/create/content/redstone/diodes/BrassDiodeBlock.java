@@ -2,7 +2,6 @@ package com.simibubi.create.content.redstone.diodes;
 
 import org.jetbrains.annotations.NotNull;
 
-import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
@@ -94,8 +93,4 @@ public class BrassDiodeBlock extends AbstractDiodeBlock implements IBE<BrassDiod
 				: AllBlockEntityTypes.PULSE_REPEATER.get();
 	}
 
-	@Override
-	protected @NotNull MapCodec<? extends DiodeBlock> codec() {
-		return CODEC;
-	}
 }

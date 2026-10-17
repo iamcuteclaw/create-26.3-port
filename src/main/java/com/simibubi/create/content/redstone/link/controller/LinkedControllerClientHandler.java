@@ -144,8 +144,7 @@ public class LinkedControllerClientHandler {
 			return;
 		}
 
-		if (InputConstants.isKeyDown(mc.getWindow()
-			.handle(), GLFW.GLFW_KEY_ESCAPE)) {
+		if (InputConstants.isKeyDown(InputConstants.KEY_ESCAPE)) {
 			MODE = Mode.IDLE;
 			onReset();
 			return;
@@ -227,7 +226,9 @@ public class LinkedControllerClientHandler {
 		poseStack.pushPose();
 		Screen tooltipScreen = new Screen(CommonComponents.EMPTY) {
 		};
-		tooltipScreen.init(mc, width1, height1);
+		tooltipScreen.width = width1;
+		tooltipScreen.height = height1;
+		tooltipScreen.init();
 
 		Object[] keys = new Object[6];
 		List<KeyMapping> controls = ControlsUtil.getControls();

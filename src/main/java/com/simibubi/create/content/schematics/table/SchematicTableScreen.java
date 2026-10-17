@@ -1,5 +1,6 @@
 package com.simibubi.create.content.schematics.table;
 
+import com.mojang.blaze3d.platform.Blaze3D;
 import static com.simibubi.create.foundation.gui.AllGuiTextures.PLAYER_INVENTORY;
 import static com.simibubi.create.foundation.gui.AllGuiTextures.SCHEMATIC_TABLE_PROGRESS;
 
@@ -98,7 +99,7 @@ public class SchematicTableScreen extends AbstractSimiContainerScreen<SchematicT
 
 		folderButton = new IconButton(x + 20, y + 21, AllIcons.I_OPEN_FOLDER);
 		folderButton.withCallback(() -> {
-			Util.getPlatform().openFile(CreatePaths.SCHEMATICS_DIR.toFile());
+			Blaze3D.openPath(CreatePaths.SCHEMATICS_DIR);
 		});
 		folderButton.setToolTip(folder);
 		refreshButton = new IconButton(x + 206, y + 21, AllIcons.I_REFRESH);
@@ -133,7 +134,7 @@ public class SchematicTableScreen extends AbstractSimiContainerScreen<SchematicT
 	}
 
 	@Override
-	protected void extractBackground(GuiGraphicsExtractor graphics, float partialTicks, int mouseX, int mouseY) {
+	protected void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		int invX = getLeftOfCentered(PLAYER_INVENTORY.getWidth());
 		int invY = topPos + background.getHeight() + 4;
 		renderPlayerInventory(graphics, invX, invY);

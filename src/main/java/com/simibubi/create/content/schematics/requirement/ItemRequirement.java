@@ -8,6 +8,7 @@ import java.util.stream.Stream;
 
 import net.minecraft.core.component.DataComponentType;
 
+import net.minecraft.world.entity.EquipmentSlot;
 import org.jetbrains.annotations.Nullable;
 
 import com.simibubi.create.api.schematic.requirement.SchematicRequirementRegistries;
@@ -117,10 +118,10 @@ public class ItemRequirement {
 		if (block instanceof SnowLayerBlock)
 			return new ItemRequirement(ItemUseType.CONSUME, new ItemStack(item, state.getValue(SnowLayerBlock.LAYERS)
 				.intValue()));
-		// FD's rich soil extends FarmBlock so this is to make sure the cost is correct (it should be rich soil not dirt)
+		// FD's rich soil extends FarmlandBlock so this is to make sure the cost is correct (it should be rich soil not dirt)
 		if (block == BuiltInRegistries.BLOCK.getValue(Mods.FD.asResource("rich_soil_farmland")))
 			return new ItemRequirement(ItemUseType.CONSUME, BuiltInRegistries.ITEM.getValue(Mods.FD.asResource("rich_soil")));
-		if (block instanceof FarmBlock || block instanceof DirtPathBlock)
+		if (block instanceof FarmlandBlock || block instanceof DirtPathBlock)
 			return new ItemRequirement(ItemUseType.CONSUME, Items.DIRT);
 		if (block instanceof AbstractBannerBlock && be instanceof BannerBlockEntity bannerBE)
 			return new ItemRequirement(new StrictNbtStackRequirement(bannerBE.getItem(), ItemUseType.CONSUME));
@@ -154,9 +155,13 @@ public class ItemRequirement {
 		if (entity instanceof ArmorStand armorStand) {
 			List<StackRequirement> requirements = new ArrayList<>();
 			requirements.add(new StackRequirement(new ItemStack(Items.ARMOR_STAND), ItemUseType.CONSUME));
-			armorStand.getAllSlots()
-				.forEach(s -> requirements
-					.add(new StrictNbtStackRequirement(ComponentProcessors.withUnsafeComponentsDiscarded(s), ItemUseType.CONSUME)));
+			for (EquipmentSlot slot : EquipmentSlot.values()) {
+				ItemStack equipped = armorStand.getItemBySlot(slot);
+				if (equipped.isEmpty())
+					continue;
+				requirements
+					.add(new StrictNbtStackRequirement(ComponentProcessors.withUnsafeComponentsDiscarded(equipped), ItemUseType.CONSUME));
+			}
 			return new ItemRequirement(requirements);
 		}
 

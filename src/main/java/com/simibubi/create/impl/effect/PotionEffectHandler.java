@@ -6,9 +6,11 @@ import com.simibubi.create.api.effect.OpenPipeEffectHandler;
 import com.simibubi.create.content.fluids.potion.PotionFluidHandler;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -24,16 +26,22 @@ public class PotionEffectHandler implements OpenPipeEffectHandler {
 		if (contents == PotionContents.EMPTY)
 			return;
 
+		// 26.3: MobEffect#isInstantenous -> isInstantaneous, and applyInstantenousEffect gained a
+		// ServerLevel + source/owner parameters; PotionContents#forEachEffect now also takes a duration
+		// scale. This mirrors vanilla PotionContents#applyToLivingEntity.
+		if (!(level instanceof ServerLevel serverLevel))
+			return;
 		List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, area, LivingEntity::isAffectedByPotions);
 		for (LivingEntity entity : entities) {
+			Player player = entity instanceof Player p ? p : null;
 			contents.forEachEffect(effectInstance -> {
 				MobEffect effect = effectInstance.getEffect().value();
-				if (effect.isInstantenous()) {
-					effect.applyInstantenousEffect(null, null, entity, effectInstance.getAmplifier(), 0.5D);
+				if (effect.isInstantaneous()) {
+					effect.applyInstantaneousEffect(serverLevel, player, player, entity, effectInstance.getAmplifier(), 0.5D);
 				} else {
 					entity.addEffect(new MobEffectInstance(effectInstance));
 				}
-			});
+			}, 1.0F);
 		}
 	}
 

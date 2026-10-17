@@ -109,8 +109,9 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
 		});
 		resetIndicator = new Indicator(x + 111, y + 79, CommonComponents.EMPTY);
 		resetIndicator.state = State.RED;
-		addRenderableWidgets(playButton, playIndicator, pauseButton, pauseIndicator, resetButton,
-			resetIndicator);
+		for (AbstractWidget widget : new AbstractWidget[]{playButton, playIndicator, pauseButton,
+			pauseIndicator, resetButton, resetIndicator})
+			addRenderableWidget(widget);
 
 		confirmButton = new IconButton(x + 180, y + 111, AllIcons.I_CONFIRM);
 		confirmButton.withCallback(() -> {
@@ -183,7 +184,7 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
 		skipBlockEntitiesIndicator = new Indicator(x + 129, y + 111, CommonComponents.EMPTY);
 		Collections.addAll(placementSettingWidgets, skipBlockEntitiesButton);
 
-		addRenderableWidgets(placementSettingWidgets);
+		placementSettingWidgets.forEach(this::addRenderableWidget);
 	}
 
 	protected boolean placementSettingsHidden() {
@@ -272,7 +273,7 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
 	}
 
 	@Override
-	protected void extractBackground(GuiGraphicsExtractor graphics, float partialTicks, int mouseX, int mouseY) {
+	protected void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		int invX = getLeftOfCentered(AllGuiTextures.PLAYER_INVENTORY.getWidth());
 		int invY = topPos + BG_TOP.getHeight() + BG_BOTTOM.getHeight() + 2;
 		renderPlayerInventory(graphics, invX, invY);

@@ -6,7 +6,6 @@ import java.util.function.Consumer;
 
 import org.jetbrains.annotations.NotNull;
 
-import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllShapes;
@@ -190,8 +189,4 @@ public class DisplayLinkBlock extends WrenchableDirectionalBlock implements IBE<
 		return AllBlockEntityTypes.DISPLAY_LINK.get();
 	}
 
-	@Override
-	protected @NotNull MapCodec<? extends DirectionalBlock> codec() {
-		return CODEC;
-	}
 }

@@ -26,6 +26,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.server.network.Filterable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
 
@@ -71,7 +72,7 @@ public class MaterialChecklist {
 		Item item = stack.getItem();
 		if (required.containsKey(item) || damageRequired.containsKey(item))
 			if (gathered.containsKey(item))
-				gathered.put(item, gathered.getIntOr(item, 0) + stack.getCount());
+				gathered.put(item, gathered.getInt(item) + stack.getCount());
 			else
 				gathered.put(item, stack.getCount());
 	}
@@ -107,7 +108,7 @@ public class MaterialChecklist {
 		for (Item item : keys) {
 			int amount = getRequiredAmount(item);
 			if (gathered.containsKey(item))
-				amount -= gathered.getIntOr(item, 0);
+				amount -= gathered.getInt(item);
 
 			if (amount <= 0) {
 				completed.add(item);
@@ -184,7 +185,7 @@ public class MaterialChecklist {
 		for (Item item : keys) {
 			int amount = getRequiredAmount(item);
 			if (gathered.containsKey(item))
-				amount -= gathered.getIntOr(item, 0);
+				amount -= gathered.getInt(item);
 
 			if (amount <= 0) {
 				completed.add(item);
@@ -230,7 +231,7 @@ public class MaterialChecklist {
 	public int getRequiredAmount(Item item) {
 		int amount = required.getOrDefault(item, 0);
 		if (damageRequired.containsKey(item))
-			amount += (int) Math.ceil(damageRequired.getIntOr(item, 0) / (float) new ItemStack(item).getMaxDamage());
+			amount += (int) Math.ceil(damageRequired.getInt(item) / (float) new ItemStack(item).getMaxDamage());
 		return amount;
 	}
 
@@ -240,7 +241,7 @@ public class MaterialChecklist {
         MutableComponent tc = Component.empty();
 		tc.append(Component.translatable(item.getItem().getDescriptionId())
 			.setStyle(Style.EMPTY
-				.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new HoverEvent.ItemStackInfo(item)))));
+				.withHoverEvent(new HoverEvent.ShowItem(ItemStackTemplate.fromStack(item)))));
 
 		if (!unfinished && forBook)
 			tc.append(" \u2714");

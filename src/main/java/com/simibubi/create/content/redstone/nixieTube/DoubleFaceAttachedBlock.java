@@ -2,7 +2,6 @@ package com.simibubi.create.content.redstone.nixieTube;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
@@ -85,8 +84,4 @@ public class DoubleFaceAttachedBlock extends HorizontalDirectionalBlock {
 		}
 	}
 
-	@Override
-	protected @NotNull MapCodec<? extends HorizontalDirectionalBlock> codec() {
-		return CODEC;
-	}
 }

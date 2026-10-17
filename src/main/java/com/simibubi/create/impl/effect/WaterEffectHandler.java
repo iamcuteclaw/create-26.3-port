@@ -37,8 +37,8 @@ public class WaterEffectHandler implements OpenPipeEffectHandler {
 		} else if (AbstractCandleBlock.isLit(state)) {
 			AbstractCandleBlock.extinguish(null, state, level, pos);
 		} else if (CampfireBlock.isLitCampfire(state)) {
+			// 26.3 removed CampfireBlock#dowse(...); unlighting the LIT property is what it did.
 			level.levelEvent(LevelEvent.SOUND_EXTINGUISH_FIRE, pos, 0);
-			CampfireBlock.dowse(null, level, pos, state);
 			level.setBlockAndUpdate(pos, state.setValue(CampfireBlock.LIT, false));
 		}
 	}

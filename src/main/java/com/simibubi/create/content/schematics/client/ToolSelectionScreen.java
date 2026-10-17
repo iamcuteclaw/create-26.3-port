@@ -36,7 +36,6 @@ public class ToolSelectionScreen extends Screen {
 
 	public ToolSelectionScreen(List<ToolType> tools, Consumer<ToolType> callback) {
 		super(Component.literal("Tool Selection"));
-		this.minecraft = Minecraft.getInstance();
 		this.tools = tools;
 		this.callback = callback;
 		focused = false;
@@ -64,8 +63,11 @@ public class ToolSelectionScreen extends Screen {
 	private void draw(GuiGraphicsExtractor graphics, float partialTicks) {
 		PoseStack matrixStack = new PoseStack();
 		Window mainWindow = minecraft.getWindow();
-		if (!initialized)
-			init(minecraft, mainWindow.getGuiScaledWidth(), mainWindow.getGuiScaledHeight());
+		if (!initialized) {
+			width = mainWindow.getGuiScaledWidth();
+			height = mainWindow.getGuiScaledHeight();
+			init();
+		}
 
 		int x = (mainWindow.getGuiScaledWidth() - w) / 2 + 15;
 		int y = mainWindow.getGuiScaledHeight() - h - 75;

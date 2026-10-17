@@ -15,6 +15,7 @@ import com.simibubi.create.foundation.utility.CreateLang;
 
 import com.simibubi.create.foundation.gui.CreateSimiScreen;
 import net.createmod.catnip.api.client.gui.element.GuiGameElement;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -84,15 +85,10 @@ public class SchematicEditScreen extends CreateSimiScreen {
 			widget.setTextColor(0xFFFFFF);
 			widget.setFocused(false);
 			widget.mouseClicked(new MouseButtonEvent(0, 0, new MouseButtonInfo(0, 0)), false);
-			widget.setFilter(s -> {
-				if (s.isEmpty() || s.equals("-"))
-					return true;
-				try {
-					Integer.parseInt(s);
-					return true;
-				} catch (NumberFormatException e) {
-					return false;
-				}
+			widget.setResponder(s -> {
+				if (s.isEmpty() || s.equals("-") || isInteger(s))
+					return;
+				widget.setValue(isInteger(widget.getValue()) ? widget.getValue() : "");
 			});
 		}
 
@@ -112,8 +108,13 @@ public class SchematicEditScreen extends CreateSimiScreen {
 				.ordinal())
 			.writingTo(labelM);
 
-		addRenderableWidgets(xInput, yInput, zInput);
-		addRenderableWidgets(labelR, labelM, rotationArea, mirrorArea);
+		addRenderableWidget(xInput);
+		addRenderableWidget(yInput);
+		addRenderableWidget(zInput);
+		addRenderableWidget(labelR);
+		addRenderableWidget(labelM);
+		addRenderableWidget(rotationArea);
+		addRenderableWidget(mirrorArea);
 
 		confirmButton =
 			new IconButton(x + background.getWidth() - 33, y + background.getHeight() - 26, AllIcons.I_CONFIRM);
@@ -124,8 +125,8 @@ public class SchematicEditScreen extends CreateSimiScreen {
 	}
 
 	@Override
-	public boolean keyPressed(int code, int p_keyPressed_2_, int p_keyPressed_3_) {
-		if (isPaste(code)) {
+	public boolean keyPressed(KeyEvent keyEvent) {
+		if (isPaste(keyEvent.keycode())) {
 			String coords = minecraft.keyboardHandler.getClipboard();
 			if (coords != null && !coords.isEmpty()) {
 				coords.replaceAll(" ", "");
@@ -149,7 +150,16 @@ public class SchematicEditScreen extends CreateSimiScreen {
 			}
 		}
 
-		return super.keyPressed(code, p_keyPressed_2_, p_keyPressed_3_);
+		return super.keyPressed(keyEvent);
+	}
+
+	private static boolean isInteger(String s) {
+		try {
+			Integer.parseInt(s);
+			return true;
+		} catch (NumberFormatException e) {
+			return false;
+		}
 	}
 
 	@Override

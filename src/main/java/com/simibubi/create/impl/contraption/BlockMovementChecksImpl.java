@@ -213,7 +213,8 @@ public class BlockMovementChecksImpl {
 			return false;
 		if (state.getBlock() instanceof StationBlock)
 			return false;
-		return state.getPistonPushReaction() != PushReaction.BLOCK;
+		// 26.3 renamed PushReaction#BLOCK to PushReaction#IMMOVEABLE.
+		return state.getPistonPushReaction() != PushReaction.IMMOVEABLE;
 	}
 
 	private static boolean isBrittleFallback(BlockState state) {

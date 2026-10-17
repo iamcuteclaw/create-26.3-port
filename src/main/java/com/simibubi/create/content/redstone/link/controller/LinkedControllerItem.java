@@ -14,7 +14,6 @@ import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
 import net.createmod.catnip.api.data.Couple;
 import net.createmod.catnip.api.platform.services.PlatformHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -64,7 +63,7 @@ public class LinkedControllerItem extends Item implements MenuProvider {
 					if (world.isClientSide())
 						PlatformHelper.INSTANCE.executeOnClientOnly(() -> () -> this.toggleBindMode(ctx.getClickedPos()));
 					player.getCooldowns()
-						.addCooldown(this, 2);
+						.addCooldown(ctx.getItemInHand(), 2);
 					return InteractionResult.SUCCESS;
 				}
 
@@ -100,7 +99,7 @@ public class LinkedControllerItem extends Item implements MenuProvider {
 			if (world.isClientSide())
 				PlatformHelper.INSTANCE.executeOnClientOnly(() -> this::toggleActive);
 			player.getCooldowns()
-				.addCooldown(this, 2);
+				.addCooldown(ctx.getItemInHand(), 2);
 		}
 
 		return InteractionResult.PASS;
@@ -136,11 +135,6 @@ public class LinkedControllerItem extends Item implements MenuProvider {
 	public AbstractContainerMenu createMenu(int id, Inventory inv, Player player) {
 		ItemStack heldItem = player.getMainHandItem();
 		return LinkedControllerMenu.create(id, inv, heldItem);
-	}
-
-	@Override
-	public Component getDisplayName() {
-		return getName();
 	}
 
 	@Override

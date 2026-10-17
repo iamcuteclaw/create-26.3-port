@@ -1,7 +1,6 @@
 package com.simibubi.create.content.redstone.analogLever;
 
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.server.level.ServerLevel;
 
 import com.simibubi.create.foundation.mixin.accessor.BlockBehaviourAccessor;
@@ -142,8 +141,4 @@ public class AnalogLeverBlock extends FaceAttachedHorizontalDirectionalBlock imp
 		return false;
 	}
 
-	@Override
-	protected @NotNull MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
-		return CODEC;
-	}
 }

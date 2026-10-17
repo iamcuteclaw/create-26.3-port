@@ -23,9 +23,7 @@ public abstract class AbstractDiodeGenerator extends SpecialBlockStateGen {
 	public static <I extends BlockItem> void diodeItemModel(DataGenContext<Item, I> c, RegistrateItemModelGenerator p) {
 		String name = c.getName();
 		String path = "block/diodes/";
-		p.withExistingParent(name, p.modLoc(path + name))
-			.texture("top", p.modLoc(path + name + "/item"))
-			.build(c.getEntry());
+		p.createWithExistingModel(c.getEntry().get(), p.modLoc(path + name + "/item"));
 	}
 
 	@Override

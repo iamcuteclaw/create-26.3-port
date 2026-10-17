@@ -246,7 +246,7 @@ public enum AllPackets implements PacketPayload.PacketTypeProvider {
 		if (ClientboundPacketPayload.class.isAssignableFrom(clazz))
 			this.type = registrar.clientbound(name, codec);
 		else if (SelfHandlingPayload.class.isAssignableFrom(clazz))
-			this.type = registrar.selfHandlingServerbound(name, codec);
+			this.type = registerSelfHandling(registrar, name, codec);
 		else
 			this.type = registrar.serverbound(name, codec);
 	}
@@ -254,6 +254,13 @@ public enum AllPackets implements PacketPayload.PacketTypeProvider {
 	@Override
 	public CustomPacketPayload.Type<?> type() {
 		return this.type;
+	}
+
+	@SuppressWarnings("unchecked")
+	private static <T extends CustomPacketPayload> CustomPacketPayload.Type<?> registerSelfHandling(
+			CatnipPayloadRegistrar registrar, String name, StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+		return registrar.<SelfHandlingPayload>selfHandlingServerbound(name,
+			(StreamCodec<? super RegistryFriendlyByteBuf, SelfHandlingPayload>) codec);
 	}
 
 	public Class<?> payloadClass() {

@@ -1,16 +1,17 @@
 package com.simibubi.create.content.redstone.displayLink.target;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.simibubi.create.api.behaviour.display.DisplayTarget;
 import com.simibubi.create.content.redstone.displayLink.DisplayLinkContext;
 
-import net.createmod.catnip.api.data.Couple;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.block.entity.SignTextSlot;
 
 public class SignDisplayTarget extends DisplayTarget {
 
@@ -20,8 +21,11 @@ public class SignDisplayTarget extends DisplayTarget {
 		if (!(be instanceof SignBlockEntity sign))
 			return;
 
+		SignTextSlot slot = SignTextSlot.FRONT;
+
+		List<Component> lines = new ArrayList<>(sign.getText(slot)
+			.getMessages(false));
 		boolean changed = false;
-		Couple<SignText> signText = Couple.createWithContext(sign::getText);
 		for (int i = 0; i < text.size() && i + line < 4; i++) {
 			if (i == 0)
 				reserve(i + line, sign, context);
@@ -30,12 +34,13 @@ public class SignDisplayTarget extends DisplayTarget {
 
 			final int iFinal = i;
 			String content = text.get(iFinal).getString(sign.getMaxTextLineWidth());
-			signText = signText.map(st -> st.setMessage(iFinal + line, Component.literal(content)));
+			lines.set(iFinal + line, Component.literal(content));
 			changed = true;
 		}
 
 		if (changed) {
-			signText.forEachWithContext(sign::setText);
+			List<Component> updated = List.copyOf(lines);
+			sign.updateText(st -> new SignText(updated, updated, st.getColor(), st.hasGlowingText()), slot);
 			context.level()
 				.sendBlockUpdated(context.getTargetPos(), sign.getBlockState(), sign.getBlockState(), 2);
 		}

@@ -16,14 +16,13 @@ import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.theme.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.font.glyphs.BakedGlyph;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.LightCoordsUtil;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
-import net.minecraft.client.renderer.DeferredBufferSource.BufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Style;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -111,14 +110,11 @@ public class NixieTubeRenderer extends SafeBlockEntityRenderer<NixieTubeBlockEnt
 	}
 
 	public static void drawInWorldString(PoseStack ms, DeferredBufferSource buffer, String c, int color) {
-		Font fontRenderer = Minecraft.getInstance().font;
-		fontRenderer.drawInBatch(c, 0, 0, color, false, ms.last()
-			.pose(), buffer, Font.DisplayMode.NORMAL, 0, LightCoordsUtil.FULL_BRIGHT);
-		if (buffer instanceof BufferSource) {
-			BakedGlyph texturedglyph = fontRenderer.getFontSet(Style.DEFAULT_FONT)
-				.whiteGlyph();
-			((BufferSource) buffer).endBatch(texturedglyph.renderType(Font.DisplayMode.NORMAL));
-		}
+		SubmitNodeCollector collector = buffer.collector();
+		if (collector == null)
+			return;
+		collector.submitText(ms, 0, 0, FormattedCharSequence.forward(c), false,
+			Font.DisplayMode.NORMAL, LightCoordsUtil.FULL_BRIGHT, color, 0, 0);
 	}
 
 	private void renderAsSignal(NixieTubeBlockEntity be, float partialTicks, PoseStack ms, DeferredBufferSource buffer,
@@ -171,7 +167,7 @@ public class NixieTubeRenderer extends SafeBlockEntityRenderer<NixieTubeBlockEnt
 						.scale(vert ? longSide : 1, vert ? 1 : longSide, 1)
 						.renderInto(ms, buffer.getBuffer(RenderTypes.translucent()));
 
-					CachedBuffers
+					CreateBuffers
 						.partial(
 							first ? AllPartialModels.SIGNAL_RED_GLOW
 								: yellow ? AllPartialModels.SIGNAL_YELLOW_GLOW : AllPartialModels.SIGNAL_WHITE_GLOW,
@@ -182,7 +178,7 @@ public class NixieTubeRenderer extends SafeBlockEntityRenderer<NixieTubeBlockEnt
 						.renderInto(ms, buffer.getBuffer(RenderTypes.additive()));
 				}
 
-				CachedBuffers
+				CreateBuffers
 					.partial(first ? AllPartialModels.SIGNAL_RED
 						: yellow ? AllPartialModels.SIGNAL_YELLOW : AllPartialModels.SIGNAL_WHITE, blockState)
 					.light(0xF000F0)
@@ -215,7 +211,7 @@ public class NixieTubeRenderer extends SafeBlockEntityRenderer<NixieTubeBlockEnt
 						.scale(width, height,  1)
 						.renderInto(ms, buffer.getBuffer(RenderTypes.translucent()));
 
-					CachedBuffers
+					CreateBuffers
 						.partial(AllPartialModels.SIGNAL_COMPUTER_WHITE_GLOW, blockState)
 						.light(0xf000f0)
 						.color(
@@ -228,7 +224,7 @@ public class NixieTubeRenderer extends SafeBlockEntityRenderer<NixieTubeBlockEnt
 						.renderInto(ms, buffer.getBuffer(RenderTypes.additive()));
 				}
 
-				CachedBuffers
+				CreateBuffers
 					.partial(AllPartialModels.SIGNAL_COMPUTER_WHITE_BASE, blockState)
 					.light(0xF000F0)
 					.color(12, 12, 12, 255)
@@ -236,7 +232,7 @@ public class NixieTubeRenderer extends SafeBlockEntityRenderer<NixieTubeBlockEnt
 					.scale(1 + 1.25f / 16f)
 					.renderInto(ms, buffer.getBuffer(RenderTypes.additive()));
 
-				CachedBuffers
+				CreateBuffers
 					.partial(AllPartialModels.SIGNAL_COMPUTER_WHITE, blockState)
 					.light(0xF000F0)
 					.color(tubeDisplay.r, tubeDisplay.g, tubeDisplay.b, 255)
