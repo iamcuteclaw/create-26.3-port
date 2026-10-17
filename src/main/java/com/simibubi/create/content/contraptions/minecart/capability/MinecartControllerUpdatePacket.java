@@ -5,6 +5,7 @@ import org.jetbrains.annotations.Nullable;
 
 import com.simibubi.create.AllAttachmentTypes;
 import com.simibubi.create.AllPackets;
+import com.simibubi.create.foundation.utility.NbtCompat;
 
 import io.netty.buffer.ByteBuf;
 import net.createmod.catnip.api.data.codec.stream.CatnipStreamCodecBuilders;
@@ -15,6 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.storage.TagValueOutput;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -27,7 +29,15 @@ public record MinecartControllerUpdatePacket(int entityId, @Nullable CompoundTag
 	);
 
 	public MinecartControllerUpdatePacket(MinecartController controller, @NotNull HolderLookup.Provider registries) {
-		this(controller.cart().getId(), controller.isEmpty() ? null : controller.serializeNBT(registries));
+		this(controller.cart().getId(), serialize(controller, registries));
+	}
+
+	private static CompoundTag serialize(MinecartController controller, HolderLookup.Provider registries) {
+		if (controller.isEmpty())
+			return null;
+		TagValueOutput output = NbtCompat.output(registries);
+		controller.serialize(output);
+		return output.buildResult();
 	}
 
 	@Override
@@ -41,7 +51,7 @@ public record MinecartControllerUpdatePacket(int entityId, @Nullable CompoundTag
 				entityByID.removeData(AllAttachmentTypes.MINECART_CONTROLLER);
 			} else {
 				MinecartController controller = entityByID.getData(AllAttachmentTypes.MINECART_CONTROLLER);
-				controller.deserializeNBT(player.registryAccess(), nbt);
+				controller.deserialize(NbtCompat.input(player.registryAccess(), nbt));
 			}
 		}
 	}

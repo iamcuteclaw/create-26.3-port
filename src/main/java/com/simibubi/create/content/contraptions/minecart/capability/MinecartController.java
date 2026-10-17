@@ -126,7 +126,7 @@ public class MinecartController {
 		}
 		BlockPos blockpos = new BlockPos(i, j, k);
 		BlockState blockstate = world.getBlockState(blockpos);
-		if (cart.canUseRail() && blockstate.is(BlockTags.RAILS)
+		if (cart.isOnRails() && blockstate.is(BlockTags.RAILS)
 			&& blockstate.getBlock() instanceof PoweredRailBlock
 			&& ((PoweredRailBlock) blockstate.getBlock())
 			.isActivatorRail()) {
@@ -317,14 +317,14 @@ public class MinecartController {
 		NetworkHelper.INSTANCE.sendToClientsTrackingEntity(this.cart(), new MinecartControllerUpdatePacket(this, getWorld().registryAccess()));
 	}
 
-	private void serialize(ValueOutput output) {
+	void serialize(ValueOutput output) {
 		stallData.forEachWithContext((opt, internal) -> opt
 			.ifPresent(data -> data.serialize(output.child(internal ? "InternalStallData" : "StallData"))));
 		couplings.forEachWithContext((opt, main) -> opt
 			.ifPresent(data -> data.serialize(output.child(main ? "MainCoupling" : "ConnectedCoupling"))));
 	}
 
-	private void deserialize(ValueInput input) {
+	void deserialize(ValueInput input) {
 		Optional<StallData> internalSD = input.child("InternalStallData").map(StallData::read);
 		Optional<StallData> externalSD = input.child("StallData").map(StallData::read);
 		Optional<CouplingData> mainCD = input.child("MainCoupling").map(CouplingData::read);
