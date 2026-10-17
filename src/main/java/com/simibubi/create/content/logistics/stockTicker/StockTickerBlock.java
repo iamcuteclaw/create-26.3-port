@@ -1,6 +1,7 @@
 package com.simibubi.create.content.logistics.stockTicker;
 
 import com.mojang.serialization.MapCodec;
+import net.minecraft.server.level.ServerLevel;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.AllShapes;
@@ -99,8 +100,10 @@ public class StockTickerBlock extends HorizontalDirectionalBlock implements IBE<
 	}
 
 	@Override
-	public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pMovedByPiston) {
-		IBE.onRemove(pState, pLevel, pPos, pNewState);
+	public void affectNeighborsAfterRemoval(BlockState pState, ServerLevel pLevel, BlockPos pPos, boolean pMovedByPiston) {
+		// the level already holds the replacement state by the time this hook runs
+		BlockState newState = pLevel.getBlockState(pPos);
+		IBE.onRemove(pState, pLevel, pPos);
 	}
 
 	@Override

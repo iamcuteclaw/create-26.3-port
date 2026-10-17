@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.itemHatch;
 
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -85,8 +87,7 @@ public class ItemHatchBlock extends HorizontalDirectionalBlock
 	}
 
 	@Override
-	public BlockState updateShape(BlockState pState, Direction pDirection, BlockState pNeighborState,
-		LevelAccessor pLevel, BlockPos pPos, BlockPos pNeighborPos) {
+	public BlockState updateShape(BlockState pState, LevelReader pLevel, ScheduledTickAccess ticks, BlockPos pPos, Direction pDirection, BlockPos pNeighborPos, BlockState pNeighborState, RandomSource random) {
 		updateWater(pLevel, pState, pPos);
 		return pState;
 	}
@@ -172,8 +173,10 @@ public class ItemHatchBlock extends HorizontalDirectionalBlock
 	}
 
 	@Override
-	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-		IBE.onRemove(state, level, pos, newState);
+	public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+		// the level already holds the replacement state by the time this hook runs
+		BlockState newState = level.getBlockState(pos);
+		IBE.onRemove(state, level, pos);
 	}
 
 	@Override

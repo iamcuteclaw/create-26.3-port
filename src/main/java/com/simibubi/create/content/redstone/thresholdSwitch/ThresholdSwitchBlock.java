@@ -51,10 +51,6 @@ public class ThresholdSwitchBlock extends DirectedDirectionalBlock implements IB
 		withBlockEntityDo(world, pos, ThresholdSwitchBlockEntity::updateCurrentLevel);
 	}
 
-	@Override
-	public boolean canConnectRedstone(BlockState state, BlockGetter world, BlockPos pos, Direction side) {
-		return side != null && side.getOpposite() != getTargetDirection(state);
-	}
 
 	@Override
 	public boolean isSignalSource(BlockState state) {

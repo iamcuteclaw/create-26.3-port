@@ -1,5 +1,7 @@
 package com.simibubi.create.content.redstone.contact;
 
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import org.jetbrains.annotations.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -85,8 +87,7 @@ public class RedstoneContactBlock extends WrenchableDirectionalBlock {
 	}
 
 	@Override
-	public BlockState updateShape(BlockState stateIn, Direction facing, BlockState facingState, LevelAccessor worldIn,
-		BlockPos currentPos, BlockPos facingPos) {
+	public BlockState updateShape(BlockState stateIn, LevelReader worldIn, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random) {
 		if (facing != stateIn.getValue(FACING))
 			return stateIn;
 		boolean hasValidContact = hasValidContact(worldIn, currentPos, facing);
@@ -97,11 +98,13 @@ public class RedstoneContactBlock extends WrenchableDirectionalBlock {
 
 	@SuppressWarnings("deprecation")
 	@Override
-	public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
+	public void affectNeighborsAfterRemoval(BlockState state, ServerLevel worldIn, BlockPos pos, boolean isMoving) {
+		// the level already holds the replacement state by the time this hook runs
+		BlockState newState = worldIn.getBlockState(pos);
 		if (state.getBlock() == this && newState.getBlock() == this)
 			if (state == newState.cycle(POWERED))
 				worldIn.updateNeighborsAt(pos, this);
-		super.onRemove(state, worldIn, pos, newState, isMoving);
+		
 	}
 
 	@Override
@@ -127,10 +130,6 @@ public class RedstoneContactBlock extends WrenchableDirectionalBlock {
 		return state.getValue(POWERED);
 	}
 
-	@Override
-	public boolean canConnectRedstone(BlockState state, BlockGetter world, BlockPos pos, @Nullable Direction side) {
-		return side != null && state.getValue(FACING) != side.getOpposite();
-	}
 
 	@Override
 	public int getSignal(BlockState state, BlockGetter blockAccess, BlockPos pos, Direction side) {

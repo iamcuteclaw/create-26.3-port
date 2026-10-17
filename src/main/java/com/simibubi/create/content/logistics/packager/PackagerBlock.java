@@ -1,6 +1,7 @@
 package com.simibubi.create.content.logistics.packager;
 
 import com.simibubi.create.AllBlockEntityTypes;
+import net.minecraft.server.level.ServerLevel;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.AllSoundEvents;
@@ -173,8 +174,10 @@ public class PackagerBlock extends WrenchableDirectionalBlock implements IBE<Pac
 	}
 
 	@Override
-	public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-		IBE.onRemove(pState, pLevel, pPos, pNewState);
+	public void affectNeighborsAfterRemoval(BlockState pState, ServerLevel pLevel, BlockPos pPos, boolean pIsMoving) {
+		// the level already holds the replacement state by the time this hook runs
+		BlockState newState = pLevel.getBlockState(pPos);
+		IBE.onRemove(pState, pLevel, pPos);
 	}
 
 	@Override
@@ -203,7 +206,7 @@ public class PackagerBlock extends WrenchableDirectionalBlock implements IBE<Pac
 	}
 
 	@Override
-	public int getAnalogOutputSignal(BlockState pState, Level pLevel, BlockPos pPos) {
+	public int getAnalogOutputSignal(BlockState pState, Level pLevel, BlockPos pPos, Direction direction) {
 		return getBlockEntityOptional(pLevel, pPos).map(pbe -> {
 				boolean empty = pbe.inventory.getStackInSlot(0)
 					.isEmpty();

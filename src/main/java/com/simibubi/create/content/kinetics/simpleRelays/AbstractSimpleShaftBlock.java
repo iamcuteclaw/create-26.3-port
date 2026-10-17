@@ -1,6 +1,7 @@
 package com.simibubi.create.content.kinetics.simpleRelays;
 
 import java.util.Optional;
+import net.minecraft.server.level.ServerLevel;
 
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.content.decoration.bracket.BracketedBlockEntityBehaviour;
@@ -36,13 +37,15 @@ public abstract class AbstractSimpleShaftBlock extends AbstractShaftBlock implem
 	}
 
 	@Override
-	public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
+	public void affectNeighborsAfterRemoval(BlockState state, ServerLevel world, BlockPos pos, boolean isMoving) {
+		// the level already holds the replacement state by the time this hook runs
+		BlockState newState = world.getBlockState(pos);
 		boolean wasWaterLogged = state.hasProperty(WATERLOGGED) &&
 				newState.hasProperty(WATERLOGGED) &&
 				(state.getValue(WATERLOGGED) != newState.getValue(WATERLOGGED));
 		if (state != newState && !isMoving && !wasWaterLogged)
 			removeBracket(world, pos, true).ifPresent(stack -> Block.popResource(world, pos, stack));
-		super.onRemove(state, world, pos, newState, isMoving);
+		
 	}
 
 	@Override

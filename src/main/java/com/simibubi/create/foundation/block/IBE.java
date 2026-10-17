@@ -41,12 +41,13 @@ public interface IBE<T extends BlockEntity> extends EntityBlock {
 
 	/**
 	 * if the IBE is bound to a SmartBlockEntity, which implements destroy(),<br>
-	 * call this method in BlockBehaviour::onRemove (replace super call)
+	 * call this method at the top of BlockBehaviour::affectNeighborsAfterRemoval
+	 *
+	 * <p>That hook only fires when the block at {@code pos} is actually replaced by a different block, so the
+	 * "same block, different state" case the old {@code onRemove} had to filter out can no longer happen.
 	 */
-	static void onRemove(BlockState blockState, Level level, BlockPos pos, BlockState newBlockState) {
+	static void onRemove(BlockState blockState, Level level, BlockPos pos) {
 		if (!blockState.hasBlockEntity())
-			return;
-		if (blockState.is(newBlockState.getBlock()) && newBlockState.hasBlockEntity())
 			return;
 		BlockEntity blockEntity = level.getBlockEntity(pos);
 		if (blockEntity instanceof SmartBlockEntity sbe)

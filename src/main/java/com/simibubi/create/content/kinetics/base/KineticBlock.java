@@ -1,6 +1,7 @@
 package com.simibubi.create.content.kinetics.base;
 
 import com.simibubi.create.foundation.advancement.AdvancementBehaviour;
+import net.minecraft.server.level.ServerLevel;
 import com.simibubi.create.foundation.block.IBE;
 
 import net.minecraft.core.BlockPos;
@@ -43,8 +44,10 @@ public abstract class KineticBlock extends Block implements IRotate {
 	}
 
 	@Override
-	public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-		IBE.onRemove(pState, pLevel, pPos, pNewState);
+	public void affectNeighborsAfterRemoval(BlockState pState, ServerLevel pLevel, BlockPos pPos, boolean pIsMoving) {
+		// the level already holds the replacement state by the time this hook runs
+		BlockState newState = pLevel.getBlockState(pPos);
+		IBE.onRemove(pState, pLevel, pPos);
 	}
 
 	@Override

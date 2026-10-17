@@ -1,6 +1,7 @@
 package com.simibubi.create.content.kinetics.crafter;
 
 import com.simibubi.create.foundation.transfer.ItemHandlerCapability;
+import net.minecraft.server.level.ServerLevel;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
@@ -87,7 +88,9 @@ public class MechanicalCrafterBlock extends HorizontalKineticBlock
 	}
 
 	@Override
-	public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
+	public void affectNeighborsAfterRemoval(BlockState state, ServerLevel worldIn, BlockPos pos, boolean isMoving) {
+		// the level already holds the replacement state by the time this hook runs
+		BlockState newState = worldIn.getBlockState(pos);
 		if (state.getBlock() == newState.getBlock()) {
 			if (getTargetDirection(state) != getTargetDirection(newState)) {
 				MechanicalCrafterBlockEntity crafter = CrafterHelper.getCrafter(worldIn, pos);
@@ -124,7 +127,7 @@ public class MechanicalCrafterBlock extends HorizontalKineticBlock
 			}
 		}
 
-		super.onRemove(state, worldIn, pos, newState, isMoving);
+		
 	}
 
 	public static Pointing pointingFromFacing(Direction pointingFace, Direction blockFacing) {

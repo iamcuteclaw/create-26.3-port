@@ -1,6 +1,8 @@
 package com.simibubi.create.content.kinetics.crusher;
 
 import static com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlock.VALID;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.server.level.ServerLevel;
 
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
@@ -46,7 +48,9 @@ public class CrushingWheelBlock extends RotatedPillarKineticBlock implements IBE
 	}
 
 	@Override
-	public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
+	public void affectNeighborsAfterRemoval(BlockState state, ServerLevel worldIn, BlockPos pos, boolean isMoving) {
+		// the level already holds the replacement state by the time this hook runs
+		BlockState newState = worldIn.getBlockState(pos);
 		for (Direction d : Iterate.directions) {
 			if (d.getAxis() == state.getValue(AXIS))
 				continue;
@@ -54,7 +58,7 @@ public class CrushingWheelBlock extends RotatedPillarKineticBlock implements IBE
 				worldIn.removeBlock(pos.relative(d), isMoving);
 		}
 
-		super.onRemove(state, worldIn, pos, newState, isMoving);
+		
 	}
 
 	public void updateControllers(BlockState state, Level world, BlockPos pos, Direction side) {
@@ -127,7 +131,7 @@ public class CrushingWheelBlock extends RotatedPillarKineticBlock implements IBE
 	}
 
 	@Override
-	public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn) {
+	public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
 		if (entityIn.getY() < pos.getY() + 1.25f || !entityIn.onGround())
 			return;
 

@@ -108,15 +108,12 @@ ItemHandlerCapability.get(					context.getLevel(), blockEntity.getBlockPos(), nu
 		worldIn.updateNeighborsAt(pos, this);
 	}
 
-	@Override
-	public boolean canConnectRedstone(BlockState state, BlockGetter world, BlockPos pos, Direction side) {
-		return side != state.getValue(FACING)
-			.getOpposite();
-	}
 
 	@Override
-	public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
-		IBE.onRemove(state, worldIn, pos, newState);
+	public void affectNeighborsAfterRemoval(BlockState state, ServerLevel worldIn, BlockPos pos, boolean isMoving) {
+		// the level already holds the replacement state by the time this hook runs
+		BlockState newState = worldIn.getBlockState(pos);
+		IBE.onRemove(state, worldIn, pos);
 	}
 
 	@Override

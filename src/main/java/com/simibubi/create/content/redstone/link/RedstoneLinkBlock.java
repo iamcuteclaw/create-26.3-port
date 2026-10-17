@@ -81,8 +81,10 @@ public class RedstoneLinkBlock extends WrenchableDirectionalBlock implements IBE
 	}
 
 	@Override
-	public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pMovedByPiston) {
-		IBE.onRemove(pState, pLevel, pPos, pNewState);
+	public void affectNeighborsAfterRemoval(BlockState pState, ServerLevel pLevel, BlockPos pPos, boolean pMovedByPiston) {
+		// the level already holds the replacement state by the time this hook runs
+		BlockState newState = pLevel.getBlockState(pPos);
+		IBE.onRemove(pState, pLevel, pPos);
 	}
 
 	public void updateTransmittedSignal(BlockState state, Level level, BlockPos pos) {
@@ -191,10 +193,6 @@ public class RedstoneLinkBlock extends WrenchableDirectionalBlock implements IBE
 		return originalState;
 	}
 
-	@Override
-	public boolean canConnectRedstone(BlockState state, BlockGetter world, BlockPos pos, Direction side) {
-		return side != null;
-	}
 
 	@Override
 	public boolean canSurvive(BlockState state, LevelReader worldIn, BlockPos pos) {

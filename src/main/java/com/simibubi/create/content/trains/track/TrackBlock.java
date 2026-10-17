@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains.track;
 
+import net.minecraft.world.level.ScheduledTickAccess;
 import static com.simibubi.create.AllShapes.TRACK_ASC;
 import static com.simibubi.create.AllShapes.TRACK_CROSS;
 import static com.simibubi.create.AllShapes.TRACK_CROSS_DIAG;
@@ -307,8 +308,7 @@ public class TrackBlock extends Block
 	}
 
 	@Override
-	public BlockState updateShape(BlockState state, Direction pDirection, BlockState pNeighborState,
-								  LevelAccessor level, BlockPos pCurrentPos, BlockPos pNeighborPos) {
+	public BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pCurrentPos, Direction pDirection, BlockPos pNeighborPos, BlockState pNeighborState, RandomSource random) {
 		updateWater(level, state, pCurrentPos);
 		TrackShape shape = state.getValue(SHAPE);
 		if (!shape.isPortal())
@@ -416,7 +416,9 @@ public class TrackBlock extends Block
 	}
 
 	@Override
-	public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
+	public void affectNeighborsAfterRemoval(BlockState pState, ServerLevel pLevel, BlockPos pPos, boolean pIsMoving) {
+		// the level already holds the replacement state by the time this hook runs
+		BlockState pNewState = pLevel.getBlockState(pPos);
 		boolean removeBE = false;
 		if (pState.getValue(HAS_BE) && (!pState.is(pNewState.getBlock()) || !pNewState.getValue(HAS_BE))) {
 			BlockEntity blockEntity = pLevel.getBlockEntity(pPos);

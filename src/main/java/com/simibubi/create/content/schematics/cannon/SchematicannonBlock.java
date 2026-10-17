@@ -1,6 +1,7 @@
 package com.simibubi.create.content.schematics.cannon;
 
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.server.level.ServerLevel;
 
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllShapes;
@@ -60,7 +61,9 @@ public class SchematicannonBlock extends Block implements IBE<SchematicannonBloc
 	}
 
 	@Override
-	public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
+	public void affectNeighborsAfterRemoval(BlockState state, ServerLevel worldIn, BlockPos pos, boolean isMoving) {
+		// the level already holds the replacement state by the time this hook runs
+		BlockState newState = worldIn.getBlockState(pos);
 		if (!state.hasBlockEntity() || state.getBlock() == newState.getBlock())
 			return;
 

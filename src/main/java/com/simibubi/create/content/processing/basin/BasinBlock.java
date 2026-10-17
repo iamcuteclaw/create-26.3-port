@@ -1,6 +1,7 @@
 package com.simibubi.create.content.processing.basin;
 
 import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
+import net.minecraft.server.level.ServerLevel;
 import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import com.simibubi.create.AllBlockEntityTypes;
@@ -175,8 +176,10 @@ public class BasinBlock extends Block implements IBE<BasinBlockEntity>, IWrencha
 	}
 
 	@Override
-	public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
-		IBE.onRemove(state, worldIn, pos, newState);
+	public void affectNeighborsAfterRemoval(BlockState state, ServerLevel worldIn, BlockPos pos, boolean isMoving) {
+		// the level already holds the replacement state by the time this hook runs
+		BlockState newState = worldIn.getBlockState(pos);
+		IBE.onRemove(state, worldIn, pos);
 	}
 
 	@Override
@@ -185,7 +188,7 @@ public class BasinBlock extends Block implements IBE<BasinBlockEntity>, IWrencha
 	}
 
 	@Override
-	public int getAnalogOutputSignal(BlockState blockState, Level worldIn, BlockPos pos) {
+	public int getAnalogOutputSignal(BlockState blockState, Level worldIn, BlockPos pos, Direction direction) {
 		return getBlockEntityOptional(worldIn, pos).map(BasinBlockEntity::getInputInventory)
 			.map(ItemHelper::calcRedstoneFromInventory)
 			.orElse(0);

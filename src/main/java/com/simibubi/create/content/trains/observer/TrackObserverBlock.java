@@ -1,6 +1,7 @@
 package com.simibubi.create.content.trains.observer;
 
 import com.simibubi.create.AllBlockEntityTypes;
+import net.minecraft.server.level.ServerLevel;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 
@@ -39,10 +40,6 @@ public class TrackObserverBlock extends Block implements IBE<TrackObserverBlockE
 		return blockState.getValue(POWERED) ? 15 : 0;
 	}
 
-	@Override
-	public boolean canConnectRedstone(BlockState state, BlockGetter world, BlockPos pos, Direction side) {
-		return true;
-	}
 
 	@Override
 	public Class<TrackObserverBlockEntity> getBlockEntityClass() {
@@ -55,8 +52,10 @@ public class TrackObserverBlock extends Block implements IBE<TrackObserverBlockE
 	}
 
 	@Override
-	public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
-		IBE.onRemove(state, worldIn, pos, newState);
+	public void affectNeighborsAfterRemoval(BlockState state, ServerLevel worldIn, BlockPos pos, boolean isMoving) {
+		// the level already holds the replacement state by the time this hook runs
+		BlockState newState = worldIn.getBlockState(pos);
+		IBE.onRemove(state, worldIn, pos);
 	}
 
 }

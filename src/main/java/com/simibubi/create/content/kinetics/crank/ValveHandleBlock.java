@@ -1,11 +1,13 @@
 package com.simibubi.create.content.kinetics.crank;
 
 import javax.annotation.ParametersAreNonnullByDefault;
+import net.minecraft.server.level.ServerLevel;
 
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.AllShapes;
+import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.utility.BlockHelper;
 
 import net.minecraft.core.BlockPos;
@@ -72,9 +74,11 @@ public class ValveHandleBlock extends HandCrankBlock {
 	}
 
 	@Override
-	public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
+	public void affectNeighborsAfterRemoval(BlockState pState, ServerLevel pLevel, BlockPos pPos, boolean pIsMoving) {
+		// the level already holds the replacement state by the time this hook runs
+		BlockState pNewState = pLevel.getBlockState(pPos);
 		if (!(pNewState.getBlock() instanceof ValveHandleBlock))
-			super.onRemove(pState, pLevel, pPos, pNewState, pIsMoving);
+			IBE.onRemove(pState, pLevel, pPos);
 	}
 
 	public boolean clicked(Level level, BlockPos pos, BlockState blockState, Player player, InteractionHand hand) {

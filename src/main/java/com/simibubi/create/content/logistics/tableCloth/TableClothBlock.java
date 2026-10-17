@@ -1,6 +1,7 @@
 package com.simibubi.create.content.logistics.tableCloth;
 
 import java.util.List;
+import net.minecraft.server.level.ServerLevel;
 import java.util.function.Predicate;
 
 import org.jetbrains.annotations.Nullable;
@@ -147,7 +148,7 @@ public class TableClothBlock extends Block implements IHaveBigOutline, IWrenchab
 	}
 
 	@Override
-	public VoxelShape getOcclusionShape(BlockState pState, BlockGetter pLevel, BlockPos pPos) {
+	public VoxelShape getOcclusionShape(BlockState pState) {
 		return AllShapes.TABLE_CLOTH_OCCLUSION;
 	}
 
@@ -174,12 +175,14 @@ public class TableClothBlock extends Block implements IHaveBigOutline, IWrenchab
 	}
 
 	@Override
-	public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pMovedByPiston) {
+	public void affectNeighborsAfterRemoval(BlockState pState, ServerLevel pLevel, BlockPos pPos, boolean pMovedByPiston) {
+		// the level already holds the replacement state by the time this hook runs
+		BlockState pNewState = pLevel.getBlockState(pPos);
 		if (!pNewState.getOptionalValue(HAS_BE)
 			.orElse(false))
 			pNewState = Blocks.AIR.defaultBlockState();
 
-		IBE.onRemove(pState, pLevel, pPos, pNewState);
+		IBE.onRemove(pState, pLevel, pPos);
 	}
 
 	@Override

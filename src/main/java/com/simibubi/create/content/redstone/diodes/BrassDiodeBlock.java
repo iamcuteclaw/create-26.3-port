@@ -82,13 +82,6 @@ public class BrassDiodeBlock extends AbstractDiodeBlock implements IBE<BrassDiod
 		return 2;
 	}
 
-	@Override
-	public boolean canConnectRedstone(BlockState state, BlockGetter world, BlockPos pos, Direction side) {
-		if (side == null)
-			return false;
-		return side.getAxis() == state.getValue(FACING)
-			.getAxis();
-	}
 
 	@Override
 	public Class<BrassDiodeBlockEntity> getBlockEntityClass() {

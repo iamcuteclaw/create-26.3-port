@@ -1,6 +1,7 @@
 package com.simibubi.create.content.redstone.displayLink;
 
 import java.util.function.BiConsumer;
+import net.minecraft.server.level.ServerLevel;
 import java.util.function.Consumer;
 
 import org.jetbrains.annotations.NotNull;
@@ -71,8 +72,10 @@ public class DisplayLinkBlock extends WrenchableDirectionalBlock implements IBE<
 	}
 
 	@Override
-	public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pMovedByPiston) {
-		IBE.onRemove(pState, pLevel, pPos, pNewState);
+	public void affectNeighborsAfterRemoval(BlockState pState, ServerLevel pLevel, BlockPos pPos, boolean pMovedByPiston) {
+		// the level already holds the replacement state by the time this hook runs
+		BlockState newState = pLevel.getBlockState(pPos);
+		IBE.onRemove(pState, pLevel, pPos);
 	}
 
 	public static void notifyGatherers(LevelAccessor level, BlockPos pos) {

@@ -1,6 +1,8 @@
 package com.simibubi.create.content.redstone.link.controller;
 
 import java.util.ArrayList;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllItems;
@@ -66,17 +68,19 @@ public class LecternControllerBlock extends LecternBlock
 	}
 
 	@Override
-	public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
+	public void affectNeighborsAfterRemoval(BlockState state, ServerLevel world, BlockPos pos, boolean isMoving) {
+		// the level already holds the replacement state by the time this hook runs
+		BlockState newState = world.getBlockState(pos);
 		if (!state.is(newState.getBlock())) {
 			if (!world.isClientSide())
 				withBlockEntityDo(world, pos, be -> be.dropController(state));
 
-			super.onRemove(state, world, pos, newState, isMoving);
+			
 		}
 	}
 
 	@Override
-	public int getAnalogOutputSignal(BlockState state, Level world, BlockPos pos) {
+	public int getAnalogOutputSignal(BlockState state, Level world, BlockPos pos, Direction direction) {
 		return 15;
 	}
 
@@ -94,8 +98,8 @@ public class LecternControllerBlock extends LecternBlock
 	}
 
 	@Override
-	public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
-		return Blocks.LECTERN.getCloneItemStack(state, target, level, pos, player);
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
+		return Blocks.LECTERN.getCloneItemStack(level, pos, state, includeData, player);
 	}
 
 	@Override

@@ -1,6 +1,8 @@
 package com.simibubi.create.content.fluids.spout;
 
 import com.simibubi.create.AllBlockEntityTypes;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.advancement.AdvancementBehaviour;
@@ -43,7 +45,7 @@ public class SpoutBlock extends Block implements IWrenchable, IBE<SpoutBlockEnti
 	}
 
 	@Override
-	public int getAnalogOutputSignal(BlockState blockState, Level worldIn, BlockPos pos) {
+	public int getAnalogOutputSignal(BlockState blockState, Level worldIn, BlockPos pos, Direction direction) {
 		return ComparatorUtil.levelOfSmartFluidTank(worldIn, pos);
 	}
 
@@ -63,7 +65,9 @@ public class SpoutBlock extends Block implements IWrenchable, IBE<SpoutBlockEnti
 	}
 
 	@Override
-	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		IBE.onRemove(state, level, pos, newState);
+	public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean isMoving) {
+		// the level already holds the replacement state by the time this hook runs
+		BlockState newState = level.getBlockState(pos);
+		IBE.onRemove(state, level, pos);
 	}
 }
