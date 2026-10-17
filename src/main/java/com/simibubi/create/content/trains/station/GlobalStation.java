@@ -69,7 +69,7 @@ public class GlobalStation extends SingleBlockEntityEdgePoint {
 		NBTHelper.iterateCompoundList(portList, c -> {
 			GlobalPackagePort port = new GlobalPackagePort();
 			port.address = c.getStringOr("Address", "");
-			port.offlineBuffer.deserializeNBT(registries, c.getCompound("OfflineBuffer"));
+			port.offlineBuffer.deserializeNBT(registries, c.getCompoundOrEmpty("OfflineBuffer"));
 			port.primed = c.getBooleanOr("Primed", false);
 			connectedPorts.put(NBTHelper.readBlockPos(c, "Pos"), port);
 		});

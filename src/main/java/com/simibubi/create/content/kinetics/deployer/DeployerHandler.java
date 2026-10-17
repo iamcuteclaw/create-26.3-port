@@ -235,7 +235,7 @@ public class DeployerHandler {
 		BlockState clickedState = level.getBlockState(clickedPos);
 		Direction face = result.getDirection();
 		if (face == null)
-			face = Direction.getNearest(extensionVector.x, extensionVector.y, extensionVector.z)
+			face = Direction.getApproximateNearest(extensionVector.x, extensionVector.y, extensionVector.z)
 				.getOpposite();
 
 		// Left click

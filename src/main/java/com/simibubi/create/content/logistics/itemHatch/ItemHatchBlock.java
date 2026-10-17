@@ -146,7 +146,7 @@ public class ItemHatchBlock extends HorizontalDirectionalBlock
 				failedInsertions.add(remainder);
 		}
 
-		failedInsertions.forEach(inventory::placeItemBackInInventory);
+		failedInsertions.forEach(stack -> inventory.placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY));
 
 		if (!anyInserted)
 			return InteractionResult.SUCCESS;

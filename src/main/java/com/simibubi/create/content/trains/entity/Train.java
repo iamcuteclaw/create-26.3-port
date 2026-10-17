@@ -1226,7 +1226,7 @@ public class Train {
 			train.speedBeforeStall = tag.getDoubleOr("SpeedBeforeStall", 0d);
 		train.targetSpeed = tag.getDoubleOr("TargetSpeed", 0d);
 		train.icon = TrainIconType.byId(Identifier.parse(tag.getStringOr("IconType", "")));
-		train.name = NBTHelper.componentFromJson(tag.getString("Name"), registries);
+		train.name = NBTHelper.componentFromJson(tag.getStringOr("Name", ""), registries);
 		train.currentStation = tag.contains("Station") ? tag.read("Station", UUIDUtil.CODEC).orElse(null) : null;
 		train.currentlyBackwards = tag.getBooleanOr("Backwards", false);
 		train.derailed = tag.getBooleanOr("Derailed", false);

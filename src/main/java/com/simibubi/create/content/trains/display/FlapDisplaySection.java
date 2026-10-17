@@ -153,7 +153,7 @@ public class FlapDisplaySection {
 		if (!tag.contains("Text"))
 			return section;
 
-		section.component = NBTHelper.componentFromJson(tag.getString("Text"), registries);
+		section.component = NBTHelper.componentFromJson(tag.getStringOr("Text", ""), registries);
 		section.refresh(tag.getBooleanOr("Transition", false));
 		return section;
 	}

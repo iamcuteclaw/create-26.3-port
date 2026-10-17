@@ -892,7 +892,7 @@ public class Navigation {
 		removeBrokenPathEntries();
 
 		waitingForSignal = tag.contains("BlockingSignal")
-			? Pair.of(tag.read("BlockingSignal", UUIDUtil.CODEC).orElse(null), tag.getBoolean("BlockingSignalSide"))
+			? Pair.of(tag.read("BlockingSignal", UUIDUtil.CODEC).orElse(null), tag.getBooleanOr("BlockingSignalSide", false))
 			: null;
 		if (waitingForSignal == null)
 			return;

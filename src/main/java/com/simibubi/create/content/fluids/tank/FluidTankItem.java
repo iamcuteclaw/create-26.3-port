@@ -55,7 +55,7 @@ public class FluidTankItem extends BlockItem {
 			nbt.remove("Controller");
 			nbt.remove("LastKnownPos");
 			if (nbt.contains("TankContent")) {
-				FluidStack fluid = NBTHelper.readFluidStack(minecraftserver.registryAccess(), nbt.getCompound("TankContent"));
+				FluidStack fluid = NBTHelper.readFluidStack(minecraftserver.registryAccess(), nbt.getCompoundOrEmpty("TankContent"));
 				if (!fluid.isEmpty()) {
 					fluid.setAmount(Math.min(FluidTankBlockEntity.getCapacityMultiplier(), fluid.getAmount()));
 					nbt.put("TankContent", NBTHelper.writeFluidStack(minecraftserver.registryAccess(), fluid));

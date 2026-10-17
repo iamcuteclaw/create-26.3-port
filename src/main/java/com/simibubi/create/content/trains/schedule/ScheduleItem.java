@@ -162,7 +162,7 @@ public class ScheduleItem extends Item implements MenuProvider, SupportsItemCopy
 
 	@Override
 	public Component getDisplayName() {
-		return getDescription();
+		return getName();
 	}
 
 	@Override

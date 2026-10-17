@@ -150,7 +150,7 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 				if (clear || !playerStack.isEmpty()
 					&& !ToolboxInventory.canItemsShareCompartment(playerStack, referenceItem)) {
 					player.getPersistentData()
-						.getCompound("CreateToolboxData")
+						.getCompoundOrEmpty("CreateToolboxData")
 						.remove(String.valueOf(hotbarSlot));
 					playerEntries.remove();
 					if (player instanceof ServerPlayer)
@@ -289,7 +289,7 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 		if (compound.contains("UniqueId"))
 			this.uniqueId = compound.read("UniqueId", UUIDUtil.CODEC).orElse(null);
 		if (compound.contains("CustomName"))
-			this.customName = NBTHelper.componentFromJson(compound.getString("CustomName"), registries);
+			this.customName = NBTHelper.componentFromJson(compound.getStringOr("CustomName", ""), registries);
 	}
 
 	@Override

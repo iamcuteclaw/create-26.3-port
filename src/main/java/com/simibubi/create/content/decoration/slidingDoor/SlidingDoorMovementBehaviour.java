@@ -110,7 +110,7 @@ public class SlidingDoorMovementBehaviour implements MovementBehaviour {
 			context.data.putBoolean("Open", shouldOpen);
 			return true;
 		}
-		boolean wasOpen = context.data.getBoolean("Open");
+		boolean wasOpen = context.data.getBooleanOr("Open", false);
 		context.data.putBoolean("Open", shouldOpen);
 		return wasOpen != shouldOpen;
 	}
@@ -201,7 +201,7 @@ public class SlidingDoorMovementBehaviour implements MovementBehaviour {
 
 		Vec3 directionVec = Vec3.atLowerCornerOf(originalFacing.getUnitVec3i());
 		directionVec = context.rotation.apply(directionVec);
-		return Direction.getNearest(directionVec.x, directionVec.y, directionVec.z);
+		return Direction.getApproximateNearest(directionVec.x, directionVec.y, directionVec.z);
 	}
 
 }

@@ -59,7 +59,7 @@ public class SequencedGearshiftBlockEntity extends SplitShaftBlockEntity {
 			if (nbt.isEmpty())
 				return null;
 			return new SequenceContext(NBTHelper.readEnum(nbt, "Mode", SequencerInstructions.class),
-				nbt.getDouble("Value"));
+				nbt.getDoubleOr("Value", 0));
 		}
 
 	}

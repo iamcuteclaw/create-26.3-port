@@ -243,7 +243,7 @@ public abstract class LinearActuatorBlockEntity extends KineticBlockEntity
 		waitingForSpeedChange = compound.getBooleanOr("Waiting", false);
 		offset = compound.getFloatOr("Offset", 0f);
 		sequencedOffsetLimit =
-			compound.contains("SequencedOffsetLimit") ? compound.getDouble("SequencedOffsetLimit") : -1;
+			compound.contains("SequencedOffsetLimit") ? compound.getDoubleOr("SequencedOffsetLimit", 0) : -1;
 		lastException = AssemblyException.read(compound, registries);
 		super.read(compound, registries, clientPacket);
 

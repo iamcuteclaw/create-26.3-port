@@ -86,7 +86,7 @@ public class MinecartCouplingItem extends Item {
 		controller.decouple();
 		if (!player.isCreative())
 			player.getInventory()
-				.placeItemBackInInventory(new ItemStack(AllItems.MINECART_COUPLING.get(), couplings));
+				.placeItemBackInInventory(new ItemStack(AllItems.MINECART_COUPLING.get(), couplings), net.minecraft.util.Prediction.SERVER_ONLY);
 		return true;
 	}
 

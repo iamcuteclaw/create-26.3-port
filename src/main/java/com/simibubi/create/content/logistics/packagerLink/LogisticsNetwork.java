@@ -59,7 +59,7 @@ public class LogisticsNetwork {
 
 	public static LogisticsNetwork read(CompoundTag tag, HolderLookup.Provider registries) {
 		LogisticsNetwork network = new LogisticsNetwork(tag.read("Id", UUIDUtil.CODEC).orElse(null));
-		network.panelPromises = RequestPromiseQueue.read(tag.getCompound("Promises"), registries, Create.LOGISTICS::markDirty);
+		network.panelPromises = RequestPromiseQueue.read(tag.getCompoundOrEmpty("Promises"), registries, Create.LOGISTICS::markDirty);
 
 		NBTHelper.iterateCompoundList(tag.getList("Links", Tag.TAG_COMPOUND), nbt -> {
 			network.totalLinks.add(GlobalPos.of(nbt.contains("Dim")
@@ -68,7 +68,7 @@ public class LogisticsNetwork {
 		});
 
 		network.owner = tag.contains("Owner") ? tag.read("Owner", UUIDUtil.CODEC).orElse(null) : null;
-		network.locked = tag.getBoolean("Locked");
+		network.locked = tag.getBooleanOr("Locked", false);
 
 		return network;
 	}

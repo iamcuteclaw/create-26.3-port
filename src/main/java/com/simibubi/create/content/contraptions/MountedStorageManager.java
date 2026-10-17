@@ -280,7 +280,7 @@ public class MountedStorageManager {
 			if (nbt.contains("interactable_positions")) {
 				this.interactablePositions = new HashSet<>();
 				NBTHelper.iterateCompoundList(nbt.getListOrEmpty("interactable_positions"), tag -> {
-					BlockPos pos = new BlockPos(tag.getIntOr("X", 0), tag.getInt("Y"), tag.getInt("Z"));
+					BlockPos pos = new BlockPos(tag.getIntOr("X", 0), tag.getIntOr("Y", 0), tag.getIntOr("Z", 0));
 					this.interactablePositions.add(pos);
 				});
 			}

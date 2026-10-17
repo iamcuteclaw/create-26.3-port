@@ -118,7 +118,7 @@ public class TableClothBlockEntity extends SmartBlockEntity implements Transform
 
 	public void notifyShopUpdate() {
 		if (level instanceof ServerLevel serverLevel)
-			NetworkHelper.INSTANCE.sendToClientsTrackingChunk(serverLevel, new ChunkPos(worldPosition), new ShopUpdatePacket(worldPosition));
+			NetworkHelper.INSTANCE.sendToClientsTrackingChunk(serverLevel, ChunkPos.containing(worldPosition), new ShopUpdatePacket(worldPosition));
 	}
 
 	@Override
@@ -154,7 +154,7 @@ public class TableClothBlockEntity extends SmartBlockEntity implements Transform
 			if (manuallyAddedItems.isEmpty() && !computerBehaviour.hasAttachedComputer()) {
 				level.setBlock(worldPosition, getBlockState().setValue(TableClothBlock.HAS_BE, false), Block.UPDATE_ALL);
 				if (level instanceof ServerLevel serverLevel)
-					NetworkHelper.INSTANCE.sendToClientsTrackingChunk(serverLevel, new ChunkPos(worldPosition), new RemoveBlockEntityPacket(worldPosition));
+					NetworkHelper.INSTANCE.sendToClientsTrackingChunk(serverLevel, ChunkPos.containing(worldPosition), new RemoveBlockEntityPacket(worldPosition));
 			} else
 				notifyUpdate();
 
@@ -223,7 +223,7 @@ public class TableClothBlockEntity extends SmartBlockEntity implements Transform
 		if (level.getBlockEntity(tickerPos) instanceof StockTickerBlockEntity stbe && stbe.isKeeperPresent())
 			tickerID = stbe.behaviour.freqId;
 
-		int stockLevel = getStockLevelForTrade(ShoppingListItem.getList(prevListItem));
+		int stockLevel = getStockLevelForTrade(ShoppingListItem.getListOrEmpty(prevListItem));
 
 		if (tickerID == null) {
 			CreateLang.translate("stock_keeper.keeper_missing")
@@ -253,7 +253,7 @@ public class TableClothBlockEntity extends SmartBlockEntity implements Transform
 		ShoppingList list = new ShoppingList(new ArrayList<>(), owner, tickerID);
 
 		if (addOntoList) {
-			ShoppingList prevList = ShoppingListItem.getList(prevListItem).duplicate();
+			ShoppingList prevList = ShoppingListItem.getListOrEmpty(prevListItem).duplicate();
 			if (owner.equals(prevList.shopOwner()) && tickerID.equals(prevList.shopNetwork()))
 				list = prevList;
 			else
@@ -344,7 +344,7 @@ public class TableClothBlockEntity extends SmartBlockEntity implements Transform
 		requestData = CatnipCodecUtils.decode(AutoRequestData.CODEC, registries, tag.get("RequestData"))
 			.orElse(new AutoRequestData());
 		owner = tag.contains("OwnerUUID") ? tag.read("OwnerUUID", UUIDUtil.CODEC).orElse(null) : null;
-		facing = Direction.from2DDataValue(Mth.positiveModulo(tag.getInt("Facing"), 4));
+		facing = Direction.from2DDataValue(Mth.positiveModulo(tag.getIntOr("Facing", 0), 4));
 	}
 
 	@Override

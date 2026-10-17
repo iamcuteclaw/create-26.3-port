@@ -301,7 +301,7 @@ public class FilteringBehaviour extends BlockEntityBehaviour implements ValueSet
 					stack -> ItemStack.isSameItemSameComponents(stack, getFilter(side)), true)
 				.isEmpty())
 				player.getInventory()
-					.placeItemBackInInventory(getFilter(side).copy());
+					.placeItemBackInInventory(getFilter(side).copy(), net.minecraft.util.Prediction.SERVER_ONLY);
 		}
 
 		if (toApply.getItem() instanceof FilterItem)

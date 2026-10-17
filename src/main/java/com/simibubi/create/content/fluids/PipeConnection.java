@@ -245,7 +245,7 @@ public class PipeConnection {
 
 		if (connectionData.contains("Pressure")) {
 			ListTag pressureData = connectionData.getListOrEmpty("Pressure");
-			pressure = Couple.create(pressureData.getFloat(0), pressureData.getFloat(1));
+			pressure = Couple.create(pressureData.getFloatOr(0, 0f), pressureData.getFloatOr(1, 0f));
 		} else
 			pressure.replace(f -> 0f);
 
@@ -256,7 +256,7 @@ public class PipeConnection {
 		if (connectionData.contains("Flow")) {
 			CompoundTag flowData = connectionData.getCompoundOrEmpty("Flow");
 
-			FluidStack fluid = NBTHelper.readFluidStack(registries, flowData.getCompound("Fluid"));
+			FluidStack fluid = NBTHelper.readFluidStack(registries, flowData.getCompoundOrEmpty("Fluid"));
 			boolean inbound = flowData.getBooleanOr("In", false);
 			if (flow.isEmpty()) {
 				flow = Optional.of(new Flow(inbound, fluid));
@@ -270,7 +270,7 @@ public class PipeConnection {
 			flow.complete = !flowData.contains("Progress");
 
 			if (!flow.complete)
-				flow.progress.readNBT(flowData.getCompound("Progress"), clientPacket);
+				flow.progress.readNBT(flowData.getCompoundOrEmpty("Progress"), clientPacket);
 			else {
 				if (flow.progress.getValue() == 0)
 					flow.progress.startWithValue(1);

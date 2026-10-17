@@ -163,7 +163,7 @@ ItemHandlerCapability.get(					level, blockEntity.getBlockPos(), facing.getOppos
 	@Override
 	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		if (!clientPacket) {
-			inventory.deserializeNBT(registries, compound.getCompound("Inventory"));
+			inventory.deserializeNBT(registries, compound.getCompoundOrEmpty("Inventory"));
 		}
 
 		// Gui information
@@ -172,17 +172,17 @@ ItemHandlerCapability.get(					level, blockEntity.getBlockPos(), facing.getOppos
 		bookPrintingProgress = compound.getFloatOr("PaperProgress", 0f);
 		remainingFuel = compound.getIntOr("RemainingFuel", 0);
 		String stateString = compound.getStringOr("State", "");
-		state = stateString.isEmpty() ? State.STOPPED : State.valueOf(compound.getString("State"));
+		state = stateString.isEmpty() ? State.STOPPED : State.valueOf(compound.getStringOr("State", ""));
 		blocksPlaced = compound.getIntOr("AmountPlaced", 0);
 		blocksToPlace = compound.getIntOr("AmountToPlace", 0);
 
 		missingItem = null;
 		if (compound.contains("MissingItem")) {
-			ItemStack.parse(registries, compound.getCompound("MissingItem")).ifPresent(i -> missingItem = i);
+			ItemStack.parse(registries, compound.getCompoundOrEmpty("MissingItem")).ifPresent(i -> missingItem = i);
 		}
 
 		// Settings
-		SchematicannonOptions options = CatnipCodecUtils.decode(SchematicannonOptions.CODEC, registries, compound.getCompound("Options"))
+		SchematicannonOptions options = CatnipCodecUtils.decode(SchematicannonOptions.CODEC, registries, compound.getCompoundOrEmpty("Options"))
 			.orElse(new SchematicannonOptions(2, false, false));
 		replaceMode = options.replaceMode;
 		skipMissing = options.skipMissing;

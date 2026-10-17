@@ -137,7 +137,7 @@ public class SignalEdgeGroup {
 		group.color = NBTHelper.readEnum(tag, "Color", EdgeGroupColor.class);
 		NBTHelper.iterateCompoundList(tag.getList("Connected", Tag.TAG_COMPOUND),
 			nbt -> group.intersecting.put(nbt.read("Key", UUIDUtil.CODEC).orElse(null), nbt.read("Value", UUIDUtil.CODEC).orElse(null)));
-		group.fallbackGroup = tag.getBoolean("Fallback");
+		group.fallbackGroup = tag.getBooleanOr("Fallback", false);
 		return group;
 	}
 

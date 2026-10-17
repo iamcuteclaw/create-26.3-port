@@ -438,7 +438,7 @@ public class RollerMovementBehaviour extends BlockBreakingMovementBehaviour {
 	}
 
 	protected RollingMode getMode(MovementContext context) {
-		return RollingMode.values()[context.blockEntityData.getInt("ScrollValue")];
+		return RollingMode.values()[context.blockEntityData.getIntOr("ScrollValue", 0)];
 	}
 
 	private final class RollerTravellingPoint extends TravellingPoint {

@@ -91,7 +91,7 @@ public class ChainConveyorBlock extends KineticBlock implements IBE<ChainConveyo
 				int chainCost = ChainConveyorBlockEntity.getChainCost(targetPos);
 				while (chainCost > 0) {
 					player.getInventory()
-						.placeItemBackInInventory(new ItemStack(Items.IRON_CHAIN, Math.min(chainCost, 64)));
+						.placeItemBackInInventory(new ItemStack(Items.IRON_CHAIN, Math.min(chainCost, 64)), net.minecraft.util.Prediction.SERVER_ONLY);
 					chainCost -= 64;
 				}
 			}

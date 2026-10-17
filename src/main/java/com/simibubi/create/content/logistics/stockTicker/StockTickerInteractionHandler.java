@@ -100,7 +100,7 @@ public class StockTickerInteractionHandler {
 		if (!(level.getBlockEntity(targetPos) instanceof StockTickerBlockEntity tickerBE))
 			return;
 
-		ShoppingList list = ShoppingListItem.getList(mainHandItem);
+		ShoppingList list = ShoppingListItem.getListOrEmpty(mainHandItem);
 		if (list == null)
 			return;
 

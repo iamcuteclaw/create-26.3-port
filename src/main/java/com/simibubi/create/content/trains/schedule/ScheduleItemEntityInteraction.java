@@ -111,7 +111,7 @@ public class ScheduleItemEntityInteraction {
 					train.runtime.isAutoSchedule ? "schedule.auto_removed_from_train" : "schedule.removed_from_train"));
 
 			player.getInventory()
-				.placeItemBackInInventory(train.runtime.returnSchedule(player.registryAccess()));
+				.placeItemBackInInventory(train.runtime.returnSchedule(player.registryAccess()), net.minecraft.util.Prediction.SERVER_ONLY);
 		}
 
 		player.getCooldowns()

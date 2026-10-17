@@ -182,7 +182,7 @@ public class ScheduleRuntime {
 				displayLinkUpdateRequested |= i == 0;
 			}
 
-			displayLinkUpdateRequested |= i == 0 && prevVersion != tag.getInt("StatusVersion");
+			displayLinkUpdateRequested |= i == 0 && prevVersion != tag.getIntOr("StatusVersion", 0);
 		}
 
 		for (Carriage carriage : train.carriages)
@@ -400,7 +400,7 @@ public class ScheduleRuntime {
 		paused = tag.getBooleanOr("Paused", false);
 		completed = tag.getBooleanOr("Completed", false);
 		isAutoSchedule = tag.getBooleanOr("AutoSchedule", false);
-		currentEntry = Math.max(0, tag.getInt("CurrentEntry"));
+		currentEntry = Math.max(0, tag.getIntOr("CurrentEntry", 0));
 		if (tag.contains("Schedule"))
 			schedule = Schedule.fromTag(registries, tag.getCompoundOrEmpty("Schedule"));
 		state = NBTHelper.readEnum(tag, "State", State.class);

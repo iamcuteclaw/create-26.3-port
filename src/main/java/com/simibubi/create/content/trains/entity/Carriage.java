@@ -511,7 +511,7 @@ public class Carriage {
 		serialisedEntity = new CompoundTag();
 		entity.saveAsPassenger(serialisedEntity);
 		serialisedEntity.remove("Passengers");
-		serialisedEntity.getCompound("Contraption")
+		serialisedEntity.getCompoundOrEmpty("Contraption")
 			.remove("Passengers");
 	}
 
@@ -523,8 +523,8 @@ public class Carriage {
 		Carriage carriage = new Carriage(bogey1, bogey2, tag.getIntOr("Spacing", 0));
 
 		carriage.stalled = tag.getBooleanOr("Stalled", false);
-		carriage.presentConductors = Couple.create(tag.getBoolean("FrontConductor"), tag.getBoolean("BackConductor"));
-		carriage.serialisedEntity = tag.getCompound("Entity")
+		carriage.presentConductors = Couple.create(tag.getBooleanOr("FrontConductor", false), tag.getBooleanOr("BackConductor", false));
+		carriage.serialisedEntity = tag.getCompoundOrEmpty("Entity")
 			.copy();
 
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("EntityPositioning"),
@@ -534,7 +534,7 @@ public class Carriage {
 		CompoundTag passengersTag = tag.getCompoundOrEmpty("Passengers");
 		passengersTag.getAllKeys()
 			.forEach(key -> carriage.serialisedPassengers.put(Integer.valueOf(key.substring(4)),
-				passengersTag.getCompound(key)));
+				passengersTag.getCompoundOrEmpty(key)));
 
 		return carriage;
 	}

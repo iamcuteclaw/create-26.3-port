@@ -50,12 +50,12 @@ public class BacktankBlockEntity extends KineticBlockEntity implements Nameable 
 
 	public static Component getDefaultName(BlockState state) {
 		if (AllBlocks.NETHERITE_BACKTANK.has(state)) {
-			AllItems.NETHERITE_BACKTANK.get()
-				.getDescription();
+			return AllItems.NETHERITE_BACKTANK.get()
+				.getName();
 		}
 
 		return AllItems.COPPER_BACKTANK.get()
-			.getDescription();
+			.getName();
 	}
 
 	@Override
@@ -139,9 +139,9 @@ public class BacktankBlockEntity extends KineticBlockEntity implements Nameable 
 		capacityEnchantLevel = compound.getIntOr("CapacityEnchantment", 0);
 
 		if (compound.contains("CustomName"))
-			this.customName = NBTHelper.componentFromJson(compound.getString("CustomName"), registries);
+			this.customName = NBTHelper.componentFromJson(compound.getStringOr("CustomName", ""), registries);
 
-		componentPatch = CatnipCodecUtils.decode(DataComponentPatch.CODEC, registries, compound.getCompound("Components")).orElse(DataComponentPatch.EMPTY);
+		componentPatch = CatnipCodecUtils.decode(DataComponentPatch.CODEC, registries, compound.getCompoundOrEmpty("Components")).orElse(DataComponentPatch.EMPTY);
 		if (prev != 0 && prev != airLevel && airLevel == BacktankUtil.maxAir(capacityEnchantLevel) && clientPacket)
 			playFilledEffect();
 	}

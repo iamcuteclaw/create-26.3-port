@@ -557,7 +557,7 @@ public class EjectorBlockEntity extends KineticBlockEntity {
 
 		powered = compound.getBooleanOr("Powered", false);
 		state = NBTHelper.readEnum(compound, "State", State.class);
-		lidProgress.readNBT(compound.getCompound("Lid"), false);
+		lidProgress.readNBT(compound.getCompoundOrEmpty("Lid"), false);
 		launchedItems = NBTHelper.readCompoundList(compound.getListOrEmpty("LaunchedItems"),
 			nbt -> IntAttached.read(nbt, t -> NBTHelper.readStack(registries, t)));
 

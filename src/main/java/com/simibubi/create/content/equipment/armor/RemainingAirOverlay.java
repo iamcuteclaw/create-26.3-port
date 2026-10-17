@@ -44,7 +44,7 @@ public class RemainingAirOverlay implements GuiLayer {
 			return;
 
 		int timeLeft = player.getPersistentData()
-			.getInt("VisualBacktankAir");
+			.getIntOr("VisualBacktankAir", 0);
 
 		PoseStack poseStack = guiGraphics.pose();
 		poseStack.pushPose();

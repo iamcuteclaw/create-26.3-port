@@ -229,7 +229,7 @@ public class ConnectedInputHandler {
 		public void read(CompoundTag nbt) {
 			isController = nbt.getBooleanOr("Controller", false);
 			data = NBTHelper.readCompoundList(nbt.getListOrEmpty("Data"),
-				c -> new BlockPos(c.getIntOr("X", 0), c.getInt("Y"), c.getInt("Z")));
+				c -> new BlockPos(c.getIntOr("X", 0), c.getIntOr("Y", 0), c.getIntOr("Z", 0)));
 
 			// nbt got wiped -> reset
 			if (data.isEmpty()) {

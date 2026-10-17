@@ -72,7 +72,7 @@ public class StockTickerBlock extends HorizontalDirectionalBlock implements IBE<
 					player.getInventory()
 						.placeItemBackInInventory(
 							stbe.receivedPayments.extractItem(i, stbe.receivedPayments.getStackInSlot(i)
-								.getCount(), false));
+								.getCount(), false), net.minecraft.util.Prediction.SERVER_ONLY);
 				AllSoundEvents.playItemPickup(player);
 				return InteractionResult.SUCCESS;
 			}

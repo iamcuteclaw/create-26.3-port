@@ -33,7 +33,7 @@ public class SchematicAndQuillItem extends Item {
 			.toString();
 
 		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("palette"), c -> {
-			if (c.contains("Name") && c.getString("Name")
+			if (c.contains("Name") && c.getStringOr("Name", "")
 				.equals(structureVoid)) {
 				c.putString("Name", air);
 			}
@@ -48,8 +48,8 @@ public class SchematicAndQuillItem extends Item {
 			Tag tag = iterator.next();
 			if (!(tag instanceof CompoundTag compoundtag))
 				continue;
-			if (compoundtag.contains("nbt") && Identifier.parse(compoundtag.getCompound("nbt")
-				.getString("id")).equals(AllEntityTypes.SUPER_GLUE.getId())) {
+			if (compoundtag.contains("nbt") && Identifier.parse(compoundtag.getCompoundOrEmpty("nbt")
+				.getStringOr("id", "")).equals(AllEntityTypes.SUPER_GLUE.getId())) {
 				iterator.remove();
 			}
 		}

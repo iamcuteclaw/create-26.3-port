@@ -54,7 +54,7 @@ public class DynamicComponent {
 	public void read(BlockPos pos, CompoundTag nbt, HolderLookup.Provider registries) {
 		rawCustomText = getJsonFromString(nbt.getStringOr("RawCustomText", ""));
 		try {
-			parsedCustomText = NBTHelper.componentFromJson(nbt.getString("CustomText"), registries);
+			parsedCustomText = NBTHelper.componentFromJson(nbt.getStringOr("CustomText", ""), registries);
 		} catch (JsonParseException e) {
 			parsedCustomText = null;
 		}
