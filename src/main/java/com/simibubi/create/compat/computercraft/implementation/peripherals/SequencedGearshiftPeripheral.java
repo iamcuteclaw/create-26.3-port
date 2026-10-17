@@ -33,13 +33,14 @@ public class SequencedGearshiftPeripheral extends SyncedPeripheral<SequencedGear
 	}
 
 	private void runInstruction(IArguments arguments, SequencerInstructions instructionType) throws LuaException {
-		int speedModifier = arguments.count() > 1 ? arguments.getIntOr(1, 0) : 1;
+		// 26.3: IArguments.getIntOr was removed; use optInt(index).orElse(default)
+		int speedModifier = arguments.count() > 1 ? arguments.optInt(1).orElse(0) : 1;
 		this.blockEntity.getInstructions().clear();
 
 		this.blockEntity.getInstructions().add(new Instruction(
 				instructionType,
 				InstructionSpeedModifiers.getByModifier(speedModifier),
-				Math.abs(arguments.getIntOr(0, 0))));
+				Math.abs(arguments.optInt(0).orElse(0))));
 		this.blockEntity.getInstructions().add(new Instruction(SequencerInstructions.END));
 
 		this.blockEntity.run(0);

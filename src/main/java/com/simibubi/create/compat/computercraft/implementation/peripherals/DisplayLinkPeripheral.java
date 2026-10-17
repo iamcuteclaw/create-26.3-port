@@ -75,7 +75,9 @@ public class DisplayLinkPeripheral extends SyncedPeripheral<DisplayLinkBlockEnti
 			ObjectLuaTable table = new ObjectLuaTable(map);
 			bytes = new byte[table.length()];
 			for (int i = 0; i < bytes.length; i++) {
-				bytes[i] = (byte) (table.getIntOr(i + 1, 0) & 0xff);
+				// 26.3: ObjectLuaTable is a plain Map now; getIntOr is gone
+					Object raw = table.get(i + 1);
+					bytes[i] = (byte) ((raw instanceof Number n ? n.intValue() : 0) & 0xff);
 			}
 		} else {
 			throw LuaValues.badArgumentOf(args, 0, "string or table");

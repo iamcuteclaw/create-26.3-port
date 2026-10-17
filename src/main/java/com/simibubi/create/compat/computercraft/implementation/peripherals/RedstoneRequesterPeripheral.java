@@ -43,7 +43,8 @@ public class RedstoneRequesterPeripheral extends SyncedPeripheral<RedstoneReques
 
 	@LuaFunction(mainThread = true)
 	public final void setCraftingRequest(IArguments arguments) throws LuaException {
-		int count = arguments.getIntOr(0, 0);
+		// 26.3: IArguments.getIntOr was removed; use optInt(index).orElse(default)
+		int count = arguments.optInt(0).orElse(0);
 		arguments = arguments.drop(1);
 
 		List<BigItemStack> orderStacks = generateOrder(arguments);

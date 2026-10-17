@@ -15,7 +15,7 @@ import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 
 import net.createmod.catnip.api.math.Pointing;
 import net.createmod.ponder.api.client.PonderPalette;
-import net.createmod.ponder.api.element.ParrotPose.FacePointOfInterestPose;
+import net.createmod.ponder.api.client.element.ParrotPose.FacePointOfInterestPose;
 import net.createmod.ponder.api.client.scene.SceneBuilder;
 import net.createmod.ponder.api.client.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.client.scene.Selection;

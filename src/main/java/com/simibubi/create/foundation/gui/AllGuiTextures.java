@@ -8,6 +8,7 @@ import net.createmod.catnip.api.client.gui.element.ScreenElement;
 import net.createmod.catnip.api.theme.Color;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.RenderPipelines;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -297,12 +298,12 @@ public enum AllGuiTextures implements ScreenElement, TextureSheetSegment {
 	}
 
 	@OnlyIn(Dist.CLIENT)
-	public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y) {
-		graphics.blit(location, x, y, startX, startY, width, height);
+	public void render(GuiGraphicsExtractor graphics, int x, int y) {
+		graphics.blit(RenderPipelines.GUI_TEXTURED, location, x, y, startX, startY, width, height, 256, 256);
 	}
 
 	@OnlyIn(Dist.CLIENT)
-	public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, Color c) {
+	public void render(GuiGraphicsExtractor graphics, int x, int y, Color c) {
 		bind();
 		UIRenderHelper.drawColoredTexture(graphics, c, x, y, startX, startY, width, height);
 	}

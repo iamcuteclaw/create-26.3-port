@@ -116,6 +116,14 @@ public class ShoppingListItem extends Item {
 		return stack.get(AllDataComponents.SHOPPING_LIST);
 	}
 
+	/**
+	 * {@link #getList} 可能为 null；调用方多数只想拿一个可安全遍历的占位列表。
+	 */
+	public static ShoppingList getListOrEmpty(ItemStack stack) {
+		ShoppingList list = getList(stack);
+		return list != null ? list : new ShoppingList(List.of(), new UUID(0, 0), new UUID(0, 0));
+	}
+
 	public static ItemStack saveList(ItemStack stack, ShoppingList list, String address) {
 		stack.set(AllDataComponents.SHOPPING_LIST, list);
 		stack.set(AllDataComponents.SHOPPING_LIST_ADDRESS, address);
