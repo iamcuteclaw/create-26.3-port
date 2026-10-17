@@ -36,6 +36,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.ticks.TickPriority;
+import net.minecraft.world.level.redstone.Orientation;
 
 public class PumpBlock extends DirectionalKineticBlock
 	implements SimpleWaterloggedBlock, ICogWheel, IBE<PumpBlockEntity> {
@@ -64,9 +65,8 @@ public class PumpBlock extends DirectionalKineticBlock
 	}
 
 	@Override
-	public void neighborChanged(BlockState state, Level world, BlockPos pos, Block otherBlock, BlockPos neighborPos,
-								boolean isMoving) {
-		Direction d = FluidPropagator.validateNeighbourChange(state, world, pos, otherBlock, neighborPos, isMoving);
+	public void neighborChanged(BlockState state, Level world, BlockPos pos, Block otherBlock, Orientation orientation, boolean movedByPiston) {
+		Direction d = FluidPropagator.validateNeighbourChange(state, world, pos, otherBlock);
 		if (d == null)
 			return;
 		if (!isOpenAt(state, d))

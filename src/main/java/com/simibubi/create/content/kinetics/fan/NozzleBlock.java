@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.level.redstone.Orientation;
 
 
 @ParametersAreNonnullByDefault
@@ -47,12 +48,12 @@ public class NozzleBlock extends WrenchableDirectionalBlock implements IBE<Nozzl
 	}
 
 	@Override
-	public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos,
-			boolean isMoving) {
+	public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, Orientation orientation, boolean movedByPiston) {
 		if (worldIn.isClientSide())
 			return;
 
-		if (fromPos.equals(pos.relative(state.getValue(FACING).getOpposite())))
+		if (worldIn.getBlockState(pos.relative(state.getValue(FACING).getOpposite()))
+			.is(blockIn))
 			if (!canSurvive(state, worldIn, pos)) {
 				worldIn.destroyBlock(pos, true);
 				return;

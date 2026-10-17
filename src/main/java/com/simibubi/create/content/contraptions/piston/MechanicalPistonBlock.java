@@ -33,6 +33,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.level.redstone.Orientation;
 
 import net.neoforged.neoforge.common.Tags;
 
@@ -97,10 +98,10 @@ public class MechanicalPistonBlock extends DirectionalAxisKineticBlock implement
 	}
 
 	@Override
-	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos,
-		boolean isMoving) {
+	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, Orientation orientation, boolean movedByPiston) {
 		Direction direction = state.getValue(FACING);
-		if (!fromPos.equals(pos.relative(direction.getOpposite())))
+		if (!level.getBlockState(pos.relative(direction.getOpposite()))
+			.is(block))
 			return;
 		if (!level.isClientSide() && !level.getBlockTicks()
 			.willTickThisTick(pos, this))

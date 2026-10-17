@@ -41,7 +41,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.entity.decoration.BlockAttachedEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -53,6 +53,11 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DiodeBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -71,15 +76,16 @@ import com.simibubi.create.foundation.transfer.IItemHandler;
 import com.simibubi.create.foundation.transfer.InvWrapper;
 import net.minecraft.util.Prediction;
 
-public class BlueprintEntity extends HangingEntity
+public class BlueprintEntity extends BlockAttachedEntity
 	implements IEntityWithComplexSpawn, SpecialEntityItemRequirement, ISyncPersistentData, IInteractionChecker {
 
 	protected int size;
-	protected Direction verticalOrientation;
+	protected Direction direction = Direction.SOUTH;
+	protected Direction verticalOrientation = Direction.DOWN;
 
 	@SuppressWarnings("unchecked")
 	public BlueprintEntity(EntityType<?> p_i50221_1_, Level p_i50221_2_) {
-		super((EntityType<? extends HangingEntity>) p_i50221_1_, p_i50221_2_);
+		super((EntityType<? extends BlockAttachedEntity>) p_i50221_1_, p_i50221_2_);
 		size = 1;
 	}
 
@@ -104,25 +110,21 @@ public class BlueprintEntity extends HangingEntity
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {}
 
 	@Override
-	public void addAdditionalSaveData(CompoundTag p_213281_1_) {
-		p_213281_1_.putByte("Facing", (byte) this.direction.get3DDataValue());
-		p_213281_1_.putByte("Orientation", (byte) this.verticalOrientation.get3DDataValue());
-		p_213281_1_.putInt("Size", size);
-		super.addAdditionalSaveData(p_213281_1_);
+	protected void addAdditionalSaveData(ValueOutput output) {
+		output.putByte("Facing", (byte) this.direction.get3DDataValue());
+		output.putByte("Orientation", (byte) this.verticalOrientation.get3DDataValue());
+		output.putInt("Size", size);
+		super.addAdditionalSaveData(output);
 	}
 
 	@Override
-	public void readAdditionalSaveData(CompoundTag p_70037_1_) {
-		if (p_70037_1_.contains("Facing", Tag.TAG_ANY_NUMERIC)) {
-			this.direction = Direction.from3DDataValue(p_70037_1_.getByteOr("Facing", (byte) 0));
-			this.verticalOrientation = Direction.from3DDataValue(p_70037_1_.getByteOr("Orientation", (byte) 0));
-			this.size = p_70037_1_.getIntOr("Size", 0);
-		} else {
-			this.direction = Direction.SOUTH;
-			this.verticalOrientation = Direction.DOWN;
+	protected void readAdditionalSaveData(ValueInput input) {
+		this.direction = Direction.from3DDataValue(input.getByteOr("Facing", (byte) 0));
+		this.verticalOrientation = Direction.from3DDataValue(input.getByteOr("Orientation", (byte) 0));
+		this.size = input.getIntOr("Size", 1);
+		if (this.size <= 0)
 			this.size = 1;
-		}
-		super.readAdditionalSaveData(p_70037_1_);
+		super.readAdditionalSaveData(input);
 		this.updateFacingWithBoundingBox(this.direction, this.verticalOrientation);
 	}
 
@@ -151,7 +153,6 @@ public class BlueprintEntity extends HangingEntity
 		return super.getDimensions(pose).withEyeHeight(0);
 	}
 
-	@Override
 	protected AABB calculateBoundingBox(BlockPos blockPos, Direction direction) {
 		Vec3 pos = Vec3.atLowerCornerOf(getPos())
 				.add(.5, .5, .5)
@@ -216,7 +217,7 @@ public class BlueprintEntity extends HangingEntity
 
 	@Override
 	public boolean survives() {
-		if (!level().noCollision(this))
+		if (hasLevelCollision(getBoundingBox()))
 			return false;
 
 		int i = Math.max(1, this.getWidth() / 16);
@@ -245,8 +246,8 @@ public class BlueprintEntity extends HangingEntity
 			}
 		}
 
-		return this.level().getEntities(this, this.getBoundingBox(), HANGING_ENTITY)
-			.isEmpty();
+		return !this.level()
+			.hasEntities(EntityTypeTest.forClass(BlockAttachedEntity.class), getBoundingBox(), e -> e != this);
 	}
 
 	public int getWidth() {
@@ -286,23 +287,18 @@ public class BlueprintEntity extends HangingEntity
 	}
 
 	@Override
-	public void dropItem(@Nullable Entity p_110128_1_) {
-		if (!level().getGameRules()
+	public void dropItem(ServerLevel level, @Nullable Entity causedBy) {
+		if (!level.getGameRules()
 			.get(GameRules.ENTITY_DROPS))
 			return;
 
 		playSound(SoundEvents.PAINTING_BREAK, 1.0F, 1.0F);
-		if (p_110128_1_ instanceof Player playerentity) {
+		if (causedBy instanceof Player playerentity) {
 			if (playerentity.getAbilities().instabuild)
 				return;
 		}
 
-		spawnAtLocation(AllItems.CRAFTING_BLUEPRINT.asStack());
-	}
-
-	@Override
-	public ItemStack getPickedResult(HitResult target) {
-		return AllItems.CRAFTING_BLUEPRINT.asStack();
+		spawnAtLocation(level, AllItems.CRAFTING_BLUEPRINT.asStack());
 	}
 
 	@Override
@@ -310,22 +306,13 @@ public class BlueprintEntity extends HangingEntity
 		return new ItemRequirement(ItemUseType.CONSUME, AllItems.CRAFTING_BLUEPRINT.get());
 	}
 
-	@Override
 	public void playPlacementSound() {
 		this.playSound(SoundEvents.PAINTING_PLACE, 1.0F, 1.0F);
 	}
 
 	@Override
-	public void moveTo(double p_70012_1_, double p_70012_3_, double p_70012_5_, float p_70012_7_, float p_70012_8_) {
-		this.setPos(p_70012_1_, p_70012_3_, p_70012_5_);
-	}
-
-	@Override
-	@OnlyIn(Dist.CLIENT)
-	public void lerpTo(double pX, double pY, double pZ, float pYRot, float pXRot, int pSteps) {
-		BlockPos blockpos =
-				this.pos.offset(BlockPos.containing(pX - this.getX(), pY - this.getY(), pZ - this.getZ()));
-		this.setPos(blockpos.getX(), blockpos.getY(), blockpos.getZ());
+	public void snapTo(double pX, double pY, double pZ, float pYRot, float pXRot) {
+		this.setPos(pX, pY, pZ);
 	}
 
 	@Override
@@ -343,7 +330,7 @@ public class BlueprintEntity extends HangingEntity
 	}
 
 	@Override
-	public InteractionResult interactAt(Player player, Vec3 vec, InteractionHand hand) {
+	public InteractionResult interact(Player player, InteractionHand hand, Vec3 vec) {
 		if (player instanceof FakePlayer)
 			return InteractionResult.PASS;
 
@@ -393,11 +380,12 @@ public class BlueprintEntity extends HangingEntity
 				if (success) {
 					CraftingContainer craftingInventory = new BlueprintCraftingInventory(craftingGrid);
 
+					RecipeManager recipeManager = ((ServerLevel) level()).recipeAccess();
 					if (!recipe.isPresent())
-						recipe = level().getRecipeManager()
+						recipe = recipeManager
 							.getRecipeFor(RecipeType.CRAFTING, craftingInventory.asCraftInput(), level());
 					ItemStack result = recipe.filter(r -> r.value().matches(craftingInventory.asCraftInput(), level()))
-						.map(r -> r.value().assemble(craftingInventory.asCraftInput(), registryAccess()))
+						.map(r -> r.value().assemble(craftingInventory.asCraftInput()))
 						.orElse(ItemStack.EMPTY);
 
 					if (result.isEmpty()) {
@@ -406,10 +394,11 @@ public class BlueprintEntity extends HangingEntity
 						success = false;
 					} else {
 						amountCrafted += result.getCount();
-						result.onCraftedBy(player.level(), player, 1);
+						result.onCraftedBy(player, 1);
 						EventHooks.firePlayerCraftingEvent(player, result, craftingInventory);
-						NonNullList<ItemStack> nonnulllist = level().getRecipeManager()
-							.getRemainingItemsFor(RecipeType.CRAFTING, craftingInventory.asCraftInput(), level());
+						NonNullList<ItemStack> nonnulllist = recipe.get()
+							.value()
+							.getRemainingItems(craftingInventory.asCraftInput());
 
 						if (firstPass)
 							level().playSound(null, player.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS,
@@ -551,7 +540,7 @@ public class BlueprintEntity extends HangingEntity
 		@Override
 		public Component getDisplayName() {
 			return AllItems.CRAFTING_BLUEPRINT.get()
-				.getDescription();
+				.getName();
 		}
 
 		@Override
@@ -568,7 +557,7 @@ public class BlueprintEntity extends HangingEntity
 
 	@Override
 	public boolean canPlayerUse(Player player) {
-		return player.canInteractWithEntity(this, 8);
+		return player.distanceToSqr(this) <= 64.0D;
 	}
 
 }

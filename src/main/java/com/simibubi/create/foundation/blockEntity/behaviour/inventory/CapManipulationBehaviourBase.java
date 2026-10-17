@@ -14,6 +14,7 @@ import net.createmod.catnip.api.math.BlockFace;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -48,8 +49,10 @@ public abstract class CapManipulationBehaviourBase<T, S extends CapManipulationB
 	}
 
 	@Override
-	public void onNeighborChanged(BlockPos neighborPos) {
-		if (this.getTarget().getConnectedPos().equals(neighborPos))
+	public void onNeighborChanged(Block changedBlock) {
+		BlockPos connectedPos = this.getTarget().getConnectedPos();
+		if (connectedPos != null && changedBlock != null
+			&& this.getWorld().getBlockState(connectedPos).is(changedBlock))
 			onHandlerInvalidated();
 	}
 

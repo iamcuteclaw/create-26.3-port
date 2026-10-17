@@ -65,7 +65,7 @@ public abstract class BlockEntityBehaviour {
 
 	}
 
-	public void onNeighborChanged(BlockPos neighborPos) {
+	public void onNeighborChanged(Block changedBlock) {
 
 	}
 

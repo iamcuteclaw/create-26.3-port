@@ -35,6 +35,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.level.redstone.Orientation;
 
 public abstract class AbstractChuteBlock extends Block implements IWrenchable, IBE<ChuteBlockEntity> {
 
@@ -172,10 +173,9 @@ public abstract class AbstractChuteBlock extends Block implements IWrenchable, I
 	}
 
 	@Override
-	public void neighborChanged(BlockState p_220069_1_, Level world, BlockPos pos, Block p_220069_4_,
-		BlockPos neighbourPos, boolean p_220069_6_) {
-		if (pos.below()
-			.equals(neighbourPos))
+	public void neighborChanged(BlockState p_220069_1_, Level world, BlockPos pos, Block p_220069_4_, Orientation orientation, boolean movedByPiston) {
+		if (world.getBlockState(pos.below())
+			.is(p_220069_4_))
 			withBlockEntityDo(world, pos, ChuteBlockEntity::blockBelowChanged);
 	}
 

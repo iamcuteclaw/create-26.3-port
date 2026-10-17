@@ -11,6 +11,7 @@ import com.simibubi.create.content.equipment.bell.SoulParticle.ExpandingPerimete
 import net.createmod.catnip.api.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.Level;
@@ -81,7 +82,7 @@ public class SoulPulseEffect {
 	}
 
 	public static boolean canSpawnSoulAt(Level world, BlockPos at, boolean ignoreLight) {
-		EntityType<?> dummy = EntityType.ZOMBIE;
+		EntityType<?> dummy = EntityTypes.ZOMBIE;
 		double dummyWidth = 0.2, dummyHeight = 0.75;
 		double w2 = dummyWidth / 2;
 

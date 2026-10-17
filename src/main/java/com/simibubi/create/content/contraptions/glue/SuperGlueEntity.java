@@ -44,6 +44,8 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DirectionalBlock;
@@ -214,15 +216,21 @@ public class SuperGlueEntity extends Entity implements IEntityWithComplexSpawn, 
 	}
 
 	@Override
-	public void addAdditionalSaveData(CompoundTag compound) {
+	protected void addAdditionalSaveData(ValueOutput output) {
 		Vec3 position = position();
-		writeBoundingBox(compound, getBoundingBox().move(position.scale(-1)));
+		AABB bb = getBoundingBox().move(position.scale(-1));
+		output.store("From", Vec3.CODEC, new Vec3(bb.minX, bb.minY, bb.minZ));
+		output.store("To", Vec3.CODEC, new Vec3(bb.maxX, bb.maxY, bb.maxZ));
 	}
 
 	@Override
-	public void readAdditionalSaveData(CompoundTag compound) {
+	protected void readAdditionalSaveData(ValueInput input) {
 		Vec3 position = position();
-		setBoundingBox(readBoundingBox(compound).move(position));
+		Vec3 from = input.read("From", Vec3.CODEC)
+			.orElse(Vec3.ZERO);
+		Vec3 to = input.read("To", Vec3.CODEC)
+			.orElse(Vec3.ZERO);
+		setBoundingBox(new AABB(from, to).move(position));
 	}
 
 	public static void writeBoundingBox(CompoundTag compound, AABB bb) {

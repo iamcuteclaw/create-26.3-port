@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.level.redstone.Orientation;
 
 @ParametersAreNonnullByDefault
 
@@ -54,9 +55,9 @@ public class SpeedControllerBlock extends HorizontalAxisKineticBlock implements 
 	}
 
 	@Override
-	public void neighborChanged(BlockState state, Level world, BlockPos pos, Block p_220069_4_, BlockPos neighbourPos,
-		boolean p_220069_6_) {
-		if (neighbourPos.equals(pos.above()))
+	public void neighborChanged(BlockState state, Level world, BlockPos pos, Block p_220069_4_, Orientation orientation, boolean movedByPiston) {
+		if (world.getBlockState(pos.above())
+			.is(p_220069_4_))
 			withBlockEntityDo(world, pos, SpeedControllerBlockEntity::updateBracket);
 	}
 

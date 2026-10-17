@@ -38,6 +38,7 @@ import net.neoforged.neoforge.capabilities.Capabilities.Item;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.level.redstone.Orientation;
 
 public class PackagerBlock extends WrenchableDirectionalBlock implements IBE<PackagerBlockEntity>, IWrenchable {
 
@@ -156,14 +157,13 @@ public class PackagerBlock extends WrenchableDirectionalBlock implements IBE<Pac
 	}
 
 	@Override
-	public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos,
-								boolean isMoving) {
+	public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, Orientation orientation, boolean movedByPiston) {
 		if (worldIn.isClientSide())
 			return;
 
 		InvManipulationBehaviour behaviour = BlockEntityBehaviour.get(worldIn, pos, InvManipulationBehaviour.TYPE);
 		if (behaviour != null)
-			behaviour.onNeighborChanged(fromPos);
+			behaviour.onNeighborChanged(block);
 
 		boolean previouslyPowered = state.getValue(POWERED);
 		if (previouslyPowered == worldIn.hasNeighborSignal(pos))

@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.redstone.Orientation;
 
 public class GantryCarriageBlock extends DirectionalAxisKineticBlock implements IBE<GantryCarriageBlockEntity> {
 
@@ -78,10 +79,10 @@ public class GantryCarriageBlock extends DirectionalAxisKineticBlock implements 
 	}
 
 	@Override
-	public void neighborChanged(BlockState state, Level world, BlockPos pos, Block p_220069_4_, BlockPos updatePos,
-								boolean p_220069_6_) {
-		if (updatePos.equals(pos.relative(state.getValue(FACING)
-			.getOpposite())) && !canSurvive(state, world, pos))
+	public void neighborChanged(BlockState state, Level world, BlockPos pos, Block p_220069_4_, Orientation orientation, boolean movedByPiston) {
+		if (world.getBlockState(pos.relative(state.getValue(FACING)
+			.getOpposite()))
+			.is(p_220069_4_) && !canSurvive(state, world, pos))
 			world.destroyBlock(pos, true);
 	}
 

@@ -33,6 +33,7 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.ticks.TickPriority;
+import net.minecraft.world.level.redstone.Orientation;
 
 public class FluidValveBlock extends DirectionalAxisKineticBlock
 	implements IAxisPipe, IBE<FluidValveBlockEntity>, ProperWaterloggedBlock {
@@ -114,9 +115,8 @@ public class FluidValveBlock extends DirectionalAxisKineticBlock
 	}
 
 	@Override
-	public void neighborChanged(BlockState state, Level world, BlockPos pos, Block otherBlock, BlockPos neighborPos,
-		boolean isMoving) {
-		Direction d = FluidPropagator.validateNeighbourChange(state, world, pos, otherBlock, neighborPos, isMoving);
+	public void neighborChanged(BlockState state, Level world, BlockPos pos, Block otherBlock, Orientation orientation, boolean movedByPiston) {
+		Direction d = FluidPropagator.validateNeighbourChange(state, world, pos, otherBlock);
 		if (d == null)
 			return;
 		if (!isOpenAt(state, d))

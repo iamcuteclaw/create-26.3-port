@@ -1,6 +1,7 @@
 package com.simibubi.create.content.equipment.potatoCannon;
 
 import com.simibubi.create.foundation.utility.NBTHelper;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStackTemplate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -40,6 +41,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -68,13 +71,13 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 		this.stack = stack;
 		type = PotatoCannonProjectileType.getTypeForItem(level().registryAccess(), stack.getItem())
 			.orElseGet(() -> level().registryAccess()
-				.registryOrThrow(CreateRegistries.POTATO_PROJECTILE_TYPE)
+				.lookupOrThrow(CreateRegistries.POTATO_PROJECTILE_TYPE)
 				.getHolderOrThrow(AllPotatoProjectileTypes.FALLBACK))
 			.value();
 	}
 
 	public void setEnchantmentEffectsFromCannon(ItemStack cannon) {
-		Registry<Enchantment> enchantmentRegistry = registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+		Registry<Enchantment> enchantmentRegistry = registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 
 		int recovery = cannon.getEnchantmentLevel(enchantmentRegistry.getHolderOrThrow(AllEnchantments.POTATO_RECOVERY));
 
@@ -92,7 +95,7 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 	}
 
 	@Override
-	public void readAdditionalSaveData(CompoundTag nbt) {
+	protected void readAdditionalSaveData(ValueInput nbt) {
 		setItem(nbt.read("Item", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
 		additionalDamageMult = nbt.getFloatOr("AdditionalDamage", 0f);
 		additionalKnockback = nbt.getFloatOr("AdditionalKnockback", 0f);
@@ -101,8 +104,8 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 	}
 
 	@Override
-	public void addAdditionalSaveData(CompoundTag nbt) {
-		nbt.put("Item", NBTHelper.writeStack(this.registryAccess(), stack));
+	protected void addAdditionalSaveData(ValueOutput nbt) {
+		nbt.store("Item", CompoundTag.CODEC, NBTHelper.writeStack(this.registryAccess(), stack));
 		nbt.putFloat("AdditionalDamage", additionalDamageMult);
 		nbt.putFloat("AdditionalKnockback", additionalKnockback);
 		nbt.putFloat("Recovery", recoveryChance);
@@ -139,7 +142,7 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 		if (stuckEntity != null) {
 			if (getY() < stuckEntity.getY() - 0.1) {
 				pop(position());
-				kill();
+				killOnServer();
 			} else {
 				stuckFallSpeed += 0.007 * type.gravityMultiplier();
 				stuckOffset = stuckOffset.add(0, -stuckFallSpeed, 0);
@@ -206,16 +209,16 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 		if (type.preEntityHit(stack, ray))
 			return;
 
-		boolean targetIsEnderman = target.getType() == EntityType.ENDERMAN;
+		boolean targetIsEnderman = target.getType() == EntityTypes.ENDERMAN;
 		int k = target.getRemainingFireTicks();
 		if (this.isOnFire() && !targetIsEnderman)
 			target.igniteForSeconds(5);
 
 		boolean onServer = !level().isClientSide();
 		DamageSource damageSource = causePotatoDamage();
-		if (onServer && !target.hurt(damageSource, damage)) {
+		if (onServer && !target.hurtServer((ServerLevel) level(), damageSource, damage)) {
 			target.setRemainingFireTicks(k);
-			kill();
+			killOnServer();
 			return;
 		}
 
@@ -226,25 +229,25 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 			if (random.nextDouble() <= recoveryChance) {
 				recoverItem();
 			} else {
-				spawnAtLocation(type.dropStack());
+				dropItemOnServer(type.dropStack());
 			}
 		}
 
 		if (!(target instanceof LivingEntity livingentity)) {
 			playHitSound(level(), position());
-			kill();
+			killOnServer();
 			return;
 		}
 
 		if (type.reloadTicks() < 10)
-			livingentity.invulnerableTime = type.reloadTicks() + 10;
+			livingentity.setInvulnerableTime(type.reloadTicks() + 10);
 
 		if (onServer && knockback > 0) {
 			Vec3 appliedMotion = this.getDeltaMovement()
 				.multiply(1.0D, 0.0D, 1.0D)
 				.normalize();
 			if (appliedMotion.lengthSqr() > 0.0D)
-				livingentity.knockback(knockback * 0.6, -appliedMotion.x, -appliedMotion.z);
+				livingentity.knockback(knockback * 0.6, -appliedMotion.x, -appliedMotion.z, damageSource, damage);
 		}
 
 		if (onServer && owner instanceof LivingEntity) {
@@ -254,7 +257,7 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 		if (livingentity != owner && livingentity instanceof Player && owner instanceof ServerPlayer
 			&& !this.isSilent()) {
 			((ServerPlayer) owner).connection
-				.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.ARROW_HIT_PLAYER, 0.0F));
+				.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.PLAY_ARROW_HIT_SOUND, 0.0F));
 		}
 
 		if (onServer && owner instanceof ServerPlayer serverplayerentity) {
@@ -266,14 +269,14 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 		if (type.sticky() && target.isAlive()) {
 			setStuckEntity(target);
 		} else {
-			kill();
+			killOnServer();
 		}
 
 	}
 
 	private void recoverItem() {
 		if (!stack.isEmpty())
-			spawnAtLocation(stack.copyWithCount(1));
+			dropItemOnServer(stack.copyWithCount(1));
 	}
 
 	public static void playHitSound(Level world, Vec3 location) {
@@ -292,23 +295,35 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 			if (random.nextDouble() <= recoveryChance) {
 				recoverItem();
 			} else {
-				spawnAtLocation(getProjectileType().dropStack());
+				dropItemOnServer(getProjectileType().dropStack());
 			}
 		}
 
 		super.onHitBlock(ray);
-		kill();
+		killOnServer();
 	}
 
 	@Override
-	public boolean hurt(@NotNull DamageSource source, float amt) {
+	public boolean hurtServer(ServerLevel serverLevel, DamageSource source, float amt) {
 		if (source.is(DamageTypeTags.IS_FIRE))
 			return false;
-		if (this.isInvulnerableTo(source))
+		if (this.isInvulnerableTo(serverLevel, source))
 			return false;
 		pop(position());
-		kill();
+		kill(serverLevel);
 		return true;
+	}
+
+	private void killOnServer() {
+		if (level() instanceof ServerLevel serverLevel)
+			kill(serverLevel);
+		else
+			remove(RemovalReason.KILLED);
+	}
+
+	private void dropItemOnServer(ItemStack itemStack) {
+		if (level() instanceof ServerLevel serverLevel)
+			spawnAtLocation(serverLevel, itemStack);
 	}
 
 	private void pop(Vec3 hit) {

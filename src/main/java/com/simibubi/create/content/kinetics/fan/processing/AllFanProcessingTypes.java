@@ -38,6 +38,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.equine.Horse;
 import net.minecraft.world.entity.animal.equine.SkeletonHorse;
@@ -293,7 +294,7 @@ public class AllFanProcessingTypes {
 				level.playSound(null, entity.blockPosition(), SoundEvents.GENERIC_EXTINGUISH_FIRE,
 					SoundSource.NEUTRAL, 1.25f, 0.65f);
 
-				SkeletonHorse skeletonHorse = EntityType.SKELETON_HORSE.create(level);
+				SkeletonHorse skeletonHorse = EntityTypes.SKELETON_HORSE.create(level);
 				CompoundTag serializeNBT = horse.saveWithoutId(new CompoundTag());
 				serializeNBT.remove("UUID");
 				if (!horse.getBodyArmorItem()
@@ -439,8 +440,8 @@ public class AllFanProcessingTypes {
 			if (level.isClientSide())
 				return;
 
-			if (entity instanceof Enderman || entity.getType() == EntityType.SNOW_GOLEM
-				|| entity.getType() == EntityType.BLAZE) {
+			if (entity instanceof Enderman || entity.getType() == EntityTypes.SNOW_GOLEM
+				|| entity.getType() == EntityTypes.BLAZE) {
 				entity.hurt(entity.damageSources().drown(), 2);
 			}
 			if (entity.isOnFire()) {
