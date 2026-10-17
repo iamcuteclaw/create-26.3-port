@@ -4,18 +4,10 @@ import com.simibubi.create.AllItems;
 import com.simibubi.create.Create;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.util.LightCoordsUtil;
-import com.simibubi.create.foundation.render.DeferredBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.HumanoidArm;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -41,22 +33,13 @@ public class NetheriteBacktankFirstPersonRenderer {
 		if (!rendererActive)
 			return;
 
-		Minecraft mc = Minecraft.getInstance();
-		LocalPlayer player = mc.player;
-		DeferredBufferSource buffer = event.getMultiBufferSource();
-		if (!(mc.getEntityRenderDispatcher()
-			.getRenderer(player) instanceof PlayerRenderer pr))
-			return;
-
-		PlayerModel<AbstractClientPlayer> model = pr.getModel();
-		model.attackTime = 0.0F;
-		model.crouching = false;
-		model.swimAmount = 0.0F;
-		model.setupAnim(player, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
-		ModelPart armPart = event.getArm() == HumanoidArm.LEFT ? model.leftSleeve : model.rightSleeve;
-		armPart.xRot = 0.0F;
-		armPart.render(event.getPoseStack(), buffer.getBuffer(RenderType.entitySolid(BACKTANK_ARMOR_LOCATION)),
-			LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+		// TODO(mc26.3): 26.3 的 RenderArmEvent 直接给出已摆好姿势的手臂 ModelPart 与
+		// SubmitNodeCollector，不再暴露 PlayerRenderer/PlayerModel；这里直接把背罐材质
+		// 贴到该手臂部件上提交。
+		event.getSubmitNodeCollector()
+			.submitModelPart(event.getArmPart(), event.getPoseStack(),
+				RenderTypes.entityCutout(BACKTANK_ARMOR_LOCATION), event.getLightCoords(),
+				OverlayTexture.NO_OVERLAY, null, -1, 0);
 		event.setCanceled(true);
 	}
 

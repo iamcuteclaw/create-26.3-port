@@ -22,18 +22,18 @@ public record TrainHatInfo(String part, int cubeIndex, Vec3 offset, float scale)
 		finalParts.add(root);
 		ModelPart parent = root;
 		if (!info.part().isEmpty() && !info.part().equals(defaultPart)) {
-			String[] partList = info.part().split("/");
-			for (String part : partList) {
-				if (parent.children.containsKey(part)) {
-					finalParts.add(parent.children.get(part));
-					parent = parent.children.get(part);
-				}
-			}
-		} else {
-			if (parent.children.containsKey(defaultPart)) {
-				finalParts.add(parent.children.get(defaultPart));
+		String[] partList = info.part().split("/");
+		for (String part : partList) {
+			if (parent.hasChild(part)) {
+				parent = parent.getChild(part);
+				finalParts.add(parent);
 			}
 		}
+	} else {
+		if (parent.hasChild(defaultPart)) {
+			finalParts.add(parent.getChild(defaultPart));
+		}
+	}
 
 		return finalParts;
 	}
