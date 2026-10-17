@@ -69,7 +69,7 @@ public class MechanicalPistonBlock extends DirectionalAxisKineticBlock implement
 			return InteractionResult.PASS;
 		if (player.isShiftKeyDown())
 			return InteractionResult.PASS;
-		if (!stack.is(Tags.Items.SLIMEBALLS)) {
+		if (!stack.is(Tags.Items.SLIME_BALLS)) {
 			if (stack.isEmpty()) {
 				withBlockEntityDo(level, pos, be -> be.assembleNextTick = true);
 				return InteractionResult.SUCCESS;
