@@ -20,7 +20,7 @@ public class ModelGen {
 
 	public static MultiVariant createOvergrown(DataGenContext<Block, ? extends Block> ctx,
 		RegistrateBlockModelGenerator prov, Identifier side, Identifier top, Identifier bottom, Identifier overlay) {
-		return BlockStateGen.model(prov, ctx.getName())
+		return BlockStateGen.model(() -> prov, ctx.getName())
 			.parent(Create.asResource("block/overgrown"))
 			.texture("particle", side)
 			.texture("side", side)
@@ -31,12 +31,12 @@ public class ModelGen {
 	}
 
 	public static <I extends BlockItem, P> NonNullFunction<ItemBuilder<I, P>, P> customItemModel() {
-		return b -> b.model(AssetLookup::customItemModel)
+		return b -> b.model(() -> AssetLookup::customItemModel)
 			.build();
 	}
 
 	public static <I extends BlockItem, P> NonNullFunction<ItemBuilder<I, P>, P> customItemModel(String... path) {
-		return b -> b.model(AssetLookup.customBlockItemModel(path))
+		return b -> b.model(() -> AssetLookup.customBlockItemModel(path))
 			.build();
 	}
 

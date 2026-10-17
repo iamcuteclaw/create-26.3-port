@@ -51,6 +51,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -60,7 +61,7 @@ import net.minecraft.world.level.block.state.properties.RailShape;
 /**
  * Blockstate/model data generators for Create blocks, targeting the 26.3 model data API.
  *
- * <p>26.3 replaced the old NeoForge {@code ModelFile}/{@code ConfiguredModel}/{@code VariantBlockStateBuilder}
+ * <p>26.3 replaced the old NeoForge {@code MultiVariant}/{@code ConfiguredModel}/{@code VariantBlockStateBuilder}
  * API with {@link MultiVariant} + {@link VariantMutator} and a set of {@code BlockModelDefinitionGenerator}
  * implementations. The public surface of this class mirrors the old one so that registration code in
  * {@code AllBlocks} and the various {@code *Generator} classes stays readable.
@@ -202,6 +203,96 @@ public class BlockStateGen {
 
 	public static void accept(RegistrateBlockModelGenerator prov, Block block, MultiPartGenerator generator) {
 		prov.blockStateOutput.accept(generator);
+	}
+
+	/** Entry point mirroring the removed {@code BlockStateGen.models(prov)}. */
+	public static ModelProvider models(RegistrateBlockModelGenerator prov) {
+		return new ModelProvider(prov);
+	}
+
+	public static void simple(RegistrateBlockModelGenerator prov, Block block, ModelDraft draft) {
+		simple(prov, block, draft.build());
+	}
+
+	public static void horizontal(RegistrateBlockModelGenerator prov, Block block, MultiVariant variant) {
+		horizontal(prov, block, variant, 0);
+	}
+
+	public static void horizontal(RegistrateBlockModelGenerator prov, Block block, ModelDraft draft) {
+		horizontal(prov, block, draft.build());
+	}
+
+	public static void horizontal(RegistrateBlockModelGenerator prov, Block block, MultiVariant variant,
+		int angleOffset) {
+		variants(prov, block, state -> {
+			Direction dir = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+			return rotate(variant, 0, (((int) dir.toYRot()) + angleOffset) % 360);
+		});
+	}
+
+	public static void horizontal(RegistrateBlockModelGenerator prov, Block block,
+		Function<BlockState, MultiVariant> modelFunc, int angleOffset) {
+		variants(prov, block, state -> {
+			Direction dir = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+			return rotate(modelFunc.apply(state), 0, (((int) dir.toYRot()) + angleOffset) % 360);
+		});
+	}
+
+	public static void directional(RegistrateBlockModelGenerator prov, Block block, MultiVariant variant) {
+		directional(prov, block, state -> variant);
+	}
+
+	public static void directional(RegistrateBlockModelGenerator prov, Block block, ModelDraft draft) {
+		directional(prov, block, draft.build());
+	}
+
+	public static void directional(RegistrateBlockModelGenerator prov, Block block,
+		Function<BlockState, MultiVariant> modelFunc) {
+		variants(prov, block, state -> {
+			Direction dir = state.getValue(BlockStateProperties.FACING);
+			int xRot = dir == Direction.DOWN ? 180 : dir.getAxis()
+				.isHorizontal() ? 90 : 0;
+			int yRot = dir.getAxis()
+				.isVertical() ? 0 : (((int) dir.toYRot()) + 180) % 360;
+			return rotate(modelFunc.apply(state), xRot, yRot);
+		});
+	}
+
+	public static void horizontalFace(RegistrateBlockModelGenerator prov, Block block, MultiVariant variant) {
+		variants(prov, block, state -> {
+			Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+			AttachFace face = state.getValue(BlockStateProperties.ATTACH_FACE);
+			int xRot = switch (face) {
+				case FLOOR -> 0;
+				case WALL -> 90;
+				case CEILING -> 180;
+			};
+			int yRot = (int) facing.toYRot();
+			if (face == AttachFace.CEILING)
+				yRot += 180;
+			return rotate(variant, xRot, yRot % 360);
+		});
+	}
+
+	public static void horizontalFace(RegistrateBlockModelGenerator prov, Block block, ModelDraft draft) {
+		horizontalFace(prov, block, draft.build());
+	}
+
+	public static void axis(RegistrateBlockModelGenerator prov, Block block, MultiVariant variant) {
+		axis(prov, block, variant, true);
+	}
+
+	public static void axis(RegistrateBlockModelGenerator prov, Block block, ModelDraft draft) {
+		axis(prov, block, draft.build(), true);
+	}
+
+	public static void axis(RegistrateBlockModelGenerator prov, Block block, MultiVariant variant, boolean uvLock) {
+		variants(prov, block, state -> {
+			Axis axis = state.getValue(BlockStateProperties.AXIS);
+			int xRot = axis == Axis.Y ? 0 : 90;
+			int yRot = axis == Axis.X ? 90 : 0;
+			return rotate(variant, xRot, yRot, uvLock);
+		});
 	}
 
 	// ------------------------------------------------------------------------------------------

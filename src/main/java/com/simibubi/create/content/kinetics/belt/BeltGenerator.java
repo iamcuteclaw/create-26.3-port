@@ -2,14 +2,15 @@ package com.simibubi.create.content.kinetics.belt;
 
 import com.simibubi.create.foundation.data.SpecialBlockStateGen;
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
+import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator;
 
+import com.simibubi.create.foundation.data.BlockStateGen;
+import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
 
 public class BeltGenerator extends SpecialBlockStateGen {
 
@@ -33,12 +34,12 @@ public class BeltGenerator extends SpecialBlockStateGen {
 	}
 
 	@Override
-	public <T extends Block> ModelFile getModel(DataGenContext<Block, T> ctx, RegistrateBlockstateProvider prov,
+	public <T extends Block> MultiVariant getModel(DataGenContext<Block, T> ctx, RegistrateBlockModelGenerator prov,
 		BlockState state) {
 		Boolean casing = state.getValue(BeltBlock.CASING);
 
 		if (!casing)
-			return prov.models()
+			return BlockStateGen.models(prov)
 				.getExistingFile(prov.modLoc("block/belt/particle"));
 
 		BeltPart part = state.getValue(BeltBlock.PART);
@@ -70,7 +71,7 @@ public class BeltGenerator extends SpecialBlockStateGen {
 			slopeName = "diagonal";
 
 		Identifier location = prov.modLoc(path + slopeName + "_" + partName);
-		return prov.models()
+		return BlockStateGen.models(prov)
 			.getExistingFile(location);
 	}
 

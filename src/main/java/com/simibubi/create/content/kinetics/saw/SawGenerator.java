@@ -2,12 +2,13 @@ package com.simibubi.create.content.kinetics.saw;
 
 import com.simibubi.create.foundation.data.SpecialBlockStateGen;
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
+import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator;
 
+import com.simibubi.create.foundation.data.BlockStateGen;
+import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
 
 public class SawGenerator extends SpecialBlockStateGen {
 
@@ -27,14 +28,14 @@ public class SawGenerator extends SpecialBlockStateGen {
 	}
 
 	@Override
-	public <T extends Block> ModelFile getModel(DataGenContext<Block, T> ctx, RegistrateBlockstateProvider prov,
+	public <T extends Block> MultiVariant getModel(DataGenContext<Block, T> ctx, RegistrateBlockModelGenerator prov,
 		BlockState state) {
 		String path = "block/" + ctx.getName() + "/";
 		String orientation = state.getValue(SawBlock.FACING)
 			.getAxis()
 			.isVertical() ? "vertical" : "horizontal";
 
-		return prov.models()
+		return BlockStateGen.models(prov)
 			.getExistingFile(prov.modLoc(path + orientation));
 	}
 

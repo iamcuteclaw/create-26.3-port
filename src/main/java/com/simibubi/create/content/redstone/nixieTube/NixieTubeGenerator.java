@@ -3,11 +3,12 @@ package com.simibubi.create.content.redstone.nixieTube;
 import com.simibubi.create.content.redstone.nixieTube.DoubleFaceAttachedBlock.DoubleAttachFace;
 import com.simibubi.create.foundation.data.SpecialBlockStateGen;
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
+import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator;
 
+import com.simibubi.create.foundation.data.BlockStateGen;
+import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
 
 public class NixieTubeGenerator extends SpecialBlockStateGen {
 
@@ -25,9 +26,9 @@ public class NixieTubeGenerator extends SpecialBlockStateGen {
 	}
 
 	@Override
-	public <T extends Block> ModelFile getModel(DataGenContext<Block, T> ctx, RegistrateBlockstateProvider prov,
+	public <T extends Block> MultiVariant getModel(DataGenContext<Block, T> ctx, RegistrateBlockModelGenerator prov,
 		BlockState state) {
-		return prov.models()
+		return BlockStateGen.models(prov)
 			.withExistingParent(ctx.getName(), prov.modLoc("block/nixie_tube/block"));
 	}
 

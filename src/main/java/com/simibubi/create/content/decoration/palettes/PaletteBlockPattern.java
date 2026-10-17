@@ -19,12 +19,13 @@ import com.simibubi.create.foundation.block.connected.ConnectedTextureBehaviour;
 import com.simibubi.create.foundation.block.connected.HorizontalCTBehaviour;
 import com.simibubi.create.foundation.block.connected.RotatedPillarCTBehaviour;
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
+import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator;
 import com.tterrag.registrate.providers.generators.RegistrateRecipeProvider;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 
+import com.simibubi.create.foundation.data.BlockStateGen;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.resources.Identifier;
@@ -35,7 +36,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 
 public class PaletteBlockPattern {
 
@@ -162,7 +162,7 @@ public class PaletteBlockPattern {
 
 	public IBlockStateProvider cubeAll(String variant) {
 		Identifier all = toLocation(variant, textures[0]);
-		return (ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
+		return (ctx, prov) -> BlockStateGen.simple(prov, ctx.get(), BlockStateGen.models(prov)
 			.cubeAll(createName(variant), all));
 	}
 
@@ -170,7 +170,7 @@ public class PaletteBlockPattern {
 		Identifier side = toLocation(variant, textures[0]);
 		Identifier bottom = toLocation(variant, textures[1]);
 		Identifier top = toLocation(variant, textures[2]);
-		return (ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
+		return (ctx, prov) -> BlockStateGen.simple(prov, ctx.get(), BlockStateGen.models(prov)
 			.cubeBottomTop(createName(variant), side, bottom, top));
 	}
 
@@ -183,12 +183,12 @@ public class PaletteBlockPattern {
 				Axis axis = state.getValue(BlockStateProperties.AXIS);
 				if (axis == Axis.Y)
 					return ConfiguredModel.builder()
-						.modelFile(prov.models()
+						.modelFile(BlockStateGen.models(prov)
 							.cubeColumn(createName(variant), side, end))
 						.uvLock(false)
 						.build();
 				return ConfiguredModel.builder()
-					.modelFile(prov.models()
+					.modelFile(BlockStateGen.models(prov)
 						.cubeColumnHorizontal(createName(variant) + "_horizontal", side, end))
 					.uvLock(false)
 					.rotationX(90)
@@ -201,7 +201,7 @@ public class PaletteBlockPattern {
 	public IBlockStateProvider cubeColumn(String variant) {
 		Identifier side = toLocation(variant, textures[0]);
 		Identifier end = toLocation(variant, textures[1]);
-		return (ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models()
+		return (ctx, prov) -> BlockStateGen.simple(prov, ctx.get(), BlockStateGen.models(prov)
 			.cubeColumn(createName(variant), side, end));
 	}
 
@@ -238,7 +238,7 @@ public class PaletteBlockPattern {
 
 	@FunctionalInterface
 	static interface IBlockStateProvider
-		extends NonNullBiConsumer<DataGenContext<Block, ? extends Block>, RegistrateBlockstateProvider> {
+		extends NonNullBiConsumer<DataGenContext<Block, ? extends Block>, RegistrateBlockModelGenerator> {
 	}
 
 	enum PatternNameType {

@@ -10,11 +10,12 @@ import java.util.function.Supplier;
 import com.simibubi.create.AllTags.AllBlockTags;
 import com.simibubi.create.Create;
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
+import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator;
 import com.tterrag.registrate.util.DataIngredient;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 
+import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.resources.Identifier;
@@ -24,20 +25,19 @@ import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
 
-import net.neoforged.neoforge.client.model.generators.ModelFile;
 
 public class MetalBarsGen {
 
-	public static <P extends IronBarsBlock> NonNullBiConsumer<DataGenContext<Block, P>, RegistrateBlockstateProvider> barsBlockState(
+	public static <P extends IronBarsBlock> NonNullBiConsumer<DataGenContext<Block, P>, RegistrateBlockModelGenerator> barsBlockState(
 		String name, boolean specialEdge) {
 		return (c, p) -> {
 
-			ModelFile post_ends = barsSubModel(p, name, "post_ends", specialEdge);
-			ModelFile post = barsSubModel(p, name, "post", specialEdge);
-			ModelFile cap = barsSubModel(p, name, "cap", specialEdge);
-			ModelFile cap_alt = barsSubModel(p, name, "cap_alt", specialEdge);
-			ModelFile side = barsSubModel(p, name, "side", specialEdge);
-			ModelFile side_alt = barsSubModel(p, name, "side_alt", specialEdge);
+			MultiVariant post_ends = barsSubModel(p, name, "post_ends", specialEdge);
+			MultiVariant post = barsSubModel(p, name, "post", specialEdge);
+			MultiVariant cap = barsSubModel(p, name, "cap", specialEdge);
+			MultiVariant cap_alt = barsSubModel(p, name, "cap_alt", specialEdge);
+			MultiVariant side = barsSubModel(p, name, "side", specialEdge);
+			MultiVariant side_alt = barsSubModel(p, name, "side_alt", specialEdge);
 
 			p.getMultipartBuilder(c.get())
 				.part()
@@ -111,11 +111,11 @@ public class MetalBarsGen {
 		};
 	}
 
-	private static ModelFile barsSubModel(RegistrateBlockstateProvider p, String name, String suffix,
+	private static MultiVariant barsSubModel(RegistrateBlockModelGenerator p, String name, String suffix,
 										  boolean specialEdge) {
 		Identifier barsTexture = p.modLoc("block/bars/" + name + "_bars");
 		Identifier edgeTexture = specialEdge ? p.modLoc("block/bars/" + name + "_bars_edge") : barsTexture;
-		return p.models()
+		return BlockStateGen.models(p)
 			.withExistingParent(name + "_" + suffix, p.modLoc("block/bars/" + suffix))
 			.texture("bars", barsTexture)
 			.texture("particle", barsTexture)
@@ -131,9 +131,9 @@ public class MetalBarsGen {
 			.tag(AllBlockTags.WRENCH_PICKUP.tag)
 			.tag(AllBlockTags.FAN_TRANSPARENT.tag)
 			.transform(TagGen.pickaxeOnly())
-			.blockstate(barsBlockState(name, specialEdge))
+			.blockstate(() -> barsBlockState(name, specialEdge))
 			.item()
-			.model((c, p) -> {
+			.model(() -> (c, p) -> {
 				Identifier barsTexture = p.modLoc("block/bars/" + name + "_bars");
 				p.generated(c, barsTexture);
 			})

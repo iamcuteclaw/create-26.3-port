@@ -3,11 +3,12 @@ package com.simibubi.create.content.trains.track;
 import com.simibubi.create.Create;
 import com.simibubi.create.foundation.data.SpecialBlockStateGen;
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
+import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator;
 
+import com.simibubi.create.foundation.data.BlockStateGen;
+import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
 
 public class TrackBlockStateGenerator extends SpecialBlockStateGen {
 
@@ -23,13 +24,13 @@ public class TrackBlockStateGenerator extends SpecialBlockStateGen {
 	}
 
 	@Override
-	public <T extends Block> ModelFile getModel(DataGenContext<Block, T> ctx, RegistrateBlockstateProvider prov,
+	public <T extends Block> MultiVariant getModel(DataGenContext<Block, T> ctx, RegistrateBlockModelGenerator prov,
 		BlockState state) {
 		TrackShape value = state.getValue(TrackBlock.SHAPE);
 		if (value == TrackShape.NONE)
-			return prov.models()
+			return BlockStateGen.models(prov)
 				.getExistingFile(prov.mcLoc("block/air"));
-		return prov.models()
+		return BlockStateGen.models(prov)
 			.getExistingFile(Create.asResource("block/track/" + value.getModel()));
 	}
 

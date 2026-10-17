@@ -3,11 +3,12 @@ package com.simibubi.create.content.processing.basin;
 import com.simibubi.create.foundation.data.AssetLookup;
 import com.simibubi.create.foundation.data.SpecialBlockStateGen;
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
+import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator;
 
+import com.simibubi.create.foundation.data.BlockStateGen;
+import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
 
 public class BasinGenerator extends SpecialBlockStateGen {
 
@@ -22,7 +23,7 @@ public class BasinGenerator extends SpecialBlockStateGen {
 	}
 
 	@Override
-	public <T extends Block> ModelFile getModel(DataGenContext<Block, T> ctx, RegistrateBlockstateProvider prov,
+	public <T extends Block> MultiVariant getModel(DataGenContext<Block, T> ctx, RegistrateBlockModelGenerator prov,
 		BlockState state) {
 		if (state.getValue(BasinBlock.FACING).getAxis().isVertical())
 			return AssetLookup.partialBaseModel(ctx, prov);

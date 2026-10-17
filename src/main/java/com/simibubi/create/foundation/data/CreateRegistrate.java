@@ -186,9 +186,9 @@ public class CreateRegistrate extends AbstractRegistrate<CreateRegistrate> {
 																				 boolean hasNaturalVariants) {
 		BlockBuilder<T, CreateRegistrate> builder = super.block(name, factory).initialProperties(propertiesFrom)
 			.transform(pickaxeOnly())
-			.blockstate(hasNaturalVariants ? BlockStateGen.naturalStoneTypeBlock(name) : (c, p) -> {
+			.blockstate(() -> hasNaturalVariants ? BlockStateGen.naturalStoneTypeBlock(name) : (c, p) -> {
 				final String location = "block/palettes/stone_types/" + c.getName();
-				p.simpleBlock(c.get(), p.models()
+				BlockStateGen.simple(p, c.get(), BlockStateGen.models(p)
 					.cubeAll(c.getName(), p.modLoc(location)));
 			})
 			.tag(BlockTags.DRIPSTONE_REPLACEABLE)
@@ -196,7 +196,7 @@ public class CreateRegistrate extends AbstractRegistrate<CreateRegistrate> {
 			.tag(BlockTags.MOSS_REPLACEABLE)
 			.tag(BlockTags.LUSH_GROUND_REPLACEABLE)
 			.item()
-			.model((c, p) -> p.cubeAll(c.getName(),
+			.model(() -> (c, p) -> p.cubeAll(c.getName(),
 				p.modLoc(hasNaturalVariants ? "block/palettes/stone_types/natural/" + name + "_1"
 					: "block/palettes/stone_types/" + c.getName())))
 			.build();

@@ -5,18 +5,17 @@ import java.util.List;
 
 import com.tterrag.registrate.providers.DataGenContext;
 
+import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.generators.BlockModelProvider;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
 
 public class ToggleLatchGenerator extends AbstractDiodeGenerator {
 
 	@Override
-	protected <T extends Block> List<ModelFile> createModels(DataGenContext<Block, T> ctx, BlockModelProvider prov) {
+	protected <T extends Block> List<MultiVariant> createModels(DataGenContext<Block, T> ctx, BlockModelProvider prov) {
 		String name = ctx.getName();
-		List<ModelFile> models = new ArrayList<>(4);
+		List<MultiVariant> models = new ArrayList<>(4);
 		Identifier off = existing("latch_off");
 		Identifier on = existing("latch_on");
 

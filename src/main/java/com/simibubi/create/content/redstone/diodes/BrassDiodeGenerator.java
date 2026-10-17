@@ -5,17 +5,16 @@ import java.util.List;
 
 import com.tterrag.registrate.providers.DataGenContext;
 
+import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.generators.BlockModelProvider;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
 
 public class BrassDiodeGenerator extends AbstractDiodeGenerator {
 
 	@Override
-	protected <T extends Block> List<ModelFile> createModels(DataGenContext<Block, T> ctx, BlockModelProvider prov) {
-		List<ModelFile> models = new ArrayList<>(4);
+	protected <T extends Block> List<MultiVariant> createModels(DataGenContext<Block, T> ctx, BlockModelProvider prov) {
+		List<MultiVariant> models = new ArrayList<>(4);
 		String name = ctx.getName();
 		Identifier template = existing(name);
 

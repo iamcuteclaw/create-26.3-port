@@ -16,7 +16,7 @@ import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemp
 /**
  * Small mutable draft used to build block models with the 26.3 model data API.
  *
- * <p>26.3 removed {@code ModelFile}/{@code BlockModelBuilder}; models are described by a
+ * <p>26.3 removed {@code MultiVariant}/{@code BlockModelBuilder}; models are described by a
  * {@link ExtendedModelTemplateBuilder} plus a {@link TextureMapping} and written through the
  * generator's {@code modelOutput} sink. This draft keeps the ergonomics of the old
  * {@code models().withExistingParent(...).texture(...)} chain without depending on it.
