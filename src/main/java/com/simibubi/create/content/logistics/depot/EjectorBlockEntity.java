@@ -30,6 +30,7 @@ import net.createmod.catnip.api.client.network.ClientNetworkHelper;
 import net.createmod.catnip.api.data.IntAttached;
 import net.createmod.catnip.api.data.Iterate;
 import com.simibubi.create.foundation.utility.NBTHelper;
+import com.simibubi.create.foundation.utility.NbtCompat;
 import net.createmod.catnip.api.data.Pair;
 import net.createmod.catnip.api.math.VecHelper;
 import net.createmod.catnip.api.animation.LerpedFloat;
@@ -60,6 +61,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.ObserverBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -259,7 +261,9 @@ public class EjectorBlockEntity extends KineticBlockEntity {
 					continue;
 				if (blockState.getValue(ObserverBlock.FACING) != d.getOpposite())
 					continue;
-				blockState.updateShape(d.getOpposite(), blockState, level, worldPosition.relative(d), worldPosition);
+				BlockPos observerPos = worldPosition.relative(d);
+				blockState.updateShape(level, level, observerPos, d.getOpposite(), worldPosition, blockState,
+					level.getRandom());
 			}
 
 		if (depotBehaviour.heldItem != null) {
@@ -527,7 +531,9 @@ public class EjectorBlockEntity extends KineticBlockEntity {
 		compound.putInt("VerticalDistance", launcher.getVerticalDistance());
 		compound.putBoolean("Powered", powered);
 		NBTHelper.writeEnum(compound, "State", state);
-		compound.put("Lid", lidProgress.writeNBT());
+		TagValueOutput lidOutput = NbtCompat.output(registries);
+		lidProgress.write(lidOutput);
+		compound.put("Lid", lidOutput.buildResult());
 		compound.put("LaunchedItems",
 			NBTHelper.writeCompoundList(launchedItems, ia -> ia.serializeNBT(s -> (CompoundTag) NBTHelper.writeStack(registries, s))));
 
@@ -559,7 +565,7 @@ public class EjectorBlockEntity extends KineticBlockEntity {
 
 		powered = compound.getBooleanOr("Powered", false);
 		state = NBTHelper.readEnum(compound, "State", State.class);
-		lidProgress.readNBT(compound.getCompoundOrEmpty("Lid"), false);
+		lidProgress.read(NbtCompat.input(registries, compound.getCompoundOrEmpty("Lid")), false);
 		launchedItems = NBTHelper.readCompoundList(compound.getListOrEmpty("LaunchedItems"),
 			nbt -> IntAttached.read(nbt, t -> NBTHelper.readStack(registries, t)));
 
