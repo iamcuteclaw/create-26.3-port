@@ -5,23 +5,21 @@ import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import com.simibubi.create.content.equipment.symmetryWand.SymmetryWandItem;
-
 import com.simibubi.create.foundation.block.IBE;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
 
@@ -33,38 +31,37 @@ public class FluidTankItem extends BlockItem {
 
 	@Override
 	public InteractionResult place(BlockPlaceContext ctx) {
-		InteractionResult initialResult = super.place(ctx);
-		if (!initialResult.consumesAction())
-			return initialResult;
-		tryMultiPlace(ctx);
-		return initialResult;
-	}
-
-	@Override
-	protected boolean updateCustomBlockEntityTag(BlockPos blockPos, Level level, Player player,
-		ItemStack itemStack, BlockState blockState) {
-		MinecraftServer minecraftserver = level.getServer();
-		if (minecraftserver == null)
-			return false;
-		CustomData blockEntityData = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
-		if (blockEntityData != null) {
-			CompoundTag nbt = blockEntityData.copyTag();
+		ItemStack stack = ctx.getItemInHand();
+		TypedEntityData<BlockEntityType<?>> originalBlockEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+		if (originalBlockEntityData != null) {
+			CompoundTag nbt = originalBlockEntityData.copyTagWithoutId();
 			nbt.remove("Luminosity");
 			nbt.remove("Size");
 			nbt.remove("Height");
 			nbt.remove("Controller");
 			nbt.remove("LastKnownPos");
 			if (nbt.contains("TankContent")) {
-				FluidStack fluid = NBTHelper.readFluidStack(minecraftserver.registryAccess(), nbt.getCompoundOrEmpty("TankContent"));
+				FluidStack fluid = NBTHelper.readFluidStack(ctx.getLevel().registryAccess(),
+					nbt.getCompoundOrEmpty("TankContent"));
 				if (!fluid.isEmpty()) {
 					fluid.setAmount(Math.min(FluidTankBlockEntity.getCapacityMultiplier(), fluid.getAmount()));
-					nbt.put("TankContent", NBTHelper.writeFluidStack(minecraftserver.registryAccess(), fluid));
+					nbt.put("TankContent", NBTHelper.writeFluidStack(ctx.getLevel().registryAccess(), fluid));
 				}
 			}
-			BlockEntity.addEntityType(nbt, ((IBE<?>) this.getBlock()).getBlockEntityType());
-			itemStack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(nbt));
+			stack.set(DataComponents.BLOCK_ENTITY_DATA,
+				TypedEntityData.of(((IBE<?>) this.getBlock()).getBlockEntityType(), nbt));
 		}
-		return super.updateCustomBlockEntityTag(blockPos, level, player, itemStack, blockState);
+
+		try {
+			InteractionResult initialResult = super.place(ctx);
+			if (!initialResult.consumesAction())
+				return initialResult;
+			tryMultiPlace(ctx);
+			return initialResult;
+		} finally {
+			if (!stack.isEmpty() && originalBlockEntityData != null)
+				stack.set(DataComponents.BLOCK_ENTITY_DATA, originalBlockEntityData);
+		}
 	}
 
 	private void tryMultiPlace(BlockPlaceContext ctx) {
