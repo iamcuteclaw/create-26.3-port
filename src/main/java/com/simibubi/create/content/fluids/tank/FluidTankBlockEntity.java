@@ -437,9 +437,10 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 			height = compound.getIntOr("Height", 0);
 			tankInventory.setCapacity(getTotalTankSize() * getCapacityMultiplier());
 
-			tankInventory.readFromNBT(registries, compound.getCompoundOrEmpty("TankContent"));
-			if (tankInventory.getSpace() < 0)
-				tankInventory.drain(-tankInventory.getSpace(), FluidAction.EXECUTE);
+			tankInventory.setFluid(NBTHelper.readFluidStack(registries, compound.getCompoundOrEmpty("TankContent")));
+			int excessFluid = tankInventory.getFluidAmount() - tankInventory.getCapacity();
+			if (excessFluid > 0)
+				tankInventory.drain(excessFluid, FluidAction.EXECUTE);
 		}
 
 		boiler.read(compound.getCompoundOrEmpty("Boiler"), width * width * height);
@@ -492,7 +493,7 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 			compound.store("Controller", BlockPos.CODEC, controller);
 		if (isController()) {
 			compound.putBoolean("Window", window);
-			compound.put("TankContent", tankInventory.writeToNBT(registries, new CompoundTag()));
+			compound.put("TankContent", NBTHelper.writeFluidStack(registries, tankInventory.getFluid()));
 			compound.putInt("Size", width);
 			compound.putInt("Height", height);
 		}
