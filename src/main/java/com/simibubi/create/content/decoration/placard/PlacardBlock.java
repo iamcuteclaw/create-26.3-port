@@ -7,7 +7,6 @@ import net.minecraft.server.level.ServerLevel;
 
 import org.jetbrains.annotations.NotNull;
 
-import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllShapes;
@@ -232,9 +231,5 @@ public class PlacardBlock extends FaceAttachedHorizontalDirectionalBlock
 		return AllBlockEntityTypes.PLACARD.get();
 	}
 
-	@Override
-	protected @NotNull MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
-		return CODEC;
-	}
 
 }

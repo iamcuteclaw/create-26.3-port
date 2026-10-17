@@ -41,7 +41,7 @@ public class AllSoundEvents {
 			.build(),
 
 		SCHEMATICANNON_FINISH = create("schematicannon_finish").subtitle("Schematicannon dings")
-			.playExisting(SoundEvents.NOTE_BLOCK_BELL::value, 1, .7f)
+			.playExisting(SoundEvents.NOTE_BLOCK_BELL, 1, .7f)
 			.category(SoundSource.BLOCKS)
 			.build(),
 
@@ -109,12 +109,12 @@ public class AllSoundEvents {
 			.build(),
 
 		SCROLL_VALUE = create("scroll_value").subtitle("Scroll-input clicks")
-			.playExisting(SoundEvents.NOTE_BLOCK_HAT::value, .124f, 1f)
+			.playExisting(SoundEvents.NOTE_BLOCK_HAT, .124f, 1f)
 			.category(SoundSource.PLAYERS)
 			.build(),
 
 		CONFIRM = create("confirm").subtitle("Affirmative ding")
-			.playExisting(SoundEvents.NOTE_BLOCK_BELL::value, 0.5f, 0.8f)
+			.playExisting(SoundEvents.NOTE_BLOCK_BELL, 0.5f, 0.8f)
 			.category(SoundSource.PLAYERS)
 			.build(),
 
@@ -123,7 +123,7 @@ public class AllSoundEvents {
 			.build(),
 
 		DENY = create("deny").subtitle("Declining boop")
-			.playExisting(SoundEvents.NOTE_BLOCK_BASS::value, 1f, 0.5f)
+			.playExisting(SoundEvents.NOTE_BLOCK_BASS, 1f, 0.5f)
 			.category(SoundSource.PLAYERS)
 			.build(),
 
@@ -663,7 +663,7 @@ public class AllSoundEvents {
 				JsonObject s = new JsonObject();
 				s.addProperty("name", event.event()
 					.get()
-					.getLocation()
+					.location()
 					.toString());
 				s.addProperty("type", "event");
 				if (attenuationDistance != 0)

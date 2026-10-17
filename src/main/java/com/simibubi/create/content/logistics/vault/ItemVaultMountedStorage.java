@@ -21,6 +21,9 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 import com.simibubi.create.foundation.transfer.IItemHandler;
 
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+
 public class ItemVaultMountedStorage extends WrapperMountedItemStorage<ItemStackHandler> {
 	public static final MapCodec<ItemVaultMountedStorage> CODEC = CreateCodecs.ITEM_STACK_HANDLER.xmap(
 		ItemVaultMountedStorage::new, storage -> storage.wrapped
@@ -56,5 +59,9 @@ public class ItemVaultMountedStorage extends WrapperMountedItemStorage<ItemStack
 		ItemStackHandler handler = new ItemStackHandler();
 		handler.deserializeNBT(registries, nbt);
 		return new ItemVaultMountedStorage(handler);
+	}
+	@Override
+	public ResourceHandler<ItemResource> asResourceHandler() {
+		return wrapped.asResourceHandler();
 	}
 }

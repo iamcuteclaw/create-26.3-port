@@ -134,7 +134,7 @@ public class ChuteBlock extends AbstractChuteBlock implements ProperWaterloggedB
 	@Override
 	public BlockState updateShape(BlockState state, LevelReader world, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos p_196271_6_, BlockState above, RandomSource random) {
 		updateWater(world, state, pos);
-		return super.updateShape(state, direction, above, world, pos, p_196271_6_);
+		return super.updateShape(state, world, ticks, pos, direction, p_196271_6_, above, random);
 	}
 
 	@Override

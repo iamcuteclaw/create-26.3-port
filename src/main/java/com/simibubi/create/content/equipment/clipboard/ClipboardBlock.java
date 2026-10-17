@@ -17,7 +17,6 @@ import com.simibubi.create.content.schematics.requirement.ItemRequirement.Partia
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -202,10 +201,6 @@ public class ClipboardBlock extends FaceAttachedHorizontalDirectionalBlock
 		return AllBlockEntityTypes.CLIPBOARD.get();
 	}
 
-	@Override
-	protected @NotNull MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
-		return CODEC;
-	}
 
 	@Override
 	public ItemRequirement getRequiredItems(BlockState state, @Nullable BlockEntity blockEntity) {

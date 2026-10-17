@@ -1,6 +1,5 @@
 package com.simibubi.create.content.contraptions.actors.harvester;
 
-import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.content.contraptions.actors.AttachedActorBlock;
 import com.simibubi.create.foundation.block.IBE;
@@ -27,8 +26,4 @@ public class HarvesterBlock extends AttachedActorBlock implements IBE<HarvesterB
 		return AllBlockEntityTypes.HARVESTER.get();
 	}
 
-	@Override
-	protected @NotNull MapCodec<? extends HorizontalDirectionalBlock> codec() {
-		return CODEC;
-	}
 }

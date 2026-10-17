@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.armor;
 
+import com.simibubi.create.foundation.utility.FireResistanceHelper;
 import com.simibubi.create.AllTags.AllItemTags;
 
 import net.minecraft.core.component.DataComponents;
@@ -57,7 +58,7 @@ public final class NetheriteDivingHandler {
 
 	public static boolean isNetheriteArmor(ItemStack stack) {
 		// TODO(mc26.3): ArmorItem 已移除，改为检查 EQUIPPABLE 组件 + FIRE_RESISTANT
-		return stack.has(DataComponents.EQUIPPABLE) && stack.has(DataComponents.FIRE_RESISTANT);
+		return stack.has(DataComponents.EQUIPPABLE) && FireResistanceHelper.isFireResistant(stack);
 	}
 
 	public static void setBit(LivingEntity entity, EquipmentSlot slot) {

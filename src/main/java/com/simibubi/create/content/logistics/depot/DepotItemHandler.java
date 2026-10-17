@@ -4,6 +4,10 @@ import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 
 import net.minecraft.world.item.ItemStack;
 import com.simibubi.create.foundation.transfer.IItemHandler;
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 public class DepotItemHandler implements IItemHandler {
 
@@ -68,5 +72,8 @@ public class DepotItemHandler implements IItemHandler {
 	public boolean isItemValid(int slot, ItemStack stack) {
 		return slot == MAIN_SLOT && behaviour.isItemValid(stack);
 	}
-
+	@Override
+	public ResourceHandler<ItemResource> asResourceHandler() {
+		return new ItemHandlerResourceView(this);
+	}
 }

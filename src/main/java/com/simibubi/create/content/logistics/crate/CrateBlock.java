@@ -1,6 +1,5 @@
 package com.simibubi.create.content.logistics.crate;
 
-import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.WrenchableDirectionalBlock;
@@ -32,8 +31,4 @@ public class CrateBlock extends WrenchableDirectionalBlock implements IWrenchabl
 		return false;
 	}
 
-	@Override
-	protected @NotNull MapCodec<? extends DirectionalBlock> codec() {
-		return CODEC;
-	}
 }

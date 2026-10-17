@@ -6,7 +6,6 @@ import org.jetbrains.annotations.NotNull;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.server.level.ServerLevel;
 
-import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllShapes;
@@ -221,8 +220,4 @@ public class CrushingWheelControllerBlock extends DirectionalBlock implements IB
 		return false;
 	}
 
-	@Override
-	protected @NotNull MapCodec<? extends DirectionalBlock> codec() {
-		return CODEC;
-	}
 }

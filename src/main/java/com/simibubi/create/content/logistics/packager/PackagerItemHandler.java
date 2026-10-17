@@ -5,6 +5,11 @@ import com.simibubi.create.content.logistics.box.PackageItem;
 import net.minecraft.world.item.ItemStack;
 import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+
 public class PackagerItemHandler implements IItemHandlerModifiable {
 
 	private PackagerBlockEntity blockEntity;
@@ -65,5 +70,8 @@ public class PackagerItemHandler implements IItemHandlerModifiable {
 	public boolean isItemValid(int slot, ItemStack stack) {
 		return PackageItem.isPackage(stack);
 	}
-
+	@Override
+	public ResourceHandler<ItemResource> asResourceHandler() {
+		return new ItemHandlerResourceView(this);
+	}
 }

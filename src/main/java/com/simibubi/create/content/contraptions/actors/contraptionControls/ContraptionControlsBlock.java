@@ -1,6 +1,5 @@
 package com.simibubi.create.content.contraptions.actors.contraptionControls;
 
-import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.AllSoundEvents;
@@ -72,8 +71,4 @@ public class ContraptionControlsBlock extends ControlsBlock implements IBE<Contr
 		return AllBlockEntityTypes.CONTRAPTION_CONTROLS.get();
 	}
 
-	@Override
-	protected @NotNull MapCodec<? extends HorizontalDirectionalBlock> codec() {
-		return CODEC;
-	}
 }

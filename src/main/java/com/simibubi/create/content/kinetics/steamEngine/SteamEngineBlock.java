@@ -9,7 +9,6 @@ import java.util.function.Predicate;
 
 import org.jetbrains.annotations.NotNull;
 
-import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllShapes;
@@ -220,9 +219,5 @@ public class SteamEngineBlock extends FaceAttachedHorizontalDirectionalBlock
 		return FaceAttachedHorizontalDirectionalBlock.getConnectedDirection(state);
 	}
 
-	@Override
-	protected @NotNull MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
-		return CODEC;
-	}
 
 }

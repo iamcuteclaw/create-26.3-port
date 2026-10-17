@@ -7,6 +7,11 @@ import net.minecraft.world.item.ItemStack;
 
 import com.simibubi.create.foundation.transfer.IItemHandler;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+
 public class BrassTunnelItemHandler implements IItemHandler, Clearable {
 
 	private BrassTunnelBlockEntity blockEntity;
@@ -65,5 +70,8 @@ public class BrassTunnelItemHandler implements IItemHandler, Clearable {
 	public boolean isItemValid(int slot, ItemStack stack) {
 		return true;
 	}
-
+	@Override
+	public ResourceHandler<ItemResource> asResourceHandler() {
+		return new ItemHandlerResourceView(this);
+	}
 }

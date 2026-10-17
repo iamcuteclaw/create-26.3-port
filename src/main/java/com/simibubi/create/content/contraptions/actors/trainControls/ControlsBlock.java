@@ -3,7 +3,6 @@ package com.simibubi.create.content.contraptions.actors.trainControls;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
-import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.contraptions.ContraptionWorld;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -79,8 +78,4 @@ public class ControlsBlock extends HorizontalDirectionalBlock implements IWrench
 		return AllShapes.CONTROLS_COLLISION.get(pState.getValue(FACING));
 	}
 
-	@Override
-	protected @NotNull MapCodec<? extends HorizontalDirectionalBlock> codec() {
-		return CODEC;
-	}
 }

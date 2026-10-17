@@ -1,6 +1,5 @@
 package com.simibubi.create.content.logistics.stockTicker;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.server.level.ServerLevel;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllPartialModels;
@@ -120,8 +119,4 @@ public class StockTickerBlock extends HorizontalDirectionalBlock implements IBE<
 		return false;
 	}
 
-	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-		return CODEC;
-	}
 }

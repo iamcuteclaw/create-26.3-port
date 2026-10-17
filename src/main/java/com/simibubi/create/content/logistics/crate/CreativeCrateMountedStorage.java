@@ -14,6 +14,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+
 public class CreativeCrateMountedStorage extends MountedItemStorage {
 	public static final MapCodec<CreativeCrateMountedStorage> CODEC = ItemStack.OPTIONAL_CODEC.xmap(
 		CreativeCrateMountedStorage::new, storage -> storage.suppliedStack
@@ -77,5 +82,9 @@ public class CreativeCrateMountedStorage extends MountedItemStorage {
 	@Override
 	public boolean isItemValid(int slot, @NotNull ItemStack stack) {
 		return true;
+	}
+	@Override
+	public ResourceHandler<ItemResource> asResourceHandler() {
+		return new ItemHandlerResourceView(this);
 	}
 }

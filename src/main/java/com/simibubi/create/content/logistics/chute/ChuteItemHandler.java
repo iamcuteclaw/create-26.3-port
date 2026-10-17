@@ -7,6 +7,11 @@ import net.minecraft.world.item.ItemStack;
 
 import com.simibubi.create.foundation.transfer.IItemHandler;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+
 public class ChuteItemHandler implements IItemHandler {
 
 	private ChuteBlockEntity blockEntity;
@@ -52,6 +57,11 @@ public class ChuteItemHandler implements IItemHandler {
 	@Override
 	public boolean isItemValid(int slot, ItemStack stack) {
 		return true;
+	}
+
+	@Override
+	public ResourceHandler<ItemResource> asResourceHandler() {
+		return new ItemHandlerResourceView(this);
 	}
 
 }

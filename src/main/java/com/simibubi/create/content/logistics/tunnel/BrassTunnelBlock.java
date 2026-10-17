@@ -56,7 +56,7 @@ public class BrassTunnelBlock extends BeltTunnelBlock {
 
 	@Override
 	public BlockState updateShape(BlockState state, LevelReader worldIn, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random) {
-		return super.updateShape(state, facing, facingState, worldIn, currentPos, facingPos);
+		return super.updateShape(state, worldIn, ticks, currentPos, facing, facingPos, facingState, random);
 	}
 
 	@Override

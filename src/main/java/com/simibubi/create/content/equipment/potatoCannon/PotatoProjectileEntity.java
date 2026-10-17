@@ -74,14 +74,14 @@ public class PotatoProjectileEntity extends AbstractHurtingProjectile implements
 		type = PotatoCannonProjectileType.getTypeForItem(level().registryAccess(), stack.getItem())
 			.orElseGet(() -> level().registryAccess()
 				.lookupOrThrow(CreateRegistries.POTATO_PROJECTILE_TYPE)
-				.getHolderOrThrow(AllPotatoProjectileTypes.FALLBACK))
+				.get(AllPotatoProjectileTypes.FALLBACK).orElseThrow())
 			.value();
 	}
 
 	public void setEnchantmentEffectsFromCannon(ItemStack cannon) {
 		Registry<Enchantment> enchantmentRegistry = registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 
-		int recovery = cannon.getEnchantmentLevel(enchantmentRegistry.getHolderOrThrow(AllEnchantments.POTATO_RECOVERY));
+		int recovery = cannon.getEnchantmentLevel(enchantmentRegistry.get(AllEnchantments.POTATO_RECOVERY).orElseThrow());
 
 		if (recovery > 0)
 			recoveryChance = .125f + recovery * .125f;

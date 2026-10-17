@@ -81,7 +81,7 @@ public class DivingHelmetItem extends BaseArmorItem {
 			return;
 
 		boolean lavaDiving = entity.isInLava();
-		if (!helmet.has(DataComponents.FIRE_RESISTANT) && lavaDiving)
+		if (!FireResistanceHelper.isFireResistant(helmet) && lavaDiving)
 			return;
 
 		if (event.canBreathe() && !lavaDiving)
@@ -95,7 +95,7 @@ public class DivingHelmetItem extends BaseArmorItem {
 			if (entity instanceof ServerPlayer sp)
 				AllAdvancements.DIVING_SUIT_LAVA.awardTo(sp);
 			if (backtanks.stream()
-				.noneMatch(backtank -> backtank.has(DataComponents.FIRE_RESISTANT)))
+				.noneMatch(FireResistanceHelper::isFireResistant))
 				return;
 		}
 

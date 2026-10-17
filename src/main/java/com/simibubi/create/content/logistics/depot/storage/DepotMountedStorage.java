@@ -24,6 +24,9 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 import com.simibubi.create.foundation.transfer.IItemHandler;
 
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+
 public class DepotMountedStorage extends WrapperMountedItemStorage<Handler> implements SyncedMountedStorage {
 	public static final MapCodec<DepotMountedStorage> CODEC = ItemStack.OPTIONAL_CODEC.xmap(
 		DepotMountedStorage::new, DepotMountedStorage::getItem
@@ -107,5 +110,9 @@ public class DepotMountedStorage extends WrapperMountedItemStorage<Handler> impl
 		protected void onContentsChanged(int slot) {
 			this.onChange.run();
 		}
+	}
+	@Override
+	public ResourceHandler<ItemResource> asResourceHandler() {
+		return wrapped.asResourceHandler();
 	}
 }

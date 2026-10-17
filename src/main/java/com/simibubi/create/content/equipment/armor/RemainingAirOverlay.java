@@ -3,6 +3,7 @@ package com.simibubi.create.content.equipment.armor;
 import java.util.List;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.simibubi.create.foundation.utility.FireResistanceHelper;
 import com.simibubi.create.AllItems;
 
 import net.createmod.catnip.api.client.gui.element.GuiGameElement;
@@ -50,8 +51,8 @@ public class RemainingAirOverlay implements GuiLayer {
 		poseStack.pushPose();
 
 		ItemStack backtank = getDisplayedBacktank(player);
-		poseStack.translate(guiGraphics.guiWidth() / 2 + 90, guiGraphics.guiHeight() - 53 + (backtank
-				.has(DataComponents.FIRE_RESISTANT) ? 9 : 0), 0);
+		// 26.3: the old +9px nudge for fire-resistant backtanks is gone with the boolean component
+		poseStack.translate(guiGraphics.guiWidth() / 2 + 90, guiGraphics.guiHeight() - 53, 0);
 
 		Component text = Component.literal(StringUtil.formatTickDuration(Math.max(0, timeLeft - 1) * 20, mc.level.tickRateManager().tickrate()));
 		GuiGameElement.of(backtank)

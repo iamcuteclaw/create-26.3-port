@@ -7,7 +7,6 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.AllSoundEvents;
@@ -195,8 +194,4 @@ public class ItemHatchBlock extends HorizontalDirectionalBlock
 		return false;
 	}
 
-	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-		return CODEC;
-	}
 }

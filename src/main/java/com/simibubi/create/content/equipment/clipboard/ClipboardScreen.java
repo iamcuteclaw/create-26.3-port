@@ -13,13 +13,6 @@ import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.Lists;
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.AllSoundEvents;
@@ -35,6 +28,8 @@ import com.simibubi.create.foundation.gui.CreateSimiScreen;
 import net.createmod.catnip.api.network.NetworkHelper;
 import net.createmod.catnip.api.client.network.ClientNetworkHelper;
 import net.minecraft.util.Util;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.StringSplitter;
@@ -337,7 +332,7 @@ public class ClipboardScreen extends CreateSimiScreen {
 		for (LineInfo line : cache.lines)
 			graphics.text(font, line.asComponent, line.x, line.y, 0x311A00, false);
 
-		renderHighlight(cache.selection);
+		renderHighlight(graphics, cache.selection);
 		renderCursor(graphics, cache.cursor, cache.cursorAtEnd);
 	}
 
@@ -384,52 +379,52 @@ public class ClipboardScreen extends CreateSimiScreen {
 	}
 
 	@Override
-	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-		if (pKeyCode == 266) {
-			backward.onPress();
+	public boolean keyPressed(KeyEvent event) {
+		if (event.key() == 266) {
+			backward.onPress(event);
 			return true;
 		}
-		if (pKeyCode == 267) {
-			forward.onPress();
+		if (event.key() == 267) {
+			forward.onPress(event);
 			return true;
 		}
-		if (editingIndex != -1 && pKeyCode != 256) {
-			keyPressedWhileEditing(pKeyCode, pScanCode, pModifiers);
+		if (editingIndex != -1 && event.key() != 256) {
+			keyPressedWhileEditing(event);
 			clearDisplayCache();
 			return true;
 		}
-		super.keyPressed(pKeyCode, pScanCode, pModifiers);
+		super.keyPressed(event);
 		return true;
 	}
 
 	@Override
-	public boolean charTyped(char pCodePoint, int pModifiers) {
-		if (super.charTyped(pCodePoint, pModifiers))
+	public boolean charTyped(CharacterEvent event) {
+		if (super.charTyped(event))
 			return true;
-		if (!StringUtil.isAllowedChatCharacter(pCodePoint))
+		if (!event.isAllowedChatCharacter())
 			return false;
 		if (editingIndex == -1)
 			return false;
-		editContext.insertText(Character.toString(pCodePoint));
+		editContext.insertText(event.codepointAsString());
 		clearDisplayCache();
 		return true;
 	}
 
-	private boolean keyPressedWhileEditing(int pKeyCode, int pScanCode, int pModifiers) {
-		if (Screen.isSelectAll(pKeyCode)) {
+	private boolean keyPressedWhileEditing(KeyEvent event) {
+		if (event.isSelectAll()) {
 			editContext.selectAll();
 			return true;
-		} else if (Screen.isCopy(pKeyCode)) {
+		} else if (event.isCopy()) {
 			editContext.copy();
 			return true;
-		} else if (Screen.isPaste(pKeyCode)) {
+		} else if (event.isPaste()) {
 			editContext.paste();
 			return true;
-		} else if (Screen.isCut(pKeyCode)) {
+		} else if (event.isCut()) {
 			editContext.cut();
 			return true;
 		} else {
-			switch (pKeyCode) {
+			switch (event.key()) {
 			case 257:
 			case 335:
 				if (Minecraft.getInstance().hasShiftDown()) {
@@ -543,35 +538,19 @@ public class ClipboardScreen extends CreateSimiScreen {
 		if (!pIsEndOfText) {
 			graphics.fill(pCursorPos.x, pCursorPos.y - 1, pCursorPos.x + 1, pCursorPos.y + 9, -16777216);
 		} else {
-			graphics.text(font, "_", (float) pCursorPos.x, (float) pCursorPos.y, 0, false);
+			graphics.text(font, "_", pCursorPos.x, pCursorPos.y, 0, false);
 		}
 	}
 
-	private void renderHighlight(Rect2i[] pSelected) {
-		Tesselator tesselator = Tesselator.getInstance();
-		BufferBuilder bufferbuilder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-		// TODO(mc26.3): setShader(Supplier<ShaderInstance>) 已移除，着色器由 RenderPipeline 决定
-		GlStates.setShaderColor(0.0F, 0.0F, 255.0F, 255.0F);
-//		RenderSystem.disableTexture();
-		GlStates.enableColorLogicOp();
-		// TODO(mc26.3): RenderSystem.logicOp 与 GlStateManager 已移除
-
+	private void renderHighlight(GuiGraphicsExtractor graphics, Rect2i[] pSelected) {
+		// mc26.3: Tesselator/BufferUploader removed; draw simple translucent fill rects
 		for (Rect2i rect2i : pSelected) {
 			int i = rect2i.getX();
 			int j = rect2i.getY();
 			int k = i + rect2i.getWidth();
 			int l = j + rect2i.getHeight();
-			bufferbuilder.addVertex(i, l, 0);
-			bufferbuilder.addVertex(k, l, 0);
-			bufferbuilder.addVertex(k, j, 0);
-			bufferbuilder.addVertex(i, j, 0);
+			graphics.fill(i, j, k, l, 0x663333FF);
 		}
-
-		@Nullable MeshData meshData = bufferbuilder.build();
-		if (meshData != null)
-			BufferUploader.drawWithShader(meshData);
-		GlStates.disableColorLogicOp();
-//		RenderSystem.enableTexture();
 	}
 
 	private Pos2i convertScreenToLocal(Pos2i pScreenPos) {
