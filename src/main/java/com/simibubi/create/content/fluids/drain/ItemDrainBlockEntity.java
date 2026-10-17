@@ -1,5 +1,9 @@
 package com.simibubi.create.content.fluids.drain;
 
+import com.simibubi.create.foundation.transfer.FluidHandlerResourceView;
+
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -59,7 +63,7 @@ public class ItemDrainBlockEntity extends SmartBlockEntity implements IHaveGoggl
 				AllBlockEntityTypes.ITEM_DRAIN.get(),
 				(be, context) -> {
 					if (context != null && context.getAxis().isHorizontal())
-						return be.itemHandlers.get(context);
+						return ItemHandlerResourceView.of(be.itemHandlers.get(context));
 					return null;
 				}
 		);
@@ -69,7 +73,7 @@ public class ItemDrainBlockEntity extends SmartBlockEntity implements IHaveGoggl
 				AllBlockEntityTypes.ITEM_DRAIN.get(),
 				(be, context) -> {
 					if (context != Direction.UP)
-						return be.internalTank.getCapability();
+						return FluidHandlerResourceView.of(be.internalTank.getCapability());
 					return null;
 				}
 		);

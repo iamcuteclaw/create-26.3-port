@@ -1,5 +1,7 @@
 package com.simibubi.create.content.kinetics.crafter;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
 import net.minecraft.world.item.ItemStackTemplate;
 import com.simibubi.create.foundation.item.ItemHelper;
 import static com.simibubi.create.content.kinetics.base.HorizontalKineticBlock.HORIZONTAL_FACING;
@@ -121,7 +123,7 @@ public class MechanicalCrafterBlockEntity extends KineticBlockEntity implements 
 		event.registerBlockEntity(
 				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.MECHANICAL_CRAFTER.get(),
-				(be, context) -> be.getInvCapability()
+				(be, context) -> ItemHandlerResourceView.of(be.getInvCapability())
 		);
 	}
 

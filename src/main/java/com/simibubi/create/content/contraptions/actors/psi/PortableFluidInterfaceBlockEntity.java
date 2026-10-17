@@ -1,5 +1,7 @@
 package com.simibubi.create.content.contraptions.actors.psi;
 
+import com.simibubi.create.foundation.transfer.FluidHandlerResourceView;
+
 import com.simibubi.create.foundation.transfer.FluidTank;
 import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 import com.simibubi.create.AllBlockEntityTypes;
@@ -27,7 +29,7 @@ public class PortableFluidInterfaceBlockEntity extends PortableStorageInterfaceB
 		event.registerBlockEntity(
 				Capabilities.Fluid.BLOCK,
 				AllBlockEntityTypes.PORTABLE_FLUID_INTERFACE.get(),
-				(be, context) -> be.capability
+				(be, context) -> FluidHandlerResourceView.of(be.capability)
 		);
 	}
 

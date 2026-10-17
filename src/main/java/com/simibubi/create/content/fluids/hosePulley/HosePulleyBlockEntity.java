@@ -1,5 +1,7 @@
 package com.simibubi.create.content.fluids.hosePulley;
 
+import com.simibubi.create.foundation.transfer.FluidHandlerResourceView;
+
 import java.util.List;
 
 import com.simibubi.create.AllBlockEntityTypes;
@@ -51,7 +53,7 @@ public class HosePulleyBlockEntity extends KineticBlockEntity {
 				AllBlockEntityTypes.HOSE_PULLEY.get(),
 				(be, context) -> {
 					if (context == null || HosePulleyBlock.hasPipeTowards(be.level, be.worldPosition, be.getBlockState(), context))
-						return be.handler;
+						return FluidHandlerResourceView.of(be.handler);
 					return null;
 				}
 		);

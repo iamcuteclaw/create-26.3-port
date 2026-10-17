@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.depot;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
 import java.util.List;
 
 import com.simibubi.create.AllBlockEntityTypes;
@@ -27,7 +29,7 @@ public class DepotBlockEntity extends SmartBlockEntity implements Clearable {
 		event.registerBlockEntity(
 				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.DEPOT.get(),
-				(be, context) -> be.depotBehaviour.itemHandler
+				(be, context) -> ItemHandlerResourceView.of(be.depotBehaviour.itemHandler)
 		);
 	}
 

@@ -1,5 +1,7 @@
 package com.simibubi.create.content.kinetics.millstone;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
 import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import net.minecraft.world.item.ItemStackTemplate;
 import java.util.List;
@@ -59,7 +61,7 @@ public class MillstoneBlockEntity extends KineticBlockEntity implements Clearabl
 		event.registerBlockEntity(
 				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.MILLSTONE.get(),
-				(be, context) -> be.capability
+				(be, context) -> ItemHandlerResourceView.of(be.capability)
 		);
 	}
 

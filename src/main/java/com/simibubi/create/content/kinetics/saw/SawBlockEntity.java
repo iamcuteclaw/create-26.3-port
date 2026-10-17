@@ -1,5 +1,7 @@
 package com.simibubi.create.content.kinetics.saw;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
 import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import net.minecraft.world.item.ItemStackTemplate;
 import java.util.ArrayList;
@@ -102,7 +104,7 @@ public class SawBlockEntity extends BlockBreakingKineticBlockEntity implements C
 				AllBlockEntityTypes.SAW.get(),
 				(be, context) -> {
 					if (context != Direction.DOWN)
-						return be.inventory;
+						return ItemHandlerResourceView.of(be.inventory);
 					return null;
 				}
 		);

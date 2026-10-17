@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.chute;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
 import com.simibubi.create.foundation.transfer.ItemHandlerCapability;
 import net.minecraft.world.item.ItemStackTemplate;
 import java.util.EnumMap;
@@ -108,7 +110,7 @@ public class ChuteBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 		event.registerBlockEntity(
 				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.CHUTE.get(),
-				(be, context) -> be.itemHandler
+				(be, context) -> ItemHandlerResourceView.of(be.itemHandler)
 		);
 	}
 

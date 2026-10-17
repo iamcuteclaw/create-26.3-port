@@ -1,5 +1,7 @@
 package com.simibubi.create.content.equipment.toolbox;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
 import com.simibubi.create.foundation.utility.NBTHelper;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -81,7 +83,7 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 		event.registerBlockEntity(
 				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.TOOLBOX.get(),
-				(be, context) -> be.inventory
+				(be, context) -> ItemHandlerResourceView.of(be.inventory)
 		);
 	}
 

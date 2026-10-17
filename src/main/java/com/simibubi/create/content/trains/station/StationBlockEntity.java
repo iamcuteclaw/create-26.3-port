@@ -1,5 +1,7 @@
 package com.simibubi.create.content.trains.station;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -139,7 +141,7 @@ public class StationBlockEntity extends SmartBlockEntity implements Transformabl
 		event.registerBlockEntity(
 			Capabilities.Item.BLOCK,
 			AllBlockEntityTypes.TRACK_STATION.get(),
-			(be, context) -> be.depotBehaviour.itemHandler
+			(be, context) -> ItemHandlerResourceView.of(be.depotBehaviour.itemHandler)
 		);
 
 		if (Mods.COMPUTERCRAFT.isLoaded()) {

@@ -1,5 +1,7 @@
 package com.simibubi.create.content.fluids.tank;
 
+import com.simibubi.create.foundation.transfer.FluidHandlerResourceView;
+
 import com.simibubi.create.foundation.transfer.FluidTank;
 import static java.lang.Math.abs;
 
@@ -87,7 +89,7 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 				(be, context) -> {
 					if (be.fluidCapability == null)
 						be.refreshCapability();
-					return be.fluidCapability;
+					return FluidHandlerResourceView.of(be.fluidCapability);
 				}
 		);
 	}

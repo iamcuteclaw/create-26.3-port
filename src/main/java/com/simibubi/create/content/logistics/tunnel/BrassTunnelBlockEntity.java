@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.tunnel;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
 import com.simibubi.create.foundation.transfer.ItemHandlerCapability;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -99,7 +101,7 @@ public class BrassTunnelBlockEntity extends BeltTunnelBlockEntity implements IHa
 		event.registerBlockEntity(
 				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.BRASS_TUNNEL.get(),
-				(be, context) -> be.tunnelCapability
+				(be, context) -> ItemHandlerResourceView.of(be.tunnelCapability)
 		);
 	}
 

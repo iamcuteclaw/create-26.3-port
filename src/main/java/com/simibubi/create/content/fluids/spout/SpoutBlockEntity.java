@@ -1,5 +1,7 @@
 package com.simibubi.create.content.fluids.spout;
 
+import com.simibubi.create.foundation.transfer.FluidHandlerResourceView;
+
 import static com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehaviour.ProcessingResult.HOLD;
 import static com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehaviour.ProcessingResult.PASS;
 
@@ -66,7 +68,7 @@ public class SpoutBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 				AllBlockEntityTypes.SPOUT.get(),
 				(be, context) -> {
 					if (context != Direction.DOWN)
-						return be.tank.getCapability();
+						return FluidHandlerResourceView.of(be.tank.getCapability());
 					return null;
 				}
 		);

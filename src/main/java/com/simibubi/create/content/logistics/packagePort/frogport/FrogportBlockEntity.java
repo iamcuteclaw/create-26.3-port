@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.packagePort.frogport;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
 import java.util.List;
 
 import com.simibubi.create.AllBlockEntityTypes;
@@ -88,7 +90,7 @@ public class FrogportBlockEntity extends PackagePortBlockEntity implements IHave
 		event.registerBlockEntity(
 			Capabilities.Item.BLOCK,
 			AllBlockEntityTypes.PACKAGE_FROGPORT.get(),
-			(be, context) -> be.itemHandler
+			(be, context) -> ItemHandlerResourceView.of(be.itemHandler)
 		);
 
 		if (Mods.COMPUTERCRAFT.isLoaded()) {

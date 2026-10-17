@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.chute;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
 import java.util.List;
 import com.simibubi.create.foundation.item.ItemHelper;
 
@@ -29,7 +31,7 @@ public class SmartChuteBlockEntity extends ChuteBlockEntity implements Clearable
 		event.registerBlockEntity(
 			Capabilities.Item.BLOCK,
 			AllBlockEntityTypes.SMART_CHUTE.get(),
-			(be, context) -> be.itemHandler
+			(be, context) -> ItemHandlerResourceView.of(be.itemHandler)
 		);
 	}
 

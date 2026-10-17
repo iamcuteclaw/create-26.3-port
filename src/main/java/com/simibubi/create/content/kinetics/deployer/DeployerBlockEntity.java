@@ -1,5 +1,7 @@
 package com.simibubi.create.content.kinetics.deployer;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
 import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import static com.simibubi.create.content.kinetics.base.DirectionalKineticBlock.FACING;
 
@@ -117,7 +119,7 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 				(be, context) ->  {
 					if (be.invHandler == null)
 						be.initHandler();
-					return be.invHandler;
+					return ItemHandlerResourceView.of(be.invHandler);
 				}
 		);
 	}

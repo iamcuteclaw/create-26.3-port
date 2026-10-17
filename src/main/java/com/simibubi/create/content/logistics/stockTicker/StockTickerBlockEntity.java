@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.stockTicker;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -87,7 +89,7 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 		event.registerBlockEntity(
 			Capabilities.Item.BLOCK,
 			AllBlockEntityTypes.STOCK_TICKER.get(),
-			(be, context) -> be.receivedPayments
+			(be, context) -> ItemHandlerResourceView.of(be.receivedPayments)
 		);
 
 		if (Mods.COMPUTERCRAFT.isLoaded()) {

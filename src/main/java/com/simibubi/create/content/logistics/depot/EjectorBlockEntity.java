@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.depot;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
 import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -107,7 +109,7 @@ public class EjectorBlockEntity extends KineticBlockEntity {
 		event.registerBlockEntity(
 				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.WEIGHTED_EJECTOR.get(),
-				(be, context) -> be.depotBehaviour.itemHandler
+				(be, context) -> ItemHandlerResourceView.of(be.depotBehaviour.itemHandler)
 		);
 	}
 

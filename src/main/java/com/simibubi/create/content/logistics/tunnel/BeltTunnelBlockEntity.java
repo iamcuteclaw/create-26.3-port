@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.tunnel;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
 import com.simibubi.create.foundation.transfer.ItemHandlerCapability;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -72,7 +74,7 @@ public class BeltTunnelBlockEntity extends SmartBlockEntity {
 							}
 						}
 					}
-					return be.cap;
+					return ItemHandlerResourceView.of(be.cap);
 				}
 		);
 	}

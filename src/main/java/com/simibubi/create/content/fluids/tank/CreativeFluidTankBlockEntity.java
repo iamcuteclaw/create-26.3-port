@@ -1,5 +1,7 @@
 package com.simibubi.create.content.fluids.tank;
 
+import com.simibubi.create.foundation.transfer.FluidHandlerResourceView;
+
 import com.simibubi.create.foundation.transfer.FluidTank;
 import com.simibubi.create.foundation.transfer.IFluidHandler.FluidAction;
 import java.util.List;
@@ -34,7 +36,7 @@ public class CreativeFluidTankBlockEntity extends FluidTankBlockEntity {
 				(be, context) -> {
 					if (be.fluidCapability == null)
 						be.refreshCapability();
-					return be.fluidCapability;
+					return FluidHandlerResourceView.of(be.fluidCapability);
 				}
 		);
 	}

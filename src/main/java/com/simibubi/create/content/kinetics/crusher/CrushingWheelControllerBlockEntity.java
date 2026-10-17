@@ -1,5 +1,7 @@
 package com.simibubi.create.content.kinetics.crusher;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
 import net.minecraft.world.item.ItemStackTemplate;
 import java.util.ArrayList;
 import java.util.List;
@@ -78,7 +80,7 @@ public class CrushingWheelControllerBlockEntity extends SmartBlockEntity impleme
 		event.registerBlockEntity(
 			Capabilities.Item.BLOCK,
 			AllBlockEntityTypes.CRUSHING_WHEEL_CONTROLLER.get(),
-			(be, context) -> be.inventory
+			(be, context) -> ItemHandlerResourceView.of(be.inventory)
 		);
 	}
 

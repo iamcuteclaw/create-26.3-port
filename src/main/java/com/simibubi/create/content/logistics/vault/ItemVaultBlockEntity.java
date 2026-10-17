@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.vault;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
 import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.List;
 
@@ -74,7 +76,7 @@ public class ItemVaultBlockEntity extends SmartBlockEntity implements IMultiBloc
 					be.initCapability();
 					if (be.itemCapability == null)
 						return null;
-					return be.itemCapability.getCapability();
+					return ItemHandlerResourceView.of(be.itemCapability.getCapability());
 				}
 		);
 	}

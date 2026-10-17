@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.packager;
 
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
 import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -119,7 +121,7 @@ public class PackagerBlockEntity extends SmartBlockEntity implements Clearable {
 		event.registerBlockEntity(
 			Capabilities.Item.BLOCK,
 			AllBlockEntityTypes.PACKAGER.get(),
-			(be, context) -> be.inventory
+			(be, context) -> ItemHandlerResourceView.of(be.inventory)
 		);
 
 		if (Mods.COMPUTERCRAFT.isLoaded()) {

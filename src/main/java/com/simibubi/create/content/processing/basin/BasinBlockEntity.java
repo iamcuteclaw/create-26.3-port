@@ -1,5 +1,9 @@
 package com.simibubi.create.content.processing.basin;
 
+import com.simibubi.create.foundation.transfer.FluidHandlerResourceView;
+
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+
 import com.simibubi.create.foundation.transfer.FluidTank;
 import com.simibubi.create.foundation.transfer.ItemHandlerCapability;
 import com.simibubi.create.foundation.transfer.ItemStackHandler;
@@ -138,12 +142,12 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 		event.registerBlockEntity(
 				Capabilities.Item.BLOCK,
 				AllBlockEntityTypes.BASIN.get(),
-				(be, context) -> be.itemCapability
+				(be, context) -> ItemHandlerResourceView.of(be.itemCapability)
 		);
 		event.registerBlockEntity(
 				Capabilities.Fluid.BLOCK,
 				AllBlockEntityTypes.BASIN.get(),
-				(be, context) -> be.fluidCapability
+				(be, context) -> FluidHandlerResourceView.of(be.fluidCapability)
 		);
 	}
 

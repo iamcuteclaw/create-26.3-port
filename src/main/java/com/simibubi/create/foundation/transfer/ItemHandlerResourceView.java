@@ -20,6 +20,11 @@ public final class ItemHandlerResourceView implements ResourceHandler<ItemResour
 		this.handler = handler;
 	}
 
+	/** null 安全的工厂：能力提供者允许用 null 表示「不支持」。 */
+	public static ResourceHandler<ItemResource> of(@org.jetbrains.annotations.Nullable IItemHandler handler) {
+		return handler == null ? null : new ItemHandlerResourceView(handler);
+	}
+
 	@Override
 	public int size() {
 		return handler.getSlots();
