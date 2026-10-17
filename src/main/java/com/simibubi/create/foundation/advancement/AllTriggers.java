@@ -6,9 +6,9 @@ import java.util.List;
 import com.simibubi.create.Create;
 
 import net.minecraft.advancements.triggers.CriterionTrigger;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 public class AllTriggers {
 
@@ -23,10 +23,8 @@ public class AllTriggers {
 		return instance;
 	}
 
-	public static void register() {
-		triggers.forEach(trigger -> {
-			Registry.register(BuiltInRegistries.TRIGGER_TYPES, trigger.getId(), trigger);
-		});
+	public static void register(RegisterEvent event) {
+		triggers.forEach(trigger -> event.register(Registries.TRIGGER_TYPE, trigger.getId(), () -> trigger));
 	}
 
 }

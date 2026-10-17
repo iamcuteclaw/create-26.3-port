@@ -102,7 +102,7 @@ public class ItemHatchBlock extends HorizontalDirectionalBlock
 		BlockEntity blockEntity = level.getBlockEntity(pos.relative(state.getValue(FACING)));
 		if (blockEntity == null)
 			return InteractionResult.FAIL;
-		IItemHandler targetInv = level.getCapability(ItemHandler.BLOCK, blockEntity.getBlockPos(), null);
+		IItemHandler targetInv = level.getCapability(Item.BLOCK, blockEntity.getBlockPos(), null);
 		if (targetInv == null)
 			return InteractionResult.FAIL;
 

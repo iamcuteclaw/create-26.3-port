@@ -1,57 +1,36 @@
 package com.simibubi.create.foundation.advancement;
 
-import java.util.HashSet;
-import java.util.LinkedList;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.google.common.collect.Maps;
 import com.simibubi.create.Create;
 
-import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
+/**
+ * Create 自己的触发器基类。
+ * <p>
+ * 26.3 把「触发器 → 监听器集合」那套机制整个删掉了：{@code CriterionTrigger} 现在只负责
+ * {@code codec()}，监听器改由 {@code PlayerAdvancements} 按触发器类型索引，触发时调用
+ * {@code SimpleCriterionTrigger#trigger(ServerPlayer, Predicate)} 即可。
+ */
 @ParametersAreNonnullByDefault
+public abstract class CriterionTriggerBase<T extends CriterionTriggerBase.Instance>
+	extends SimpleCriterionTrigger<T> {
 
-public abstract class CriterionTriggerBase<T extends CriterionTriggerBase.Instance> implements CriterionTrigger<T> {
+	private final Identifier id;
 
 	public CriterionTriggerBase(String id) {
 		this.id = Create.asResource(id);
-	}
-
-	private final Identifier id;
-	protected final Map<PlayerAdvancements, Set<Listener<T>>> listeners = Maps.newHashMap();
-
-	@Override
-	public void addPlayerListener(PlayerAdvancements playerAdvancementsIn, Listener<T> listener) {
-		Set<Listener<T>> playerListeners = this.listeners.computeIfAbsent(playerAdvancementsIn, k -> new HashSet<>());
-
-		playerListeners.add(listener);
-	}
-
-	@Override
-	public void removePlayerListener(PlayerAdvancements playerAdvancementsIn, Listener<T> listener) {
-		Set<Listener<T>> playerListeners = this.listeners.get(playerAdvancementsIn);
-		if (playerListeners != null) {
-			playerListeners.remove(listener);
-			if (playerListeners.isEmpty()) {
-				this.listeners.remove(playerAdvancementsIn);
-			}
-		}
-	}
-
-	@Override
-	public void removePlayerListeners(PlayerAdvancements playerAdvancementsIn) {
-		this.listeners.remove(playerAdvancementsIn);
 	}
 
 	public Identifier getId() {
@@ -59,24 +38,17 @@ public abstract class CriterionTriggerBase<T extends CriterionTriggerBase.Instan
 	}
 
 	protected void trigger(ServerPlayer player, @Nullable List<Supplier<Object>> suppliers) {
-		PlayerAdvancements playerAdvancements = player.getAdvancements();
-		Set<Listener<T>> playerListeners = this.listeners.get(playerAdvancements);
-		if (playerListeners != null) {
-			List<Listener<T>> list = new LinkedList<>();
-
-			for (Listener<T> listener : playerListeners) {
-				if (listener.trigger().test(suppliers)) {
-					list.add(listener);
-				}
-			}
-
-			list.forEach(listener -> listener.run(playerAdvancements));
-
-		}
+		super.trigger(player, instance -> instance.test(suppliers));
 	}
 
 	public abstract static class Instance implements SimpleCriterionTrigger.SimpleInstance {
+
 		protected abstract boolean test(@Nullable List<Supplier<Object>> suppliers);
+
+		@Override
+		public Optional<Holder<LootItemCondition>> player() {
+			return Optional.empty();
+		}
 	}
 
 }

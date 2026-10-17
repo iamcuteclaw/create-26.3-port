@@ -28,7 +28,7 @@ import com.simibubi.create.foundation.transfer.IItemHandler;
  * Gets an item handler from the mounted block, copies it to an ItemStackHandler,
  * and then copies the inventory back to the target when unmounting.
  * All blocks for which this mounted storage is registered must provide an
- * {@link IItemHandlerModifiable} to {@link ItemHandler#BLOCK}.
+ * {@link IItemHandlerModifiable} to {@link Capabilities.Item#BLOCK}.
  * <br>
  * To use this implementation, either register {@link AllMountedStorageTypes#SIMPLE} to your block
  * manually, or add your block to the {@link AllTags.AllBlockTags#SIMPLE_MOUNTED_STORAGE} tag.
@@ -50,7 +50,7 @@ public class SimpleMountedStorage extends WrapperMountedItemStorage<ItemStackHan
 		if (be == null)
 			return;
 
-		IItemHandler cap = level.getCapability(ItemHandler.BLOCK, pos, null);
+		IItemHandler cap = level.getCapability(Item.BLOCK, pos, null);
 		if (cap != null) {
 			validate(cap).ifPresent(handler -> {
 				for (int i = 0; i < handler.getSlots(); i++) {
