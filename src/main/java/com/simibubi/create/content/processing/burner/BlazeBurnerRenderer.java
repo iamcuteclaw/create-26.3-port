@@ -19,8 +19,8 @@ import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SpriteShiftEntry;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.LightCoordsUtil;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -33,7 +33,7 @@ public class BlazeBurnerRenderer extends SafeBlockEntityRenderer<BlazeBurnerBloc
 	public BlazeBurnerRenderer(BlockEntityRendererProvider.Context context) {}
 
 	@Override
-	protected void renderSafe(BlazeBurnerBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource bufferSource,
+	protected void renderSafe(BlazeBurnerBlockEntity be, float partialTicks, PoseStack ms, DeferredBufferSource bufferSource,
 		int light, int overlay) {
 		HeatLevel heatLevel = be.getHeatLevelFromBlock();
 		if (heatLevel == HeatLevel.NONE)
@@ -54,7 +54,7 @@ public class BlazeBurnerRenderer extends SafeBlockEntityRenderer<BlazeBurnerBloc
 	}
 
 	public static void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld,
-										   ContraptionMatrices matrices, MultiBufferSource bufferSource, LerpedFloat headAngle, boolean conductor) {
+										   ContraptionMatrices matrices, DeferredBufferSource bufferSource, LerpedFloat headAngle, boolean conductor) {
 		BlockState state = context.state;
 		HeatLevel heatLevel = BlazeBurnerBlock.getHeatLevelOf(state);
 		if (heatLevel == HeatLevel.NONE)
@@ -74,7 +74,7 @@ public class BlazeBurnerRenderer extends SafeBlockEntityRenderer<BlazeBurnerBloc
 				false, drawGoggles, drawHat ? AllPartialModels.TRAIN_HAT : null, hashCode);
 	}
 
-	public static void renderShared(PoseStack ms, @Nullable PoseStack modelTransform, MultiBufferSource bufferSource,
+	public static void renderShared(PoseStack ms, @Nullable PoseStack modelTransform, DeferredBufferSource bufferSource,
 									 Level level, BlockState blockState, HeatLevel heatLevel, float animation, float horizontalAngle,
 									 boolean canDrawFlame, boolean drawGoggles, PartialModel drawHat, int hashCode) {
 
@@ -125,7 +125,7 @@ public class BlazeBurnerRenderer extends SafeBlockEntityRenderer<BlazeBurnerBloc
 			hatBuffer
 					.rotateCentered(horizontalAngle + Mth.PI, Direction.UP)
 					.translate(0.5f, 0, 0.5f)
-					.light(LightTexture.FULL_BRIGHT)
+					.light(LightCoordsUtil.FULL_BRIGHT)
 					.renderInto(ms, cutout);
 		}
 
@@ -139,14 +139,14 @@ public class BlazeBurnerRenderer extends SafeBlockEntityRenderer<BlazeBurnerBloc
 			if (modelTransform != null)
 				rodsBuffer.transform(modelTransform);
 			rodsBuffer.translate(0, offset1 + animation + .125f, 0)
-					.light(LightTexture.FULL_BRIGHT)
+					.light(LightCoordsUtil.FULL_BRIGHT)
 					.renderInto(ms, bufferSource.getBuffer(RenderType.solid()));
 
 			SuperByteBuffer rodsBuffer2 = CachedBuffers.partial(rodsModel2, blockState);
 			if (modelTransform != null)
 				rodsBuffer2.transform(modelTransform);
 			rodsBuffer2.translate(0, offset2 + animation - 3 / 16f, 0)
-					.light(LightTexture.FULL_BRIGHT)
+					.light(LightCoordsUtil.FULL_BRIGHT)
 					.renderInto(ms, bufferSource.getBuffer(RenderType.solid()));
 		}
 
@@ -199,7 +199,7 @@ public class BlazeBurnerRenderer extends SafeBlockEntityRenderer<BlazeBurnerBloc
 
 	private static void draw(SuperByteBuffer buffer, float horizontalAngle, PoseStack ms, VertexConsumer vc) {
 		buffer.rotateCentered(horizontalAngle, Direction.UP)
-				.light(LightTexture.FULL_BRIGHT)
+				.light(LightCoordsUtil.FULL_BRIGHT)
 				.renderInto(ms, vc);
 	}
 }

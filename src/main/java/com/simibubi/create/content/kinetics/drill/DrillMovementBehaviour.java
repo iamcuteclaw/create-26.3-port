@@ -13,7 +13,7 @@ import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
 import dev.engine_room.flywheel.api.visualization.VisualizationContext;
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import net.createmod.catnip.api.math.VecHelper;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.Level;
@@ -45,7 +45,7 @@ public class DrillMovementBehaviour extends BlockBreakingMovementBehaviour {
 	@Override
 	@OnlyIn(value = Dist.CLIENT)
 	public void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld,
-		ContraptionMatrices matrices, MultiBufferSource buffer) {
+		ContraptionMatrices matrices, DeferredBufferSource buffer) {
         if (!VisualizationManager.supportsVisualization(context.world))
 			DrillRenderer.renderInContraption(context, renderWorld, matrices, buffer);
 	}

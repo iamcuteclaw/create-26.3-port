@@ -24,7 +24,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.client.render.SpriteShiftEntry;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -234,7 +234,7 @@ public abstract class AbstractPulleyVisual<T extends KineticBlockEntity> extends
 			int light = Byte.toUnsignedInt(data.getByte(offset));
 			int blockLight = light & 0xF;
 			int skyLight = (light >>> 4) & 0xF;
-			return LightTexture.pack(blockLight, skyLight);
+			return LightCoordsUtil.pack(blockLight, skyLight);
 		}
 	}
 }

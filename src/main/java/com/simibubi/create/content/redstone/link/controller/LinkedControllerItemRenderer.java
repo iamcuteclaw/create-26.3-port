@@ -17,7 +17,7 @@ import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.animation.LerpedFloat;
 import net.createmod.catnip.api.animation.LerpedFloat.Chaser;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
@@ -68,7 +68,7 @@ public class LinkedControllerItemRenderer extends CustomRenderedItemModelRendere
 
 	@Override
 	protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer,
-						  ItemDisplayContext transformType, PoseStack ms, MultiBufferSource buffer, int light,
+						  ItemDisplayContext transformType, PoseStack ms, DeferredBufferSource buffer, int light,
 						  int overlay) {
 		renderNormal(stack, model, renderer, transformType, ms, light);
 	}

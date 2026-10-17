@@ -15,7 +15,7 @@ import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
@@ -32,7 +32,7 @@ public class StationRenderer extends SafeBlockEntityRenderer<StationBlockEntity>
 	}
 
 	@Override
-	protected void renderSafe(StationBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
+	protected void renderSafe(StationBlockEntity be, float partialTicks, PoseStack ms, DeferredBufferSource buffer,
 							  int light, int overlay) {
 
 		BlockPos pos = be.getBlockPos();
@@ -112,7 +112,7 @@ public class StationRenderer extends SafeBlockEntityRenderer<StationBlockEntity>
 	}
 
 	public static void renderFlag(PartialModel flag, StationBlockEntity be, float partialTicks, PoseStack ms,
-								  MultiBufferSource buffer, int light, int overlay) {
+								  DeferredBufferSource buffer, int light, int overlay) {
 		if (!be.resolveFlagAngle())
 			return;
 		SuperByteBuffer flagBB = CachedBuffers.partial(flag, be.getBlockState());

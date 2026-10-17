@@ -7,7 +7,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import net.createmod.catnip.api.math.AngleHelper;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -19,7 +19,7 @@ public class HandCrankRenderer extends KineticBlockEntityRenderer<HandCrankBlock
 	}
 
 	@Override
-	protected void renderSafe(HandCrankBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
+	protected void renderSafe(HandCrankBlockEntity be, float partialTicks, PoseStack ms, DeferredBufferSource buffer,
 		int light, int overlay) {
 		if (be.shouldRenderShaft())
 			super.renderSafe(be, partialTicks, ms, buffer, light, overlay);

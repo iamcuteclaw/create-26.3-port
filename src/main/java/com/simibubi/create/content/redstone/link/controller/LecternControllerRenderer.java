@@ -9,7 +9,7 @@ import com.simibubi.create.foundation.item.render.PartialItemModelRenderer;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -22,7 +22,7 @@ public class LecternControllerRenderer extends SafeBlockEntityRenderer<LecternCo
 
 	@Override
 	protected void renderSafe(LecternControllerBlockEntity be, float partialTicks, PoseStack ms,
-  		MultiBufferSource buffer, int light, int overlay) {
+  		DeferredBufferSource buffer, int light, int overlay) {
 
 		ItemStack stack = AllItems.LINKED_CONTROLLER.asStack();
 		ItemDisplayContext transformType = ItemDisplayContext.NONE;

@@ -21,7 +21,7 @@ import net.createmod.catnip.api.network.NetworkHelper;
 import net.createmod.catnip.api.client.network.ClientNetworkHelper;
 import net.createmod.catnip.api.client.gui.UIRenderHelper;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -132,7 +132,7 @@ public class ValueSettingsScreen extends AbstractSimiScreen {
 	}
 
 	@Override
-	protected void renderWindow(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+	protected void extractScaledRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		int x = guiLeft;
 		int y = guiTop;
 		int milestoneCount = board.maxValue() / board.milestoneInterval() + 1;
@@ -165,8 +165,8 @@ public class ValueSettingsScreen extends AbstractSimiScreen {
 
 		if (fadeInWidth > fattestLabel) {
 			int textX = x - 11 - fatTipOffset + bgWidth / 2;
-			graphics.drawString(font, title, textX - font.width(title) / 2, y - 14, 0xdddddd, false);
-			graphics.drawString(font, tip, textX - font.width(tip) / 2, y + windowHeight + additionalHeight - 27,
+			graphics.text(font, title, textX - font.width(title) / 2, y - 14, 0xdddddd, false);
+			graphics.text(font, tip, textX - font.width(tip) / 2, y + windowHeight + additionalHeight - 27,
 				0xdddddd, false);
 		}
 
@@ -186,7 +186,7 @@ public class ValueSettingsScreen extends AbstractSimiScreen {
 					UIRenderHelper.drawCropped(graphics, valueBarX + w, y + 1,
 						Math.min(AllGuiTextures.VALUE_SETTINGS_BAR.getWidth() - 1, valueBarWidth - w), 8, zLevel,
 						AllGuiTextures.VALUE_SETTINGS_BAR);
-				graphics.drawString(font, component, x, y + 1, 0x442000, false);
+				graphics.text(font, component, x, y + 1, 0x442000, false);
 			}
 
 			int milestoneX = valueBarX;
@@ -241,7 +241,7 @@ public class ValueSettingsScreen extends AbstractSimiScreen {
 			cursorIcon.render(graphics, cursorX + 1, cursorY - 1);
 			RenderSystem.setShaderColor(1, 1, 1, 1);
 			if (fadeInWidth > fattestLabel)
-				graphics.drawString(font, cursorText, x - 11 - fatTipOffset + (bgWidth - font.width(cursorText)) / 2,
+				graphics.text(font, cursorText, x - 11 - fatTipOffset + (bgWidth - font.width(cursorText)) / 2,
 					originalY + windowHeight + additionalHeight - 40, 0xFBDC7D, false);
 			return;
 		}
@@ -251,10 +251,10 @@ public class ValueSettingsScreen extends AbstractSimiScreen {
 			AllGuiTextures.VALUE_SETTINGS_CURSOR);
 		AllGuiTextures.VALUE_SETTINGS_CURSOR_RIGHT.render(graphics, cursorX + cursorWidth, cursorY);
 
-		graphics.drawString(font, cursorText, cursorX + 2, cursorY + 3, 0x442000, false);
+		graphics.text(font, cursorText, cursorX + 2, cursorY + 3, 0x442000, false);
 	}
 
-	protected void renderBrassFrame(GuiGraphics graphics, int x, int y, int w, int h) {
+	protected void renderBrassFrame(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
 		AllGuiTextures.BRASS_FRAME_TL.render(graphics, x, y);
 		AllGuiTextures.BRASS_FRAME_TR.render(graphics, x + w - 4, y);
 		AllGuiTextures.BRASS_FRAME_BL.render(graphics, x, y + h - 4);
@@ -275,7 +275,7 @@ public class ValueSettingsScreen extends AbstractSimiScreen {
 	}
 
 	@Override
-	public void renderBackground(@NotNull GuiGraphics graphics, int pMouseX, int pMouseY, float pPartialTick) {
+	public void renderBackground(@NotNull GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
 		int a = ((int) (0x50 * Math.min(1, (ticksOpen + AnimationTickHolder.getPartialTicks()) / 20f))) << 24;
 		graphics.fillGradient(0, 0, this.width, this.height, 0x101010 | a, 0x101010 | a);
 	}

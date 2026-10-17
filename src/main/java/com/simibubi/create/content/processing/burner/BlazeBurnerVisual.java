@@ -24,7 +24,7 @@ import dev.engine_room.flywheel.lib.visual.SimpleDynamicVisual;
 import dev.engine_room.flywheel.lib.visual.SimpleTickableVisual;
 import net.createmod.catnip.api.client.render.SpriteShiftEntry;
 import net.createmod.catnip.api.math.AngleHelper;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
@@ -61,7 +61,7 @@ public class BlazeBurnerVisual extends AbstractBlockEntityVisual<BlazeBurnerBloc
 		head = instancerProvider().instancer(InstanceTypes.TRANSFORMED, Models.partial(blazeModel))
 				.createInstance();
 
-		head.light(LightTexture.FULL_BRIGHT);
+		head.light(LightCoordsUtil.FULL_BRIGHT);
 
 		animate(partialTick);
 	}
@@ -107,8 +107,8 @@ public class BlazeBurnerVisual extends AbstractBlockEntityVisual<BlazeBurnerBloc
 				largeRods = instancerProvider().instancer(InstanceTypes.TRANSFORMED, Models.partial(rodsModel2))
 						.createInstance();
 
-				smallRods.light(LightTexture.FULL_BRIGHT);
-				largeRods.light(LightTexture.FULL_BRIGHT);
+				smallRods.light(LightCoordsUtil.FULL_BRIGHT);
+				largeRods.light(LightCoordsUtil.FULL_BRIGHT);
 				
 			} else if (!needsRods && hasRods) {
 				if (smallRods != null)
@@ -133,7 +133,7 @@ public class BlazeBurnerVisual extends AbstractBlockEntityVisual<BlazeBurnerBloc
 		if (blockEntity.goggles && goggles == null) {
 			goggles = instancerProvider().instancer(InstanceTypes.TRANSFORMED, Models.partial(isInert ? AllPartialModels.BLAZE_GOGGLES_SMALL : AllPartialModels.BLAZE_GOGGLES))
 					.createInstance();
-			goggles.light(LightTexture.FULL_BRIGHT);
+			goggles.light(LightCoordsUtil.FULL_BRIGHT);
 		} else if (!blockEntity.goggles && goggles != null) {
 			goggles.delete();
 			goggles = null;
@@ -146,7 +146,7 @@ public class BlazeBurnerVisual extends AbstractBlockEntityVisual<BlazeBurnerBloc
 						Models.partial(
 							blockEntity.stockKeeper ? AllPartialModels.LOGISTICS_HAT : AllPartialModels.TRAIN_HAT))
 					.createInstance();
-			hat.light(LightTexture.FULL_BRIGHT);
+			hat.light(LightCoordsUtil.FULL_BRIGHT);
 		} else if (!hatPresent && hat != null) {
 			hat.delete();
 			hat = null;
@@ -186,7 +186,7 @@ public class BlazeBurnerVisual extends AbstractBlockEntityVisual<BlazeBurnerBloc
 					.translateY(0.75f);
 			hat.rotateCentered(horizontalAngle + Mth.PI, Direction.UP)
 					.translate(0.5f, 0, 0.5f)
-					.light(LightTexture.FULL_BRIGHT);
+					.light(LightCoordsUtil.FULL_BRIGHT);
 
 			hat.setChanged();
 		}
@@ -215,7 +215,7 @@ public class BlazeBurnerVisual extends AbstractBlockEntityVisual<BlazeBurnerBloc
 				.createInstance();
 
 		flame.position(getVisualPosition())
-				.light(LightTexture.FULL_BRIGHT);
+				.light(LightCoordsUtil.FULL_BRIGHT);
 
 		SpriteShiftEntry spriteShift =
 				heatLevel == BlazeBurnerBlock.HeatLevel.SEETHING ? AllSpriteShifts.SUPER_BURNER_FLAME : AllSpriteShifts.BURNER_FLAME;

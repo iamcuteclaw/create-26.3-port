@@ -11,7 +11,7 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import net.createmod.catnip.api.data.Iterate;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -36,7 +36,7 @@ public class GaugeRenderer extends ShaftRenderer<GaugeBlockEntity> {
 	}
 
 	@Override
-	protected void renderSafe(GaugeBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
+	protected void renderSafe(GaugeBlockEntity be, float partialTicks, PoseStack ms, DeferredBufferSource buffer,
 		int light, int overlay) {
 		if (VisualizationManager.supportsVisualization(be.getLevel())) return;
 

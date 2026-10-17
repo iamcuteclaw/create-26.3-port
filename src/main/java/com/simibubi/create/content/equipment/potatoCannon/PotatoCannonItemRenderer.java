@@ -14,7 +14,7 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -38,7 +38,7 @@ public class PotatoCannonItemRenderer extends CustomRenderedItemModelRenderer {
 		poseStack.pushPose();
 		poseStack.translate(xOffset, yOffset + 8, 100);
 		poseStack.scale(.5f, .5f, .5f);
-		guiGraphics.renderItem(ammo.stack(), 0, 0);
+		guiGraphics.item(ammo.stack(), 0, 0);
 		poseStack.popPose();
 		return false;
 	};
@@ -47,7 +47,7 @@ public class PotatoCannonItemRenderer extends CustomRenderedItemModelRenderer {
 
 	@Override
 	protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer,
-						  ItemDisplayContext transformType, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+						  ItemDisplayContext transformType, PoseStack ms, DeferredBufferSource buffer, int light, int overlay) {
 		renderer.render(model.getOriginalModel(), light);
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;

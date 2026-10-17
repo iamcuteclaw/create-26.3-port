@@ -9,7 +9,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringR
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.BlockHitResult;
@@ -23,14 +23,14 @@ public class SmartBlockEntityRenderer<T extends SmartBlockEntity> extends SafeBl
 	}
 
 	@Override
-	protected void renderSafe(T blockEntity, float partialTicks, PoseStack ms, MultiBufferSource buffer, int light,
+	protected void renderSafe(T blockEntity, float partialTicks, PoseStack ms, DeferredBufferSource buffer, int light,
 			int overlay) {
 		FilteringRenderer.renderOnBlockEntity(blockEntity, partialTicks, ms, buffer, light, overlay);
 		LinkRenderer.renderOnBlockEntity(blockEntity, partialTicks, ms, buffer, light, overlay);
 	}
 
 	protected void renderNameplateOnHover(T blockEntity, Component tag, float yOffset, PoseStack ms,
-		MultiBufferSource buffer, int light) {
+		DeferredBufferSource buffer, int light) {
 		Minecraft mc = Minecraft.getInstance();
 		if (blockEntity.isVirtual())
 			return;

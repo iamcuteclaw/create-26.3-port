@@ -19,8 +19,8 @@ import net.createmod.catnip.impl.client.placement.PlacementClient;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.LayeredDraw;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.neoforged.neoforge.client.gui.GuiLayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -31,7 +31,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 public class TrainHUD {
 
-	public static final LayeredDraw.Layer OVERLAY = TrainHUD::renderOverlay;
+	public static final GuiLayer OVERLAY = TrainHUD::renderOverlay;
 
 	static LerpedFloat displayedSpeed = LerpedFloat.linear();
 	static LerpedFloat displayedThrottle = LerpedFloat.linear();
@@ -108,7 +108,7 @@ public class TrainHUD {
 		return cce.getCarriage();
 	}
 
-	private static void renderOverlay(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
+	private static void renderOverlay(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
 		float partialTicks = deltaTracker.getGameTimeDeltaPartialTick(false);
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.options.hideGui || mc.gameMode.getPlayerMode() == GameType.SPECTATOR)
@@ -160,9 +160,9 @@ public class TrainHUD {
 				poseStack.pushPose();
 				poseStack.translate(font.width(currentPrompt) / -2f + 82, -27, 100);
 				if (currentPromptShadow)
-					guiGraphics.drawString(font, currentPrompt, 9, 4, 0x544D45);
+					guiGraphics.text(font, currentPrompt, 9, 4, 0x544D45);
 				else
-					guiGraphics.drawString(font, currentPrompt, 9, 4, 0x544D45, false);
+					guiGraphics.text(font, currentPrompt, 9, 4, 0x544D45, false);
 				poseStack.popPose();
 			}
 		}

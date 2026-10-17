@@ -20,7 +20,7 @@ import net.createmod.catnip.api.client.network.ClientNetworkHelper;
 import net.createmod.catnip.api.client.outliner.Outliner;
 import net.createmod.catnip.api.theme.Color;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -156,7 +156,7 @@ public class ChainConveyorInteractionHandler {
 		return true;
 	}
 
-	public static void drawCustomBlockSelection(PoseStack ms, MultiBufferSource buffer, Vec3 camera) {
+	public static void drawCustomBlockSelection(PoseStack ms, DeferredBufferSource buffer, Vec3 camera) {
 		if (selectedLift == null || selectedShape == null)
 			return;
 

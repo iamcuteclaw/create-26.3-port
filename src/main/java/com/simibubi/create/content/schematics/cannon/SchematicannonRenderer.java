@@ -15,7 +15,7 @@ import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import net.createmod.catnip.impl.neoforge.render.VirtualRenderHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
@@ -33,7 +33,7 @@ public class SchematicannonRenderer extends SafeBlockEntityRenderer<Schematicann
 
 	@Override
 	protected void renderSafe(SchematicannonBlockEntity blockEntity, float partialTicks, PoseStack ms,
-		MultiBufferSource buffer, int light, int overlay) {
+		DeferredBufferSource buffer, int light, int overlay) {
 
 		boolean blocksLaunching = !blockEntity.flyingBlocks.isEmpty();
 		if (blocksLaunching)
@@ -125,7 +125,7 @@ public class SchematicannonRenderer extends SafeBlockEntityRenderer<Schematicann
 	}
 
 	private static void renderLaunchedBlocks(SchematicannonBlockEntity blockEntity, float partialTicks, PoseStack ms,
-		MultiBufferSource buffer, int light, int overlay) {
+		DeferredBufferSource buffer, int light, int overlay) {
 		for (LaunchedItem launched : blockEntity.flyingBlocks) {
 
 			if (launched.ticksRemaining == 0)

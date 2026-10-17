@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -15,7 +15,7 @@ public abstract class CustomRenderedItemModelRenderer extends BlockEntityWithout
 	}
 
 	@Override
-	public void renderByItem(ItemStack stack, ItemDisplayContext transformType, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+	public void renderByItem(ItemStack stack, ItemDisplayContext transformType, PoseStack ms, DeferredBufferSource buffer, int light, int overlay) {
 		CustomRenderedItemModel mainModel = (CustomRenderedItemModel) Minecraft.getInstance()
 			.getItemRenderer()
 			.getModel(stack, null, null, 0);
@@ -28,6 +28,6 @@ public abstract class CustomRenderedItemModelRenderer extends BlockEntityWithout
 	}
 
 	protected abstract void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer, ItemDisplayContext transformType,
-		PoseStack ms, MultiBufferSource buffer, int light, int overlay);
+		PoseStack ms, DeferredBufferSource buffer, int light, int overlay);
 
 }

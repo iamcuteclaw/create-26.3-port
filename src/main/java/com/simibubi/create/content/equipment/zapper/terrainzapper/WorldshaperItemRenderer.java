@@ -13,8 +13,8 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.LightCoordsUtil;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -28,7 +28,7 @@ public class WorldshaperItemRenderer extends ZapperItemRenderer {
 
 	@Override
 	protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer, ItemDisplayContext transformType,
-		PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+		PoseStack ms, DeferredBufferSource buffer, int light, int overlay) {
 		super.render(stack, model, renderer, transformType, ms, buffer, light, overlay);
 
 		float pt = AnimationTickHolder.getPartialTicks();
@@ -50,7 +50,7 @@ public class WorldshaperItemRenderer extends ZapperItemRenderer {
 			multiplier = Mth.sin(worldTime * 5);
 
 		int lightItensity = (int) (15 * Mth.clamp(multiplier, 0, 1));
-		int glowLight = LightTexture.pack(lightItensity, max(lightItensity, 4));
+		int glowLight = LightCoordsUtil.pack(lightItensity, max(lightItensity, 4));
 		renderer.renderSolidGlowing(CORE.get(), glowLight);
 		renderer.renderGlowing(CORE_GLOW.get(), glowLight);
 

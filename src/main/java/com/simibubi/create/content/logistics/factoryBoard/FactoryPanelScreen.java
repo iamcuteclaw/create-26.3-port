@@ -33,7 +33,7 @@ import net.createmod.catnip.api.client.network.ClientNetworkHelper;
 import net.createmod.catnip.api.client.gui.element.GuiGameElement;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.NonNullList;
@@ -247,7 +247,7 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
 	}
 
 	@Override
-	protected void renderWindow(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+	protected void extractScaledRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		int x = guiLeft;
 		int y = guiTop;
 
@@ -271,7 +271,7 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
 				int inputX = guiLeft + (restocker ? 88 : 68 + (slot % 3 * 20));
 				int inputY = guiTop + (restocker ? 12 : 28) + (slot / 3 * 20);
 				if (!restocker && mouseY > inputY && mouseY < inputY + 60 && mouseX > inputX && mouseX < inputX + 60)
-					graphics.renderComponentTooltip(font,
+					graphics.setComponentTooltipForNextFrame(font,
 						List.of(CreateLang.translate("gui.factory_panel.unconfigured_input")
 							.color(ScrollInput.HEADER_RGB)
 							.component(),
@@ -291,8 +291,8 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
 		if (!restocker) {
 			int outputX = x + 160;
 			int outputY = y + 48;
-			graphics.renderItem(outputConfig.stack, outputX, outputY);
-			graphics.renderItemDecorations(font, behaviour.getFilter(), outputX, outputY, outputConfig.count + "");
+			graphics.item(outputConfig.stack, outputX, outputY);
+			graphics.itemDecorations(font, behaviour.getFilter(), outputX, outputY, outputConfig.count + "");
 
 			if (mouseX >= outputX - 1 && mouseX < outputX - 1 + 18 && mouseY >= outputY - 1
 				&& mouseY < outputY - 1 + 18) {
@@ -312,7 +312,7 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
 					.style(ChatFormatting.DARK_GRAY)
 					.style(ChatFormatting.ITALIC)
 					.component();
-				graphics.renderComponentTooltip(font, craftingActive ? List.of(c1, c2, c3) : List.of(c1, c2, c3, c4),
+				graphics.setComponentTooltipForNextFrame(font, craftingActive ? List.of(c1, c2, c3) : List.of(c1, c2, c3, c4),
 					mouseX, mouseY);
 			}
 		}
@@ -329,7 +329,7 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
 		Component title = CreateLang
 			.translate(restocker ? "gui.factory_panel.title_as_restocker" : "gui.factory_panel.title_as_recipe")
 			.component();
-		graphics.drawString(font, title, x + 97 - font.width(title) / 2, y + (restocker ? -12 : 4), 0x3D3C48, false);
+		graphics.text(font, title, x + 97 - font.width(title) / 2, y + (restocker ? -12 : 4), 0x3D3C48, false);
 
 		// ITEM PREVIEW
 		int previewY = restocker ? 0 : 60;
@@ -356,7 +356,7 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
 			int itemX = x + 9;
 			int itemY = y + windowHeight - 24;
 			AllGuiTextures.FROGPORT_SLOT.render(graphics, itemX - 1, itemY - 1);
-			graphics.renderItem(asStack, itemX, itemY);
+			graphics.item(asStack, itemX, itemY);
 
 			if (mouseX >= itemX && mouseX < itemX + 16 && mouseY >= itemY && mouseY < itemY + 16) {
 				List<Component> linkTip = List.of(CreateLang.translate("gui.factory_panel.has_link_connections")
@@ -366,21 +366,21 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
 						.style(ChatFormatting.DARK_GRAY)
 						.style(ChatFormatting.ITALIC)
 						.component());
-				graphics.renderComponentTooltip(font, linkTip, mouseX, mouseY);
+				graphics.setComponentTooltipForNextFrame(font, linkTip, mouseX, mouseY);
 			}
 		}
 
 		// PROMISES
 		int state = promiseExpiration.getState();
-		graphics.drawString(font, CreateLang.text(state == -1 ? " /" : state == 0 ? "30s" : state + "m")
+		graphics.text(font, CreateLang.text(state == -1 ? " /" : state == 0 ? "30s" : state + "m")
 			.component(), promiseExpiration.getX() + 3, promiseExpiration.getY() + 4, 0xffeeeeee, true);
 
 		ItemStack asStack = PackageStyles.getDefaultBox();
 		int itemX = x + 68;
 		int itemY = y + windowHeight - 24;
-		graphics.renderItem(asStack, itemX, itemY);
+		graphics.item(asStack, itemX, itemY);
 		int promised = behaviour.getPromised();
-		graphics.renderItemDecorations(font, asStack, itemX, itemY, promised + "");
+		graphics.itemDecorations(font, asStack, itemX, itemY, promised + "");
 
 		if (mouseX >= itemX && mouseX < itemX + 16 && mouseY >= itemY && mouseY < itemY + 16) {
 			List<Component> promiseTip = List.of();
@@ -416,7 +416,7 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
 						.component());
 			}
 
-			graphics.renderComponentTooltip(font, promiseTip, mouseX, mouseY);
+			graphics.setComponentTooltipForNextFrame(font, promiseTip, mouseX, mouseY);
 		}
 
 		ms.popPose();
@@ -424,19 +424,19 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
 
 	//
 
-	private void renderInputItem(GuiGraphics graphics, int slot, BigItemStack itemStack, int mouseX, int mouseY) {
+	private void renderInputItem(GuiGraphicsExtractor graphics, int slot, BigItemStack itemStack, int mouseX, int mouseY) {
 		int inputX = guiLeft + (restocker ? 88 : 68 + (slot % 3 * 20));
 		int inputY = guiTop + (restocker ? 12 : 28) + (slot / 3 * 20);
 
-		graphics.renderItem(itemStack.stack, inputX, inputY);
+		graphics.item(itemStack.stack, inputX, inputY);
 		if (!craftingActive && !restocker && !itemStack.stack.isEmpty())
-			graphics.renderItemDecorations(font, itemStack.stack, inputX, inputY, itemStack.count + "");
+			graphics.itemDecorations(font, itemStack.stack, inputX, inputY, itemStack.count + "");
 
 		if (mouseX < inputX - 2 || mouseX >= inputX - 2 + 20 || mouseY < inputY - 2 || mouseY >= inputY - 2 + 20)
 			return;
 
 		if (craftingActive) {
-			graphics.renderComponentTooltip(font, List.of(CreateLang.translate("gui.factory_panel.crafting_input")
+			graphics.setComponentTooltipForNextFrame(font, List.of(CreateLang.translate("gui.factory_panel.crafting_input")
 				.color(ScrollInput.HEADER_RGB)
 				.component(),
 				CreateLang.translate("gui.factory_panel.crafting_input_tip")
@@ -450,7 +450,7 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
 		}
 
 		if (itemStack.stack.isEmpty()) {
-			graphics.renderComponentTooltip(font, List.of(CreateLang.translate("gui.factory_panel.empty_panel")
+			graphics.setComponentTooltipForNextFrame(font, List.of(CreateLang.translate("gui.factory_panel.empty_panel")
 				.color(ScrollInput.HEADER_RGB)
 				.component(),
 				CreateLang.translate("gui.factory_panel.left_click_disconnect")
@@ -462,7 +462,7 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
 		}
 
 		if (restocker) {
-			graphics.renderComponentTooltip(font,
+			graphics.setComponentTooltipForNextFrame(font,
 				List.of(CreateLang.translate("gui.factory_panel.sending_item", CreateLang.itemName(itemStack.stack)
 					.string())
 					.color(ScrollInput.HEADER_RGB)
@@ -477,7 +477,7 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
 			return;
 		}
 
-		graphics.renderComponentTooltip(font,
+		graphics.setComponentTooltipForNextFrame(font,
 			List.of(CreateLang.translate("gui.factory_panel.sending_item", CreateLang.itemName(itemStack.stack)
 				.add(CreateLang.text(" x" + itemStack.count))
 				.string())
@@ -494,11 +494,11 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
 			mouseX, mouseY);
 	}
 
-	private void showAddressBoxTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+	private void showAddressBoxTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		if (addressBox.getValue()
 			.isBlank()) {
 			if (restocker) {
-				graphics.renderComponentTooltip(font,
+				graphics.setComponentTooltipForNextFrame(font,
 					List.of(CreateLang.translate("gui.factory_panel.restocker_address")
 						.color(ScrollInput.HEADER_RGB)
 						.component(),
@@ -515,7 +515,7 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
 					mouseX, mouseY);
 
 			} else {
-				graphics.renderComponentTooltip(font, List.of(CreateLang.translate("gui.factory_panel.recipe_address")
+				graphics.setComponentTooltipForNextFrame(font, List.of(CreateLang.translate("gui.factory_panel.recipe_address")
 					.color(ScrollInput.HEADER_RGB)
 					.component(),
 					CreateLang.translate("gui.factory_panel.recipe_address_tip")
@@ -531,7 +531,7 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
 					mouseX, mouseY);
 			}
 		} else
-			graphics.renderComponentTooltip(font,
+			graphics.setComponentTooltipForNextFrame(font,
 				List.of(
 					CreateLang
 						.translate(restocker ? "gui.factory_panel.restocker_address_given"

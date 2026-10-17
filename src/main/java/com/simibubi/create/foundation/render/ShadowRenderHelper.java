@@ -3,8 +3,8 @@ package com.simibubi.create.foundation.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.LightCoordsUtil;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -25,7 +25,7 @@ public class ShadowRenderHelper {
 	private static final RenderType SHADOW_LAYER =
 		RenderType.entityNoOutline(Identifier.withDefaultNamespace("textures/misc/shadow.png"));
 
-	public static void renderShadow(PoseStack matrixStack, MultiBufferSource buffer, float opacity, float radius) {
+	public static void renderShadow(PoseStack matrixStack, DeferredBufferSource buffer, float opacity, float radius) {
 		PoseStack.Pose entry = matrixStack.last();
 		VertexConsumer builder = buffer.getBuffer(SHADOW_LAYER);
 
@@ -36,7 +36,7 @@ public class ShadowRenderHelper {
 		shadowVertex(entry, builder, opacity, 1 * radius, 0, -1 * radius, 1, 0);
 	}
 
-	public static void renderShadow(PoseStack matrixStack, MultiBufferSource buffer, LevelReader world,
+	public static void renderShadow(PoseStack matrixStack, DeferredBufferSource buffer, LevelReader world,
 		Vec3 pos, float opacity, float radius) {
 		float f = radius;
 
@@ -67,7 +67,7 @@ public class ShadowRenderHelper {
 			if (blockstate.isCollisionShapeFullBlock(world, blockpos)) {
 				VoxelShape voxelshape = blockstate.getShape(world, pos.below());
 				if (!voxelshape.isEmpty()) {
-					float brightness = LightTexture.getBrightness(world.dimensionType(), world.getMaxLocalRawBrightness(pos));
+					float brightness = LightCoordsUtil.getBrightness(world.dimensionType(), world.getMaxLocalRawBrightness(pos));
 					float f = (float) ((opacity - (y - pos.getY()) / 2.0D) * 0.5D * brightness);
 					if (f >= 0.0F) {
 						if (f > 1.0F) {
@@ -105,7 +105,7 @@ public class ShadowRenderHelper {
 			.setColor(1.0F, 1.0F, 1.0F, alpha)
 			.setUv(u, v)
 			.setOverlay(OverlayTexture.NO_OVERLAY)
-			.setLight(LightTexture.FULL_BRIGHT)
+			.setLight(LightCoordsUtil.FULL_BRIGHT)
 			.setNormal(entry.copy(), 0.0F, 1.0F, 0.0F);
 	}
 

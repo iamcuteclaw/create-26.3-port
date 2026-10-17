@@ -9,7 +9,7 @@ import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import net.createmod.catnip.api.data.Iterate;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
@@ -24,7 +24,7 @@ public class GearboxRenderer extends KineticBlockEntityRenderer<GearboxBlockEnti
 	}
 
 	@Override
-	protected void renderSafe(GearboxBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
+	protected void renderSafe(GearboxBlockEntity be, float partialTicks, PoseStack ms, DeferredBufferSource buffer,
 			int light, int overlay) {
 		if (VisualizationManager.supportsVisualization(be.getLevel())) return;
 

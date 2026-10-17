@@ -6,7 +6,7 @@ import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRende
 
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.math.AngleHelper;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.core.Direction;
@@ -21,7 +21,7 @@ public class DeskBellRenderer extends SmartBlockEntityRenderer<DeskBellBlockEnti
 
 	@Override
 	protected void renderSafe(DeskBellBlockEntity blockEntity, float partialTicks, PoseStack ms,
-		MultiBufferSource buffer, int light, int overlay) {
+		DeferredBufferSource buffer, int light, int overlay) {
 		BlockState blockState = blockEntity.getBlockState();
 		float p = blockEntity.animation.getValue(partialTicks);
 		if (p < 0.004 && !blockState.getOptionalValue(DeskBellBlock.POWERED)

@@ -22,7 +22,7 @@ import net.createmod.catnip.api.theme.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.core.Direction;
@@ -39,7 +39,7 @@ public class ContraptionControlsRenderer extends SmartBlockEntityRenderer<Contra
 
 	@Override
 	protected void renderSafe(ContraptionControlsBlockEntity blockEntity, float pt, PoseStack ms,
-							  MultiBufferSource buffer, int light, int overlay) {
+							  DeferredBufferSource buffer, int light, int overlay) {
 		BlockState blockState = blockEntity.getBlockState();
 		Direction facing = blockState.getValue(ContraptionControlsBlock.FACING)
 			.getOpposite();
@@ -66,7 +66,7 @@ public class ContraptionControlsRenderer extends SmartBlockEntityRenderer<Contra
 	}
 
 	public static void renderInContraption(MovementContext ctx, VirtualRenderWorld renderWorld,
-										   ContraptionMatrices matrices, MultiBufferSource buffer) {
+										   ContraptionMatrices matrices, DeferredBufferSource buffer) {
 
 		if (!(ctx.temporaryData instanceof ElevatorFloorSelection efs))
 			return;

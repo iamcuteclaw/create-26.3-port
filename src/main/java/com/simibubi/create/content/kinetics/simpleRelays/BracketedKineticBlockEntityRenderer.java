@@ -11,7 +11,7 @@ import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.core.BlockPos;
@@ -27,7 +27,7 @@ public class BracketedKineticBlockEntityRenderer extends KineticBlockEntityRende
 
 	@Override
 	protected void renderSafe(BracketedKineticBlockEntity be, float partialTicks, PoseStack ms,
-		MultiBufferSource buffer, int light, int overlay) {
+		DeferredBufferSource buffer, int light, int overlay) {
 
 		if (VisualizationManager.supportsVisualization(be.getLevel()))
 			return;

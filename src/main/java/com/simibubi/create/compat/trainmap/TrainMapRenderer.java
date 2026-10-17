@@ -15,10 +15,10 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.createmod.catnip.api.data.Couple;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.util.LightCoordsUtil;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
+import net.minecraft.client.renderer.DeferredBufferSource.BufferSource;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -130,7 +130,7 @@ public class TrainMapRenderer implements AutoCloseable {
 
 	//
 
-	public void render(GuiGraphics graphics, boolean linearFiltering, Rect2i bounds) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, boolean linearFiltering, Rect2i bounds) {
 		BufferSource bufferSource = graphics.bufferSource();
 		PoseStack pose = graphics.pose();
 		maps.forEach((key, tmi) -> {
@@ -207,7 +207,7 @@ public class TrainMapRenderer implements AutoCloseable {
 			return texture.getPixels();
 		}
 
-		public void draw(PoseStack pPoseStack, MultiBufferSource pBufferSource, boolean linearFiltering) {
+		public void draw(PoseStack pPoseStack, DeferredBufferSource pBufferSource, boolean linearFiltering) {
 			if (texture.getPixels() == null)
 				return;
 
@@ -224,7 +224,7 @@ public class TrainMapRenderer implements AutoCloseable {
 				renderType = RenderTypes.TRAIN_MAP.apply(location, linearFiltering);
 			}
 
-			int pPackedLight = LightTexture.FULL_BRIGHT;
+			int pPackedLight = LightCoordsUtil.FULL_BRIGHT;
 
 			Matrix4f matrix4f = pPoseStack.last()
 				.pose();

@@ -13,8 +13,8 @@ import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.client.render.CachedBuffers;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.LightCoordsUtil;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
@@ -28,7 +28,7 @@ public class SignalRenderer extends SafeBlockEntityRenderer<SignalBlockEntity> {
 	}
 
 	@Override
-	protected void renderSafe(SignalBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
+	protected void renderSafe(SignalBlockEntity be, float partialTicks, PoseStack ms, DeferredBufferSource buffer,
 							  int light, int overlay) {
 		if (VisualizationManager.supportsVisualization(be.getLevel()))
 			return;
@@ -40,7 +40,7 @@ public class SignalRenderer extends SafeBlockEntityRenderer<SignalBlockEntity> {
 		float renderTime = AnimationTickHolder.getRenderTime(be.getLevel());
 		if (signalState.isRedLight(renderTime))
 			CachedBuffers.partial(AllPartialModels.SIGNAL_ON, blockState)
-				.light(LightTexture.FULL_BLOCK)
+				.light(LightCoordsUtil.FULL_BLOCK)
 				.renderInto(ms, buffer.getBuffer(RenderType.solid()));
 		else
 			CachedBuffers.partial(AllPartialModels.SIGNAL_OFF, blockState)
