@@ -32,6 +32,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.component.SwingAnimation;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -94,7 +95,7 @@ public class ChainConveyorConnectionHandler {
 		if (firstPos == null || firstDim != level.dimension()) {
 			firstPos = pos;
 			firstDim = level.dimension();
-			player.swing(event.getHand());
+			player.swing(event.getHand(), SwingAnimation.DEFAULT, true);
 			return;
 		}
 

@@ -16,6 +16,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.item.component.SwingAnimation;
 
 public record ContraptionInteractionPacket(InteractionHand hand, int target, BlockPos localPos, Direction face) implements ServerboundPacketPayload {
 	public static final StreamCodec<ByteBuf, ContraptionInteractionPacket> STREAM_CODEC = StreamCodec.composite(
@@ -51,6 +52,6 @@ public record ContraptionInteractionPacket(InteractionHand hand, int target, Blo
 		if (sender.distanceToSqr(entityByID) > d)
 			return;
 		if (contraptionEntity.handlePlayerInteraction(sender, localPos, face, hand))
-			sender.swing(hand, true);
+			sender.swing(hand, SwingAnimation.DEFAULT, true);
 	}
 }

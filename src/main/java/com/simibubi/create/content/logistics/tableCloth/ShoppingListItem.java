@@ -3,6 +3,7 @@ package com.simibubi.create.content.logistics.tableCloth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -31,6 +32,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -135,8 +137,9 @@ public class ShoppingListItem extends Item {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents,
-								TooltipFlag tooltipFlag) {
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipConsumer, TooltipFlag tooltipFlag) {
+		List<Component> lines = new ArrayList<>();
+
 		ShoppingList list = getList(stack);
 
 		if (list != null) {
@@ -148,7 +151,7 @@ public class ShoppingListItem extends Item {
 					boolean cost = items == lists.getSecond();
 
 					if (cost)
-						tooltipComponents.add(Component.empty());
+						lines.add(Component.empty());
 
 					if (entries.size() == 1) {
 						BigItemStack entry = entries.get(0);
@@ -159,20 +162,20 @@ public class ShoppingListItem extends Item {
 								.text(" x")
 								.text(String.valueOf(entry.count))
 								.style(cost ? ChatFormatting.YELLOW : ChatFormatting.GRAY))
-							.addTo(tooltipComponents);
+							.addTo(lines);
 
 					} else {
 						if (cost)
 							CreateLang.translate("table_cloth.total_cost")
 								.style(ChatFormatting.GOLD)
-								.addTo(tooltipComponents);
+								.addTo(lines);
 						for (BigItemStack entry : entries) {
 							CreateLang.builder()
 								.add(entry.stack.getHoverName().plainCopy())
 								.text(" x")
 								.text(String.valueOf(entry.count))
 								.style(cost ? ChatFormatting.YELLOW : ChatFormatting.GRAY)
-								.addTo(tooltipComponents);
+								.addTo(lines);
 						}
 					}
 				}
@@ -181,11 +184,13 @@ public class ShoppingListItem extends Item {
 
 		CreateLang.translate("table_cloth.hand_to_shop_keeper")
 			.style(ChatFormatting.GRAY)
-			.addTo(tooltipComponents);
+			.addTo(lines);
 
 		CreateLang.translate("table_cloth.sneak_click_discard")
 			.style(ChatFormatting.DARK_GRAY)
-			.addTo(tooltipComponents);
+			.addTo(lines);
+	
+		lines.forEach(tooltipConsumer);
 	}
 
 	@Override

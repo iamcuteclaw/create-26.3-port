@@ -1,6 +1,8 @@
 package com.simibubi.create.content.equipment.zapper;
 
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.ArrayList;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -29,6 +31,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
@@ -52,12 +55,16 @@ public abstract class ZapperItem extends Item implements CustomArmPoseItem {
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipConsumer, TooltipFlag flagIn) {
+		List<Component> lines = new ArrayList<>();
+
 		if (stack.has(AllDataComponents.SHAPER_BLOCK_USED)) {
 			MutableComponent usedBlock = stack.get(AllDataComponents.SHAPER_BLOCK_USED).getBlock().getName();
-			tooltip.add(CreateLang.translateDirect("terrainzapper.usingBlock", usedBlock.withStyle(ChatFormatting.GRAY))
+			lines.add(CreateLang.translateDirect("terrainzapper.usingBlock", usedBlock.withStyle(ChatFormatting.GRAY))
 					.withStyle(ChatFormatting.DARK_GRAY));
 		}
+	
+		lines.forEach(tooltipConsumer);
 	}
 
 	@Override
@@ -84,8 +91,7 @@ public abstract class ZapperItem extends Item implements CustomArmPoseItem {
 				});
 				context.getPlayer()
 					.getCooldowns()
-					.addCooldown(context.getItemInHand()
-						.getItem(), 10);
+					.addCooldown(context.getItemInHand(), 10);
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -104,7 +110,7 @@ public abstract class ZapperItem extends Item implements CustomArmPoseItem {
 					openHandgunGUI(item, hand);
 				});
 				player.getCooldowns()
-					.addCooldown(item.getItem(), 10);
+					.addCooldown(item, 10);
 			}
 			return InteractionResult.SUCCESS.heldItemTransformedTo(item);
 		}

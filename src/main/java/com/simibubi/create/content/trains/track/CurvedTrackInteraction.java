@@ -23,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.neoforged.neoforge.client.event.InputEvent;
 
 public class CurvedTrackInteraction {
@@ -71,7 +72,7 @@ public class CurvedTrackInteraction {
 
 			int progress = (int) (breakProgress * 10.0F) - 1;
 			level.destroyBlockProgress(player.getId(), breakPos, progress);
-			player.swing(InteractionHand.MAIN_HAND);
+			player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 
 			if (breakProgress >= 1) {
 				ClientNetworkHelper.INSTANCE.sendToServer(new CurvedTrackDestroyPacket(breakPos, result.loc()
@@ -120,11 +121,11 @@ public class CurvedTrackInteraction {
 			if (AllTags.AllBlockTags.TRACKS.matches(heldItem)) {
 				player.sendOverlayMessage(CreateLang.translateDirect("track.turn_start")
 					.withStyle(ChatFormatting.RED));
-				player.swing(InteractionHand.MAIN_HAND);
+				player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 				return true;
 			}
 			if (item instanceof TrackTargetingBlockItem ttbi && ttbi.useOnCurve(result, heldItem)) {
-				player.swing(InteractionHand.MAIN_HAND);
+				player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 				return true;
 			}
 			if (AllItems.WRENCH.isIn(heldItem) && player.isShiftKeyDown()) {
@@ -134,7 +135,7 @@ public class CurvedTrackInteraction {
 							.curveTarget(),
 						BlockPos.containing(result.vec()), true));
 				resetBreakProgress();
-				player.swing(InteractionHand.MAIN_HAND);
+				player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 				return true;
 			}
 		}

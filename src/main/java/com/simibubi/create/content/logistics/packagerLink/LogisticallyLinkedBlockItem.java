@@ -2,6 +2,8 @@ package com.simibubi.create.content.logistics.packagerLink;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.ArrayList;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -23,6 +25,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -58,9 +61,10 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 	}
 
 	@Override
-	public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext tooltipContext,
-								@NotNull List<Component> tooltipComponents, @NotNull TooltipFlag tooltipFlag) {
-		super.appendHoverText(stack, tooltipContext, tooltipComponents, tooltipFlag);
+	public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext tooltipContext, TooltipDisplay display, Consumer<Component> tooltipConsumer, @NotNull TooltipFlag tooltipFlag) {
+		List<Component> lines = new ArrayList<>();
+
+		super.appendHoverText(stack, tooltipContext, display, lines::add, tooltipFlag);
 
 		TypedEntityData<BlockEntityType<?>> data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
 		if (data == null)
@@ -71,11 +75,13 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 
 		CreateLang.translate("logistically_linked.tooltip")
 			.style(ChatFormatting.GOLD)
-			.addTo(tooltipComponents);
+			.addTo(lines);
 
 		CreateLang.translate("logistically_linked.tooltip_clear")
 			.style(ChatFormatting.GRAY)
-			.addTo(tooltipComponents);
+			.addTo(lines);
+	
+		lines.forEach(tooltipConsumer);
 	}
 
 	@Override

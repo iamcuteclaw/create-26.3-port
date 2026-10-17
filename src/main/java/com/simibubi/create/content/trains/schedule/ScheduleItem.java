@@ -1,6 +1,8 @@
 package com.simibubi.create.content.trains.schedule;
 
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.ArrayList;
 
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.AllMenuTypes;
@@ -33,6 +35,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
@@ -127,7 +130,9 @@ public class ScheduleItem extends Item implements MenuProvider, SupportsItemCopy
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipConsumer, TooltipFlag flagIn) {
+		List<Component> lines = new ArrayList<>();
+
 		Schedule schedule = getSchedule(context.registries(), stack);
 		if (schedule == null || schedule.entries.isEmpty())
 			return;
@@ -143,9 +148,11 @@ public class ScheduleItem extends Item implements MenuProvider, SupportsItemCopy
 				continue;
 			ChatFormatting format = current ? ChatFormatting.YELLOW : ChatFormatting.GOLD;
 			MutableComponent prefix = current ? arrow : caret;
-			tooltip.add(prefix.copy()
+			lines.add(prefix.copy()
 				.append(Component.literal(destination.getFilter()).withStyle(format)));
 		}
+	
+		lines.forEach(tooltipConsumer);
 	}
 
 	public static Schedule getSchedule(HolderLookup.Provider registries, ItemStack pStack) {

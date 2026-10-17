@@ -3,6 +3,7 @@ package com.simibubi.create.content.equipment.potatoCannon;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.ArrayList;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -41,6 +42,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -164,16 +166,18 @@ public class PotatoCannonItem extends ProjectileWeaponItem implements CustomArmP
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipConsumer, TooltipFlag flag) {
+		List<Component> lines = new ArrayList<>();
+
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null) {
-			super.appendHoverText(stack, context, tooltip, flag);
+			super.appendHoverText(stack, context, display, lines::add, flag);
 			return;
 		}
 
 		Ammo ammo = getAmmo(player, stack);
 		if (ammo == null) {
-			super.appendHoverText(stack, context, tooltip, flag);
+			super.appendHoverText(stack, context, display, lines::add, flag);
 			return;
 		}
 		ItemStack ammoStack = ammo.stack();
@@ -193,8 +197,8 @@ public class PotatoCannonItem extends ProjectileWeaponItem implements CustomArmP
 		String _reload = "potato_cannon.ammo.reload_ticks";
 		String _knockback = "potato_cannon.ammo.knockback";
 
-		tooltip.add(CommonComponents.EMPTY);
-		tooltip.add(Component.translatable(ammoStack.getItem().getDescriptionId()).append(Component.literal(":"))
+		lines.add(CommonComponents.EMPTY);
+		lines.add(Component.translatable(ammoStack.getItem().getDescriptionId()).append(Component.literal(":"))
 			.withStyle(ChatFormatting.GRAY));
 		MutableComponent spacing = CommonComponents.space();
 		ChatFormatting green = ChatFormatting.GREEN;
@@ -210,15 +214,17 @@ public class PotatoCannonItem extends ProjectileWeaponItem implements CustomArmP
 		knockback = knockback.withStyle(additionalKnockback > 0 ? green : darkGreen);
 		reloadTicks = reloadTicks.withStyle(darkGreen);
 
-		tooltip.add(spacing.plainCopy()
+		lines.add(spacing.plainCopy()
 			.append(CreateLang.translateDirect(_attack, damage)
 				.withStyle(darkGreen)));
-		tooltip.add(spacing.plainCopy()
+		lines.add(spacing.plainCopy()
 			.append(CreateLang.translateDirect(_reload, reloadTicks)
 				.withStyle(darkGreen)));
-		tooltip.add(spacing.plainCopy()
+		lines.add(spacing.plainCopy()
 			.append(CreateLang.translateDirect(_knockback, knockback)
 				.withStyle(darkGreen)));
+	
+		lines.forEach(tooltipConsumer);
 	}
 
 	@Override

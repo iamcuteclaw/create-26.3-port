@@ -30,7 +30,7 @@ public class StickerRenderer extends SafeBlockEntityRenderer<StickerBlockEntity>
 
 		BlockState state = be.getBlockState();
 		CreateBuffer head = CreateBuffers.partial(AllPartialModels.STICKER_HEAD, state);
-		float offset = be.piston.getValue(AnimationTickHolder.getPartialTicks(be.getLevel()));
+		float offset = be.piston.getValue(AnimationTickHolder.getPartialTicks());
 
 		if (be.getLevel() != Minecraft.getInstance().level && !be.isVirtual())
 			offset = state.getValue(StickerBlock.EXTENDED) ? 1 : 0;

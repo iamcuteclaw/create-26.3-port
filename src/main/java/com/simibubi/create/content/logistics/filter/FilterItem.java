@@ -2,6 +2,8 @@ package com.simibubi.create.content.logistics.filter;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
+import java.util.ArrayList;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -25,6 +27,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
@@ -58,14 +61,18 @@ public abstract class FilterItem extends Item implements MenuProvider, SupportsI
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipConsumer, TooltipFlag flagIn) {
+		List<Component> lines = new ArrayList<>();
+
 		if (AllKeys.shiftDown())
 			return;
 		List<Component> makeSummary = makeSummary(stack);
 		if (makeSummary.isEmpty())
 			return;
-		tooltip.add(CommonComponents.SPACE);
-		tooltip.addAll(makeSummary);
+		lines.add(CommonComponents.SPACE);
+		lines.addAll(makeSummary);
+	
+		lines.forEach(tooltipConsumer);
 	}
 
 	public abstract List<Component> makeSummary(ItemStack filter);
