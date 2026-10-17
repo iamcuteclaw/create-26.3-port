@@ -16,7 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -72,12 +72,12 @@ public class NBTHelper extends net.createmod.catnip.api.nbt.NBTHelper {
 		return constants.length == 0 ? null : constants[0];
 	}
 
-	public static void writeResourceLocation(CompoundTag nbt, String key, ResourceLocation location) {
+	public static void writeResourceLocation(CompoundTag nbt, String key, Identifier location) {
 		nbt.putString(key, location.toString());
 	}
 
-	public static ResourceLocation readResourceLocation(CompoundTag nbt, String key) {
-		return ResourceLocation.parse(nbt.getStringOr(key, ""));
+	public static Identifier readResourceLocation(CompoundTag nbt, String key) {
+		return Identifier.parse(nbt.getStringOr(key, ""));
 	}
 
 	/**

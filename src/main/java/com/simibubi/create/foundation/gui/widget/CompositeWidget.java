@@ -67,7 +67,7 @@ public class CompositeWidget extends AbstractContainerEventHandler implements Na
 		this.getChildAt(mouseX, mouseY).ifPresent(hovered -> this.hovered = hovered);
 
 		for (Renderable renderable : this.renderables) {
-			renderable.render(graphics, mouseX, mouseY, partialTicks);
+			renderable.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 		}
 	}
 

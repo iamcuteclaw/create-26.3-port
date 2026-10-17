@@ -2,7 +2,6 @@ package com.simibubi.create.foundation.events;
 
 import com.simibubi.create.AllMapDecorationTypes;
 import com.simibubi.create.Create;
-import com.simibubi.create.compat.trainmap.TrainMapSync;
 import com.simibubi.create.content.contraptions.ContraptionHandler;
 import com.simibubi.create.content.contraptions.actors.psi.PortableFluidInterfaceBlockEntity;
 import com.simibubi.create.content.contraptions.actors.psi.PortableItemInterfaceBlockEntity;
@@ -106,7 +105,6 @@ public class CommonEvents {
 		Create.LAGGER.tick();
 		ServerSpeedProvider.serverTick();
 		Create.RAILWAYS.sync.serverTick();
-		TrainMapSync.serverTick(event);
 		ServerChainConveyorHandler.tick();
 		TickBasedCache.tick();
 	}

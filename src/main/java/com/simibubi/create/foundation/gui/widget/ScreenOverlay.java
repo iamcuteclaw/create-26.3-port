@@ -14,9 +14,8 @@ public class ScreenOverlay extends CompositeWidget {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		graphics.pose().pushMatrix();
-		graphics.pose().translate(0, 0, this.zOffset);
+		// 26.3: the GUI pose is 2D (Matrix3x2fStack); Z layering no longer exists,
+		// widgets render in submission order instead.
 		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-		graphics.pose().popMatrix();
 	}
 }

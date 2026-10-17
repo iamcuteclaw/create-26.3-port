@@ -13,6 +13,7 @@ import com.simibubi.create.foundation.gui.AllGuiTextures;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.client.gui.TickableGuiEventListener;
 import net.createmod.catnip.api.client.gui.widget.AbstractSimiWidget;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -38,6 +39,9 @@ import net.neoforged.api.distmarker.OnlyIn;
 public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
 
 	protected int windowXOffset, windowYOffset;
+	// 26.3: imageWidth/imageHeight are final and ctor-injected; the window size is tracked here
+	// instead so subclass constructors can keep calling setWindowSize(...) after super().
+	protected int windowWidth, windowHeight;
 
 	public AbstractSimiContainerScreen(T container, Inventory inv, Component title) {
 		super(container, inv, title);
@@ -47,8 +51,8 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 	 * This method must be called before {@code super.init()}!
 	 */
 	protected void setWindowSize(int width, int height) {
-		imageWidth = width;
-		imageHeight = height;
+		windowWidth = width;
+		windowHeight = height;
 	}
 
 	/**
@@ -62,8 +66,10 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 	@Override
 	protected void init() {
 		super.init();
-		leftPos += windowXOffset;
-		topPos += windowYOffset;
+		if (windowWidth != 0)
+			leftPos = (width - windowWidth) / 2 + windowXOffset;
+		if (windowHeight != 0)
+			topPos = (height - windowHeight) / 2 + windowYOffset;
 	}
 
 	@Override
@@ -108,7 +114,7 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		partialTicks = AnimationTickHolder.getPartialTicksUI();
+		partialTicks = AnimationTickHolder.getGuiPartialTicks();
 
 		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
@@ -146,10 +152,10 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 	}
 
 	@Override
-	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-		if (getFocused() instanceof EditBox && pKeyCode != GLFW.GLFW_KEY_ESCAPE)
-			return getFocused().keyPressed(pKeyCode, pScanCode, pModifiers);
-		return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+	public boolean keyPressed(KeyEvent event) {
+		if (getFocused() instanceof EditBox && event.key() != GLFW.GLFW_KEY_ESCAPE)
+			return getFocused().keyPressed(event);
+		return super.keyPressed(event);
 	}
 
 	@Override

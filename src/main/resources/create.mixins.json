@@ -65,10 +65,7 @@
     "client.HeavyBootsOnPlayerMixin",
     "client.HumanoidArmorLayerMixin",
     "client.HumanoidModelMixin",
-    "client.LevelRendererMixin",
-    "compat.xaeros.XaeroFullscreenMapAccessor",
-    "compat.xaeros.XaeroFullscreenMapMixin",
-    "compat.xaeros.XaeroPauseScreenOverrideMixin"
+    "client.LevelRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

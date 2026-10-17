@@ -210,6 +210,8 @@ sourceSets.main {
         // 地图联动（JourneyMap / FTB Chunks / Xaero）的依赖在上面整段被注释掉了，
         // 没有对应 API jar 无法编译；等恢复 localImplementation 后再迁移这三个文件。
         exclude("com/simibubi/create/compat/trainmap/**")
+        // Xaero 联动 mixin 依赖 xaero.map 内部包与已排除的 trainmap，先移出编译。
+        exclude("com/simibubi/create/foundation/mixin/compat/xaeros/**")
         // Sodium 26.3 的 api 包整体重排（net.caffeinemc.mods.sodium.api.texture.SpriteUtil 已不存在），
         // 该文件只是给锯齿/工厂面板贴图做 sprite 保活，属可选优化，先移出编译。
         exclude("com/simibubi/create/compat/sodium/**")
