@@ -230,7 +230,7 @@ public class PipeConnection {
 			flowData.store("Fluid", FluidStack.OPTIONAL_CODEC, flow.fluid);
 			flowData.putBoolean("In", flow.inbound);
 			if (!flow.complete)
-				flowData.put("Progress", flow.progress.writeNBT());
+				flowData.put("Progress", FluidNbtHelper.writeLerpedFloat(flow.progress, registries));
 			connectionData.put("Flow", flowData);
 		}
 
@@ -270,7 +270,8 @@ public class PipeConnection {
 			flow.complete = !flowData.contains("Progress");
 
 			if (!flow.complete)
-				flow.progress.readNBT(flowData.getCompoundOrEmpty("Progress"), clientPacket);
+				FluidNbtHelper.readLerpedFloat(flow.progress, flowData.getCompoundOrEmpty("Progress"), registries,
+					clientPacket);
 			else {
 				if (flow.progress.getValue() == 0)
 					flow.progress.startWithValue(1);

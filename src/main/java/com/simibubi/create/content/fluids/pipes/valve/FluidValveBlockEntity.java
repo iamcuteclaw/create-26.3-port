@@ -2,6 +2,7 @@ package com.simibubi.create.content.fluids.pipes.valve;
 
 import java.util.List;
 
+import com.simibubi.create.content.fluids.FluidNbtHelper;
 import com.simibubi.create.content.fluids.FluidPropagator;
 import com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity.StraightPipeFluidTransportBehaviour;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
@@ -68,13 +69,13 @@ public class FluidValveBlockEntity extends KineticBlockEntity {
 	@Override
 	protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		super.write(compound, registries, clientPacket);
-		compound.put("Pointer", pointer.writeNBT());
+		compound.put("Pointer", FluidNbtHelper.writeLerpedFloat(pointer, registries));
 	}
 
 	@Override
 	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		super.read(compound, registries, clientPacket);
-		pointer.readNBT(compound.getCompoundOrEmpty("Pointer"), clientPacket);
+		FluidNbtHelper.readLerpedFloat(pointer, compound.getCompoundOrEmpty("Pointer"), registries, clientPacket);
 	}
 
 	@Override
