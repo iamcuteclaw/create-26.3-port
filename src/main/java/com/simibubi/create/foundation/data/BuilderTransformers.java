@@ -69,6 +69,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -138,7 +140,8 @@ public class BuilderTransformers {
 				MultiVariant top = AssetLookup.partialBaseModel(c, p, "top");
 				MultiVariant open = AssetLookup.partialBaseModel(c, p, "open");
 				if (orientable)
-					p.trapdoorBlock(c.get(), bottom, top, open, orientable);
+					BlockStateGen.orientableTrapdoorBlock(c.get(), bottom, top, open)
+						.accept(c, p);
 				else
 					BlockStateGen.uvLockedTrapdoorBlock(c.get(), bottom, top, open)
 						.accept(c, p);
@@ -147,7 +150,7 @@ public class BuilderTransformers {
 			.tag(BlockTags.TRAPDOORS)
 			.onRegister(interactionBehaviour(new TrapdoorMovingInteraction()))
 			.item()
-			.tag(ItemTags.TRAPDOORS)
+			.tag(BlockItemTags.TRAPDOORS.item())
 			.build();
 	}
 
@@ -158,7 +161,8 @@ public class BuilderTransformers {
 			.blockstate(() -> (c, p) -> {
 				MultiVariant bottom = AssetLookup.partialBaseModel(c, p, "bottom");
 				MultiVariant top = AssetLookup.partialBaseModel(c, p, "top");
-				p.doorBlock(c.get(), bottom, bottom, bottom, bottom, top, top, top, top);
+				BlockStateGen.slidingDoor(c.get(), bottom, top)
+					.accept(c, p);
 			})
 			.transform(pickaxeOnly())
 			.onRegister(interactionBehaviour(new DoorMovingInteraction()))
@@ -168,9 +172,10 @@ public class BuilderTransformers {
 			.tag(AllBlockTags.NON_DOUBLE_DOOR.tag)
 			.loot((lr, block) -> lr.add(block, lr.createDoorTable(block)))
 			.item()
-			.tag(ItemTags.DOORS)
+			.tag(BlockItemTags.DOORS.item())
 			.tag(AllItemTags.CONTRAPTION_CONTROLLED.tag)
-			.model(() -> (c, p) -> p.blockSprite(c, p.modLoc("item/" + type + "_door")))
+			.model(() -> (c, p) -> AssetLookup.blockSprite(p, c.getEntry(), c.getName(),
+				p.modLoc("item/" + type + "_door")))
 			.build();
 	}
 
@@ -206,14 +211,17 @@ public class BuilderTransformers {
 					.texture("particle", Create.asResource("block/" + casing + "_casing"))
 					.texture("4", Create.asResource("block/" + gearbox))
 					.texture("1", Identifier.withDefaultNamespace("block/stripped_" + wood + "_log_top"))
-					.texture("side", Create.asResource("block/" + casing + encasedSuffix));
+					.texture("side", Create.asResource("block/" + casing + encasedSuffix))
+					.build();
 			}, false))
 			.item()
-			.model(() -> (c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/" + blockFolder + "/item"))
+			.model(() -> (c, p) -> AssetLookup.itemDraft(p, c.getName())
+				.parent(p.modLoc("block/" + blockFolder + "/item"))
 				.texture("casing", Create.asResource("block/" + casing + "_casing"))
 				.texture("particle", Create.asResource("block/" + casing + "_casing"))
 				.texture("1", Identifier.withDefaultNamespace("block/stripped_" + wood + "_log_top"))
-				.texture("side", Create.asResource("block/" + casing + encasedSuffix)))
+				.texture("side", Create.asResource("block/" + casing + encasedSuffix))
+				.build(c.getEntry()))
 			.build();
 	}
 
@@ -248,7 +256,8 @@ public class BuilderTransformers {
 			.tag(BlockTags.CLIMBABLE)
 			.item()
 			.recipe((c, p) -> p.stonecutting(ingredient.get(), RecipeCategory.DECORATIONS, c::get, 2))
-			.model(() -> (c, p) -> p.blockSprite(c::get, p.modLoc("block/ladder_" + name)))
+			.model(() -> (c, p) -> AssetLookup.blockSprite(p, c.getEntry(), c.getName(),
+				p.modLoc("block/ladder_" + name)))
 			.build();
 	}
 
@@ -258,26 +267,28 @@ public class BuilderTransformers {
 		return b -> b.initialProperties(() -> Blocks.SCAFFOLDING)
 			.properties(p -> p.sound(SoundType.COPPER)
 				.mapColor(color))
-			.blockstate(() -> (c, p) -> p.getVariantBuilder(c.get())
-				.forAllStatesExcept(s -> {
-					String suffix = s.getValue(MetalScaffoldingBlock.BOTTOM) ? "_horizontal" : "";
-					return ConfiguredModel.builder()
-						.modelFile(BlockStateGen.models(p)
-							.withExistingParent(c.getName() + suffix, p.modLoc("block/scaffold/block" + suffix))
-							.texture("top", p.modLoc("block/funnel/" + name + "_funnel_frame"))
-							.texture("inside", p.modLoc("block/scaffold/" + name + "_scaffold_inside"))
-							.texture("side", p.modLoc("block/scaffold/" + name + "_scaffold"))
-							.texture("casing", p.modLoc("block/" + name + "_casing"))
-							.texture("particle", p.modLoc("block/scaffold/" + name + "_scaffold")))
-						.build();
-				}, MetalScaffoldingBlock.WATERLOGGED, MetalScaffoldingBlock.DISTANCE))
+			.blockstate(() -> (c, p) -> BlockStateGen.variants(p, c.get(), s -> {
+				String suffix = s.getValue(MetalScaffoldingBlock.BOTTOM) ? "_horizontal" : "";
+				MultiVariant m = BlockStateGen.models(p)
+					.withExistingParent(c.getName() + suffix, p.modLoc("block/scaffold/block" + suffix))
+					.texture("top", p.modLoc("block/funnel/" + name + "_funnel_frame"))
+					.texture("inside", p.modLoc("block/scaffold/" + name + "_scaffold_inside"))
+					.texture("side", p.modLoc("block/scaffold/" + name + "_scaffold"))
+					.texture("casing", p.modLoc("block/" + name + "_casing"))
+					.texture("particle", p.modLoc("block/scaffold/" + name + "_scaffold"))
+					.build();
+				int yRot = s.getValue(MetalScaffoldingBlock.HORIZONTAL_AXIS) == Axis.X ? 0 : 90;
+				return BlockStateGen.rotate(m, 0, yRot);
+			}, MetalScaffoldingBlock.WATERLOGGED, MetalScaffoldingBlock.DISTANCE))
 			.onRegister(connectedTextures(
 				() -> new MetalScaffoldingCTBehaviour(scaffoldShift, scaffoldInsideShift, casingShift)))
 			.transform(pickaxeOnly())
 			.tag(BlockTags.CLIMBABLE)
 			.item(MetalScaffoldingBlockItem::new)
 			.recipe((c, p) -> p.stonecutting(ingredient.get(), RecipeCategory.DECORATIONS, c::get, 2))
-			.model(() -> (c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/" + c.getName())))
+			.model(() -> (c, p) -> AssetLookup.itemDraft(p, c.getName())
+				.parent(p.modLoc("block/" + c.getName()))
+				.build(c.getEntry()))
 			.build();
 	}
 
@@ -318,9 +329,9 @@ public class BuilderTransformers {
 			.transform(axeOrPickaxe())
 			.blockstate(() -> (c, p) -> BlockStateGen.simple(p, c.get(), BlockStateGen.models(p)
 				.cubeColumn(c.getName(), ct.get()
-						.getOriginalResourceLocation(),
+						.getOriginalIdentifier(),
 					ct2.get()
-						.getOriginalResourceLocation())))
+						.getOriginalIdentifier())))
 			.onRegister(connectedTextures(() -> new HorizontalCTBehaviour(ct.get(), ct2.get())))
 			.onRegister(casingConnectivity((block, cc) -> cc.makeCasing(block, ct.get())))
 			.tag(AllBlockTags.CASING.tag)
@@ -336,33 +347,32 @@ public class BuilderTransformers {
 		return b -> b.initialProperties(SharedProperties::stone)
 			.properties(BlockBehaviour.Properties::noOcclusion)
 			.transform(pickaxeOnly())
-			.blockstate(() -> (c, p) -> p.getVariantBuilder(c.get())
-				.forAllStates(state -> {
-					Shape shape = state.getValue(BeltTunnelBlock.SHAPE);
-					String window = shape == Shape.WINDOW ? "_window" : "";
-					if (shape == BeltTunnelBlock.Shape.CLOSED)
-						shape = BeltTunnelBlock.Shape.STRAIGHT;
-					String shapeName = shape.getSerializedName();
-					return ConfiguredModel.builder()
-						.modelFile(BlockStateGen.models(p)
-							.withExistingParent(prefix + "/" + shapeName, p.modLoc("block/belt_tunnel/" + shapeName))
-							.texture("top", p.modLoc(prefix + "_top" + window))
-							.texture("tunnel", p.modLoc(prefix))
-							.texture("direction", p.modLoc(funnel_prefix + "_neutral"))
-							.texture("frame", p.modLoc(funnel_prefix + "_frame"))
-							.texture("particle", particleTexture))
-						.rotationY(state.getValue(BeltTunnelBlock.HORIZONTAL_AXIS) == Axis.X ? 0 : 90)
-						.build();
-				}))
-			.item(BeltTunnelItem::new)
-			.model(() -> (c, p) -> {
-				p.withExistingParent("item/" + type + "_tunnel", p.modLoc("block/belt_tunnel/item"))
-					.texture("top", p.modLoc(prefix + "_top"))
+			.blockstate(() -> (c, p) -> BlockStateGen.variants(p, c.get(), state -> {
+				Shape shape = state.getValue(BeltTunnelBlock.SHAPE);
+				String window = shape == Shape.WINDOW ? "_window" : "";
+				if (shape == BeltTunnelBlock.Shape.CLOSED)
+					shape = BeltTunnelBlock.Shape.STRAIGHT;
+				String shapeName = shape.getSerializedName();
+				MultiVariant m = BlockStateGen.models(p)
+					.withExistingParent(prefix + "/" + shapeName, p.modLoc("block/belt_tunnel/" + shapeName))
+					.texture("top", p.modLoc(prefix + "_top" + window))
 					.texture("tunnel", p.modLoc(prefix))
 					.texture("direction", p.modLoc(funnel_prefix + "_neutral"))
 					.texture("frame", p.modLoc(funnel_prefix + "_frame"))
-					.texture("particle", particleTexture);
-			})
+					.texture("particle", particleTexture)
+					.build();
+				int yRot = state.getValue(BeltTunnelBlock.HORIZONTAL_AXIS) == Axis.X ? 0 : 90;
+				return BlockStateGen.rotate(m, 0, yRot);
+			}))
+			.item(BeltTunnelItem::new)
+			.model(() -> (c, p) -> AssetLookup.itemDraft(p, "item/" + type + "_tunnel")
+				.parent(p.modLoc("block/belt_tunnel/item"))
+				.texture("top", p.modLoc(prefix + "_top"))
+				.texture("tunnel", p.modLoc(prefix))
+				.texture("direction", p.modLoc(funnel_prefix + "_neutral"))
+				.texture("frame", p.modLoc(funnel_prefix + "_frame"))
+				.texture("particle", particleTexture)
+				.build(c.getEntry()))
 			.build();
 	}
 
@@ -389,10 +399,12 @@ public class BuilderTransformers {
 				.texture("side", sideTextureLocation)
 				.texture("back", backTextureLocation)))
 			.item()
-			.model(() -> (c, p) -> p.withExistingParent(c.getName(), baseItemModelLocation)
+			.model(() -> (c, p) -> AssetLookup.itemDraft(p, c.getName())
+				.parent(baseItemModelLocation)
 				.texture("top", topTextureLocation)
 				.texture("side", sideTextureLocation)
-				.texture("back", backTextureLocation))
+				.texture("back", backTextureLocation)
+				.build(c.getEntry()))
 			.build();
 	}
 
@@ -414,13 +426,7 @@ public class BuilderTransformers {
 						.texture("side", side)
 						.texture("casing", casing));
 
-				p.getVariantBuilder(c.get())
-					.forAllStates(state -> {
-						String variant = "single";
-						return ConfiguredModel.builder()
-							.modelFile(models.get(variant))
-							.build();
-					});
+				BlockStateGen.variants(p, c.get(), state -> models.get("single"));
 			})
 			.item()
 			.properties(p -> type.equals("creative") ? p.rarity(Rarity.EPIC) : p)
@@ -456,7 +462,9 @@ public class BuilderTransformers {
 					.withExistingParent(c.getName() + "_" + variant, p.modLoc("block/bell_base/block_" + variant));
 			}))
 			.item()
-			.model(() -> (c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/" + c.getName())))
+			.model(() -> (c, p) -> AssetLookup.itemDraft(p, c.getName())
+				.parent(p.modLoc("block/" + c.getName()))
+				.build(c.getEntry()))
 			.tag(AllItemTags.CONTRAPTION_CONTROLLED.tag)
 			.build();
 	}
@@ -469,11 +477,15 @@ public class BuilderTransformers {
 			.tag(AllItemTags.PACKAGES.tag)
 			.model(() -> (c, p) -> {
 				if (style.rare())
-					p.withExistingParent(c.getName(), p.modLoc("item/package/custom" + size))
-						.texture("2", p.modLoc("item/package/" + style.type()));
+					AssetLookup.itemDraft(p, c.getName())
+						.parent(p.modLoc("item/package/custom" + size))
+						.texture("2", p.modLoc("item/package/" + style.type()))
+						.build(c.getEntry());
 				else
-					p.withExistingParent(c.getName(), p.modLoc("item/package/" + style.type() + size));
-			})
+					AssetLookup.itemDraft(p, c.getName())
+						.parent(p.modLoc("item/package/" + style.type() + size))
+						.build(c.getEntry());
+				})
 			.lang((style.rare() ? "Rare"
 				: style.type()
 				.substring(0, 1)
@@ -500,13 +512,15 @@ public class BuilderTransformers {
 			if (dyed)
 				item.tag(AllItemTags.DYED_TABLE_CLOTHS.tag);
 
-			return item.model(() -> (c, p) -> p.withExistingParent(name + "_table_cloth", p.modLoc("block/table_cloth/item"))
-					.texture("0", p.modLoc("block/table_cloth/" + name)))
+			return item.model(() -> (c, p) -> AssetLookup.itemDraft(p, name + "_table_cloth")
+					.parent(p.modLoc("block/table_cloth/item"))
+					.texture("0", p.modLoc("block/table_cloth/" + name))
+					.build(c.getEntry()))
 				.tag(AllItemTags.TABLE_CLOTHS.tag)
 				.recipe((c, p) -> ShapelessRecipeBuilder.shapeless(p.itemLookup(), RecipeCategory.MISC, c.get())
 					.requires(c.get())
 					.unlockedBy("has_" + c.getName(), p.has(c.get()))
-					.save(p, Create.asResource("crafting/logistics/" + c.getName() + "_clear")))
+					.save(p, ResourceKey.create(Registries.RECIPE, Create.asResource("crafting/logistics/" + c.getName() + "_clear"))))
 				.build();
 		};
 	}

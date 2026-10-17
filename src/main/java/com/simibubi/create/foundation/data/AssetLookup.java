@@ -9,7 +9,10 @@ import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 
 import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.model.ItemModelUtils;
+import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
+import net.minecraft.client.data.models.model.TextureSlot;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -134,6 +137,17 @@ public class AssetLookup {
 
 	public static <T extends Item> NonNullBiConsumer<DataGenContext<Item, T>, RegistrateItemModelGenerator> itemModelWithPartials() {
 		return (c, p) -> itemModelWithParent(p, c.getEntry(), c.getName(), "item/" + c.getName() + "/item");
+	}
+
+	/**
+	 * Replacement for the removed Registrate {@code blockSprite(ItemLike, ResourceLocation)}: builds a flat (generated)
+	 * item model named after {@code name} with {@code layer0} set to {@code texture}.
+	 */
+	public static void blockSprite(RegistrateItemModelGenerator prov, Item item, String name, Identifier texture) {
+		Identifier location = prov.modLoc("item/" + name);
+		Identifier created = ModelTemplates.FLAT_ITEM.create(location,
+			new TextureMapping().put(TextureSlot.LAYER0, new Material(texture)), prov.modelOutput);
+		prov.itemModelOutput.accept(item, ItemModelUtils.plainModel(created));
 	}
 
 }

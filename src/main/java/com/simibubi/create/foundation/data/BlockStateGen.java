@@ -19,6 +19,7 @@ import com.simibubi.create.content.contraptions.chassis.LinearChassisBlock;
 import com.simibubi.create.content.contraptions.chassis.RadialChassisBlock;
 import com.simibubi.create.content.contraptions.mounted.CartAssembleRailType;
 import com.simibubi.create.content.contraptions.mounted.CartAssemblerBlock;
+import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlock;
 import com.simibubi.create.content.decoration.steamWhistle.WhistleBlock.WhistleSize;
 import com.simibubi.create.content.decoration.steamWhistle.WhistleExtenderBlock;
 import com.simibubi.create.content.decoration.steamWhistle.WhistleExtenderBlock.WhistleExtenderShape;
@@ -54,6 +55,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.block.state.properties.RailShape;
@@ -605,6 +608,49 @@ public class BlockStateGen {
 			MultiVariant model = isOpen ? open : state.getValue(TrapDoorBlock.HALF) == Half.TOP ? top : bottom;
 			return rotate(model, 0, yRot, !isOpen);
 		}, TrapDoorBlock.POWERED, TrapDoorBlock.WATERLOGGED);
+	}
+
+	/**
+	 * Orientable (iron-style) trapdoor: same geometry as {@link #uvLockedTrapdoorBlock} but never UV-locks, matching
+	 * the old Registrate {@code trapdoorBlock(block, bottom, top, open, true)} behaviour.
+	 */
+	public static <P extends TrapDoorBlock> NonNullBiConsumer<DataGenContext<Block, P>, RegistrateBlockModelGenerator> orientableTrapdoorBlock(
+		P block, MultiVariant bottom, MultiVariant top, MultiVariant open) {
+		return (c, p) -> variants(p, block, state -> {
+			int yRot = ((int) state.getValue(TrapDoorBlock.FACING)
+				.toYRot()) + 180;
+			boolean isOpen = state.getValue(TrapDoorBlock.OPEN);
+			if (!isOpen)
+				yRot = 0;
+			yRot %= 360;
+			MultiVariant model = isOpen ? open : state.getValue(TrapDoorBlock.HALF) == Half.TOP ? top : bottom;
+			return rotate(model, 0, yRot, false);
+		}, TrapDoorBlock.POWERED, TrapDoorBlock.WATERLOGGED);
+	}
+
+	/**
+	 * Sliding door blockstate: Create's sliding door carries a single {@code bottom} (closed) and {@code top} (open)
+	 * partial model rather than the eight quadrant models vanilla uses, so we synthesise the 32-way dispatch with the
+	 * same {facing, hinge, open} rotation table as {@link BlockModelGenerators#createDoor}.
+	 */
+	public static <P extends SlidingDoorBlock> NonNullBiConsumer<DataGenContext<Block, P>, RegistrateBlockModelGenerator> slidingDoor(
+		P block, MultiVariant bottom, MultiVariant top) {
+		return (c, p) -> variants(p, block, state -> {
+			Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+			DoorHingeSide hinge = state.getValue(BlockStateProperties.DOOR_HINGE);
+			boolean open = state.getValue(BlockStateProperties.OPEN);
+			MultiVariant base = open ? top : bottom;
+			int facingRot = switch (facing) {
+				case EAST -> 0;
+				case SOUTH -> 90;
+				case WEST -> 180;
+				case NORTH -> 270;
+				default -> 0;
+			};
+			int yRot = open ? (facingRot + (hinge == DoorHingeSide.LEFT ? 90 : -90)) : facingRot;
+			yRot = (yRot % 360 + 360) % 360;
+			return rotate(base, 0, yRot);
+		}, BlockStateProperties.DOUBLE_BLOCK_HALF, BlockStateProperties.POWERED, SlidingDoorBlock.VISIBLE);
 	}
 
 	public static <P extends WhistleExtenderBlock> NonNullBiConsumer<DataGenContext<Block, P>, RegistrateBlockModelGenerator> whistleExtender() {

@@ -2169,7 +2169,7 @@ public class AllBlocks {
 						.when(ExplosionCondition.survivesExplosion())
 						.setRolls(ContextIntProviders.exactly(1))
 						.add(LootItem.lootTableItem(block)
-								.apply(CopyNameFunction.copyName(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY))
+								.apply(CopyNameFunction.copyName(net.minecraft.world.level.storage.loot.parameters.LootContextArg.of(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)))
 								.apply(CopyComponentsFunction.copyComponentsFromBlockEntity(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)
 										.include(AllDataComponents.TOOLBOX_UUID)
 										.include(AllDataComponents.TOOLBOX_INVENTORY)
