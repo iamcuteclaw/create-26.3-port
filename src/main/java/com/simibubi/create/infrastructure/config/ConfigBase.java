@@ -201,6 +201,11 @@ public abstract class ConfigBase {
 		protected ModConfigSpec.ConfigValue<Float> create(ModConfigSpec.Builder builder, List<String> path) {
 			return builder.defineInRange(path, defaultValue, min, max, Float.class);
 		}
+
+		/** {@return the current value as a primitive, for arithmetic-heavy call sites} */
+		public float getF() {
+			return get();
+		}
 	}
 
 	public static class ConfigEnum<T extends Enum<T>> extends ConfigValue<T> {

@@ -299,7 +299,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.IronBarsBlock;
-import net.minecraft.world.level.block.RedStoneWireBlock;
+import net.minecraft.world.level.block.RedstoneWireBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -1266,7 +1266,7 @@ public class AllBlocks {
 			.transform(pickaxeOnly())
 			.blockstate(new ControllerRailGenerator()::generate)
 			.addLayer(() -> RenderType::cutoutMipped)
-			.color(() -> () -> (state, world, pos, layer) -> RedStoneWireBlock
+			.color(() -> () -> (state, world, pos, layer) -> RedstoneWireBlock
 				.getColorForPower(pos != null && world != null ? state.getValue(BlockStateProperties.POWER) : 0))
 			.tag(BlockTags.RAILS)
 			.item()

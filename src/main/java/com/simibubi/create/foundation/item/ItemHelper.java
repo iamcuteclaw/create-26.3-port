@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.item;
 
+import net.minecraft.world.item.ItemStackTemplate;
 import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +41,21 @@ public class ItemHelper {
 
 	public static Predicate<ItemStack> sameItemPredicate(ItemStack stack) {
 		return s -> sameItem(stack, s);
+	}
+
+	/**
+	 * {@return the item left behind after this stack is used in a crafting-like action, or empty if there is none}
+	 */
+	public static ItemStack craftingRemainder(ItemStack stack) {
+		ItemStackTemplate template = stack.getItem()
+			.getCraftingRemainder();
+		return template == null ? ItemStack.EMPTY : template.create();
+	}
+
+	/** {@return whether using this stack leaves something behind} */
+	public static boolean hasCraftingRemainder(ItemStack stack) {
+		return stack.getItem()
+			.getCraftingRemainder() != null;
 	}
 
 	public static void dropContents(Level world, BlockPos pos, IItemHandler inv) {

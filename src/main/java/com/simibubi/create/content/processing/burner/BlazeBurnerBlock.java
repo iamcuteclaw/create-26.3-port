@@ -193,7 +193,7 @@ public class BlazeBurnerBlock extends HorizontalDirectionalBlock implements IBE<
 			return InteractionResult.FAIL;
 
 		if (!doNotConsume) {
-			ItemStack container = stack.hasCraftingRemainingItem() ? stack.getCraftingRemainingItem() : ItemStack.EMPTY;
+			ItemStack container = ItemHelper.hasCraftingRemainder(stack) ? ItemHelper.craftingRemainder(stack) : ItemStack.EMPTY;
 			if (!world.isClientSide()) {
 				stack.shrink(1);
 			}

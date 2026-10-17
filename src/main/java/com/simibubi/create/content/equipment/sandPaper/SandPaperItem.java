@@ -132,8 +132,8 @@ public class SandPaperItem extends Item implements CustomUseEffectsItem {
 				playerInv.placeItemBackInInventory(polished, Prediction.SERVER_ONLY);
 			}
 
-			if (toPolish.hasCraftingRemainingItem()) {
-				playerInv.placeItemBackInInventory(toPolish.getCraftingRemainingItem(), Prediction.SERVER_ONLY);
+			if (ItemHelper.hasCraftingRemainder(toPolish)) {
+				playerInv.placeItemBackInInventory(ItemHelper.craftingRemainder(toPolish), Prediction.SERVER_ONLY);
 			}
 
 			stack.remove(AllDataComponents.SAND_PAPER_POLISHING);
