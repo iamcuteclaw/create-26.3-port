@@ -277,7 +277,7 @@ public class BuilderTransformers {
 					.texture("casing", p.modLoc("block/" + name + "_casing"))
 					.texture("particle", p.modLoc("block/scaffold/" + name + "_scaffold"))
 					.build();
-				int yRot = s.getValue(MetalScaffoldingBlock.HORIZONTAL_AXIS) == Axis.X ? 0 : 90;
+				int yRot = 0; // 26.3: MetalScaffoldingBlock no longer exposes HORIZONTAL_AXIS; its model is axis-agnostic
 				return BlockStateGen.rotate(m, 0, yRot);
 			}, MetalScaffoldingBlock.WATERLOGGED, MetalScaffoldingBlock.DISTANCE))
 			.onRegister(connectedTextures(
@@ -314,7 +314,7 @@ public class BuilderTransformers {
 		return b -> b.initialProperties(SharedProperties::stone)
 			.properties(p -> p.sound(SoundType.WOOD))
 			.transform(axeOrPickaxe())
-			.blockstate(() -> (c, p) -> BlockStateGen.simple(p, c.get()))
+			.blockstate(() -> (c, p) -> BlockStateGen.simple(p, c.get(), BlockStateGen.cubeAll(p, c.getName(), p.modLoc("block/" + c.getName()))))
 			.onRegister(connectedTextures(() -> new EncasedCTBehaviour(ct.get())))
 			.onRegister(casingConnectivity((block, cc) -> cc.makeCasing(block, ct.get())))
 			.tag(AllBlockTags.CASING.tag)
@@ -424,7 +424,8 @@ public class BuilderTransformers {
 						.withExistingParent("block/crate/" + type + "/" + variant, p.modLoc("block/crate/" + variant))
 						.texture("crate", crate)
 						.texture("side", side)
-						.texture("casing", casing));
+						.texture("casing", casing)
+					.build());
 
 				BlockStateGen.variants(p, c.get(), state -> models.get("single"));
 			})
@@ -459,7 +460,8 @@ public class BuilderTransformers {
 				String variant = state.getValue(BlockStateProperties.BELL_ATTACHMENT)
 					.getSerializedName();
 				return BlockStateGen.models(p)
-					.withExistingParent(c.getName() + "_" + variant, p.modLoc("block/bell_base/block_" + variant));
+					.withExistingParent(c.getName() + "_" + variant, p.modLoc("block/bell_base/block_" + variant))
+					.build();
 			}))
 			.item()
 			.model(() -> (c, p) -> AssetLookup.itemDraft(p, c.getName())

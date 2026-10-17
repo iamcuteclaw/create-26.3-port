@@ -56,7 +56,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -249,24 +248,8 @@ public class CreateRegistrate extends AbstractRegistrate<CreateRegistrate> {
 			typeFactory);
 	}
 
-	public static FluidType defaultFluidType(FluidType.Properties properties, Identifier stillTexture,
-											 Identifier flowingTexture) {
-		return new FluidType(properties) {
-			@Override
-			public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
-				consumer.accept(new IClientFluidTypeExtensions() {
-					@Override
-					public Identifier getStillTexture() {
-						return stillTexture;
-					}
-
-					@Override
-					public Identifier getFlowingTexture() {
-						return flowingTexture;
-					}
-				});
-			}
-		};
+	public static FluidType defaultFluidType(FluidType.Properties properties) {
+		return new FluidType(properties);
 	}
 
 	/* Util */

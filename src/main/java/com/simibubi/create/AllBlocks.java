@@ -15,6 +15,7 @@ import static com.simibubi.create.foundation.data.TagGen.axeOrPickaxe;
 import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
 import static com.simibubi.create.foundation.data.TagGen.tagBlockAndItem;
 
+import java.util.List;
 import java.util.Map;
 
 import com.simibubi.create.AllTags.AllBlockTags;
@@ -1141,7 +1142,8 @@ public class AllBlocks {
 				return BlockStateGen.models(p)
 					.withExistingParent("block/" + c.getName() + "_" + partName + powered + flipped,
 						AssetLookup.modelLocation(existing))
-					.texture("2", p.modLoc("block/" + c.getName() + powered + flipped));
+					.texture("2", p.modLoc("block/" + c.getName() + powered + flipped))
+					.build();
 			}))
 			.transform(CStress.setNoImpact())
 			.item()
@@ -1235,8 +1237,8 @@ public class AllBlocks {
 			.initialProperties(() -> Blocks.POWERED_RAIL)
 			.transform(pickaxeOnly())
 			.blockstate(() -> new ControllerRailGenerator()::generate)
-			.color(() -> () -> (state, world, pos, layer) -> RedstoneWireBlock
-				.getColorForPower(pos != null && world != null ? state.getValue(BlockStateProperties.POWER) : 0))
+			.color(() -> () -> List.of((net.minecraft.world.level.block.state.BlockState state) ->
+				RedstoneWireBlock.getColorForPower(state.getValue(BlockStateProperties.POWER))))
 			.tag(BlockTags.RAILS)
 			.item()
 			.model(() -> (c, p) -> p.generateFlatItem(c.getEntry(), new Material(Create.asResource("block/" + c.getName()))))
@@ -1839,7 +1841,8 @@ public class AllBlocks {
 						.withExistingParent(colourName + "_postbox_" + suffix,
 							p.modLoc("block/package_postbox/block_" + suffix))
 						.texture("0", p.modLoc("block/post_box/post_box_" + colourName))
-						.texture("1", p.modLoc("block/post_box/post_box_" + colourName + "_" + suffix));
+						.texture("1", p.modLoc("block/post_box/post_box_" + colourName + "_" + suffix))
+						.build();
 				});
 			})
 			.tag(AllBlockTags.POSTBOXES.tag)
@@ -2169,7 +2172,7 @@ public class AllBlocks {
 						.when(ExplosionCondition.survivesExplosion())
 						.setRolls(ContextIntProviders.exactly(1))
 						.add(LootItem.lootTableItem(block)
-								.apply(CopyNameFunction.copyName(net.minecraft.world.level.storage.loot.parameters.LootContextArg.of(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)))
+								.apply(CopyNameFunction.copyName(net.minecraft.world.level.storage.loot.LootContextArg.of(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)))
 								.apply(CopyComponentsFunction.copyComponentsFromBlockEntity(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)
 										.include(AllDataComponents.TOOLBOX_UUID)
 										.include(AllDataComponents.TOOLBOX_INVENTORY)
@@ -2591,8 +2594,7 @@ public class AllBlocks {
 				.requiresCorrectToolForDrops()
 				.sound(SoundType.DEEPSLATE))
 			.transform(pickaxeOnly())
-			.blockstate(() -> (c, p) -> BlockStateGen.axis(p, c.get(), p.modLoc("block/palettes/rose_quartz_side"),
-				p.modLoc("block/palettes/rose_quartz_top")))
+			.blockstate(() -> (c, p) -> BlockStateGen.axis(p, c.get(), BlockStateGen.existing(p, "block/palettes/rose_quartz_side")))
 			.recipe((c, p) -> p.stonecutting(DataIngredient.items(AllItems.ROSE_QUARTZ.get()),
 				RecipeCategory.BUILDING_BLOCKS, c::get, 2))
 			.simpleItem()
