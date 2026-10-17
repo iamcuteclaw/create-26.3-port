@@ -17,7 +17,7 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
  * transactional {@link ResourceHandler} contract so it can be registered as a capability and be driven by
  * other mods through the new API.
  */
-public class FluidTank extends SnapshotJournal<FluidStack> implements IFluidHandler, ResourceHandler<FluidResource> {
+public class FluidTank extends SnapshotJournal<FluidStack> implements IFluidTank, ResourceHandler<FluidResource> {
 	protected FluidStack fluidStack;
 	protected int capacity;
 

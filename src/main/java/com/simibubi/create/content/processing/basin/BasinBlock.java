@@ -132,9 +132,14 @@ public class BasinBlock extends Block implements IBE<BasinBlockEntity>, IWrencha
 	}
 
 	@Override
-	public void updateEntityAfterFallOn(BlockGetter worldIn, Entity entityIn) {
-		super.updateEntityAfterFallOn(worldIn, entityIn);
-		if (!worldIn.getBlockState(entityIn.blockPosition())
+		@Override
+	public float getBounceRestitution(Level level, BlockPos pos, BlockState state, Entity entity) {
+		return 0.01F;
+	}
+
+	@Override
+	public void bounceOn(Level worldIn, BlockState bounceState, BlockPos bouncePos, Entity entityIn, double fallDistance) {
+				if (!worldIn.getBlockState(entityIn.blockPosition())
 			.is(this))
 			return;
 		if (!(entityIn instanceof ItemEntity itemEntity))

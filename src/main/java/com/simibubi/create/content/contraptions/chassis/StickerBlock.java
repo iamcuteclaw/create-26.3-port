@@ -98,11 +98,16 @@ public class StickerBlock extends WrenchableDirectionalBlock implements IBE<Stic
 	}
 
 	@Override
-	public void updateEntityAfterFallOn(BlockGetter p_176216_1_, Entity p_176216_2_) {
+		@Override
+	public float getBounceRestitution(Level level, BlockPos pos, BlockState state, Entity entity) {
+		return 0.01F;
+	}
+
+	@Override
+	public void bounceOn(Level p_176216_1_, BlockState bounceState, BlockPos bouncePos, Entity p_176216_2_, double fallDistance) {
 		if (!isUprightSticker(p_176216_1_, p_176216_2_.blockPosition()
 			.below()) || p_176216_2_.isSuppressingBounce()) {
-			super.updateEntityAfterFallOn(p_176216_1_, p_176216_2_);
-		} else {
+					} else {
 			this.bounceUp(p_176216_2_);
 		}
 	}

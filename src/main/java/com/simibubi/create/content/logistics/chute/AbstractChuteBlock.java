@@ -76,9 +76,14 @@ public abstract class AbstractChuteBlock extends Block implements IWrenchable, I
 	}
 
 	@Override
-	public void updateEntityAfterFallOn(BlockGetter worldIn, Entity entityIn) {
-		super.updateEntityAfterFallOn(worldIn, entityIn);
-		ItemStack stack = ItemHelper.fromItemEntity(entityIn);
+		@Override
+	public float getBounceRestitution(Level level, BlockPos pos, BlockState state, Entity entity) {
+		return 0.01F;
+	}
+
+	@Override
+	public void bounceOn(Level worldIn, BlockState bounceState, BlockPos bouncePos, Entity entityIn, double fallDistance) {
+				ItemStack stack = ItemHelper.fromItemEntity(entityIn);
 		if (stack.isEmpty())
 			return;
 		if (entityIn.level().isClientSide())

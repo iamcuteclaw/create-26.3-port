@@ -85,13 +85,18 @@ public class SeatBlock extends Block implements ProperWaterloggedBlock {
 	}
 
 	@Override
-	public void updateEntityAfterFallOn(BlockGetter reader, Entity entity) {
+		@Override
+	public float getBounceRestitution(Level level, BlockPos pos, BlockState state, Entity entity) {
+		return 0.01F;
+	}
+
+	@Override
+	public void bounceOn(Level reader, BlockState bounceState, BlockPos bouncePos, Entity entity, double fallDistance) {
 		BlockPos pos = entity.blockPosition();
 		if (entity instanceof Player || !(entity instanceof LivingEntity) || !canBePickedUp(entity)
 			|| isSeatOccupied(entity.level(), pos)) {
 			if (entity.isSuppressingBounce()) {
-				super.updateEntityAfterFallOn(reader, entity);
-				return;
+								return;
 			}
 
 			Vec3 vec3 = entity.getDeltaMovement();

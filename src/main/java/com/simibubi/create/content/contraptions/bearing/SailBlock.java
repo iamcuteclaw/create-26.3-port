@@ -196,10 +196,15 @@ public class SailBlock extends WrenchableDirectionalBlock {
 		super.fallOn(p_152426_, p_152427_, p_152428_, p_152429_, 0);
 	}
 
-	public void updateEntityAfterFallOn(BlockGetter p_176216_1_, Entity p_176216_2_) {
+		@Override
+	public float getBounceRestitution(Level level, BlockPos pos, BlockState state, Entity entity) {
+		return 0.01F;
+	}
+
+	@Override
+	public void bounceOn(Level p_176216_1_, BlockState bounceState, BlockPos bouncePos, Entity p_176216_2_, double fallDistance) {
 		if (frame || p_176216_2_.isSuppressingBounce()) {
-			super.updateEntityAfterFallOn(p_176216_1_, p_176216_2_);
-		} else {
+					} else {
 			this.bounce(p_176216_2_);
 		}
 	}

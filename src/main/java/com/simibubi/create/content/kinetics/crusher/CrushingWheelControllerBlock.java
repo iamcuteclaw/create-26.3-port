@@ -110,9 +110,14 @@ public class CrushingWheelControllerBlock extends DirectionalBlock implements IB
 	}
 
 	@Override
-	public void updateEntityAfterFallOn(BlockGetter worldIn, Entity entityIn) {
-		super.updateEntityAfterFallOn(worldIn, entityIn);
-		// Moved to onEntityCollision to allow for omnidirectional input
+		@Override
+	public float getBounceRestitution(Level level, BlockPos pos, BlockState state, Entity entity) {
+		return 0.01F;
+	}
+
+	@Override
+	public void bounceOn(Level worldIn, BlockState bounceState, BlockPos bouncePos, Entity entityIn, double fallDistance) {
+				// Moved to onEntityCollision to allow for omnidirectional input
 	}
 
 	@Override

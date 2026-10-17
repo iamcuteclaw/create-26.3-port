@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.IFluidTank;
+import com.simibubi.create.foundation.transfer.IFluidTank;
 import com.simibubi.create.foundation.transfer.IFluidHandler;
 
 public class ConnectivityHandler {
