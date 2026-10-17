@@ -85,7 +85,7 @@ public class ValueSettingsScreen extends CreateSimiScreen {
 		double guiScale = minecraft.getWindow()
 			.getGuiScale();
 		GLFW.glfwSetCursorPos(minecraft.getWindow()
-			.getWindow(), coordinateOfValue.x * guiScale, coordinateOfValue.y * guiScale);
+			.handle(), coordinateOfValue.x * guiScale, coordinateOfValue.y * guiScale);
 	}
 
 	public ValueSettings getClosestCoordinate(int mouseX, int mouseY) {

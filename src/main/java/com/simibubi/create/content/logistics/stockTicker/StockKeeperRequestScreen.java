@@ -1131,7 +1131,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			scrollHandleActive = true;
 			if (minecraft.isWindowActive())
 				GLFW.glfwSetInputMode(minecraft.getWindow()
-					.getWindow(), 208897, GLFW.GLFW_CURSOR_HIDDEN);
+					.handle(), 208897, GLFW.GLFW_CURSOR_HIDDEN);
 			return true;
 		}
 
@@ -1250,7 +1250,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			scrollHandleActive = false;
 			if (minecraft.isWindowActive())
 				GLFW.glfwSetInputMode(minecraft.getWindow()
-					.getWindow(), 208897, GLFW.GLFW_CURSOR_NORMAL);
+					.handle(), 208897, GLFW.GLFW_CURSOR_NORMAL);
 		}
 		return super.mouseReleased(pMouseX, pMouseY, pButton);
 	}
@@ -1367,7 +1367,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		if (minecraft.isWindowActive()) {
 			double forceX = (barX + 2) / scaleX;
 			double forceY = Mth.clamp(pMouseY, minY, maxY) / scaleY;
-			GLFW.glfwSetCursorPos(window.getWindow(), forceX, forceY);
+			GLFW.glfwSetCursorPos(window.handle(), forceX, forceY);
 		}
 
 		return true;
