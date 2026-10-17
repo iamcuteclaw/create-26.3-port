@@ -23,8 +23,9 @@ public abstract class AbstractDiodeGenerator extends SpecialBlockStateGen {
 	public static <I extends BlockItem> void diodeItemModel(DataGenContext<Item, I> c, RegistrateItemModelGenerator p) {
 		String name = c.getName();
 		String path = "block/diodes/";
-		ItemModelBuilder builder = p.withExistingParent(name, p.modLoc(path + name));
-		builder.texture("top", path + name + "/item");
+		p.withExistingParent(name, p.modLoc(path + name))
+			.texture("top", p.modLoc(path + name + "/item"))
+			.build(c.getEntry());
 	}
 
 	@Override
@@ -38,7 +39,7 @@ public abstract class AbstractDiodeGenerator extends SpecialBlockStateGen {
 	}
 
 	protected abstract <T extends Block> List<MultiVariant> createModels(DataGenContext<Block, T> ctx,
-																	  BlockModelProvider prov);
+																	  com.simibubi.create.foundation.data.ModelProvider prov);
 
 	protected abstract int getModelIndex(BlockState state);
 
@@ -50,7 +51,7 @@ public abstract class AbstractDiodeGenerator extends SpecialBlockStateGen {
 		return models.get(getModelIndex(state));
 	}
 
-	protected ExistingModelFile existingModel(BlockModelProvider prov, String name) {
+	protected MultiVariant existingModel(com.simibubi.create.foundation.data.ModelProvider prov, String name) {
 		return prov.getExistingFile(existing(name));
 	}
 

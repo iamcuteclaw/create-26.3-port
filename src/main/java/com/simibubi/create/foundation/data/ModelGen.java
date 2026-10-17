@@ -20,7 +20,7 @@ public class ModelGen {
 
 	public static MultiVariant createOvergrown(DataGenContext<Block, ? extends Block> ctx,
 		RegistrateBlockModelGenerator prov, Identifier side, Identifier top, Identifier bottom, Identifier overlay) {
-		return BlockStateGen.model(() -> prov, ctx.getName())
+		return BlockStateGen.model(prov, ctx.getName())
 			.parent(Create.asResource("block/overgrown"))
 			.texture("particle", side)
 			.texture("side", side)

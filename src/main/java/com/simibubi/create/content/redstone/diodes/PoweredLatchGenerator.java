@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class PoweredLatchGenerator extends AbstractDiodeGenerator {
 
 	@Override
-	protected <T extends Block> List<MultiVariant> createModels(DataGenContext<Block, T> ctx, BlockModelProvider prov) {
+	protected <T extends Block> List<MultiVariant> createModels(DataGenContext<Block, T> ctx, com.simibubi.create.foundation.data.ModelProvider prov) {
 		List<MultiVariant> models = new ArrayList<>(2);
 		String name = ctx.getName();
 		Identifier off = existing("latch_off");

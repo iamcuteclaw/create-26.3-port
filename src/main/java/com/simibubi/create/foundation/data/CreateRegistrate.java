@@ -196,9 +196,10 @@ public class CreateRegistrate extends AbstractRegistrate<CreateRegistrate> {
 			.tag(BlockTags.MOSS_REPLACEABLE)
 			.tag(BlockTags.LUSH_GROUND_REPLACEABLE)
 			.item()
-			.model(() -> (c, p) -> p.cubeAll(c.getName(),
-				p.modLoc(hasNaturalVariants ? "block/palettes/stone_types/natural/" + name + "_1"
-					: "block/palettes/stone_types/" + c.getName())))
+			.model(() -> (c, p) -> p.generateFlatItem(c.getEntry(),
+				new net.minecraft.client.resources.model.sprite.Material(
+					p.modLoc(hasNaturalVariants ? "block/palettes/stone_types/natural/" + name + "_1"
+						: "block/palettes/stone_types/" + c.getName()))))
 			.build();
 		return builder;
 	}

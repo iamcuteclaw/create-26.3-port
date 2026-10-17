@@ -37,7 +37,7 @@ public class SpecialCopycatPanelBlockState extends SpecialBlockStateGen {
 	@Override
 	public <T extends Block> MultiVariant getModel(DataGenContext<Block, T> ctx, RegistrateBlockModelGenerator prov,
 		BlockState state) {
-		BlockModelProvider models = BlockStateGen.models(prov);
+		com.simibubi.create.foundation.data.ModelProvider models = BlockStateGen.models(prov);
 		return facing(state).getAxis() == Axis.Y
 			? models.getExistingFile(prov.modLoc("block/copycat_panel/" + name + "_vertical"))
 			: models.getExistingFile(prov.modLoc("block/copycat_panel/" + name));

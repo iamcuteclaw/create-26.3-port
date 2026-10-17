@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class ToggleLatchGenerator extends AbstractDiodeGenerator {
 
 	@Override
-	protected <T extends Block> List<MultiVariant> createModels(DataGenContext<Block, T> ctx, BlockModelProvider prov) {
+	protected <T extends Block> List<MultiVariant> createModels(DataGenContext<Block, T> ctx, com.simibubi.create.foundation.data.ModelProvider prov) {
 		String name = ctx.getName();
 		List<MultiVariant> models = new ArrayList<>(4);
 		Identifier off = existing("latch_off");

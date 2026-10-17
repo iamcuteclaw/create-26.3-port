@@ -100,7 +100,7 @@ public class AssetLookup {
 		RegistrateBlockModelGenerator prov, Function<BlockState, MultiVariant> baseModelFunc, IntegerProperty property) {
 		return state -> {
 			Integer integer = state.getValue(property);
-			return BlockStateGen.model(() -> prov, ctx.getName() + "_" + integer)
+			return BlockStateGen.model(prov, ctx.getName() + "_" + integer)
 				.parent(modelLocation(baseModelFunc.apply(state)))
 				.texture("indicator", prov.modLoc("block/indicator/" + integer))
 				.build();

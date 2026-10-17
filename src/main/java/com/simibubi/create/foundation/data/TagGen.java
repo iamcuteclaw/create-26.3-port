@@ -17,6 +17,7 @@ import net.minecraft.data.tags.TagAppender;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagBuilder;
+import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -61,13 +62,13 @@ public class TagGen {
 	}
 
 	public static <T extends TagAppender<?>> T addOptional(T appender, Mods mod, String id) {
-		appender.addOptional(mod.asResource(id));
+		appender.add(TagEntry.optionalElement(mod.asResource(id)));
 		return appender;
 	}
 
 	public static <T extends TagAppender<?>> T addOptional(T appender, Mods mod, List<String> ids) {
 		for (String id : ids) {
-			appender.addOptional(mod.asResource(id));
+			appender.add(TagEntry.optionalElement(mod.asResource(id)));
 		}
 		return appender;
 	}
@@ -82,35 +83,79 @@ public class TagGen {
 		}
 
 		public CreateTagAppender<T> tag(TagKey<T> tag) {
-			TagBuilder tagbuilder = getOrCreateRawBuilder(tag);
-			return new CreateTagAppender<>(tagbuilder, keyExtractor);
+			return new CreateTagAppender<>(rawBuilder(tag), keyExtractor);
+		}
+
+		public TagBuilder rawBuilder(TagKey<T> tag) {
+			return provider.rawBuilder(tag);
 		}
 
 		public TagBuilder getOrCreateRawBuilder(TagKey<T> tag) {
-			return provider.addTag(tag).getInternalBuilder();
+			return rawBuilder(tag);
 		}
 	}
 
-	public static class CreateTagAppender<T> extends TagsProvider.TagAppender<T> {
+	public static class CreateTagAppender<T> implements TagAppender<T> {
 
+		private final TagAppender<T> delegate;
 		private final Function<T, ResourceKey<T>> keyExtractor;
 
 		public CreateTagAppender(TagBuilder pBuilder, Function<T, ResourceKey<T>> pKeyExtractor) {
-			super(pBuilder);
+			this.delegate = TagAppender.forBuilder(pBuilder);
 			this.keyExtractor = pKeyExtractor;
-		}
-
-		public CreateTagAppender<T> add(T entry) {
-			this.add(this.keyExtractor.apply(entry));
-			return this;
 		}
 
 		@SafeVarargs
 		public final CreateTagAppender<T> add(T... entries) {
 			Stream.<T>of(entries)
 				.map(this.keyExtractor)
-				.forEach(this::add);
+				.forEach(delegate::add);
 			return this;
+		}
+
+		public CreateTagAppender<T> add(T entry) {
+			delegate.add(keyExtractor.apply(entry));
+			return this;
+		}
+
+		@Override
+		public TagAppender<T> add(ResourceKey<T> key) {
+			return delegate.add(key);
+		}
+
+		@Override
+		public TagAppender<T> add(net.minecraft.tags.TagEntry entry) {
+			return delegate.add(entry);
+		}
+
+		@Override
+		public TagAppender<T> addOptional(ResourceKey<T> key) {
+			return delegate.addOptional(key);
+		}
+
+		@Override
+		public TagAppender<T> addTag(TagKey<T> tag) {
+			return delegate.addTag(tag);
+		}
+
+		@Override
+		public TagAppender<T> addOptionalTag(TagKey<T> tag) {
+			return delegate.addOptionalTag(tag);
+		}
+
+		@Override
+		public TagAppender<T> replace(boolean value) {
+			return delegate.replace(value);
+		}
+
+		@Override
+		public TagAppender<T> remove(ResourceKey<T> key) {
+			return delegate.remove(key);
+		}
+
+		@Override
+		public TagAppender<T> remove(TagKey<T> tag) {
+			return delegate.remove(tag);
 		}
 
 	}
