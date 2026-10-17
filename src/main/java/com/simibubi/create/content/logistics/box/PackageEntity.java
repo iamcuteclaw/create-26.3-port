@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.box;
 
+import com.simibubi.create.foundation.utility.NBTHelper;
 import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.lang.ref.WeakReference;
 import java.util.Collections;
@@ -393,14 +394,14 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 	@Override
 	public void readAdditionalSaveData(CompoundTag compound) {
 		super.readAdditionalSaveData(compound);
-		box = ItemStack.parseOptional(level().registryAccess(), compound.getCompound("Box"));
+		box = NBTHelper.readStack(level().registryAccess(), compound.getCompound("Box"));
 		refreshDimensions();
 	}
 
 	@Override
 	public void addAdditionalSaveData(CompoundTag compound) {
 		super.addAdditionalSaveData(compound);
-		compound.put("Box", box.saveOptional(level().registryAccess()));
+		compound.put("Box", NBTHelper.writeStack(level().registryAccess(), box));
 	}
 
 	@Override

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.filter;
 
+import com.simibubi.create.foundation.utility.NBTHelper;
 import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,7 +35,7 @@ public class FilterItemStack {
 	}
 
 	public static FilterItemStack of(HolderLookup.Provider registries, CompoundTag tag) {
-		return of(ItemStack.parseOptional(registries, tag));
+		return of(NBTHelper.readStack(registries, tag));
 	}
 
 	public static FilterItemStack empty() {
@@ -51,7 +52,7 @@ public class FilterItemStack {
 	}
 
 	public CompoundTag serializeNBT(HolderLookup.Provider registries) {
-		return (CompoundTag) filterItemStack.saveOptional(registries);
+		return NBTHelper.writeStack(registries, filterItemStack);
 	}
 
 	public ItemStack item() {

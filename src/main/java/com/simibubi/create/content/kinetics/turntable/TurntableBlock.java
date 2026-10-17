@@ -66,7 +66,7 @@ public class TurntableBlock extends KineticBlock implements IBE<TurntableBlockEn
 						.subtract(e.position());
 					e.setDeltaMovement(e.getDeltaMovement()
 						.add(movement));
-					e.hurtMarked = true;
+					e.syncVelocity = true;
 				}
 			}
 
@@ -81,7 +81,7 @@ public class TurntableBlock extends KineticBlock implements IBE<TurntableBlockEn
 				e.setYBodyRot(diff);
 				e.setYHeadRot(diff);
 				e.setOnGround(false);
-				e.hurtMarked = true;
+				e.syncVelocity = true;
 			}
 
 			e.setYRot(e.getYRot() - speed);

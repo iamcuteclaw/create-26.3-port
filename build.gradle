@@ -200,6 +200,9 @@ sourceSets.main {
         if (!cc_tweaked_enable.toBoolean()) {
             exclude("com/simibubi/create/compat/computercraft/implementation/**")
         }
+        // 26.3 移除了 @GameTest 注解，改用数据驱动的 GeneratedTest / BlockBasedTestInstance 体系。
+        // 内置测试需要整体重写，且不参与运行时逻辑，先移出编译范围，等运行时代码收敛后再单独处理。
+        exclude("com/simibubi/create/infrastructure/gametest/**")
     }
 
     resources {

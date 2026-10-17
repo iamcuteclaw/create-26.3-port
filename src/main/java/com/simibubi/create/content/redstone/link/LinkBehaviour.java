@@ -1,5 +1,6 @@
 package com.simibubi.create.content.redstone.link;
 
+import com.simibubi.create.foundation.utility.NBTHelper;
 import java.util.function.Function;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
@@ -134,10 +135,8 @@ public class LinkBehaviour extends BlockEntityBehaviour implements IRedstoneLink
 	@Override
 	public void write(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
 		super.write(nbt, registries, clientPacket);
-		nbt.put("FrequencyFirst", frequencyFirst.getStack()
-			.saveOptional(registries));
-		nbt.put("FrequencyLast", frequencyLast.getStack()
-			.saveOptional(registries));
+		nbt.put("FrequencyFirst", NBTHelper.writeStack(registries, frequencyFirst.getStack()));
+		nbt.put("FrequencyLast", NBTHelper.writeStack(registries, frequencyLast.getStack()));
 		nbt.putLong("LastKnownPosition", blockEntity.getBlockPos()
 			.asLong());
 	}
@@ -234,10 +233,8 @@ public class LinkBehaviour extends BlockEntityBehaviour implements IRedstoneLink
 
 	@Override
 	public boolean writeToClipboard(@NotNull HolderLookup.Provider registries, CompoundTag tag, Direction side) {
-		tag.put("First", frequencyFirst.getStack()
-			.saveOptional(registries));
-		tag.put("Last", frequencyLast.getStack()
-			.saveOptional(registries));
+		tag.put("First", NBTHelper.writeStack(registries, frequencyFirst.getStack()));
+		tag.put("Last", NBTHelper.writeStack(registries, frequencyLast.getStack()));
 		return true;
 	}
 

@@ -271,7 +271,7 @@ public class DeployerMovementBehaviour implements MovementBehaviour {
 		DeployerFakePlayer player = getPlayer(context);
 		if (player == null)
 			return;
-		context.data.put("HeldItem", player.getMainHandItem().saveOptional(context.world.registryAccess()));
+		context.data.put("HeldItem", NBTHelper.writeStack(context.world.registryAccess(), player.getMainHandItem()));
 	}
 
 	private DeployerFakePlayer getPlayer(MovementContext context) {

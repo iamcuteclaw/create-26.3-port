@@ -1,5 +1,6 @@
 package com.simibubi.create.content.fluids.tank.storage.creative;
 
+import com.simibubi.create.foundation.utility.NBTHelper;
 import com.simibubi.create.foundation.transfer.FluidTank;
 import org.jetbrains.annotations.Nullable;
 
@@ -48,7 +49,7 @@ public class CreativeFluidTankMountedStorage extends WrapperMountedFluidStorage<
 
 	public static CreativeFluidTankMountedStorage fromLegacy(HolderLookup.Provider registries, CompoundTag nbt) {
 		int capacity = nbt.getIntOr("Capacity", 0);
-		FluidStack fluid = FluidStack.parseOptional(registries, nbt.getCompound("ProvidedStack"));
+		FluidStack fluid = NBTHelper.readFluidStack(registries, nbt.getCompound("ProvidedStack"));
 		CreativeSmartFluidTank tank = new CreativeSmartFluidTank(capacity, $ -> {});
 		tank.setContainedFluid(fluid);
 		return new CreativeFluidTankMountedStorage(tank);

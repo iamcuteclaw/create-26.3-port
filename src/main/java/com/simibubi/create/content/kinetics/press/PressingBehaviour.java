@@ -80,7 +80,7 @@ public class PressingBehaviour extends BeltProcessingBehaviour {
 
 		if (clientPacket) {
 			NBTHelper.iterateCompoundList(compound.getListOrEmpty("ParticleItems"),
-				c -> particleItems.add(ItemStack.parseOptional(registries, c)));
+				c -> particleItems.add(NBTHelper.readStack(registries, c)));
 			spawnParticles();
 		}
 	}
@@ -94,7 +94,7 @@ public class PressingBehaviour extends BeltProcessingBehaviour {
 		super.write(compound, registries, clientPacket);
 
 		if (clientPacket) {
-			compound.put("ParticleItems", NBTHelper.writeCompoundList(particleItems, s -> (CompoundTag) s.saveOptional(registries)));
+			compound.put("ParticleItems", NBTHelper.writeCompoundList(particleItems, s -> (CompoundTag) NBTHelper.writeStack(registries, s)));
 			particleItems.clear();
 		}
 	}

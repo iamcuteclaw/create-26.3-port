@@ -4,8 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JsonOps;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -13,6 +18,8 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+
+import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
  * Create's NBT helpers.
@@ -83,7 +90,7 @@ public class NBTHelper extends net.createmod.catnip.api.nbt.NBTHelper {
 	 * {@code Component.Serializer#toJson}.
 	 */
 	public static String componentToJson(Component component, HolderLookup.Provider registries) {
-		DynamicOps<Tag> ops = registries.createSerializationContext(JsonOps.INSTANCE);
+		DynamicOps<JsonElement> ops = registries.createSerializationContext(JsonOps.INSTANCE);
 		return ComponentSerialization.CODEC.encodeStart(ops, component)
 			.getOrThrow()
 			.toString();
@@ -91,13 +98,43 @@ public class NBTHelper extends net.createmod.catnip.api.nbt.NBTHelper {
 
 	/** Counterpart of {@link #componentToJson}; malformed input yields an empty literal instead of throwing. */
 	public static Component componentFromJson(String json, HolderLookup.Provider registries) {
-		DynamicOps<Tag> ops = registries.createSerializationContext(JsonOps.INSTANCE);
+		DynamicOps<JsonElement> ops = registries.createSerializationContext(JsonOps.INSTANCE);
 		try {
-			return ComponentSerialization.CODEC.parse(ops, new StringTag(json))
+			return ComponentSerialization.CODEC.parse(ops, JsonParser.parseString(json))
 				.result()
 				.orElse(Component.empty());
 		} catch (Exception e) {
 			return Component.empty();
 		}
+	}
+
+	/** 单个物品栈写入 NBT，替代被移除的 {@code ItemStack#saveOptional}。 */
+	public static CompoundTag writeStack(HolderLookup.Provider registries, ItemStack stack) {
+		DynamicOps<Tag> ops = registries.createSerializationContext(NbtOps.INSTANCE);
+		return (CompoundTag) ItemStack.OPTIONAL_CODEC.encodeStart(ops, stack)
+			.getOrThrow();
+	}
+
+	/** 单个物品栈读取，替代被移除的 {@code ItemStack#parseOptional}。 */
+	public static ItemStack readStack(HolderLookup.Provider registries, Tag tag) {
+		DynamicOps<Tag> ops = registries.createSerializationContext(NbtOps.INSTANCE);
+		return ItemStack.OPTIONAL_CODEC.parse(ops, tag)
+			.result()
+			.orElse(ItemStack.EMPTY);
+	}
+
+	/** 单个流体栈写入 NBT，替代被移除的 {@code FluidStack#saveOptional}。 */
+	public static CompoundTag writeFluidStack(HolderLookup.Provider registries, FluidStack stack) {
+		DynamicOps<Tag> ops = registries.createSerializationContext(NbtOps.INSTANCE);
+		return (CompoundTag) FluidStack.OPTIONAL_CODEC.encodeStart(ops, stack)
+			.getOrThrow();
+	}
+
+	/** 单个流体栈读取，替代被移除的 {@code FluidStack#parseOptional}。 */
+	public static FluidStack readFluidStack(HolderLookup.Provider registries, Tag tag) {
+		DynamicOps<Tag> ops = registries.createSerializationContext(NbtOps.INSTANCE);
+		return FluidStack.OPTIONAL_CODEC.parse(ops, tag)
+			.result()
+			.orElse(FluidStack.EMPTY);
 	}
 }

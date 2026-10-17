@@ -425,7 +425,7 @@ public class BrassTunnelBlockEntity extends BeltTunnelBlockEntity implements IHa
 					ItemEntity entity = new ItemEntity(level, outPos.x, outPos.y + 6 / 16f, outPos.z, ejected);
 					entity.setDeltaMovement(outMotion);
 					entity.setDefaultPickUpDelay();
-					entity.hurtMarked = true;
+					entity.syncVelocity = true;
 					level.addFreshEntity(entity);
 				}
 
@@ -800,7 +800,7 @@ public class BrassTunnelBlockEntity extends BeltTunnelBlockEntity implements IHa
 		CreateLang.translate("tooltip.brass_tunnel.contains").style(ChatFormatting.WHITE).addTo(tooltip);
 		for (ItemStack item : allStacks) {
 			CreateLang.translate("tooltip.brass_tunnel.contains_entry",
-					Component.translatable(item.getDescriptionId()).getString(), item.getCount())
+					Component.translatable(item.getItem().getDescriptionId()).getString(), item.getCount())
 				.style(ChatFormatting.GRAY).addTo(tooltip);
 		}
 		CreateLang.translate("tooltip.brass_tunnel.retrieve").style(ChatFormatting.DARK_GRAY).addTo(tooltip);
