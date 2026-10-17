@@ -65,7 +65,7 @@ public class MapItemSavedDataMixin implements StationMapData {
 		MapItemSavedData mapData = cir.getReturnValue();
 		StationMapData stationMapData = (StationMapData) mapData;
 
-		ListTag listTag = tag.getList(STATION_MARKERS_KEY, Tag.TAG_COMPOUND);
+		ListTag listTag = tag.getListOrEmpty(STATION_MARKERS_KEY);
 		for (int i = 0; i < listTag.size(); ++i) {
 			StationMarker stationMarker = StationMarker.load(listTag.getCompoundOrEmpty(i), levelRegistry);
 			stationMapData.addStationMarker(stationMarker);
