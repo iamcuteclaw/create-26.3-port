@@ -12,8 +12,11 @@ import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.MinecartBehavior;
 import net.minecraft.world.entity.vehicle.minecart.MinecartFurnace;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,6 +28,8 @@ import net.minecraft.world.phys.Vec3;
  *
  */
 public class MinecartSim2020 {
+	private static final double SLOPE_ADJUSTMENT = 0.0078125D;
+
 	private static final Map<RailShape, Pair<Vec3i, Vec3i>> MATRIX =
 		Util.make(Maps.newEnumMap(RailShape.class), (map) -> {
 			Vec3i west = Direction.WEST.getUnitVec3i();
@@ -63,9 +68,10 @@ public class MinecartSim2020 {
 	public static void moveCartAlongTrack(AbstractMinecart cart, Vec3 forcedMovement, BlockPos cartPos,
 		BlockState trackState) {
 
-		if (forcedMovement.equals(Vec3.ZERO))
+		if (forcedMovement.equals(Vec3.ZERO) || !(cart.level() instanceof ServerLevel serverLevel))
 			return;
 
+		MinecartBehavior behavior = cart.getBehavior();
 		Vec3 previousMotion = cart.getDeltaMovement();
 		cart.fallDistance = 0.0F;
 
@@ -77,26 +83,26 @@ public class MinecartSim2020 {
 		double actualY = y;
 		double actualZ = z;
 
-		Vec3 actualVec = cart.getPos(actualX, actualY, actualZ);
+		Vec3 actualVec = behavior.position();
 		actualY = cartPos.getY() + 1;
 
 		BaseRailBlock abstractrailblock = (BaseRailBlock) trackState.getBlock();
 		RailShape railshape = abstractrailblock.getRailDirection(trackState, cart.level(), cartPos, cart);
 		switch (railshape) {
 		case ASCENDING_EAST:
-			forcedMovement = forcedMovement.add(-1 * cart.getSlopeAdjustment(), 0.0D, 0.0D);
+			forcedMovement = forcedMovement.add(-SLOPE_ADJUSTMENT, 0.0D, 0.0D);
 			actualY++;
 			break;
 		case ASCENDING_WEST:
-			forcedMovement = forcedMovement.add(cart.getSlopeAdjustment(), 0.0D, 0.0D);
+			forcedMovement = forcedMovement.add(SLOPE_ADJUSTMENT, 0.0D, 0.0D);
 			actualY++;
 			break;
 		case ASCENDING_NORTH:
-			forcedMovement = forcedMovement.add(0.0D, 0.0D, cart.getSlopeAdjustment());
+			forcedMovement = forcedMovement.add(0.0D, 0.0D, SLOPE_ADJUSTMENT);
 			actualY++;
 			break;
 		case ASCENDING_SOUTH:
-			forcedMovement = forcedMovement.add(0.0D, 0.0D, -1 * cart.getSlopeAdjustment());
+			forcedMovement = forcedMovement.add(0.0D, 0.0D, -SLOPE_ADJUSTMENT);
 			actualY++;
 		default:
 			break;
@@ -134,9 +140,9 @@ public class MinecartSim2020 {
 		actualX = d23 + d4 * d14;
 		actualZ = d10 + d5 * d14;
 
-		cart.setPos(actualX, actualY, actualZ);
-		cart.setDeltaMovement(forcedMovement);
-		cart.moveMinecartOnRail(cartPos);
+		behavior.setPos(actualX, actualY, actualZ);
+		behavior.setDeltaMovement(forcedMovement);
+		behavior.moveAlongTrack(serverLevel);
 
 		x = cart.getX();
 		y = cart.getY();
@@ -144,26 +150,26 @@ public class MinecartSim2020 {
 
 		if (Vector3i.getY() != 0 && Mth.floor(x) - cartPos.getX() == Vector3i.getX()
 			&& Mth.floor(z) - cartPos.getZ() == Vector3i.getZ()) {
-			cart.setPos(x, y + (double) Vector3i.getY(), z);
+			behavior.setPos(x, y + (double) Vector3i.getY(), z);
 		} else if (Vector3i1.getY() != 0 && Mth.floor(x) - cartPos.getX() == Vector3i1.getX()
 			&& Mth.floor(z) - cartPos.getZ() == Vector3i1.getZ()) {
-			cart.setPos(x, y + (double) Vector3i1.getY(), z);
+			behavior.setPos(x, y + (double) Vector3i1.getY(), z);
 		}
 
 		x = cart.getX();
 		y = cart.getY();
 		z = cart.getZ();
 
-		Vec3 Vector3d3 = cart.getPos(x, y, z);
+		Vec3 Vector3d3 = getRailPosition(cart, behavior);
 		if (Vector3d3 != null && actualVec != null) {
 			double d17 = (actualVec.y - Vector3d3.y) * 0.05D;
 			Vec3 Vector3d4 = cart.getDeltaMovement();
 			double d18 = Math.sqrt(Vector3d4.horizontalDistanceSqr());
 			if (d18 > 0.0D) {
-				cart.setDeltaMovement(Vector3d4.multiply((d18 + d17) / d18, 1.0D, (d18 + d17) / d18));
+				behavior.setDeltaMovement(Vector3d4.multiply((d18 + d17) / d18, 1.0D, (d18 + d17) / d18));
 			}
 
-			cart.setPos(x, Vector3d3.y, z);
+			behavior.setPos(x, Vector3d3.y, z);
 		}
 
 		x = cart.getX();
@@ -175,10 +181,17 @@ public class MinecartSim2020 {
 		if (j != cartPos.getX() || i != cartPos.getZ()) {
 			Vec3 Vector3d5 = cart.getDeltaMovement();
 			double d26 = Math.sqrt(Vector3d5.horizontalDistanceSqr());
-			cart.setDeltaMovement(d26 * (double) (j - cartPos.getX()), Vector3d5.y, d26 * (double) (i - cartPos.getZ()));
+			behavior.setDeltaMovement(d26 * (double) (j - cartPos.getX()), Vector3d5.y, d26 * (double) (i - cartPos.getZ()));
 		}
 
-		cart.setDeltaMovement(previousMotion);
+		behavior.setDeltaMovement(previousMotion);
+	}
+
+	private static Vec3 getRailPosition(AbstractMinecart cart, MinecartBehavior behavior) {
+		BlockPos railPos = cart.getCurrentBlockPosOrRailBelow();
+		return cart.level()
+			.getBlockState(railPos)
+			.is(BlockTags.RAILS) ? behavior.position() : null;
 	}
 
 	public static Vec3 getRailVec(RailShape shape) {
