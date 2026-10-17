@@ -14,7 +14,7 @@ import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import net.createmod.catnip.api.theme.Color;
 import net.createmod.catnip.api.client.render.SpriteShiftEntry;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.phys.Vec3;
 
 /**

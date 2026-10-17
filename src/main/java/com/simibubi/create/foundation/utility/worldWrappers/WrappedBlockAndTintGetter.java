@@ -3,6 +3,7 @@ package com.simibubi.create.foundation.utility.worldWrappers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -60,6 +61,11 @@ public class WrappedBlockAndTintGetter implements BlockAndTintGetter {
 	@Override
 	public ModelData getModelData(BlockPos pPos) {
 		return wrapped.getModelData(pPos);
+	}
+
+	@Override
+	public CardinalLighting cardinalLighting() {
+		return wrapped.cardinalLighting();
 	}
 	
 }

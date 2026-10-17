@@ -5,6 +5,7 @@ import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -67,6 +68,11 @@ public class FilteredBlockAndTintGetter implements BlockAndTintGetter {
 	@Override
 	public ModelData getModelData(BlockPos pPos) {
 		return filter.test(pPos) ? wrapped.getModelData(pPos) : ModelData.EMPTY;
+	}
+
+	@Override
+	public CardinalLighting cardinalLighting() {
+		return wrapped.cardinalLighting();
 	}
 
 }
