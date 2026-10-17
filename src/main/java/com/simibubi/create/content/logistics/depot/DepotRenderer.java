@@ -13,10 +13,9 @@ import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRender
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.api.math.VecHelper;
 import net.minecraft.client.Minecraft;
+import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -101,12 +100,9 @@ public class DepotRenderer extends SafeBlockEntityRenderer<DepotBlockEntity> {
 
 	public static void renderItem(PoseStack ms, DeferredBufferSource buffer, int light, int overlay,
 								  ItemStack itemStack, int angle, Random r, Vec3 itemPosition, boolean alwaysUpright) {
-		ItemRenderer itemRenderer = Minecraft.getInstance()
-			.getItemRenderer();
 		var msr = TransformStack.of(ms);
 		int count = Mth.log2((itemStack.getCount())) / 2;
-		BakedModel bakedModel = itemRenderer.getModel(itemStack, null, null, 0);
-		boolean blockItem = bakedModel.isGui3d();
+		boolean blockItem = ItemRenderHelper.isGui3d(itemStack);
 		boolean renderUpright = BeltHelper.isItemUpright(itemStack) || alwaysUpright && !blockItem;
 
 		ms.pushPose();
@@ -138,7 +134,7 @@ public class DepotRenderer extends SafeBlockEntityRenderer<DepotBlockEntity> {
 				ms.translate(0, -3 / 16f, 0);
 				msr.rotateXDegrees(90);
 			}
-			itemRenderer.render(itemStack, ItemDisplayContext.FIXED, false, ms, buffer, light, overlay, bakedModel);
+			ItemRenderHelper.render(itemStack, ItemDisplayContext.FIXED, ms, buffer, light, overlay);
 			ms.popPose();
 
 			if (!renderUpright) {

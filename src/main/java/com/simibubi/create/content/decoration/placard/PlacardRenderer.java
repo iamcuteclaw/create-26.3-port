@@ -6,10 +6,9 @@ import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRender
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.minecraft.client.Minecraft;
+import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -32,10 +31,7 @@ public class PlacardRenderer extends SafeBlockEntityRenderer<PlacardBlockEntity>
 		Direction facing = blockState.getValue(PlacardBlock.FACING);
 		AttachFace face = blockState.getValue(PlacardBlock.FACE);
 
-		ItemRenderer itemRenderer = Minecraft.getInstance()
-			.getItemRenderer();
-		BakedModel bakedModel = itemRenderer.getModel(heldItem, null, null, 0);
-		boolean blockItem = bakedModel.isGui3d();
+		boolean blockItem = ItemRenderHelper.isGui3d(heldItem);
 
 		ms.pushPose();
 		TransformStack.of(ms)
@@ -47,7 +43,7 @@ public class PlacardRenderer extends SafeBlockEntityRenderer<PlacardBlockEntity>
 			.translate(0, 0, 4.5 / 16f)
 			.scale(blockItem ? .5f : .375f);
 
-		itemRenderer.render(heldItem, ItemDisplayContext.FIXED, false, ms, buffer, light, overlay, bakedModel);
+		ItemRenderHelper.render(heldItem, ItemDisplayContext.FIXED, ms, buffer, light, overlay);
 		ms.popPose();
 	}
 

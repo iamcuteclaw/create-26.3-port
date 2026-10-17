@@ -46,7 +46,8 @@ public class ModelSwapper {
 		Map<Identifier, ItemModel> itemModels = event.getBakingResult()
 			.itemStackModels();
 		customItemModels.forEach((item, func) -> swapItemModel(itemModels, item, func));
-		CustomRenderedItems.forEach(item -> swapItemModel(itemModels, item, CustomRenderedItemModel::new));
+		CustomRenderedItems.forEach(
+			(item, renderer) -> swapItemModel(itemModels, item, model -> new CustomRenderedItemModel(model, renderer)));
 	}
 
 	public void registerListeners(IEventBus modEventBus) {

@@ -2,6 +2,7 @@ package com.simibubi.create.content.equipment.sandPaper;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModelRenderer;
@@ -11,7 +12,6 @@ import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -22,7 +22,6 @@ public class SandPaperItemRenderer extends CustomRenderedItemModelRenderer {
 	protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer,
 		ItemDisplayContext transformType, PoseStack ms, DeferredBufferSource buffer, int light, int overlay) {
 		Minecraft mc = Minecraft.getInstance();
-		ItemRenderer itemRenderer = mc.getItemRenderer();
 		LocalPlayer player = mc.player;
 		float partialTicks = AnimationTickHolder.getPartialTicks();
 
@@ -58,7 +57,7 @@ public class SandPaperItemRenderer extends CustomRenderedItemModelRenderer {
 
 			ItemStack toPolish = stack.get(AllDataComponents.SAND_PAPER_POLISHING).item();
 			//noinspection DataFlowIssue - We call .has, toPolish won't be null
-			itemRenderer.renderStatic(toPolish, ItemDisplayContext.GUI, light, overlay, ms, buffer, player.level(), 0);
+			ItemRenderHelper.render(toPolish, ItemDisplayContext.GUI, ms, buffer, light, overlay, player.level());
 
 			ms.popPose();
 		}
@@ -74,7 +73,7 @@ public class SandPaperItemRenderer extends CustomRenderedItemModelRenderer {
 			}
 		}
 
-		itemRenderer.render(stack, ItemDisplayContext.NONE, false, ms, buffer, light, overlay, model.getOriginalModel());
+		renderer.renderSolid(model.getOriginalModel(), light);
 
 		ms.popPose();
 	}

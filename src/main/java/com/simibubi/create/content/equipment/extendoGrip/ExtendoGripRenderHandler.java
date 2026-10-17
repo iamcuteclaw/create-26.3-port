@@ -2,6 +2,7 @@ package com.simibubi.create.content.equipment.extendoGrip;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.AllPartialModels;
 
@@ -44,10 +45,7 @@ public class ExtendoGripRenderHandler {
 			return;
 		if (!(main.getItem() instanceof BlockItem))
 			return;
-		if (!Minecraft.getInstance()
-			.getItemRenderer()
-			.getModel(main, null, null, 0)
-			.isGui3d())
+		if (!ItemRenderHelper.isGui3d(main))
 			return;
 		pose = AllPartialModels.DEPLOYER_HAND_HOLDING;
 	}
@@ -120,9 +118,7 @@ public class ExtendoGripRenderHandler {
 					.getModel(offhandItem, null, null, 0), transform, !rightHand);
 				ms.translate(flip * -.05f, .15f, -1.2f);
 				ms.translate(0, 0, -animation * 2.25f);
-				if (blockItem && mc.getItemRenderer()
-					.getModel(heldItem, null, null, 0)
-					.isGui3d()) {
+				if (blockItem && ItemRenderHelper.isGui3d(heldItem)) {
 					msr.rotateYDegrees(flip * 45);
 					ms.translate(flip * 0.15f, -0.15f, -.05f);
 					ms.scale(1.25f, 1.25f, 1.25f);

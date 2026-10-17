@@ -1,6 +1,7 @@
 package com.simibubi.create.content.logistics.chute;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.content.logistics.box.PackageItem;
 import com.simibubi.create.content.logistics.chute.ChuteBlock.Shape;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
@@ -9,7 +10,6 @@ import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.minecraft.client.Minecraft;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,8 +35,6 @@ public class ChuteRenderer extends SafeBlockEntityRenderer<ChuteBlockEntity> {
 
 	public static void renderItem(ChuteBlockEntity be, float partialTicks, PoseStack ms, DeferredBufferSource buffer,
 		int light, int overlay) {
-		ItemRenderer itemRenderer = Minecraft.getInstance()
-			.getItemRenderer();
 		var msr = TransformStack.of(ms);
 		ms.pushPose();
 		msr.center();
@@ -50,7 +48,7 @@ public class ChuteRenderer extends SafeBlockEntityRenderer<ChuteBlockEntity> {
 			msr.rotateXDegrees(itemPosition * 180);
 			msr.rotateYDegrees(itemPosition * 180);
 		}
-		itemRenderer.renderStatic(be.item, ItemDisplayContext.FIXED, light, overlay, ms, buffer, be.getLevel(), 0);
+		ItemRenderHelper.render(be.item, ItemDisplayContext.FIXED, ms, buffer, light, overlay, be.getLevel());
 		ms.popPose();
 	}
 

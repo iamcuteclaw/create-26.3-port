@@ -16,6 +16,7 @@ import net.createmod.catnip.api.data.IntAttached;
 import net.createmod.catnip.api.math.VecHelper;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.minecraft.client.Minecraft;
+import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -76,9 +77,7 @@ public class EjectorRenderer extends ShaftRenderer<EjectorBlockEntity> {
 				msr.rotateXDegrees(time * 40);
 			}
 			msr.translateBack(itemRotOffset);
-			Minecraft.getInstance()
-				.getItemRenderer()
-				.renderStatic(intAttached.getValue(), ItemDisplayContext.FIXED, light, overlay, ms, buffer, be.getLevel(), 0);
+			ItemRenderHelper.render(intAttached.getValue(), ItemDisplayContext.FIXED, ms, buffer, light, overlay, be.getLevel());
 			ms.popPose();
 		}
 

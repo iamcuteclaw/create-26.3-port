@@ -12,6 +12,7 @@ import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import net.createmod.catnip.api.data.Couple;
 import net.minecraft.client.Minecraft;
+import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import com.simibubi.create.foundation.entity.renderer.SafeEntityRenderer;
@@ -104,10 +105,7 @@ public class BlueprintRenderer extends SafeEntityRenderer<BlueprintEntity> {
 						.normal()
 						.set(copy);
 
-					Minecraft.getInstance()
-						.getItemRenderer()
-						.renderStatic(stack, ItemDisplayContext.GUI, itemLight, OverlayTexture.NO_OVERLAY, squashedMS,
-							buffer, entity.level(), 0);
+					ItemRenderHelper.render(stack, ItemDisplayContext.GUI, squashedMS, buffer, itemLight, OverlayTexture.NO_OVERLAY, entity.level());
 					squashedMS.popPose();
 				});
 				squashedMS.popPose();

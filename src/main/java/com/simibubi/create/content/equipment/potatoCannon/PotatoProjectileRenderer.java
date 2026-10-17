@@ -3,6 +3,7 @@ package com.simibubi.create.content.equipment.potatoCannon;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.Minecraft;
+import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import com.simibubi.create.foundation.entity.renderer.SafeEntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -30,10 +31,7 @@ public class PotatoProjectileRenderer extends SafeEntityRenderer<PotatoProjectil
 		entity.getRenderMode()
 			.transform(ms, entity, pt);
 
-		Minecraft.getInstance()
-			.getItemRenderer()
-			.renderStatic(item, ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, ms, buffer, entity.level(),
-				0);
+		ItemRenderHelper.render(item, ItemDisplayContext.GROUND, ms, buffer, light, OverlayTexture.NO_OVERLAY, entity.level());
 		ms.popPose();
 	}
 

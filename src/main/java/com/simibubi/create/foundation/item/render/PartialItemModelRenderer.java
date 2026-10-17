@@ -2,96 +2,108 @@ package com.simibubi.create.foundation.item.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.simibubi.create.foundation.render.ModelRenderHelper;
 import com.simibubi.create.foundation.render.RenderTypes;
 
-import net.createmod.catnip.api.data.Iterate;
-import net.minecraft.client.Minecraft;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.model.data.ModelData;
 
+/**
+ * 自绘物品渲染器的「画笔」。
+ * <p>
+ * 1.21 时代它直接遍历 {@code BakedModel} 的四边形列表；26.3 里物品模型是 {@link ItemModel}，
+ * 只能在 {@code update} 阶段解析成 {@link ItemStackRenderState}。所以：
+ * <ul>
+ * <li>{@link ItemModel} 重载 = 把预先解析好的基础状态整体重放（等价于原来「画原模型」的行为）；</li>
+ * <li>{@link BlockStateModel} 重载 = 直接写局部模型的四边形（等价于原来画 {@code PartialModel}）。</li>
+ * </ul>
+ * 副作用：原先按 RenderType 分开的 {@code renderSolid}/{@code renderGlowing} 变体，在
+ * {@link ItemModel} 路径上已经无法区分（层里自带渲染类型），这里统一按基础状态提交。
+ */
 public class PartialItemModelRenderer {
 
 	private static final PartialItemModelRenderer INSTANCE = new PartialItemModelRenderer();
-
-	private final RandomSource random = RandomSource.create();
 
 	private ItemStack stack;
 	private ItemDisplayContext transformType;
 	private PoseStack ms;
 	private DeferredBufferSource buffer;
 	private int overlay;
+	private ItemStackRenderState baseState;
 
 	public static PartialItemModelRenderer of(ItemStack stack, ItemDisplayContext transformType,
-		PoseStack ms, DeferredBufferSource buffer, int overlay) {
+		PoseStack ms, DeferredBufferSource buffer, int overlay, ItemStackRenderState baseState) {
 		PartialItemModelRenderer instance = INSTANCE;
 		instance.stack = stack;
 		instance.transformType = transformType;
 		instance.ms = ms;
 		instance.buffer = buffer;
 		instance.overlay = overlay;
+		instance.baseState = baseState;
 		return instance;
 	}
 
-	public void render(BakedModel model, int light) {
-		render(model, Sheets.translucentCullBlockSheet(), light);
+	// --- 基础物品模型 ---
+
+	public void render(ItemModel model, int light) {
+		renderState(light);
 	}
 
-	public void renderSolid(BakedModel model, int light) {
-		render(model, Sheets.solidBlockSheet(), light);
+	public void renderSolid(ItemModel model, int light) {
+		renderState(light);
 	}
 
-	public void renderGlowing(BakedModel model, int light) {
+	public void renderGlowing(ItemModel model, int light) {
+		renderState(light);
+	}
+
+	public void renderSolidGlowing(ItemModel model, int light) {
+		renderState(light);
+	}
+
+	public void render(ItemModel model, RenderType type, int light) {
+		renderState(light);
+	}
+
+	private void renderState(int light) {
+		if (stack.isEmpty() || baseState == null)
+			return;
+		buffer.renderItem(ms, baseState, light, overlay);
+	}
+
+	// --- 局部方块模型 ---
+
+	public void render(BlockStateModel model, int light) {
+		render(model, Sheets.translucentItemSheet(), light);
+	}
+
+	public void renderSolid(BlockStateModel model, int light) {
+		render(model, Sheets.cutoutBlockItemSheet(), light);
+	}
+
+	public void renderGlowing(BlockStateModel model, int light) {
 		render(model, RenderTypes.itemGlowingTranslucent(), light);
 	}
 
-	public void renderSolidGlowing(BakedModel model, int light) {
+	public void renderSolidGlowing(BlockStateModel model, int light) {
 		render(model, RenderTypes.itemGlowingSolid(), light);
 	}
 
-	public void render(BakedModel model, RenderType type, int light) {
-		if (stack.isEmpty())
+	public void render(BlockStateModel model, RenderType type, int light) {
+		if (model == null)
 			return;
 
 		ms.pushPose();
 		ms.translate(-0.5D, -0.5D, -0.5D);
-
-		if (!model.isCustomRenderer()) {
-			VertexConsumer vc = ItemRenderer.getFoilBufferDirect(buffer, type, true, stack.hasFoil());
-			for (BakedModel pass : model.getRenderPasses(stack, false)) {
-				renderBakedItemModel(pass, light, ms, vc);
-			}
-		} else
-			IClientItemExtensions.of(stack)
-				.getCustomRenderer()
-				.renderByItem(stack, transformType, ms, buffer, light, overlay);
-
+		VertexConsumer vc = buffer.getBuffer(type);
+		ModelRenderHelper.renderModel(model, ms, vc, light, overlay);
 		ms.popPose();
-	}
-
-	private void renderBakedItemModel(BakedModel model, int light, PoseStack ms, VertexConsumer buffer) {
-		ItemRenderer ir = Minecraft.getInstance()
-			.getItemRenderer();
-		ModelData data = ModelData.EMPTY;
-
-		for (RenderType renderType : model.getRenderTypes(stack, false)) {
-			for (Direction direction : Iterate.directions) {
-				random.setSeed(42L);
-				ir.renderQuadList(ms, buffer, model.getQuads(null, direction, random, data, renderType), stack, light,
-					overlay);
-			}
-
-			random.setSeed(42L);
-			ir.renderQuadList(ms, buffer, model.getQuads(null, null, random, data, renderType), stack, light, overlay);
-		}
 	}
 
 }

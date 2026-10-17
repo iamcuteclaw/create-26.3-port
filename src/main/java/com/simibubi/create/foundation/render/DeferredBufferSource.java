@@ -1,12 +1,16 @@
 package com.simibubi.create.foundation.render;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
 /**
@@ -21,9 +25,37 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 public class DeferredBufferSource {
 
 	private final Map<RenderType, Recorder> buffers = new LinkedHashMap<>();
+	private final List<Consumer<SubmitNodeCollector>> delayed = new ArrayList<>();
 
 	public VertexConsumer getBuffer(RenderType type) {
 		return buffers.computeIfAbsent(type, Recorder::new);
+	}
+
+	/**
+	 * 26.3 的物品渲染必须走 {@code ItemStackRenderState#submit}，而它需要 {@link SubmitNodeCollector}。
+	 * 方块实体渲染器里只有这个缓冲区，因此先把「提交动作」记下来，等真正 submit 时再执行。
+	 */
+	public void defer(Consumer<SubmitNodeCollector> action) {
+		delayed.add(action);
+	}
+
+	/** 复制一份当前的 pose，供延迟提交使用（原 PoseStack 会继续被 push/pop）。 */
+	public static PoseStack copyPose(PoseStack ms) {
+		PoseStack copy = new PoseStack();
+		copy.last()
+			.pose()
+			.set(ms.last()
+				.pose());
+		copy.last()
+			.normal()
+			.set(ms.last()
+				.normal());
+		return copy;
+	}
+
+	public void renderItem(PoseStack ms, ItemStackRenderState state, int light, int overlay) {
+		PoseStack snapshot = copyPose(ms);
+		defer(collector -> state.submit(snapshot, collector, light, overlay, 0));
 	}
 
 	public boolean isEmpty() {
@@ -37,6 +69,7 @@ public class DeferredBufferSource {
 	public void submit(SubmitNodeCollector collector, PoseStack ms) {
 		if (collector == null) {
 			buffers.clear();
+			delayed.clear();
 			return;
 		}
 		for (Map.Entry<RenderType, Recorder> entry : buffers.entrySet()) {
@@ -46,6 +79,9 @@ public class DeferredBufferSource {
 			collector.submitCustomGeometry(ms, entry.getKey(), (pose, buffer) -> recorder.replay(buffer));
 		}
 		buffers.clear();
+		for (Consumer<SubmitNodeCollector> action : delayed)
+			action.accept(collector);
+		delayed.clear();
 	}
 
 	/** 记录型 VertexConsumer：把顶点属性暂存起来，稍后原样回放。 */

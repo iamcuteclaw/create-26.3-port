@@ -10,14 +10,13 @@ import java.util.function.Predicate;
 import net.createmod.catnip.api.platform.services.PlatformHelper;
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.network.chat.Component;
 
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import org.apache.commons.lang3.mutable.MutableObject;
 
+import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.content.contraptions.actors.seat.SeatBlock;
 import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
 import com.simibubi.create.content.equipment.armor.BacktankUtil;
@@ -88,12 +87,7 @@ public class AllCreativeModeTabs {
 		static {
 			MutableObject<Predicate<Item>> isItem3d = new MutableObject<>(item -> false);
 			if (PlatformHelper.INSTANCE.getEnv().isClient())
-				isItem3d.setValue(item -> {
-					ItemRenderer itemRenderer = Minecraft.getInstance()
-						.getItemRenderer();
-					BakedModel model = itemRenderer.getModel(new ItemStack(item), null, null, 0);
-					return model.isGui3d();
-				});
+				isItem3d.setValue(item -> ItemRenderHelper.isGui3d(new ItemStack(item)));
 			IS_ITEM_3D_PREDICATE = isItem3d.getValue();
 		}
 

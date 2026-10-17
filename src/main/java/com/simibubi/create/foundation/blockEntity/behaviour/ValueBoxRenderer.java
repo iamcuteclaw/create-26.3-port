@@ -7,10 +7,9 @@ import com.simibubi.create.content.kinetics.simpleRelays.AbstractSimpleShaftBloc
 
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.minecraft.client.Minecraft;
+import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.BlockItem;
@@ -26,14 +25,12 @@ public class ValueBoxRenderer {
 	public static void renderItemIntoValueBox(ItemStack filter, PoseStack ms, DeferredBufferSource buffer, int light,
 		int overlay) {
 		Minecraft mc = Minecraft.getInstance();
-		ItemRenderer itemRenderer = mc.getItemRenderer();
-		BakedModel modelWithOverrides = itemRenderer.getModel(filter, null, null, 0);
-		boolean blockItem = modelWithOverrides.isGui3d();
+		boolean blockItem = ItemRenderHelper.isGui3d(filter);
 		float scale = (!blockItem ? .5f : 1f) + 1 / 64f;
 		float zOffset = (!blockItem ? -.15f : 0) + customZOffset(filter.getItem());
 		ms.scale(scale, scale, scale);
 		ms.translate(0, 0, zOffset);
-		itemRenderer.render(filter, ItemDisplayContext.FIXED, false, ms, buffer, light, overlay, modelWithOverrides);
+		ItemRenderHelper.render(filter, ItemDisplayContext.FIXED, ms, buffer, light, overlay);
 	}
 
 	public static void renderFlatItemIntoValueBox(ItemStack filter, PoseStack ms, DeferredBufferSource buffer, int light,
@@ -68,8 +65,8 @@ public class ValueBoxRenderer {
 			.normal()
 			.set(copy);
 		Minecraft mc = Minecraft.getInstance();
-		mc.getItemRenderer()
-			.renderStatic(filter, ItemDisplayContext.GUI, itemLight, OverlayTexture.NO_OVERLAY, squashedMS, buffer, mc.level, 0);
+		ItemRenderHelper.render(filter, ItemDisplayContext.GUI, squashedMS, buffer, itemLight,
+			OverlayTexture.NO_OVERLAY, mc.level);
 
 		ms.popPose();
 	}
