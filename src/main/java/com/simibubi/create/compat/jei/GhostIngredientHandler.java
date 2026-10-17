@@ -67,7 +67,7 @@ public class GhostIngredientHandler<T extends GhostItemMenu<?>>
 			this.slotIndex = slotIndex;
 			this.isAttributeFilter = isAttributeFilter;
 			Slot slot = gui.getMenu().slots.get(slotIndex + 36);
-			this.area = new Rect2i(gui.getGuiLeft() + slot.x, gui.getGuiTop() + slot.y, 16, 16);
+			this.area = new Rect2i(gui.getLeftPos() + slot.x, gui.getTopPos() + slot.y, 16, 16);
 		}
 
 		@Override

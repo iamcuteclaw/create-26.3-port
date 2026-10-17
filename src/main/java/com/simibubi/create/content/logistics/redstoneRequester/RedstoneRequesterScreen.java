@@ -20,6 +20,7 @@ import net.createmod.catnip.api.client.gui.element.GuiGameElement;
 import net.createmod.catnip.api.network.NetworkHelper;
 import net.createmod.catnip.api.client.network.ClientNetworkHelper;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
@@ -67,8 +68,8 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
 		setWindowSize(bgWidth, bgHeight + AllGuiTextures.PLAYER_INVENTORY.getHeight());
 		super.init();
 		clearWidgets();
-		int x = getGuiLeft();
-		int y = getGuiTop();
+		int x = getLeftPos();
+		int y = getTopPos();
 
 		if (addressBox == null) {
 			addressBox = new AddressEditBox(this, new NoShadowFontWrapper(font), x + 55, y + 68, 110, 10, false);
@@ -106,8 +107,8 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
 
 	@Override
 	protected void extractBackground(GuiGraphicsExtractor pGuiGraphics, float pPartialTick, int pMouseX, int pMouseY) {
-		int x = getGuiLeft();
-		int y = getGuiTop();
+		int x = getLeftPos();
+		int y = getTopPos();
 		AllGuiTextures.REDSTONE_REQUESTER.render(pGuiGraphics, x + 3, y);
 		renderPlayerInventory(pGuiGraphics, x - 3, y + 124);
 
@@ -125,8 +126,8 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
 	@Override
 	protected void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		super.renderForeground(graphics, mouseX, mouseY, partialTicks);
-		int x = getGuiLeft();
-		int y = getGuiTop();
+		int x = getLeftPos();
+		int y = getTopPos();
 
 		for (int i = 0; i < amounts.size(); i++) {
 			int inputX = x + 27 + i * 20;
@@ -173,8 +174,8 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		int x = getGuiLeft();
-		int y = getGuiTop();
+		int x = getLeftPos();
+		int y = getTopPos();
 
 		if (addressBox.mouseScrolled(mouseX, mouseY, scrollX, scrollY))
 			return true;
@@ -187,7 +188,7 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
 				if (itemStack.isEmpty())
 					return true;
 				amounts.set(i,
-					Mth.clamp((int) (amounts.get(i) + Math.signum(scrollY) * (hasShiftDown() ? 10 : 1)), 1, 256));
+					Mth.clamp((int) (amounts.get(i) + Math.signum(scrollY) * (Minecraft.getInstance().hasShiftDown() ? 10 : 1)), 1, 256));
 				return true;
 			}
 		}

@@ -49,6 +49,7 @@ import net.createmod.catnip.api.animation.LerpedFloat;
 import net.createmod.catnip.api.animation.LerpedFloat.Chaser;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
@@ -298,7 +299,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 
 		editorSubWidgets.reset();
 		field.initConfigurationWidgets(editorSubWidgets.newLineBuilder(
-			font, getGuiLeft() + 77, getGuiTop() + 92
+			font, getLeftPos() + 77, getTopPos() + 92
 		).speechBubble());
 		editorSubWidgets.load(field.getData());
 
@@ -914,7 +915,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 		if (editingCondition != null || editingDestination != null)
 			return super.mouseScrolled(pMouseX, pMouseY, pScrollX, pScrollY);
 
-		if (hasShiftDown()) {
+		if (Minecraft.getInstance().hasShiftDown()) {
 			List<ScheduleEntry> entries = schedule.entries;
 			int y = (int) (pMouseY - topPos - 25 + scroll.getValue());
 			for (int i = 0; i < entries.size(); i++) {
@@ -1065,8 +1066,8 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 		}
 
 		matrices.pushPose();
-		matrices.translate(0, getGuiTop() + 87, 0);
-		editorSubWidgets.renderBg(getGuiLeft() + 77, graphics);
+		matrices.translate(0, getTopPos() + 87, 0);
+		editorSubWidgets.renderBg(getLeftPos() + 77, graphics);
 		matrices.popPose();
 
 		matrices.popPose();
@@ -1122,8 +1123,8 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 			return new ModularGuiLineBuilder(font, this.line, x, y);
 		}
 
-		protected void renderBg(int guiLeft, GuiGraphicsExtractor graphics) {
-			this.line.renderWidgetBG(guiLeft, graphics);
+		protected void renderBg(int leftPos, GuiGraphicsExtractor graphics) {
+			this.line.renderWidgetBG(leftPos, graphics);
 		}
 	}
 }

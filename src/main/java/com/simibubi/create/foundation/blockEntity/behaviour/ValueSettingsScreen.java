@@ -21,6 +21,7 @@ import net.createmod.catnip.api.network.NetworkHelper;
 import net.createmod.catnip.api.client.network.ClientNetworkHelper;
 import net.createmod.catnip.api.client.gui.UIRenderHelper;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
@@ -89,7 +90,7 @@ public class ValueSettingsScreen extends AbstractSimiScreen {
 	public ValueSettings getClosestCoordinate(int mouseX, int mouseY) {
 		int row = 0;
 		int column = 0;
-		boolean milestonesOnly = hasShiftDown();
+		boolean milestonesOnly = Minecraft.getInstance().hasShiftDown();
 
 		double bestDiff = Double.MAX_VALUE;
 		for (; row < board.rows()
@@ -119,7 +120,7 @@ public class ValueSettingsScreen extends AbstractSimiScreen {
 	public Vec2 getCoordinateOfValue(int row, int column) {
 		int scale = board.maxValue() > 128 ? 1 : 2;
 		float xOut =
-			guiLeft + ((Math.max(1, column) - 1) / board.milestoneInterval()) * milestoneSize + column * scale + 1.5f;
+			leftPos + ((Math.max(1, column) - 1) / board.milestoneInterval()) * milestoneSize + column * scale + 1.5f;
 		xOut += maxLabelWidth + 14 + 4;
 
 		if (column % board.milestoneInterval() == 0)
@@ -127,14 +128,14 @@ public class ValueSettingsScreen extends AbstractSimiScreen {
 		if (column > 0)
 			xOut += milestoneSize;
 
-		float yOut = guiTop + (row + .5f) * 11 - .5f;
+		float yOut = topPos + (row + .5f) * 11 - .5f;
 		return new Vec2(xOut, yOut);
 	}
 
 	@Override
 	protected void extractScaledRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		int x = guiLeft;
-		int y = guiTop;
+		int x = leftPos;
+		int y = topPos;
 		int milestoneCount = board.maxValue() / board.milestoneInterval() + 1;
 		int scale = board.maxValue() > 128 ? 1 : 2;
 
@@ -291,7 +292,7 @@ public class ValueSettingsScreen extends AbstractSimiScreen {
 	@Override
 	public boolean mouseScrolled(double pMouseX, double pMouseY, double pScrollX, double pScrollY) {
 		ValueSettings closest = getClosestCoordinate((int) pMouseX, (int) pMouseY);
-		int column = closest.value() + ((int) Math.signum(pScrollY)) * (hasShiftDown() ? board.milestoneInterval() : 1);
+		int column = closest.value() + ((int) Math.signum(pScrollY)) * (Minecraft.getInstance().hasShiftDown() ? board.milestoneInterval() : 1);
 		column = Mth.clamp(column, 0, board.maxValue());
 		if (column == closest.value())
 			return false;

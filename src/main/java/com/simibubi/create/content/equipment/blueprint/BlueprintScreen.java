@@ -13,6 +13,7 @@ import net.createmod.catnip.api.client.network.ClientNetworkHelper;
 import com.simibubi.create.foundation.utility.CreateLang;
 import net.createmod.catnip.api.client.gui.element.GuiGameElement;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
@@ -147,11 +148,11 @@ public class BlueprintScreen extends AbstractSimiContainerScreen<BlueprintMenu> 
 //				button.setToolTip(button.getToolTip()
 //					.get(0));
 //				button.getToolTip()
-//					.add(TooltipHelper.holdShift(Palette.Yellow, hasShiftDown()));
+//					.add(TooltipHelper.holdShift(Palette.Yellow, Minecraft.getInstance().hasShiftDown()));
 //			}
 //		}
 //
-//		if (hasShiftDown()) {
+//		if (Minecraft.getInstance().hasShiftDown()) {
 //			List<IFormattableTextComponent> tooltipDescriptions = getTooltipDescriptions();
 //			for (int i = 0; i < tooltipButtons.size(); i++)
 //				fillToolTip(tooltipButtons.get(i), tooltipDescriptions.get(i));

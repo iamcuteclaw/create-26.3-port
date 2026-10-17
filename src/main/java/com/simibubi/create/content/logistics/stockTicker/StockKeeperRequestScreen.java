@@ -218,8 +218,8 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		super.init();
 		clearWidgets();
 
-		int x = getGuiLeft();
-		int y = getGuiTop();
+		int x = getLeftPos();
+		int y = getTopPos();
 
 		itemsX = x + (windowWidth - cols * colWidth) / 2 + 1;
 		itemsY = y + 33;
@@ -478,8 +478,8 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		float currentScroll = itemScroll.getValue(partialTicks);
 		Couple<Integer> hoveredSlot = getHoveredSlot(mouseX, mouseY);
 
-		int x = getGuiLeft();
-		int y = getGuiTop();
+		int x = getLeftPos();
+		int y = getTopPos();
 
 		// BG
 		HEADER.render(graphics, x - 15, y);
@@ -489,7 +489,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			y += BODY.getHeight();
 		}
 		FOOTER.render(graphics, x - 15, y);
-		y = getGuiTop();
+		y = getTopPos();
 
 		// Render text input hints
 		if (addressBox.getValue()
@@ -984,13 +984,13 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 
 		// Ordered recipe is hovered
 		if (y >= orderY - 31 && y < orderY - 31 + rowHeight) {
-			int jeiX = getGuiLeft() + (windowWidth - colWidth * recipesToOrder.size()) / 2 + 1;
+			int jeiX = getLeftPos() + (windowWidth - colWidth * recipesToOrder.size()) / 2 + 1;
 			int col = Mth.floorDiv(x - jeiX, colWidth);
 			if (recipesToOrder.size() > col && col >= 0)
 				return Couple.create(-2, col);
 		}
 
-		if (y < getGuiTop() + 16 || y > getGuiTop() + windowHeight - 80)
+		if (y < getTopPos() + 16 || y > getTopPos() + windowHeight - 80)
 			return noneHovered;
 		if (!itemScroll.settled())
 			return noneHovered;
@@ -1031,7 +1031,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			int x, y;
 			BigItemStack entry;
 			if (recipeHovered) {
-				int jeiX = getGuiLeft() + (windowWidth - colWidth * recipesToOrder.size()) / 2 + 1;
+				int jeiX = getLeftPos() + (windowWidth - colWidth * recipesToOrder.size()) / 2 + 1;
 				int jeiY = orderY - 31;
 
 				x = jeiX + (index * colWidth);
@@ -1063,8 +1063,8 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 	}
 
 	private boolean isConfirmHovered(int mouseX, int mouseY) {
-		int confirmX = getGuiLeft() + 143;
-		int confirmY = getGuiTop() + windowHeight - 39;
+		int confirmX = getLeftPos() + 143;
+		int confirmY = getTopPos() + windowHeight - 39;
 		int confirmW = 78;
 		int confirmH = 18;
 
@@ -1123,8 +1123,8 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 
 		// Scroll bar
 		int barX = itemsX + cols * colWidth - 1;
-		if (getMaxScroll() > 0 && lmb && pMouseX > barX && pMouseX <= barX + 8 && pMouseY > getGuiTop() + 15
-			&& pMouseY < getGuiTop() + windowHeight - 82) {
+		if (getMaxScroll() > 0 && lmb && pMouseX > barX && pMouseX <= barX + 8 && pMouseY > getTopPos() + 15
+			&& pMouseY < getTopPos() + windowHeight - 82) {
 			scrollHandleActive = true;
 			if (minecraft.isWindowActive())
 				GLFW.glfwSetInputMode(minecraft.getWindow()
@@ -1166,8 +1166,8 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		// Category hiding
 		int localY = (int) (pMouseY - itemsY);
 		if (itemScroll.settled() && lmb && !categories.isEmpty() && pMouseX >= itemsX
-			&& pMouseX < itemsX + cols * colWidth && pMouseY >= getGuiTop() + 16
-			&& pMouseY <= getGuiTop() + windowHeight - 80) {
+			&& pMouseX < itemsX + cols * colWidth && pMouseY >= getTopPos() + 16
+			&& pMouseY <= getTopPos() + windowHeight - 80) {
 			for (int categoryIndex = 0; categoryIndex < displayedItems.size(); categoryIndex++) {
 				CategoryEntry entry = categories.get(categoryIndex);
 				if (Mth.floor((localY - entry.y) / (float) rowHeight + itemScroll.getChaseTarget()) != 0)
@@ -1205,7 +1205,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			.get(hoveredSlot.getSecond());
 
 		ItemStack itemStack = entry.stack;
-		int transfer = hasShiftDown() ? itemStack.getMaxStackSize() : hasControlDown() ? 10 : 1;
+		int transfer = Minecraft.getInstance().hasShiftDown() ? itemStack.getMaxStackSize() : Minecraft.getInstance().hasControlDown() ? 10 : 1;
 
 		if (recipeClicked && entry instanceof CraftableBigItemStack cbis) {
 			if (rmb && cbis.count == 0) {
@@ -1260,7 +1260,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		Couple<Integer> hoveredSlot = getHoveredSlot((int) mouseX, (int) mouseY);
 		boolean noHover = hoveredSlot == noneHovered;
 
-		if (noHover || hoveredSlot.getFirst() >= 0 && !hasShiftDown() && getMaxScroll() != 0) {
+		if (noHover || hoveredSlot.getFirst() >= 0 && !Minecraft.getInstance().hasShiftDown() && getMaxScroll() != 0) {
 			int maxScroll = getMaxScroll();
 			int direction = (int) (Math.ceil(Math.abs(scrollY)) * -Math.signum(scrollY));
 			float newTarget = Mth.clamp(Math.round(itemScroll.getChaseTarget() + direction), 0, maxScroll);
@@ -1276,7 +1276,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			.get(hoveredSlot.getSecond());
 
 		boolean remove = scrollY < 0;
-		int transfer = Mth.ceil(Math.abs(scrollY)) * (hasControlDown() ? 10 : 1);
+		int transfer = Mth.ceil(Math.abs(scrollY)) * (Minecraft.getInstance().hasControlDown() ? 10 : 1);
 
 		if (recipeClicked && entry instanceof CraftableBigItemStack cbis) {
 			requestCraftable(cbis, remove ? -transfer : transfer);
@@ -1351,14 +1351,14 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		int totalH = getMaxScroll() * rowHeight + windowH;
 		int barSize = Math.max(5, Mth.floor((float) windowH / totalH * (windowH - 2)));
 
-		int minY = getGuiTop() + 15 + barSize / 2;
-		int maxY = getGuiTop() + 15 + windowH - barSize / 2;
+		int minY = getTopPos() + 15 + barSize / 2;
+		int maxY = getTopPos() + 15 + windowH - barSize / 2;
 
 		if (barSize >= windowH - 2)
 			return true;
 
 		int barX = itemsX + cols * colWidth;
-		double target = (pMouseY - getGuiTop() - 15 - barSize / 2.0) * totalH / (windowH - 2) / rowHeight;
+		double target = (pMouseY - getTopPos() - 15 - barSize / 2.0) * totalH / (windowH - 2) / rowHeight;
 		itemScroll.chase(Mth.clamp(target, 0, getMaxScroll()), 0.8, Chaser.EXP);
 
 		if (minecraft.isWindowActive()) {
@@ -1401,7 +1401,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			return true;
 		}
 
-		if (pKeyCode == GLFW.GLFW_KEY_ENTER && hasShiftDown()) {
+		if (pKeyCode == GLFW.GLFW_KEY_ENTER && Minecraft.getInstance().hasShiftDown()) {
 			sendIt();
 			return true;
 		}

@@ -33,8 +33,8 @@ public class FactoryPanelSetItemScreen extends AbstractSimiContainerScreen<Facto
 		setWindowSize(bgWidth, bgHeight + AllGuiTextures.PLAYER_INVENTORY.getHeight());
 		super.init();
 		clearWidgets();
-		int x = getGuiLeft();
-		int y = getGuiTop();
+		int x = getLeftPos();
+		int y = getTopPos();
 
 
 		confirmButton = new IconButton(x + bgWidth - 40, y + bgHeight - 25, AllIcons.I_CONFIRM);
@@ -46,8 +46,8 @@ public class FactoryPanelSetItemScreen extends AbstractSimiContainerScreen<Facto
 
 	@Override
 	protected void extractBackground(GuiGraphicsExtractor pGuiGraphics, float pPartialTick, int pMouseX, int pMouseY) {
-		int x = getGuiLeft();
-		int y = getGuiTop();
+		int x = getLeftPos();
+		int y = getTopPos();
 		AllGuiTextures.FACTORY_GAUGE_SET_ITEM.render(pGuiGraphics, x - 5, y);
 		renderPlayerInventory(pGuiGraphics, x + 5, y + 94);
 

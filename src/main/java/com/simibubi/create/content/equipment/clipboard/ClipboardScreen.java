@@ -122,8 +122,8 @@ public class ClipboardScreen extends AbstractSimiScreen {
 		super.init();
 		clearDisplayCache();
 
-		int x = guiLeft;
-		int y = guiTop - 8;
+		int x = leftPos;
+		int y = topPos - 8;
 
 		clearWidgets();
 		clearBtn = new IconButton(x + 234, y + 153, AllIcons.I_CLEAR_CHECKED).withCallback(() -> {
@@ -175,8 +175,8 @@ public class ClipboardScreen extends AbstractSimiScreen {
 			.getGuiScaledHeight() / (double) this.minecraft.getWindow()
 				.getScreenHeight());
 
-		mx -= guiLeft + 35;
-		my -= guiTop + 41;
+		mx -= leftPos + 35;
+		my -= topPos + 41;
 
 		hoveredCheck = false;
 		hoveredEntry = -1;
@@ -278,8 +278,8 @@ public class ClipboardScreen extends AbstractSimiScreen {
 
 	@Override
 	protected void extractScaledRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		int x = guiLeft;
-		int y = guiTop - 8;
+		int x = leftPos;
+		int y = topPos - 8;
 
 		AllGuiTextures.CLIPBOARD.render(graphics, x, y);
 		graphics.text(font, Component.translatable("book.pageIndicator", currentPage + 1, getNumPages()),
@@ -429,10 +429,10 @@ public class ClipboardScreen extends AbstractSimiScreen {
 			switch (pKeyCode) {
 			case 257:
 			case 335:
-				if (hasShiftDown()) {
+				if (Minecraft.getInstance().hasShiftDown()) {
 					editContext.insertText("\n");
 					return true;
-				} else if (!hasControlDown()) {
+				} else if (!Minecraft.getInstance().hasControlDown()) {
 					if (currentEntries.size() <= editingIndex + 1
 						|| !currentEntries.get(editingIndex + 1).text.getString()
 							.isEmpty())
@@ -455,7 +455,7 @@ public class ClipboardScreen extends AbstractSimiScreen {
 					editingIndex = Math.max(0, editingIndex - 1);
 					editContext.setCursorToEnd();
 					return true;
-				} else if (hasControlDown()) {
+				} else if (Minecraft.getInstance().hasControlDown()) {
 					int prevPos = editContext.getCursorPos();
 					editContext.moveByWords(-1);
 					if (prevPos != editContext.getCursorPos())
@@ -465,7 +465,7 @@ public class ClipboardScreen extends AbstractSimiScreen {
 				editContext.removeCharsFromCursor(-1);
 				return true;
 			case 261:
-				if (hasControlDown()) {
+				if (Minecraft.getInstance().hasControlDown()) {
 					int prevPos = editContext.getCursorPos();
 					editContext.moveByWords(1);
 					if (prevPos != editContext.getCursorPos())
@@ -475,14 +475,14 @@ public class ClipboardScreen extends AbstractSimiScreen {
 				editContext.removeCharsFromCursor(1);
 				return true;
 			case 262:
-				if (hasControlDown()) {
+				if (Minecraft.getInstance().hasControlDown()) {
 					editContext.moveByWords(1, Screen.hasShiftDown());
 					return true;
 				}
 				editContext.moveByChars(1, Screen.hasShiftDown());
 				return true;
 			case 263:
-				if (hasControlDown()) {
+				if (Minecraft.getInstance().hasControlDown()) {
 					editContext.moveByWords(-1, Screen.hasShiftDown());
 					return true;
 				}
@@ -573,12 +573,12 @@ public class ClipboardScreen extends AbstractSimiScreen {
 
 	private Pos2i convertScreenToLocal(Pos2i pScreenPos) {
 		return new Pos2i(pScreenPos.x - (width - 192) / 2 - 36 + 10,
-			pScreenPos.y - 32 - 24 - yOffsetOfEditingEntry() - guiTop + 14);
+			pScreenPos.y - 32 - 24 - yOffsetOfEditingEntry() - topPos + 14);
 	}
 
 	private Pos2i convertLocalToScreen(Pos2i pLocalScreenPos) {
 		return new Pos2i(pLocalScreenPos.x + (width - 192) / 2 + 36 - 10,
-			pLocalScreenPos.y + 32 + 24 + yOffsetOfEditingEntry() + guiTop - 14);
+			pLocalScreenPos.y + 32 + 24 + yOffsetOfEditingEntry() + topPos - 14);
 	}
 
 	public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
@@ -624,7 +624,7 @@ public class ClipboardScreen extends AbstractSimiScreen {
 		if (editingIndex == -1)
 			return false;
 
-		if (pMouseX < guiLeft + 50 || pMouseX > guiLeft + 220 || pMouseY < guiTop + 30 || pMouseY > guiTop + 230) {
+		if (pMouseX < leftPos + 50 || pMouseX > leftPos + 220 || pMouseY < topPos + 30 || pMouseY > topPos + 230) {
 			setFocused(null);
 			clearDisplayCache();
 			editingIndex = -1;

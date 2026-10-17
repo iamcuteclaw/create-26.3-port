@@ -28,6 +28,7 @@ import net.createmod.catnip.api.animation.LerpedFloat.Chaser;
 import net.createmod.catnip.api.client.gui.element.GuiGameElement;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
@@ -312,7 +313,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 						mx, my);
 					if (click == 0) {
 						entries.remove(entry);
-						entries.add(hasShiftDown() ? 0 : i - 1, entry);
+						entries.add(Minecraft.getInstance().hasShiftDown() ? 0 : i - 1, entry);
 						init();
 					}
 					return true;
@@ -327,7 +328,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 						mx, my);
 					if (click == 0) {
 						entries.remove(entry);
-						entries.add(hasShiftDown() ? entries.size() : i + 1, entry);
+						entries.add(Minecraft.getInstance().hasShiftDown() ? entries.size() : i + 1, entry);
 						init();
 					}
 					return true;
