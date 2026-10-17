@@ -1,0 +1,100 @@
+package com.simibubi.create.content.fluids;
+
+import com.simibubi.create.AllFluids;
+import com.simibubi.create.Create;
+
+import net.minecraft.client.Camera;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.renderer.fog.FogData;
+import net.minecraft.client.renderer.fog.environment.FogEnvironment;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
+
+import org.joml.Vector3f;
+import org.joml.Vector4f;
+
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.fluid.FluidTintSource;
+import net.neoforged.neoforge.fluids.FluidType;
+
+@EventBusSubscriber(Dist.CLIENT)
+public final class FluidModelRegistration {
+	private FluidModelRegistration() {
+	}
+
+	@SubscribeEvent
+	public static void registerFluidModels(RegisterFluidModelsEvent event) {
+		register(event, "potion", AllFluids.POTION.get().getSource(), AllFluids.POTION.get().getFlowing(), 0xffffffff);
+		register(event, "honey", AllFluids.HONEY.get().getSource(), AllFluids.HONEY.get().getFlowing(), 0x00ffffff);
+		register(event, "chocolate", AllFluids.CHOCOLATE.get().getSource(), AllFluids.CHOCOLATE.get().getFlowing(),
+			0x00ffffff);
+	}
+
+	@SubscribeEvent
+	public static void registerFluidTypeExtensions(RegisterClientExtensionsEvent event) {
+		event.registerFluidType(fluidTypeExtensions(AllFluids.POTION.get().getFluidType()),
+			AllFluids.POTION.get().getFluidType());
+		event.registerFluidType(fluidTypeExtensions(AllFluids.HONEY.get().getFluidType()),
+			AllFluids.HONEY.get().getFluidType());
+		event.registerFluidType(fluidTypeExtensions(AllFluids.CHOCOLATE.get().getFluidType()),
+			AllFluids.CHOCOLATE.get().getFluidType());
+	}
+
+	private static IClientFluidTypeExtensions fluidTypeExtensions(FluidType fluidType) {
+		AllFluids.TintedFluidType tintedFluidType = (AllFluids.TintedFluidType) fluidType;
+		return new IClientFluidTypeExtensions() {
+			@Override
+			public void modifyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance,
+				float darkenWorldAmount, Vector4f fluidFogColor) {
+				Vector3f customFogColor = tintedFluidType.getCustomFogColor();
+				if (customFogColor != null)
+					fluidFogColor.set(customFogColor.x, customFogColor.y, customFogColor.z, fluidFogColor.w);
+			}
+
+			@Override
+			public void modifyFogRender(Camera camera, FogEnvironment environment, float renderDistance,
+				float partialTick, FogData fogData) {
+				float modifier = tintedFluidType.getFogDistanceModifier();
+				if (modifier != 1f) {
+					// TODO(mc26.3): Fog distances are now driven by FogData.
+				}
+			}
+		};
+	}
+
+	private static void register(RegisterFluidModelsEvent event, String name, Fluid source, Fluid flowing, int tint) {
+		Identifier still = Create.asResource("fluid/" + name + "_still");
+		Identifier flow = Create.asResource("fluid/" + name + "_flow");
+		FluidModel.Unbaked model = new FluidModel.Unbaked(new Material(still), new Material(flow), null,
+			new ConstantFluidTint(tint));
+		event.register(model, source, flowing);
+	}
+
+	private record ConstantFluidTint(int tint) implements FluidTintSource {
+		@Override
+		public int color(FluidState state) {
+			return tint;
+		}
+
+		@Override
+		public int color(BlockState state) {
+			return tint;
+		}
+
+		@Override
+		public int colorInWorld(FluidState fluidState, BlockState blockState,
+			net.minecraft.client.renderer.block.BlockAndTintGetter level, BlockPos pos) {
+			return tint;
+		}
+	}
+}

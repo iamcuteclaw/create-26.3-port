@@ -1,14 +1,11 @@
 package com.simibubi.create;
 
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
-import com.mojang.blaze3d.shaders.FogShape;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.AllTags.AllFluidTags;
 import com.simibubi.create.AllTags.AllItemTags;
 import com.simibubi.create.content.decoration.palettes.AllPaletteStoneTypes;
@@ -21,19 +18,14 @@ import com.tterrag.registrate.builders.FluidBuilder.FluidTypeFactory;
 import com.tterrag.registrate.util.entry.FluidEntry;
 
 import net.createmod.catnip.api.theme.Color;
-import net.minecraft.client.Camera;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.FogRenderer.FogMode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.DispensibleContainerItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
@@ -41,8 +33,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.MapColor;
-
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
@@ -180,68 +170,19 @@ public class AllFluids {
 	public static abstract class TintedFluidType extends FluidType {
 
 		protected static final int NO_TINT = 0xffffffff;
-		private final Identifier stillTexture;
-		private final Identifier flowingTexture;
-
-		public TintedFluidType(Properties properties, Identifier stillTexture, Identifier flowingTexture) {
+		public TintedFluidType(Properties properties) {
 			super(properties);
-			this.stillTexture = stillTexture;
-			this.flowingTexture = flowingTexture;
 		}
 
-		@Override
-		public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
-			consumer.accept(new IClientFluidTypeExtensions() {
+		public abstract int getTintColor(FluidStack stack);
 
-				@Override
-				public Identifier getStillTexture() {
-					return stillTexture;
-				}
+		public abstract int getTintColor(FluidState state);
 
-				@Override
-				public Identifier getFlowingTexture() {
-					return flowingTexture;
-				}
-
-				@Override
-				public int getTintColor(FluidStack stack) {
-					return TintedFluidType.this.getTintColor(stack);
-				}
-
-				@Override
-				public int getTintColor(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
-					return TintedFluidType.this.getTintColor(state, getter, pos);
-				}
-
-				@Override
-				public @NotNull Vector3f modifyFogColor(Camera camera, float partialTick, ClientLevel level,
-														int renderDistance, float darkenWorldAmount, Vector3f fluidFogColor) {
-					Vector3f customFogColor = TintedFluidType.this.getCustomFogColor();
-					return customFogColor == null ? fluidFogColor : customFogColor;
-				}
-
-				@Override
-				public void modifyFogRender(Camera camera, FogMode mode, float renderDistance, float partialTick,
-											float nearDistance, float farDistance, FogShape shape) {
-					float modifier = TintedFluidType.this.getFogDistanceModifier();
-					float baseWaterFog = 96.0f;
-					if (modifier != 1f) {
-						// TODO(mc26.3): setShaderFog* / FogShape 已移除，雾效现由统一数据驱动
-					}
-				}
-
-			});
-		}
-
-		protected abstract int getTintColor(FluidStack stack);
-
-		protected abstract int getTintColor(FluidState state, BlockAndTintGetter getter, BlockPos pos);
-
-		protected Vector3f getCustomFogColor() {
+		public Vector3f getCustomFogColor() {
 			return null;
 		}
 
-		protected float getFogDistanceModifier() {
+		public float getFogDistanceModifier() {
 			return 1f;
 		}
 
@@ -253,21 +194,20 @@ public class AllFluids {
 		private Supplier<Float> fogDistance;
 
 		public static FluidTypeFactory create(int fogColor, Supplier<Float> fogDistance) {
-			return (p, s, f) -> {
-				SolidRenderedPlaceableFluidType fluidType = new SolidRenderedPlaceableFluidType(p, s, f);
+			return p -> {
+				SolidRenderedPlaceableFluidType fluidType = new SolidRenderedPlaceableFluidType(p);
 				fluidType.fogColor = new Color(fogColor, false).asVectorF();
 				fluidType.fogDistance = fogDistance;
 				return fluidType;
 			};
 		}
 
-		private SolidRenderedPlaceableFluidType(Properties properties, Identifier stillTexture,
-												Identifier flowingTexture) {
-			super(properties, stillTexture, flowingTexture);
+		private SolidRenderedPlaceableFluidType(Properties properties) {
+			super(properties);
 		}
 
 		@Override
-		protected int getTintColor(FluidStack stack) {
+		public int getTintColor(FluidStack stack) {
 			return NO_TINT;
 		}
 
@@ -277,17 +217,17 @@ public class AllFluids {
 		 * render layer)
 		 */
 		@Override
-		public int getTintColor(FluidState state, BlockAndTintGetter world, BlockPos pos) {
+		public int getTintColor(FluidState state) {
 			return 0x00ffffff;
 		}
 
 		@Override
-		protected Vector3f getCustomFogColor() {
+		public Vector3f getCustomFogColor() {
 			return fogColor;
 		}
 
 		@Override
-		protected float getFogDistanceModifier() {
+		public float getFogDistanceModifier() {
 			return fogDistance.get();
 		}
 
