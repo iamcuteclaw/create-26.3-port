@@ -290,7 +290,7 @@ public class BlazeBurnerBlock extends HorizontalDirectionalBlock implements IBE<
 			ItemLike drop = level == HeatLevel.NONE ? AllItems.EMPTY_BLAZE_BURNER.get() : AllBlocks.BLAZE_BURNER.get();
 			poolBuilder.add(LootItem.lootTableItem(drop)
 				.when(survivesExplosion)
-				.when(MatchBlock.blockMatches(BuiltInRegistries.BLOCK.asLookup(), block,
+				.when(MatchBlock.blockMatches(BuiltInRegistries.BLOCK, block,
 					StatePropertiesPredicate.Builder.properties()
 						.hasProperty(HEAT_LEVEL, level))));
 		}
