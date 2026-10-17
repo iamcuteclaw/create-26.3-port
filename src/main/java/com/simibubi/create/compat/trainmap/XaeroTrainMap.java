@@ -29,7 +29,7 @@ public class XaeroTrainMap {
 	private static boolean encounteredException = false;
 
 	public static void tick() {
-		if (!AllConfigs.client().showTrainMapOverlay.get() || !isMapOpen(Minecraft.getInstance().screen)) {
+		if (!AllConfigs.client().showTrainMapOverlay.get() || !isMapOpen(Minecraft.getInstance().gui.screen())) {
 			if (requesting)
 				TrainMapSyncClient.stopRequesting();
 			requesting = false;

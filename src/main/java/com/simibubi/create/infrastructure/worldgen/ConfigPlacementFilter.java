@@ -9,17 +9,17 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementFilter;
 
-public class ConfigPlacementFilter extends PlacementFilter {
+public class ConfigPlacementFilter implements PlacementFilter {
 	public static final ConfigPlacementFilter INSTANCE = new ConfigPlacementFilter();
 	public static final MapCodec<ConfigPlacementFilter> CODEC = MapCodec.unit(() -> INSTANCE);
 
 	@Override
-	protected boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos pos) {
+	public boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos pos) {
 		return !AllConfigs.common().worldGen.disable.get();
 	}
 
 	@Override
-	public MapCodec<? extends net.minecraft.world.level.levelgen.placement.PlacementModifier> codec() {
+	public MapCodec<ConfigPlacementFilter> codec() {
 		return CODEC;
 	}
 }

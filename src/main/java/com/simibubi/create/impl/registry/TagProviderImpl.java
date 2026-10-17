@@ -8,7 +8,7 @@ import com.simibubi.create.api.registry.SimpleRegistry;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
@@ -44,9 +44,8 @@ public class TagProviderImpl<K, V> implements SimpleRegistry.Provider<K, V> {
 
 	// eye of the beholder? check the nametag, buddy
 	public static Holder<BlockEntityType<?>> getBeHolder(BlockEntityType<?> type) {
-		Identifier key = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type);
-		if (key == null)
-			throw new IllegalStateException("Unregistered BlockEntityType: " + type);
+		ResourceKey<BlockEntityType<?>> key = BuiltInRegistries.BLOCK_ENTITY_TYPE.getResourceKey(type)
+			.orElseThrow(() -> new IllegalStateException("Unregistered BlockEntityType: " + type));
 
 		return BuiltInRegistries.BLOCK_ENTITY_TYPE.getHolder(key).orElseThrow();
 	}
