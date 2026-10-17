@@ -58,6 +58,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.util.Prediction;
+import net.minecraft.core.UUIDUtil;
 
 public class TableClothBlockEntity extends SmartBlockEntity implements TransformableBlockEntity, Clearable {
 
@@ -333,7 +334,7 @@ public class TableClothBlockEntity extends SmartBlockEntity implements Transform
 		tag.putInt("Facing", facing.get2DDataValue());
 		tag.put("RequestData", CatnipCodecUtils.encode(AutoRequestData.CODEC, registries, requestData).orElseThrow());
 		if (owner != null)
-			tag.putUUID("OwnerUUID", owner);
+			tag.store("OwnerUUID", UUIDUtil.CODEC, owner);
 	}
 
 	@Override
@@ -342,7 +343,7 @@ public class TableClothBlockEntity extends SmartBlockEntity implements Transform
 		manuallyAddedItems = NBTHelper.readItemList(tag.getListOrEmpty("Items"), registries);
 		requestData = CatnipCodecUtils.decode(AutoRequestData.CODEC, registries, tag.get("RequestData"))
 			.orElse(new AutoRequestData());
-		owner = tag.contains("OwnerUUID") ? tag.getUUID("OwnerUUID") : null;
+		owner = tag.contains("OwnerUUID") ? tag.read("OwnerUUID", UUIDUtil.CODEC).orElse(null) : null;
 		facing = Direction.from2DDataValue(Mth.positiveModulo(tag.getInt("Facing"), 4));
 	}
 

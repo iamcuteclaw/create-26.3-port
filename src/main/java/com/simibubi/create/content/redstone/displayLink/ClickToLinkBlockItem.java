@@ -15,7 +15,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
@@ -124,7 +123,7 @@ public abstract class ClickToLinkBlockItem extends BlockItem {
 		}
 
 		CompoundTag beTag = new CompoundTag();
-		beTag.put("TargetOffset", NbtUtils.writeBlockPos(selectedPos.subtract(placedPos)));
+		beTag.store("TargetOffset", BlockPos.CODEC, selectedPos.subtract(placedPos));
 		NBTHelper.writeResourceLocation(beTag, "TargetDimension", selectedDim);
 		BlockEntity.addEntityType(beTag, ((IBE<?>) this.getBlock()).getBlockEntityType());
 		stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(beTag));

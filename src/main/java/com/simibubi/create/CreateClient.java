@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.compat.Mods;
 import com.simibubi.create.compat.ftb.FTBIntegration;
 import com.simibubi.create.compat.pojav.PojavChecker;
+import com.simibubi.create.foundation.networking.ClientboundPacketPayload;
 import com.simibubi.create.compat.sodium.SodiumCompat;
 import com.simibubi.create.content.contraptions.glue.SuperGlueSelectionHandler;
 import com.simibubi.create.content.contraptions.render.ContraptionEntityRenderer;
@@ -106,12 +107,27 @@ public class CreateClient {
 
 		AllPartialModels.init();
 
+		registerClientboundPacketHandlers();
+
 
 		//AllPonderTags.register();
 		//PonderIndex.register();
 		PonderIndex.addPlugin(new CreatePonderPlugin());
 
 		setupConfigUIBackground();
+	}
+
+	/// Binds every clientbound payload to its own {@code handle(LocalPlayer)} method. Catnip only
+	/// auto-binds serverbound self-handling payloads, so client handlers are registered here.
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	private static void registerClientboundPacketHandlers() {
+		for (AllPackets packet : AllPackets.values()) {
+			if (!packet.isClientbound())
+				continue;
+			net.createmod.catnip.api.client.network.ClientNetworkHelper.INSTANCE.registerPayloadHandler(
+				(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type) packet.type(),
+				(payload, player) -> ((ClientboundPacketPayload) payload).handle(player));
+		}
 	}
 
 	private static void setupConfigUIBackground() {

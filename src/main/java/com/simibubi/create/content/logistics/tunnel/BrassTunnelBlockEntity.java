@@ -42,7 +42,6 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -609,7 +608,7 @@ public class BrassTunnelBlockEntity extends BeltTunnelBlockEntity implements IHa
 			compound.put(filtered ? "FilteredTargets" : "Targets",
 				NBTHelper.writeCompoundList(distributionTargets.get(filtered), pair -> {
 					CompoundTag nbt = new CompoundTag();
-					nbt.put("Pos", NbtUtils.writeBlockPos(pair.getKey()));
+					nbt.store("Pos", BlockPos.CODEC, pair.getKey());
 					nbt.putInt("Face", pair.getValue()
 						.get3DDataValue());
 					return nbt;

@@ -21,6 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.UUIDUtil;
 
 public class FactoryPanelBlockItem extends LogisticallyLinkedBlockItem {
 
@@ -57,12 +58,12 @@ public class FactoryPanelBlockItem extends LogisticallyLinkedBlockItem {
 
 			for (PanelSlot slot : PanelSlot.values()) {
 				CompoundTag panelTag = bet.getCompound(CreateLang.asId(slot.name()));
-				if (panelTag.hasUUID("Freq"))
-					frequency = panelTag.getUUID("Freq");
+				if (panelTag.read("Freq", UUIDUtil.CODEC).isPresent())
+					frequency = panelTag.read("Freq", UUIDUtil.CODEC).orElse(null);
 			}
 
 			bet = new CompoundTag();
-			bet.putUUID("Freq", frequency);
+			bet.store("Freq", UUIDUtil.CODEC, frequency);
 
 			BlockEntity.addEntityType(bet, ((IBE<?>) ((BlockItem) stack.getItem()).getBlock()).getBlockEntityType());
 			stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(bet));

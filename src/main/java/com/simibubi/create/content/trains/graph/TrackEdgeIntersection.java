@@ -5,6 +5,7 @@ import java.util.UUID;
 import net.createmod.catnip.api.data.Couple;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.core.UUIDUtil;
 
 public class TrackEdgeIntersection {
 
@@ -29,9 +30,9 @@ public class TrackEdgeIntersection {
 
 	public CompoundTag write(DimensionPalette dimensions) {
 		CompoundTag nbt = new CompoundTag();
-		nbt.putUUID("Id", id);
+		nbt.store("Id", UUIDUtil.CODEC, id);
 		if (groupId != null)
-			nbt.putUUID("GroupId", groupId);
+			nbt.store("GroupId", UUIDUtil.CODEC, groupId);
 		nbt.putDouble("Location", location);
 		nbt.putDouble("TargetLocation", targetLocation);
 		nbt.put("TargetEdge", target.serializeEach(loc -> loc.write(dimensions)));
@@ -40,9 +41,9 @@ public class TrackEdgeIntersection {
 
 	public static TrackEdgeIntersection read(CompoundTag nbt, DimensionPalette dimensions) {
 		TrackEdgeIntersection intersection = new TrackEdgeIntersection();
-		intersection.id = nbt.getUUID("Id");
+		intersection.id = nbt.read("Id", UUIDUtil.CODEC).orElse(null);
 		if (nbt.contains("GroupId"))
-			intersection.groupId = nbt.getUUID("GroupId");
+			intersection.groupId = nbt.read("GroupId", UUIDUtil.CODEC).orElse(null);
 		intersection.location = nbt.getDoubleOr("Location", 0d);
 		intersection.targetLocation = nbt.getDoubleOr("TargetLocation", 0d);
 		intersection.target = Couple.deserializeEach(nbt.getListOrEmpty("TargetEdge"),

@@ -57,6 +57,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import net.minecraft.core.UUIDUtil;
 
 public class StockTickerBlockEntity extends StockCheckingBlockEntity implements IHaveHoveringInformation, Clearable {
 	public AbstractComputerBehaviour computerBehaviour;
@@ -168,7 +169,7 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 		tag.put("Categories", NBTHelper.writeItemList(categories, registries));
 		tag.put("HiddenCategories", NBTHelper.writeCompoundList(hiddenCategoriesByPlayer.entrySet(), e -> {
 			CompoundTag c = new CompoundTag();
-			c.putUUID("Id", e.getKey());
+			c.store("Id", UUIDUtil.CODEC, e.getKey());
 			c.putIntArray("Indices", e.getValue());
 			return c;
 		}));
@@ -187,7 +188,7 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 		hiddenCategoriesByPlayer.clear();
 
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("HiddenCategories"),
-			c -> hiddenCategoriesByPlayer.put(c.getUUID("Id"), IntStream.of(c.getIntArray("Indices"))
+			c -> hiddenCategoriesByPlayer.put(c.read("Id", UUIDUtil.CODEC).orElse(null), IntStream.of(c.getIntArray("Indices"))
 				.boxed()
 				.toList()));
 

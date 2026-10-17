@@ -1,13 +1,12 @@
 package com.simibubi.create.content.equipment.toolbox;
 
 import com.simibubi.create.AllPackets;
-import net.createmod.catnip.api.network.ServerboundPacketPayload;
+import com.simibubi.create.foundation.networking.ServerboundPacketPayload;
 
 import net.createmod.catnip.api.data.codec.stream.CatnipStreamCodecBuilders;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
@@ -75,7 +74,7 @@ public record ToolboxEquipPacket(BlockPos toolboxPos, int slot, int hotbarSlot) 
 
 		CompoundTag data = new CompoundTag();
 		data.putInt("Slot", slot);
-		data.put("Pos", NbtUtils.writeBlockPos(toolboxPos));
+		data.store("Pos", BlockPos.CODEC, toolboxPos);
 		compound.put(key, data);
 
 		player.getPersistentData()

@@ -86,6 +86,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.common.Tags.Items;
+import net.minecraft.core.UUIDUtil;
 
 public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuProvider {
 
@@ -813,7 +814,7 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 		panelTag.put("Filter", getFilter().saveOptional(registries));
 		panelTag.putBoolean("UpTo", upTo);
 		panelTag.putInt("FilterAmount", count);
-		panelTag.putUUID("Freq", network);
+		panelTag.store("Freq", UUIDUtil.CODEC, network);
 		panelTag.putString("RecipeAddress", recipeAddress);
 		panelTag.putInt("PromiseClearingInterval", -1);
 		panelTag.putInt("RecipeOutput", 1);
@@ -846,7 +847,7 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 		panelTag.putString("RecipeAddress", recipeAddress);
 		panelTag.putInt("RecipeOutput", recipeOutput);
 		panelTag.putInt("PromiseClearingInterval", promiseClearingInterval);
-		panelTag.putUUID("Freq", network);
+		panelTag.store("Freq", UUIDUtil.CODEC, network);
 		panelTag.put("Craft", NBTHelper.writeItemList(activeCraftingArrangement, registries));
 
 		if (panelBE().restocker && !clientPacket)
@@ -876,8 +877,8 @@ public class FactoryPanelBehaviour extends FilteringBehaviour implements MenuPro
 		waitingForNetwork = panelTag.getBooleanOr("Waiting", false);
 		redstonePowered = panelTag.getBooleanOr("RedstonePowered", false);
 		promiseClearingInterval = panelTag.getIntOr("PromiseClearingInterval", 0);
-		if (panelTag.hasUUID("Freq"))
-			network = panelTag.getUUID("Freq");
+		if (panelTag.read("Freq", UUIDUtil.CODEC).isPresent())
+			network = panelTag.read("Freq", UUIDUtil.CODEC).orElse(null);
 
 		targeting.clear();
 		targeting.addAll(CatnipCodecUtils.decode(CatnipCodecs.set(FactoryPanelPosition.CODEC), registries, panelTag.get("Targeting")).orElse(Set.of()));

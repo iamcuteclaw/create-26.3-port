@@ -3,8 +3,8 @@ package com.simibubi.create.content.kinetics.mechanicalArm;
 import java.util.Collection;
 
 import com.simibubi.create.AllPackets;
-import net.createmod.catnip.api.network.ClientboundPacketPayload;
-import net.createmod.catnip.api.network.ServerboundPacketPayload;
+import com.simibubi.create.foundation.networking.ClientboundPacketPayload;
+import com.simibubi.create.foundation.networking.ServerboundPacketPayload;
 
 import net.createmod.catnip.api.data.codec.stream.CatnipStreamCodecs;
 import io.netty.buffer.ByteBuf;

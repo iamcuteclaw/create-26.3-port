@@ -43,6 +43,7 @@ import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.minecraft.core.UUIDUtil;
 
 public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider, Nameable {
 
@@ -285,7 +286,7 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 		inventory.deserializeNBT(registries, compound.getCompoundOrEmpty("Inventory"));
 		super.read(compound, registries, clientPacket);
 		if (compound.contains("UniqueId", 11))
-			this.uniqueId = compound.getUUID("UniqueId");
+			this.uniqueId = compound.read("UniqueId", UUIDUtil.CODEC).orElse(null);
 		if (compound.contains("CustomName", 8))
 			this.customName = Component.Serializer.fromJson(compound.getString("CustomName"), registries);
 	}
@@ -296,7 +297,7 @@ public class ToolboxBlockEntity extends SmartBlockEntity implements MenuProvider
 			uniqueId = UUID.randomUUID();
 
 		compound.put("Inventory", inventory.serializeNBT(registries));
-		compound.putUUID("UniqueId", uniqueId);
+		compound.store("UniqueId", UUIDUtil.CODEC, uniqueId);
 
 		if (customName != null)
 			compound.putString("CustomName", Component.Serializer.toJson(customName, registries));

@@ -4,8 +4,8 @@ import com.simibubi.create.AllPackets;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.api.network.ClientboundPacketPayload;
-import net.createmod.catnip.api.network.ServerboundPacketPayload;
+import com.simibubi.create.foundation.networking.ClientboundPacketPayload;
+import com.simibubi.create.foundation.networking.ServerboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;

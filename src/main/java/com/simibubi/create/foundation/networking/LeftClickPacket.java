@@ -4,7 +4,6 @@ import com.simibubi.create.AllPackets;
 import com.simibubi.create.foundation.events.CommonEvents;
 
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.api.network.ServerboundPacketPayload;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 

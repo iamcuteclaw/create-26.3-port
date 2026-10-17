@@ -3,7 +3,7 @@ package com.simibubi.create.content.contraptions;
 import com.simibubi.create.AllPackets;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.foundation.damageTypes.CreateDamageSources;
-import net.createmod.catnip.api.network.ServerboundPacketPayload;
+import com.simibubi.create.foundation.networking.ServerboundPacketPayload;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;

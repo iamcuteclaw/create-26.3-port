@@ -1,8 +1,6 @@
 package com.simibubi.create.infrastructure.config;
 
 
-import net.createmod.catnip.api.config.definition.ConfigBase;
-
 public class CLogistics extends ConfigBase {
 
 	public final ConfigInt defaultExtractionTimer = i(8, 1, "defaultExtractionTimer", Comments.defaultExtractionTimer);

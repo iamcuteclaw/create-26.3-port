@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.core.UUIDUtil;
 
 public class LogisticallyLinkedClientHandler {
 
@@ -35,10 +36,10 @@ public class LogisticallyLinkedClientHandler {
 			return;
 
 		CompoundTag tag = mainHandItem.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
-		if (!tag.hasUUID("Freq"))
+		if (!tag.read("Freq", UUIDUtil.CODEC).isPresent())
 			return;
 
-		UUID uuid = tag.getUUID("Freq");
+		UUID uuid = tag.read("Freq", UUIDUtil.CODEC).orElse(null);
 		previouslyHeldFrequency = uuid;
 
 		for (LogisticallyLinkedBehaviour behaviour : LogisticallyLinkedBehaviour.getAllPresent(uuid, false, true)) {

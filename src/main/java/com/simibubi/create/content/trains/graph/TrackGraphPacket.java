@@ -4,7 +4,7 @@ import java.util.UUID;
 
 import com.simibubi.create.CreateClient;
 import com.simibubi.create.content.trains.GlobalRailwayManager;
-import net.createmod.catnip.api.network.ClientboundPacketPayload;
+import com.simibubi.create.foundation.networking.ClientboundPacketPayload;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.api.distmarker.Dist;

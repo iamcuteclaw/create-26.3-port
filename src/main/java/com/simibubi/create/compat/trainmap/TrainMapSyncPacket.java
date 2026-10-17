@@ -6,7 +6,7 @@ import java.util.UUID;
 
 import com.simibubi.create.AllPackets;
 import com.simibubi.create.compat.trainmap.TrainMapSync.TrainMapSyncEntry;
-import net.createmod.catnip.api.network.ClientboundPacketPayload;
+import com.simibubi.create.foundation.networking.ClientboundPacketPayload;
 
 import net.createmod.catnip.api.data.codec.stream.CatnipStreamCodecBuilders;
 import net.minecraft.client.player.LocalPlayer;

@@ -4,7 +4,7 @@ import com.simibubi.create.AllPackets;
 
 import io.netty.buffer.ByteBuf;
 import net.createmod.catnip.api.data.codec.stream.CatnipStreamCodecs;
-import net.createmod.catnip.api.network.ClientboundPacketPayload;
+import com.simibubi.create.foundation.networking.ClientboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;

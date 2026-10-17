@@ -105,19 +105,21 @@ import com.simibubi.create.foundation.blockEntity.RemoveBlockEntityPacket;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsPacket;
 import com.simibubi.create.foundation.gui.menu.ClearMenuPacket;
 import com.simibubi.create.foundation.gui.menu.GhostItemSubmitPacket;
+import com.simibubi.create.foundation.networking.ClientboundPacketPayload;
 import com.simibubi.create.foundation.networking.ISyncPersistentData;
+import com.simibubi.create.foundation.networking.PacketPayload;
 import com.simibubi.create.foundation.networking.LeftClickPacket;
 import com.simibubi.create.foundation.utility.ServerSpeedProvider;
 import com.simibubi.create.infrastructure.command.HighlightPacket;
 import com.simibubi.create.infrastructure.debugInfo.ServerDebugInfoPacket;
 
-import net.createmod.catnip.api.network.BasePacketPayload;
-import net.createmod.catnip.api.network.CatnipPacketRegistry;
+import net.createmod.catnip.api.network.SelfHandlingPayload;
+import net.createmod.catnip.api.network.registry.CatnipPayloadRegistrar;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-public enum AllPackets implements BasePacketPayload.PacketTypeProvider {
+public enum AllPackets implements PacketPayload.PacketTypeProvider {
 	// Client to Server
 	CONFIGURE_SCHEMATICANNON(ConfigureSchematicannonPacket.class, ConfigureSchematicannonPacket.STREAM_CODEC),
 	CONFIGURE_STOCKSWITCH(ConfigureThresholdSwitchPacket.class, ConfigureThresholdSwitchPacket.STREAM_CODEC),
@@ -236,27 +238,40 @@ public enum AllPackets implements BasePacketPayload.PacketTypeProvider {
 	CLIENTBOUND_CHAIN_CONVEYOR(ClientboundChainConveyorRidingPacket.class, ClientboundChainConveyorRidingPacket.STREAM_CODEC),
 	SHOP_UPDATE(ShopUpdatePacket.class, ShopUpdatePacket.STREAM_CODEC);;
 
-	private final CatnipPacketRegistry.PacketType<?> type;
+	private final CustomPacketPayload.Type<?> type;
+	private final Class<?> payloadClass;
 
-	<T extends BasePacketPayload> AllPackets(Class<T> clazz, StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+	<T extends CustomPacketPayload> AllPackets(Class<T> clazz, StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
 		String name = this.name().toLowerCase(Locale.ROOT);
-		this.type = new CatnipPacketRegistry.PacketType<>(
-			new CustomPacketPayload.Type<>(Create.asResource(name)),
-			clazz, codec
-		);
+		this.payloadClass = clazz;
+		// 26.3: catnip's CatnipPacketRegistry was replaced by CatnipPayloadRegistrar, which registers
+		// the codec with the namespace's mod event bus as soon as it is created.
+		CatnipPayloadRegistrar registrar = new CatnipPayloadRegistrar(Create.ID);
+		if (ClientboundPacketPayload.class.isAssignableFrom(clazz))
+			this.type = registrar.clientbound(name, codec);
+		else if (SelfHandlingPayload.class.isAssignableFrom(clazz))
+			this.type = registrar.selfHandlingServerbound(name, codec);
+		else
+			this.type = registrar.serverbound(name, codec);
 	}
 
 	@Override
-	@SuppressWarnings("unchecked")
-	public <T extends CustomPacketPayload> CustomPacketPayload.Type<T> getType() {
-		return (CustomPacketPayload.Type<T>) this.type.type();
+	public CustomPacketPayload.Type<?> type() {
+		return this.type;
 	}
 
+	public Class<?> payloadClass() {
+		return this.payloadClass;
+	}
+
+	/// Whether this payload has to be handled on the client side.
+	public boolean isClientbound() {
+		return ClientboundPacketPayload.class.isAssignableFrom(this.payloadClass);
+	}
+
+	/// Forces class initialisation, which registers every payload with catnip. Must run before
+	/// NeoForge fires {@code RegisterPayloadHandlersEvent}.
 	public static void register() {
-		CatnipPacketRegistry packetRegistry = new CatnipPacketRegistry(Create.ID, CreateBuildInfo.VERSION);
-		for (AllPackets packet : AllPackets.values()) {
-			packetRegistry.registerPacket(packet.type);
-		}
-		packetRegistry.registerAllPackets();
+		values();
 	}
 }

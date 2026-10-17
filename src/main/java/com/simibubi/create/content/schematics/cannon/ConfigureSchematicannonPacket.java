@@ -5,7 +5,7 @@ import com.simibubi.create.content.schematics.cannon.SchematicannonBlockEntity.S
 
 import io.netty.buffer.ByteBuf;
 import net.createmod.catnip.api.data.codec.stream.CatnipStreamCodecBuilders;
-import net.createmod.catnip.api.network.ServerboundPacketPayload;
+import com.simibubi.create.foundation.networking.ServerboundPacketPayload;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;

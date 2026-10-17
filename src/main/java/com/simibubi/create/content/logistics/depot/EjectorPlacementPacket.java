@@ -2,8 +2,8 @@ package com.simibubi.create.content.logistics.depot;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllPackets;
-import net.createmod.catnip.api.network.ClientboundPacketPayload;
-import net.createmod.catnip.api.network.ServerboundPacketPayload;
+import com.simibubi.create.foundation.networking.ClientboundPacketPayload;
+import com.simibubi.create.foundation.networking.ServerboundPacketPayload;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.player.LocalPlayer;

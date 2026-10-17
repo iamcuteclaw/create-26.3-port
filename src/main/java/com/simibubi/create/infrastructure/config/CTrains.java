@@ -1,6 +1,5 @@
 package com.simibubi.create.infrastructure.config;
 
-import net.createmod.catnip.api.config.definition.ConfigBase;
 
 public class CTrains extends ConfigBase {
 
@@ -19,7 +18,6 @@ public class CTrains extends ConfigBase {
 	public final ConfigFloat poweredTrainTopSpeed = f(40, 0, "poweredTrainTopSpeed", Comments.mps, Comments.poweredTrainTopSpeed);
 	public final ConfigFloat poweredTrainTurningTopSpeed = f(20, 0, "poweredTrainTurningTopSpeed", Comments.mps, Comments.poweredTrainTurningTopSpeed);
 	public final ConfigFloat poweredTrainAcceleration = f(3, 0, "poweredTrainAcceleration", Comments.acc, Comments.poweredTrainAcceleration);
-
 
 	@Override
 	public String getName() {

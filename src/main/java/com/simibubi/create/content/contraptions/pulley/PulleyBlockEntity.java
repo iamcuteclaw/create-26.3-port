@@ -27,7 +27,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
@@ -316,11 +315,11 @@ public class PulleyBlockEntity extends LinearActuatorBlockEntity implements Thre
 		super.write(compound, registries, clientPacket);
 
 		if (mirrorParent != null)
-			compound.put("MirrorParent", NbtUtils.writeBlockPos(mirrorParent));
+			compound.store("MirrorParent", BlockPos.CODEC, mirrorParent);
 		if (mirrorChildren != null)
 			compound.put("MirrorChildren", NBTHelper.writeCompoundList(mirrorChildren, p -> {
 				CompoundTag tag = new CompoundTag();
-				tag.put("Pos", NbtUtils.writeBlockPos(p));
+				tag.store("Pos", BlockPos.CODEC, p);
 				return tag;
 			}));
 	}

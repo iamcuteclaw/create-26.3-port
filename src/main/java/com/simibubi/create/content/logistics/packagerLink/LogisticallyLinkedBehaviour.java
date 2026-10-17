@@ -34,6 +34,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
+import net.minecraft.core.UUIDUtil;
 
 public class LogisticallyLinkedBehaviour extends BlockEntityBehaviour {
 
@@ -233,13 +234,13 @@ public class LogisticallyLinkedBehaviour extends BlockEntityBehaviour {
 
 	@Override
 	public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-		tag.putUUID("Freq", freqId);
+		tag.store("Freq", UUIDUtil.CODEC, freqId);
 	}
 
 	@Override
 	public void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		super.write(tag, registries, clientPacket);
-		tag.putUUID("Freq", freqId);
+		tag.store("Freq", UUIDUtil.CODEC, freqId);
 		tag.putInt("Power", redstonePower);
 		tag.putBoolean("Added", addedGlobally);
 	}
@@ -247,8 +248,8 @@ public class LogisticallyLinkedBehaviour extends BlockEntityBehaviour {
 	@Override
 	public void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		super.read(tag, registries, clientPacket);
-		if (tag.hasUUID("Freq"))
-			freqId = tag.getUUID("Freq");
+		if (tag.read("Freq", UUIDUtil.CODEC).isPresent())
+			freqId = tag.read("Freq", UUIDUtil.CODEC).orElse(null);
 		redstonePower = tag.getIntOr("Power", 0);
 		addedGlobally = tag.getBooleanOr("Added", false);
 	}

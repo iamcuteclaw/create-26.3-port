@@ -1157,11 +1157,11 @@ public class Train {
 
 	public CompoundTag write(DimensionPalette dimensions, HolderLookup.Provider registries) {
 		CompoundTag tag = new CompoundTag();
-		tag.putUUID("Id", id);
+		tag.store("Id", UUIDUtil.CODEC, id);
 		if (owner != null)
-			tag.putUUID("Owner", owner);
+			tag.store("Owner", UUIDUtil.CODEC, owner);
 		if (graph != null)
-			tag.putUUID("Graph", graph.id);
+			tag.store("Graph", UUIDUtil.CODEC, graph.id);
 		tag.put("Carriages", NBTHelper.writeCompoundList(carriages, c -> c.write(dimensions, registries)));
 		tag.putIntArray("CarriageSpacing", carriageSpacing);
 		tag.putBoolean("DoubleEnded", doubleEnded);
@@ -1175,25 +1175,25 @@ public class Train {
 		tag.putInt("MapColorIndex", mapColorIndex);
 		tag.putString("Name", Component.Serializer.toJson(name, registries));
 		if (currentStation != null)
-			tag.putUUID("Station", currentStation);
+			tag.store("Station", UUIDUtil.CODEC, currentStation);
 		tag.putBoolean("Backwards", currentlyBackwards);
 		tag.putBoolean("Derailed", derailed);
 		tag.putBoolean("UpdateSignals", updateSignalBlocks);
 		tag.put("SignalBlocks", NBTHelper.writeCompoundList(occupiedSignalBlocks.entrySet(), e -> {
 			CompoundTag compoundTag = new CompoundTag();
-			compoundTag.putUUID("Id", e.getKey());
+			compoundTag.store("Id", UUIDUtil.CODEC, e.getKey());
 			if (e.getValue() != null)
-				compoundTag.putUUID("Boundary", e.getValue());
+				compoundTag.store("Boundary", UUIDUtil.CODEC, e.getValue());
 			return compoundTag;
 		}));
 		tag.put("ReservedSignalBlocks", NBTHelper.writeCompoundList(reservedSignalBlocks, uid -> {
 			CompoundTag compoundTag = new CompoundTag();
-			compoundTag.putUUID("Id", uid);
+			compoundTag.store("Id", UUIDUtil.CODEC, uid);
 			return compoundTag;
 		}));
 		tag.put("OccupiedObservers", NBTHelper.writeCompoundList(occupiedObservers, uid -> {
 			CompoundTag compoundTag = new CompoundTag();
-			compoundTag.putUUID("Id", uid);
+			compoundTag.store("Id", UUIDUtil.CODEC, uid);
 			return compoundTag;
 		}));
 		tag.put("MigratingPoints", NBTHelper.writeCompoundList(migratingPoints, tm -> tm.write(dimensions)));
@@ -1205,9 +1205,9 @@ public class Train {
 	}
 
 	public static Train read(CompoundTag tag, HolderLookup.Provider registries, Map<UUID, TrackGraph> trackNetworks, DimensionPalette dimensions) {
-		UUID id = tag.getUUID("Id");
-		UUID owner = tag.contains("Owner") ? tag.getUUID("Owner") : null;
-		UUID graphId = tag.contains("Graph") ? tag.getUUID("Graph") : null;
+		UUID id = tag.read("Id", UUIDUtil.CODEC).orElse(null);
+		UUID owner = tag.contains("Owner") ? tag.read("Owner", UUIDUtil.CODEC).orElse(null) : null;
+		UUID graphId = tag.contains("Graph") ? tag.read("Graph", UUIDUtil.CODEC).orElse(null) : null;
 		TrackGraph graph = graphId == null ? null : trackNetworks.get(graphId);
 		List<Carriage> carriages = new ArrayList<>();
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("Carriages"),
@@ -1227,18 +1227,18 @@ public class Train {
 		train.targetSpeed = tag.getDoubleOr("TargetSpeed", 0d);
 		train.icon = TrainIconType.byId(Identifier.parse(tag.getStringOr("IconType", "")));
 		train.name = Component.Serializer.fromJson(tag.getString("Name"), registries);
-		train.currentStation = tag.contains("Station") ? tag.getUUID("Station") : null;
+		train.currentStation = tag.contains("Station") ? tag.read("Station", UUIDUtil.CODEC).orElse(null) : null;
 		train.currentlyBackwards = tag.getBooleanOr("Backwards", false);
 		train.derailed = tag.getBooleanOr("Derailed", false);
 		train.updateSignalBlocks = tag.getBooleanOr("UpdateSignals", false);
 		train.fuelTicks = tag.getIntOr("Fuel", 0);
 
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("SignalBlocks"), c -> train.occupiedSignalBlocks
-			.put(c.getUUID("Id"), c.contains("Boundary") ? c.getUUID("Boundary") : null));
+			.put(c.read("Id", UUIDUtil.CODEC).orElse(null), c.contains("Boundary") ? c.read("Boundary", UUIDUtil.CODEC).orElse(null) : null));
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("ReservedSignalBlocks"),
-			c -> train.reservedSignalBlocks.add(c.getUUID("Id")));
+			c -> train.reservedSignalBlocks.add(c.read("Id", UUIDUtil.CODEC).orElse(null)));
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("OccupiedObservers"),
-			c -> train.occupiedObservers.add(c.getUUID("Id")));
+			c -> train.occupiedObservers.add(c.read("Id", UUIDUtil.CODEC).orElse(null)));
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("MigratingPoints"),
 			c -> train.migratingPoints.add(TrainMigration.read(c, dimensions)));
 

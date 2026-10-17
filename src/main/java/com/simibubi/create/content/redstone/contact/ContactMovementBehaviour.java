@@ -8,7 +8,6 @@ import com.simibubi.create.content.contraptions.elevator.ElevatorContraption;
 import net.createmod.catnip.api.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -51,7 +50,7 @@ public class ContactMovementBehaviour implements MovementBehaviour {
 		if (AllBlocks.ELEVATOR_CONTACT.has(visitedState) && context.contraption instanceof ElevatorContraption ec)
 			ec.broadcastFloorData(world, pos);
 
-		context.data.put("lastContact", NbtUtils.writeBlockPos(pos));
+		context.data.store("lastContact", BlockPos.CODEC, pos);
 		return;
 	}
 

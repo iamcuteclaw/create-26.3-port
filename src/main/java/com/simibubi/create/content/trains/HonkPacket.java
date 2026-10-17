@@ -9,9 +9,9 @@ import com.simibubi.create.content.trains.entity.Train;
 import com.simibubi.create.foundation.advancement.AllAdvancements;
 
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.api.network.ClientboundPacketPayload;
+import com.simibubi.create.foundation.networking.ClientboundPacketPayload;
 import net.createmod.catnip.api.network.NetworkHelper;
-import net.createmod.catnip.api.network.ServerboundPacketPayload;
+import com.simibubi.create.foundation.networking.ServerboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;

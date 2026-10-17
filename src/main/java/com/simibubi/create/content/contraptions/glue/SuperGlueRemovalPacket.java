@@ -2,7 +2,7 @@ package com.simibubi.create.content.contraptions.glue;
 
 import com.simibubi.create.AllPackets;
 import com.simibubi.create.AllSoundEvents;
-import net.createmod.catnip.api.network.ServerboundPacketPayload;
+import com.simibubi.create.foundation.networking.ServerboundPacketPayload;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;

@@ -2,7 +2,7 @@ package com.simibubi.create.content.contraptions.sync;
 
 import com.simibubi.create.AllPackets;
 import net.createmod.catnip.api.network.NetworkHelper;
-import net.createmod.catnip.api.network.ServerboundPacketPayload;
+import com.simibubi.create.foundation.networking.ServerboundPacketPayload;
 import net.createmod.catnip.api.data.codec.stream.CatnipStreamCodecs;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;

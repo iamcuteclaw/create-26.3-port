@@ -28,6 +28,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.core.UUIDUtil;
 
 public class LogisticallyLinkedBlockItem extends BlockItem {
 
@@ -47,9 +48,9 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 	@Nullable
 	public static UUID networkFromStack(ItemStack pStack) {
 		CompoundTag tag = pStack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
-		if (!tag.hasUUID("Freq"))
+		if (!tag.read("Freq", UUIDUtil.CODEC).isPresent())
 			return null;
-		return tag.getUUID("Freq");
+		return tag.read("Freq", UUIDUtil.CODEC).orElse(null);
 	}
 
 	@Override
@@ -58,7 +59,7 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 		super.appendHoverText(stack, tooltipContext, tooltipComponents, tooltipFlag);
 
 		CompoundTag tag = stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
-		if (!tag.hasUUID("Freq"))
+		if (!tag.read("Freq", UUIDUtil.CODEC).isPresent())
 			return;
 
 		CreateLang.translate("logistically_linked.tooltip")
@@ -123,7 +124,7 @@ public class LogisticallyLinkedBlockItem extends BlockItem {
 
 	public static void assignFrequency(ItemStack stack, Player player, UUID frequency) {
 		CompoundTag tag = stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
-		tag.putUUID("Freq", frequency);
+		tag.store("Freq", UUIDUtil.CODEC, frequency);
 
 		player.sendOverlayMessage(CreateLang.translateDirect("logistically_linked.tuned"));
 

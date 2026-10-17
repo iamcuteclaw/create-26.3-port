@@ -3,7 +3,7 @@ package com.simibubi.create.content.equipment.tool;
 import com.simibubi.create.AllPackets;
 
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.api.network.ClientboundPacketPayload;
+import com.simibubi.create.foundation.networking.ClientboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;

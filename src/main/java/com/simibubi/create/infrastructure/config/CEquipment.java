@@ -1,8 +1,6 @@
 package com.simibubi.create.infrastructure.config;
 
 
-import net.createmod.catnip.api.config.definition.ConfigBase;
-
 public class CEquipment extends ConfigBase {
 
 	public final ConfigInt maxSymmetryWandRange = i(50, 10, "maxSymmetryWandRange", Comments.symmetryRange);

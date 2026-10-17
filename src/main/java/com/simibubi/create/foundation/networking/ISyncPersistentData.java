@@ -4,7 +4,6 @@ import java.util.HashSet;
 
 import com.simibubi.create.AllPackets;
 
-import net.createmod.catnip.api.network.ClientboundPacketPayload;
 import net.createmod.catnip.api.network.NetworkHelper;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;

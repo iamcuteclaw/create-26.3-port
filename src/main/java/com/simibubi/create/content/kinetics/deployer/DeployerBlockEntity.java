@@ -70,6 +70,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.transfer.item.ItemResourceHandlerModifiable;
 import net.neoforged.neoforge.transfer.item.ItemResourceHandler;
 import net.neoforged.neoforge.transfer.item.RecipeWrapper;
+import net.minecraft.core.UUIDUtil;
 
 public class DeployerBlockEntity extends KineticBlockEntity implements Clearable {
 	protected State state;
@@ -377,7 +378,7 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 		timer = compound.getIntOr("Timer", 0);
 		redstoneLocked = compound.getBooleanOr("Powered", false);
 		if (compound.contains("Owner"))
-			owner = compound.getUUID("Owner");
+			owner = compound.read("Owner", UUIDUtil.CODEC).orElse(null);
 
 		deferredInventoryList = compound.getListOrEmpty("Inventory");
 		overflowItems = NBTHelper.readItemList(compound.getListOrEmpty("Overflow"), registries);
@@ -404,7 +405,7 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 		compound.putInt("Timer", timer);
 		compound.putBoolean("Powered", redstoneLocked);
 		if (owner != null)
-			compound.putUUID("Owner", owner);
+			compound.store("Owner", UUIDUtil.CODEC, owner);
 
 		if (player != null) {
 			ListTag invNBT = new ListTag();

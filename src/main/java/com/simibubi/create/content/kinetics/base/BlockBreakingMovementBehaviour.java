@@ -11,7 +11,6 @@ import com.simibubi.create.foundation.utility.BlockHelper;
 import net.createmod.catnip.api.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -46,7 +45,7 @@ public class BlockBreakingMovementBehaviour implements MovementBehaviour {
 
 		if (!canBreak(world, pos, stateVisited))
 			return;
-		context.data.put("BreakingPos", NbtUtils.writeBlockPos(pos));
+		context.data.store("BreakingPos", BlockPos.CODEC, pos);
 		context.stall = true;
 	}
 
@@ -246,7 +245,7 @@ public class BlockBreakingMovementBehaviour implements MovementBehaviour {
 
 		CompoundTag data = context.data;
 		data.putInt("WaitingTicks", 10);
-		data.put("LastPos", NbtUtils.writeBlockPos(pos));
+		data.store("LastPos", BlockPos.CODEC, pos);
 		context.stall = true;
 	}
 

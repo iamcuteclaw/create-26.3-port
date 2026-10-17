@@ -20,6 +20,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.core.UUIDUtil;
 
 public abstract class TrackEdgePoint {
 
@@ -91,7 +92,7 @@ public abstract class TrackEdgePoint {
 		if (migration)
 			return;
 
-		id = nbt.getUUID("Id");
+		id = nbt.read("Id", UUIDUtil.CODEC).orElse(null);
 		position = nbt.getDoubleOr("Position", 0d);
 		edgeLocation = Couple.deserializeEach(nbt.getListOrEmpty("Edge"),
 			tag -> TrackNodeLocation.read(tag, dimensions));
@@ -104,7 +105,7 @@ public abstract class TrackEdgePoint {
 	}
 
 	public void write(CompoundTag nbt, HolderLookup.Provider registries, DimensionPalette dimensions) {
-		nbt.putUUID("Id", id);
+		nbt.store("Id", UUIDUtil.CODEC, id);
 		nbt.putDouble("Position", position);
 		nbt.put("Edge", edgeLocation.serializeEach(loc -> loc.write(dimensions)));
 	}

@@ -2,7 +2,6 @@ package com.simibubi.create.infrastructure.config;
 
 import com.simibubi.create.api.contraption.ContraptionMovementSetting;
 
-import net.createmod.catnip.api.config.definition.ConfigBase;
 
 public class CKinetics extends ConfigBase {
 

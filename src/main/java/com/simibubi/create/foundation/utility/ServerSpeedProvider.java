@@ -1,7 +1,7 @@
 package com.simibubi.create.foundation.utility;
 
 import com.simibubi.create.AllPackets;
-import net.createmod.catnip.api.network.ClientboundPacketPayload;
+import com.simibubi.create.foundation.networking.ClientboundPacketPayload;
 import net.createmod.catnip.api.network.NetworkHelper;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 

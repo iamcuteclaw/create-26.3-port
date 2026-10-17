@@ -1,7 +1,7 @@
 package com.simibubi.create.foundation.gui.menu;
 
 import com.simibubi.create.AllPackets;
-import net.createmod.catnip.api.network.ServerboundPacketPayload;
+import com.simibubi.create.foundation.networking.ServerboundPacketPayload;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;

@@ -51,6 +51,7 @@ import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.core.UUIDUtil;
 
 /**
  * Ex: Minecarts, Couplings <br>
@@ -173,7 +174,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 			setDeltaMovement(Vec3.ZERO);
 		}
 
-		setCouplingId(compound.contains("OnCoupling") ? compound.getUUID("OnCoupling") : null);
+		setCouplingId(compound.contains("OnCoupling") ? compound.read("OnCoupling", UUIDUtil.CODEC).orElse(null) : null);
 	}
 
 	@Override
@@ -197,7 +198,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
 		compound.putFloat("Pitch", pitch);
 
 		if (getCouplingId() != null)
-			compound.putUUID("OnCoupling", getCouplingId());
+			compound.store("OnCoupling", UUIDUtil.CODEC, getCouplingId());
 	}
 
 	@Override

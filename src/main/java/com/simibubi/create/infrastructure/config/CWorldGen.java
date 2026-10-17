@@ -1,8 +1,6 @@
 package com.simibubi.create.infrastructure.config;
 
 
-import net.createmod.catnip.api.config.definition.ConfigBase;
-
 public class CWorldGen extends ConfigBase {
 
 	public final ConfigBool disable = b(false, "disableWorldGen", Comments.disable);

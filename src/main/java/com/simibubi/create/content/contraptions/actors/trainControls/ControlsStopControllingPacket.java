@@ -1,7 +1,7 @@
 package com.simibubi.create.content.contraptions.actors.trainControls;
 
 import com.simibubi.create.AllPackets;
-import net.createmod.catnip.api.network.ClientboundPacketPayload;
+import com.simibubi.create.foundation.networking.ClientboundPacketPayload;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.player.LocalPlayer;

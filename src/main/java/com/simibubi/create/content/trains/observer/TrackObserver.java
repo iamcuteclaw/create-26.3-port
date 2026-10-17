@@ -19,6 +19,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.core.UUIDUtil;
 
 public class TrackObserver extends SingleBlockEntityEdgePoint {
 
@@ -88,7 +89,7 @@ public class TrackObserver extends SingleBlockEntityEdgePoint {
 		activated = nbt.getIntOr("Activated", 0);
 		filter = FilterItemStack.of(registries, nbt.getCompoundOrEmpty("Filter"));
 		if (nbt.contains("TrainId"))
-			currentTrain = nbt.getUUID("TrainId");
+			currentTrain = nbt.read("TrainId", UUIDUtil.CODEC).orElse(null);
 	}
 
 	@Override
@@ -102,7 +103,7 @@ public class TrackObserver extends SingleBlockEntityEdgePoint {
 		nbt.putInt("Activated", activated);
 		nbt.put("Filter", filter.serializeNBT(registries));
 		if (currentTrain != null)
-			nbt.putUUID("TrainId", currentTrain);
+			nbt.store("TrainId", UUIDUtil.CODEC, currentTrain);
 	}
 
 	@Override

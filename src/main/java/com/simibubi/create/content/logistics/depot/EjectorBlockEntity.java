@@ -37,7 +37,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvents;
@@ -531,7 +530,7 @@ public class EjectorBlockEntity extends KineticBlockEntity {
 
 		if (earlyTarget != null) {
 			compound.put("EarlyTarget", VecHelper.writeNBT(earlyTarget.getFirst()));
-			compound.put("EarlyTargetPos", NbtUtils.writeBlockPos(earlyTarget.getSecond()));
+			compound.store("EarlyTargetPos", BlockPos.CODEC, earlyTarget.getSecond());
 			compound.putFloat("EarlyTargetTime", earlyTargetTime);
 		}
 	}

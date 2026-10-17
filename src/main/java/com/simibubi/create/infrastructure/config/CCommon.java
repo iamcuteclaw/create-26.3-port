@@ -1,8 +1,6 @@
 package com.simibubi.create.infrastructure.config;
 
 
-import net.createmod.catnip.api.config.definition.ConfigBase;
-
 public class CCommon extends ConfigBase {
 
 	public final CWorldGen worldGen = nested(0, CWorldGen::new, Comments.worldGen);

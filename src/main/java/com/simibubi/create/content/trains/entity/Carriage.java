@@ -54,6 +54,7 @@ import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.core.UUIDUtil;
 
 public class Carriage {
 	public static final StreamCodec<RegistryFriendlyByteBuf, Carriage> STREAM_CODEC = StreamCodec.composite(
@@ -726,7 +727,7 @@ public class Carriage {
 				if (tag.contains("PlayerPassenger")) {
 					passenger = sLevel.getServer()
 						.getPlayerList()
-						.getPlayer(tag.getUUID("PlayerPassenger"));
+						.getPlayer(tag.read("PlayerPassenger", UUIDUtil.CODEC).orElse(null));
 
 				} else {
 					passenger = EntityType.loadEntityRecursive(tag, entity.level(), e -> {
@@ -780,7 +781,7 @@ public class Carriage {
 			}
 
 			CompoundTag tag = new CompoundTag();
-			tag.putUUID("PlayerPassenger", sp.getUUID());
+			tag.store("PlayerPassenger", UUIDUtil.CODEC, sp.getUUID());
 			serialisedPassengers.put(seat, tag);
 			sp.stopRiding();
 			sp.getPersistentData()

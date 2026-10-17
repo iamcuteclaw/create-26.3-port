@@ -24,7 +24,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -229,12 +228,10 @@ public abstract class FluidManipulationBehaviour extends BlockEntityBehaviour {
 		if (infinite)
 			NBTHelper.putMarker(nbt, "Infinite");
 		if (rootPos != null)
-			nbt.put("LastPos", NbtUtils.writeBlockPos(rootPos));
+			nbt.store("LastPos", BlockPos.CODEC, rootPos);
 		if (affectedArea != null) {
-			nbt.put("AffectedAreaFrom",
-				NbtUtils.writeBlockPos(new BlockPos(affectedArea.minX(), affectedArea.minY(), affectedArea.minZ())));
-			nbt.put("AffectedAreaTo",
-				NbtUtils.writeBlockPos(new BlockPos(affectedArea.maxX(), affectedArea.maxY(), affectedArea.maxZ())));
+			nbt.store("AffectedAreaFrom", BlockPos.CODEC, new BlockPos(affectedArea.minX(), affectedArea.minY(), affectedArea.minZ()));
+			nbt.store("AffectedAreaTo", BlockPos.CODEC, new BlockPos(affectedArea.maxX(), affectedArea.maxY(), affectedArea.maxZ()));
 		}
 		super.write(nbt, registries, clientPacket);
 	}

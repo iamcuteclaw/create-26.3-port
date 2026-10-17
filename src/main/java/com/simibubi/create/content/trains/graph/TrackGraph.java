@@ -38,6 +38,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.UUIDUtil;
 
 public class TrackGraph {
 
@@ -520,7 +521,7 @@ public class TrackGraph {
 
 	public CompoundTag write(HolderLookup.Provider registries, DimensionPalette dimensions) {
 		CompoundTag tag = new CompoundTag();
-		tag.putUUID("Id", id);
+		tag.store("Id", UUIDUtil.CODEC, id);
 		tag.putInt("Color", color.getRGB());
 
 		Map<TrackNode, Integer> indexTracker = new HashMap<>();
@@ -561,7 +562,7 @@ public class TrackGraph {
 	}
 
 	public static TrackGraph read(CompoundTag tag, HolderLookup.Provider registries, DimensionPalette dimensions) {
-		TrackGraph graph = new TrackGraph(tag.getUUID("Id"));
+		TrackGraph graph = new TrackGraph(tag.read("Id", UUIDUtil.CODEC).orElse(null));
 		graph.color = new Color(tag.getIntOr("Color", 0));
 		graph.edgePoints.read(tag.getCompoundOrEmpty("Points"), registries, dimensions);
 

@@ -3,7 +3,7 @@ package com.simibubi.create.content.redstone.link.controller;
 import org.jetbrains.annotations.Nullable;
 
 import com.simibubi.create.AllItems;
-import net.createmod.catnip.api.network.ServerboundPacketPayload;
+import com.simibubi.create.foundation.networking.ServerboundPacketPayload;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;

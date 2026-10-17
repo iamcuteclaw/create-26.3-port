@@ -32,6 +32,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.UUIDUtil;
 
 public class PackagerLinkBlockEntity extends LinkWithBulbBlockEntity {
 
@@ -98,13 +99,13 @@ public class PackagerLinkBlockEntity extends LinkWithBulbBlockEntity {
 	protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		super.write(tag, registries, clientPacket);
 		if (placedBy != null)
-			tag.putUUID("PlacedBy", placedBy);
+			tag.store("PlacedBy", UUIDUtil.CODEC, placedBy);
 	}
 
 	@Override
 	protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		super.read(tag, registries, clientPacket);
-		placedBy = tag.contains("PlacedBy") ? tag.getUUID("PlacedBy") : null;
+		placedBy = tag.contains("PlacedBy") ? tag.read("PlacedBy", UUIDUtil.CODEC).orElse(null) : null;
 	}
 
 	@Override

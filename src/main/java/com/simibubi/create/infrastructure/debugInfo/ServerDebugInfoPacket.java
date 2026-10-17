@@ -8,7 +8,7 @@ import com.simibubi.create.foundation.utility.DyeHelper;
 import com.simibubi.create.infrastructure.debugInfo.element.DebugInfoSection;
 
 import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.api.network.ClientboundPacketPayload;
+import com.simibubi.create.foundation.networking.ClientboundPacketPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.codec.ByteBufCodecs;

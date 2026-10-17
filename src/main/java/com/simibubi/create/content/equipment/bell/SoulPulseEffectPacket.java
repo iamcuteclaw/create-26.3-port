@@ -2,7 +2,7 @@ package com.simibubi.create.content.equipment.bell;
 
 import com.simibubi.create.AllPackets;
 import com.simibubi.create.CreateClient;
-import net.createmod.catnip.api.network.ClientboundPacketPayload;
+import com.simibubi.create.foundation.networking.ClientboundPacketPayload;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.player.LocalPlayer;
