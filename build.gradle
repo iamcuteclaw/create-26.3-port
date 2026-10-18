@@ -191,7 +191,11 @@ dependencies {
     if (cc_tweaked_enable.toBoolean()) {
         compileOnly("cc.tweaked:cc-tweaked-$minecraft_version-core-api:$cc_tweaked_version")
         compileOnly("cc.tweaked:cc-tweaked-$minecraft_version-forge-api:$cc_tweaked_version")
-        localRuntimeOnly("cc.tweaked:cc-tweaked-$minecraft_version-forge:$cc_tweaked_version")
+        // TEMPORARY: CC:T 1.120.3 crashes on 26.3 during mod construction
+        // (NoSuchFieldError: ModConfig$Type.SERVER). The API jars stay on the compile
+        // classpath so Create's CC integration still compiles; only the runtime mod is
+        // dropped so data generation / the game can boot. Restore once CC ships a 26.3 build.
+        // localRuntimeOnly("cc.tweaked:cc-tweaked-$minecraft_version-forge:$cc_tweaked_version")
     }
 
     // BLOCKER: Farmer's Delight has no 26.3 build; compat module disabled.
