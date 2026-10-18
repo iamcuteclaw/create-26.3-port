@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.logging.LogUtils;
+import com.simibubi.create.infrastructure.worldgen.LayeredOreFeature;
 import com.simibubi.create.api.registrate.CreateRegistrateRegistrationCallback;
 import com.simibubi.create.compat.Mods;
 import com.simibubi.create.compat.computercraft.ComputerCraftProxy;
@@ -45,6 +46,7 @@ import com.simibubi.create.infrastructure.worldgen.AllPlacementModifiers;
 
 import net.createmod.catnip.api.client.lang.FontHelper;
 import net.createmod.catnip.api.lang.LangBuilder;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
@@ -128,6 +130,7 @@ public class Create {
 		AllEntityDataSerializers.register(modEventBus);
 		AllPackets.register();
 		AllPlacementModifiers.register(modEventBus);
+
 		AllIngredients.register(modEventBus);
 		AllAttachmentTypes.register(modEventBus);
 		AllDataComponents.register(modEventBus);
@@ -195,6 +198,15 @@ public class Create {
 	}
 
 	public static void onRegister(final RegisterEvent event) {
+		// mc26.3: LayeredOreFeature inlines its whole layer-pattern tree into its codec and is
+		// serialised against worldgen/feature_type, but nothing ever registered the type itself.
+		// Without this, data generation dies with
+		//   Unregistered holder in ResourceKey[minecraft:worldgen/feature_type]: Direct{...}
+		// This has to go through RegisterEvent - by the time the mod constructor runs the
+		// registry is already frozen.
+		event.register(BuiltInRegistries.FEATURE_TYPE.key(), Create.asResource("layered_ore"),
+			() -> LayeredOreFeature.CODEC);
+
 		AllArmInteractionPointTypes.init();
 		AllFanProcessingTypes.init();
 		AllItemAttributeTypes.init();

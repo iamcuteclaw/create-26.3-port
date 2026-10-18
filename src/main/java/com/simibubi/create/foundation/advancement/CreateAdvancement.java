@@ -102,13 +102,10 @@ public class CreateAdvancement {
 		if (parent != null)
 			mcBuilder.parent(parent.datagenResult);
 
-		if (createBuilder.pendingIcon != null) {
-			createBuilder.icon = createBuilder.pendingIcon.get();
-			createBuilder.pendingIcon = null;
-		}
-
-		if (createBuilder.func != null)
-			createBuilder.icon(createBuilder.func.apply(registries));
+		if (createBuilder.iconFunc != null)
+			createBuilder.icon = createBuilder.iconFunc.apply(registries);
+		else if (createBuilder.func != null)
+			createBuilder.icon = ItemStackTemplate.fromStack(createBuilder.func.apply(registries));
 
 		if (createBuilder.pendingItemTag != null) {
 			createBuilder.externalTrigger(InventoryChangeTrigger.TriggerInstance.hasItems(
@@ -120,12 +117,12 @@ public class CreateAdvancement {
 
 		if (createBuilder.iconCollectedTrigger) {
 			createBuilder.iconCollectedTrigger = false;
-			createBuilder.externalTrigger(
-				InventoryChangeTrigger.TriggerInstance.hasItems(createBuilder.icon.getItem()));
+			createBuilder.externalTrigger(InventoryChangeTrigger.TriggerInstance
+				.hasItems(createBuilder.icon.item().value()));
 		}
 
 		// 26.3: display(...) no longer takes a background; only rootDisplay/DisplayInfo do.
-		mcBuilder.display(new DisplayInfo(ItemStackTemplate.fromStack(createBuilder.icon),
+		mcBuilder.display(new DisplayInfo(createBuilder.icon,
 			Component.translatable(titleKey()),
 			Component.translatable(descriptionKey()).withStyle(s -> s.withColor(0xDBA213)),
 			id.equals("root") ? Optional.of(new ClientAsset.ResourceTexture(BACKGROUND)) : Optional.empty(),
@@ -171,14 +168,19 @@ public class CreateAdvancement {
 		private TaskType type = TaskType.NORMAL;
 		private boolean externalTrigger;
 		private int keyIndex;
-		private ItemStack icon;
+		/**
+		 * mc26.3: an ItemStack cannot be built during data generation (data components are not
+		 * bound yet - not even inside save()). DisplayInfo only needs an ItemStackTemplate, which
+		 * is a plain (Holder<Item>, count, patch) record and needs no components at all.
+		 */
+		private ItemStackTemplate icon;
 		private Function<Provider, ItemStack> func;
 		/**
 		 * mc26.3: building an ItemStack needs the item's data components to be bound, which has not
 		 * happened yet while AllAdvancements is being statically initialised. Icons are therefore
 		 * recorded as suppliers and resolved in {@link #save}, where the registries are live.
 		 */
-		private Supplier<ItemStack> pendingIcon;
+		private Function<Provider, ItemStackTemplate> iconFunc;
 		/** Same reason: hasItems(icon) also needs a real stack, so it is deferred to save(). */
 		private boolean iconCollectedTrigger;
 		/** Tag-keyed items can't be resolved before the tag data is bound either. */
@@ -195,22 +197,28 @@ public class CreateAdvancement {
 		}
 
 		Builder icon(ItemProviderEntry<?, ?> item) {
-			pendingIcon = item::asStack;
+			// BlockEntry#get() yields a Block, ItemEntry#get() yields an Item - both are ItemLike.
+			icon = new ItemStackTemplate(((ItemLike) item.get()).asItem());
 			return this;
 		}
 
 		Builder icon(ItemLike item) {
-			pendingIcon = () -> new ItemStack(item);
+			icon = new ItemStackTemplate(item.asItem());
 			return this;
 		}
 
 		Builder icon(ItemStack stack) {
-			icon = stack;
+			icon = ItemStackTemplate.fromStack(stack);
 			return this;
 		}
 
 		Builder icon(Function<Provider, ItemStack> func) {
 			this.func = func;
+			return this;
+		}
+
+		Builder iconTemplate(Function<Provider, ItemStackTemplate> func) {
+			this.iconFunc = func;
 			return this;
 		}
 
@@ -232,6 +240,9 @@ public class CreateAdvancement {
 
 		Builder whenIconCollected() {
 			iconCollectedTrigger = true;
+			// claim the external-trigger slot now so the constructor does not also register its
+			// builtin trigger under the key "0" - the deferred criterion below would collide
+			externalTrigger = true;
 			return this;
 		}
 
@@ -249,6 +260,7 @@ public class CreateAdvancement {
 			// mc26.3: ItemPredicate.Builder#of resolves the tag through the HolderGetter immediately,
 			// which throws "Tags not bound" during static initialisation. Defer to save().
 			pendingItemTag = tag;
+			externalTrigger = true; // see whenIconCollected
 			return this;
 		}
 
