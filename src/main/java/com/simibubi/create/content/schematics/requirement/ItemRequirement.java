@@ -31,7 +31,6 @@ import net.minecraft.world.level.block.AbstractBannerBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PathBlock;
-import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
@@ -122,7 +121,8 @@ public class ItemRequirement {
 		// FD's rich soil extends FarmlandBlock so this is to make sure the cost is correct (it should be rich soil not dirt)
 		if (block == BuiltInRegistries.BLOCK.getValue(Mods.FD.asResource("rich_soil_farmland")))
 			return new ItemRequirement(ItemUseType.CONSUME, BuiltInRegistries.ITEM.getValue(Mods.FD.asResource("rich_soil")));
-		if (block instanceof FarmBlock || block instanceof DirtPathBlock)
+		// mc26.3: DirtPathBlock was removed; farmland is still FarmlandBlock
+		if (block instanceof FarmlandBlock)
 			return new ItemRequirement(ItemUseType.CONSUME, Items.DIRT);
 		if (block instanceof AbstractBannerBlock && be instanceof BannerBlockEntity bannerBE)
 			return new ItemRequirement(new StrictNbtStackRequirement(bannerBE.getItem(), ItemUseType.CONSUME));

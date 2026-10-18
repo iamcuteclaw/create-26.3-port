@@ -178,7 +178,7 @@ public class AllItems {
 			// mc26.3: status effects moved off FoodProperties onto the Consumable component
 			.component(DataComponents.CONSUMABLE, Consumable.builder()
 				.onConsume(new ApplyStatusEffectsConsumeEffect(
-					new MobEffectInstance(MobEffects.DIG_SPEED, 3 * 60 * 20, 0, false, false, false), 1F))
+					new MobEffectInstance(MobEffects.HASTE, 3 * 60 * 20, 0, false, false, false), 1F))
 				.build())
 		)
 		.lang("Builder's Tea")

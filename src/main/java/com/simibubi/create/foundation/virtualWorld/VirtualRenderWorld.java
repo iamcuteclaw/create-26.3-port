@@ -101,6 +101,9 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, Blo
 		return LevelData.RespawnData.DEFAULT;
 	}
 
+	@Override
+	public void setRespawnData(LevelData.RespawnData respawnData) {}
+
 	public VirtualRenderWorld(Level level, int minBuildHeight, int height, Vec3i biomeOffset, Runnable onBlockUpdated) {
 		super((WritableLevelData) level.getLevelData(), level.dimension(), level.registryAccess(), level.dimensionTypeRegistration(),
 			true, false, 0, 0);
