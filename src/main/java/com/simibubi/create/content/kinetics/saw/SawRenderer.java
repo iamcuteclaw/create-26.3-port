@@ -229,7 +229,7 @@ public class SawRenderer extends SafeBlockEntityRenderer<SawBlockEntity> {
 
 		superBuffer.uncenter()
 			.light(LightHelper.getLightColor(renderWorld, context.localPos))
-			.useLevelLight((ClientLevel) context.world, matrices.getWorld())
+			.useLevelLight(context.world, matrices.getWorld())
 			.renderInto(matrices.getViewProjection(), buffer.getBuffer(RenderTypes.cutoutMipped()));
 	}
 

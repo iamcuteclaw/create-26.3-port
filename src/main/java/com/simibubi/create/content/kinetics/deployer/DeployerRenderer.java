@@ -213,13 +213,13 @@ public class DeployerRenderer extends SafeBlockEntityRenderer<DeployerBlockEntit
 		transform(hand, blockState, false);
 
 		shaft.light(LightHelper.getLightColor(renderWorld, context.localPos))
-			.useLevelLight((ClientLevel) context.world, matrices.getWorld())
+			.useLevelLight(context.world, matrices.getWorld())
 			.renderInto(matrices.getViewProjection(), builder);
 		pole.light(LightHelper.getLightColor(renderWorld, context.localPos))
-			.useLevelLight((ClientLevel) context.world, matrices.getWorld())
+			.useLevelLight(context.world, matrices.getWorld())
 			.renderInto(matrices.getViewProjection(), builder);
 		hand.light(LightHelper.getLightColor(renderWorld, context.localPos))
-			.useLevelLight((ClientLevel) context.world, matrices.getWorld())
+			.useLevelLight(context.world, matrices.getWorld())
 			.renderInto(matrices.getViewProjection(), builder);
 
 		m.popPose();

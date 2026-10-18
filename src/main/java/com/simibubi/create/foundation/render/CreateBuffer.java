@@ -13,6 +13,7 @@ import com.mojang.math.Axis;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import net.createmod.catnip.api.theme.Color;
 import net.createmod.catnip.api.client.render.SpriteShiftEntry;
+import net.minecraft.world.level.Level;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -296,6 +297,20 @@ public class CreateBuffer implements SuperByteBuffer {
 	public CreateBuffer useLevelLight(BlockAndTintGetter level, Matrix4f lightTransform) {
 		delegate.useLevelLight(level, lightTransform);
 		return this;
+	}
+
+	/**
+	 * mc26.3: {@code Level} no longer implements {@link BlockAndTintGetter}, so the renderer call
+	 * sites that only have a {@link Level} (e.g. {@code MovementContext#world}) can no longer pass it
+	 * directly. At render time those levels are always a {@code ClientLevel} or a
+	 * {@code VirtualRenderWorld}, both of which do implement the interface.
+	 */
+	public CreateBuffer useLevelLight(Level level, Matrix4f lightTransform) {
+		return useLevelLight(asBlockAndTintGetter(level), lightTransform);
+	}
+
+	private static BlockAndTintGetter asBlockAndTintGetter(Level level) {
+		return level instanceof BlockAndTintGetter batg ? batg : BlockAndTintGetter.EMPTY;
 	}
 
 	@Override
