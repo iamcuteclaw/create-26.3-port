@@ -3,6 +3,7 @@ package com.simibubi.create.foundation.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.Lightmap;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;

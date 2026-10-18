@@ -18,11 +18,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.network.Filterable;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 
 public class CreateNBTProcessors {
 	public static void register() {
-		NBTProcessors.addProcessor(BlockEntityType.LECTERN, data -> {
+		NBTProcessors.addProcessor(BlockEntityTypes.LECTERN, data -> {
 			if (!data.contains("Book"))
 				return data;
 			CompoundTag book = data.getCompoundOrEmpty("Book");

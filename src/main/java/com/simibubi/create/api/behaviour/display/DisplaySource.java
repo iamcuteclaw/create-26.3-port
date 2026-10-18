@@ -1,5 +1,6 @@
 package com.simibubi.create.api.behaviour.display;
 
+import net.minecraft.core.Holder;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -134,7 +135,9 @@ public abstract class DisplaySource {
 			return AllDisplaySources.LEGACY_NAMES.get(id.getPath()).get();
 		}
 
-		return CreateBuiltInRegistries.DISPLAY_SOURCE.get(id);
+		return CreateBuiltInRegistries.DISPLAY_SOURCE.get(id)
+			.map(Holder::value)
+			.orElse(null);
 	}
 
 	/**

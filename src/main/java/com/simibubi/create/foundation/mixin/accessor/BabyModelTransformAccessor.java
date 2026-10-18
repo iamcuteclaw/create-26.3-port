@@ -2,8 +2,8 @@ package com.simibubi.create.foundation.mixin.accessor;
 
 import java.util.Set;
 
-import org.spongepowered.asm.Mixin;
-import org.spongepowered.asm.Mixin.gen.Accessor;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Accessor;
 
 import net.minecraft.client.model.BabyModelTransform;
 

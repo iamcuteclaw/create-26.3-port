@@ -1,5 +1,6 @@
 package com.simibubi.create.api.behaviour.display;
 
+import net.minecraft.core.Holder;
 import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
@@ -109,7 +110,9 @@ public abstract class DisplayTarget {
 			return AllDisplayTargets.LEGACY_NAMES.get(id.getPath()).get();
 		}
 
-		return CreateBuiltInRegistries.DISPLAY_TARGET.get(id);
+		return CreateBuiltInRegistries.DISPLAY_TARGET.get(id)
+			.map(Holder::value)
+			.orElse(null);
 	}
 
 	/**

@@ -219,7 +219,7 @@ public class CreateBuffer implements SuperByteBuffer {
 	}
 
 	private RenderType renderType() {
-		return net.minecraft.client.renderer.Sheets.cutoutBlockSheet();
+		return com.simibubi.create.foundation.render.RenderTypes.cutoutMipped();
 	}
 
 	@Override

@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.model;
 
+import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
 import java.util.function.UnaryOperator;
 
 import org.joml.Vector3f;
@@ -129,8 +130,15 @@ public final class BakedQuadHelper {
 		for (int i = 0; i < VERTEX_COUNT; i++) {
 			float u = getU(quad, i);
 			float v = getV(quad, i);
-			us[i] = index < 0 ? shift.getTargetU(u) : shift.getTargetU(u, index);
-			vs[i] = index < 0 ? shift.getTargetV(v) : shift.getTargetV(v, index);
+			// mc26.3: catnip's SpriteShiftEntry only has the index-free overload, the indexed one
+			// lives on Create's CTSpriteShiftEntry
+			if (shift instanceof CTSpriteShiftEntry ct && index >= 0) {
+				us[i] = ct.getTargetU(u, index);
+				vs[i] = ct.getTargetV(v, index);
+			} else {
+				us[i] = shift.getTargetU(u);
+				vs[i] = shift.getTargetV(v);
+			}
 		}
 		TextureAtlasSprite target = shift.getTarget();
 		if (target == null)
