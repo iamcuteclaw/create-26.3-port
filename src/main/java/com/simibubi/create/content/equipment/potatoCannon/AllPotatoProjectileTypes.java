@@ -13,6 +13,7 @@ import com.simibubi.create.content.equipment.potatoCannon.AllPotatoProjectileEnt
 import com.simibubi.create.content.equipment.potatoCannon.AllPotatoProjectileEntityHitActions.SetOnFire;
 import com.simibubi.create.content.equipment.potatoCannon.AllPotatoProjectileEntityHitActions.SuspiciousStew;
 
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.effect.MobEffects;
@@ -279,7 +280,12 @@ public class AllPotatoProjectileTypes {
 			.knockback(0.2f)
 			.velocity(0.8f)
 			.renderTowardMotion(140, 1)
-			.dropStack(Items.BOWL.getDefaultInstance())
+			// mc26.3: getDefaultInstance() cannot run during data generation (no bound components).
+			// Unlike the recipe call sites this one cannot simply be skipped - the projectile type
+			// has to be registered - so it temporarily carries an empty stack.
+			// TODO(mc26.3): change PotatoCannonProjectileType#dropStack to hold an Item (or a
+			// Holder<Item>) instead of an ItemStack, so the drop survives the round trip.
+			.dropStack(ItemStack.EMPTY)
 			.onEntityHit(SuspiciousStew.INSTANCE)
 			.addItems(Items.SUSPICIOUS_STEW)
 			.build());
