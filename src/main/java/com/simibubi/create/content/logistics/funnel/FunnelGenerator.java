@@ -8,13 +8,14 @@ import com.tterrag.registrate.providers.generators.RegistrateItemModelGenerator;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 
 import com.simibubi.create.foundation.data.BlockStateGen;
+import com.simibubi.create.foundation.data.AssetLookup;
+import com.simibubi.create.foundation.data.ModelDraft;
 import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import dev.engine_room.flywheel.lib.model.baked.BlockModelBuilder;
 
 public class FunnelGenerator extends SpecialBlockStateGen {
 
@@ -50,7 +51,7 @@ public class FunnelGenerator extends SpecialBlockStateGen {
 			.isHorizontal();
 		String parent = horizontal ? "horizontal" : hasFilter ? "vertical" : "vertical_filterless";
 
-		BlockModelBuilder model = BlockStateGen.models(p)
+		ModelDraft model = BlockStateGen.models(p)
 			.withExistingParent("block/" + type + "_funnel_" + parent + extracting + powered,
 				p.modLoc(prefix + "block_" + parent))
 			.texture("particle", blockTexture)
@@ -59,10 +60,12 @@ public class FunnelGenerator extends SpecialBlockStateGen {
 			.texture("direction", p.modLoc(prefix + type + "_funnel" + extracting));
 
 		if (horizontal)
-			return model.texture("block", blockTexture);
+			return model.texture("block", blockTexture)
+				.build();
 
 		return model.texture("frame", p.modLoc(prefix + type + "_funnel_frame"))
-			.texture("open", p.modLoc(prefix + "funnel" + closed));
+			.texture("open", p.modLoc(prefix + "funnel" + closed))
+			.build();
 	}
 
 	public static NonNullBiConsumer<DataGenContext<Item, FunnelItem>, RegistrateItemModelGenerator> itemModel(
@@ -70,12 +73,14 @@ public class FunnelGenerator extends SpecialBlockStateGen {
 		String prefix = "block/funnel/";
 		Identifier blockTexture = Create.asResource("block/" + type + "_block");
 		return (c, p) -> {
-			p.withExistingParent("item/" + type + "_funnel", p.modLoc("block/funnel/item"))
+			AssetLookup.itemDraft(p, "item/" + type + "_funnel")
+				.parent(p.modLoc("block/funnel/item"))
 				.texture("particle", blockTexture)
 				.texture("block", blockTexture)
 				.texture("base", p.modLoc(prefix + type + "_funnel"))
 				.texture("direction", p.modLoc(prefix + type + "_funnel_neutral"))
-				.texture("redstone", p.modLoc(prefix + type + "_funnel_unpowered"));
+				.texture("redstone", p.modLoc(prefix + type + "_funnel_unpowered"))
+				.build(c.getEntry());
 		};
 	}
 

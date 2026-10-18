@@ -12,6 +12,7 @@ import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
@@ -35,14 +36,14 @@ public class PostboxRenderer extends SmartBlockEntityRenderer<PostboxBlockEntity
 			.overlay(overlay)
 			.rotateCentered(Mth.DEG_TO_RAD * (180 - blockEntity.getBlockState()
 				.getValue(PostboxBlock.FACING)
-				.toYRot()), Axis.YP);
+				.toYRot()), Direction.UP);
 
 		transformFlag(sbb, blockEntity, partialTicks);
 
 		sbb.renderInto(ms, buffer.getBuffer(RenderTypes.cutout()));
 	}
 
-	public static void transformFlag(Transform<?> flag, PostboxBlockEntity be, float partialTicks) {
+	public static void transformFlag(CreateBuffer flag, PostboxBlockEntity be, float partialTicks) {
 		float value = be.flag.getValue(partialTicks);
 		float progress = (float) (Math.pow(Math.min(value * 5, 1), 2));
 		if (be.flag.getChaseTarget() > 0 && !be.flag.settled() && progress == 1) {
@@ -51,7 +52,7 @@ public class PostboxRenderer extends SmartBlockEntityRenderer<PostboxBlockEntity
 		}
 		flag.translate(0, 10 / 16f, 2 / 16f);
 		flag.rotateXDegrees(-progress * 90);
-		flag.translateBack(0, 10 / 16f, 2 / 16f);
+		flag.translate(0, -10 / 16f, -2 / 16f);
 	}
 
 }

@@ -47,8 +47,8 @@ public class PackageRenderer extends SafeEntityRenderer<PackageEntity> {
 		CreateBuffer sbb = CreateBuffers.partial(model, Blocks.AIR.defaultBlockState());
 		sbb.translate(-.5, 0, -.5)
 			.rotateCentered(-AngleHelper.rad(yaw + 90), Direction.UP)
-			.light(light)
-			.nudge(entity.getId());
+			.light(light);
+			// mc26.3: SuperByteBuffer#nudge was removed, no depth-bias workaround available
 		sbb.renderInto(ms, buffer.getBuffer(RenderTypes.solid()));
 	}
 

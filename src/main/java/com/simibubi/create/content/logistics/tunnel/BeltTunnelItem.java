@@ -15,6 +15,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
+import org.jetbrains.annotations.Nullable;
+
 public class BeltTunnelItem extends BlockItem {
 
 	public BeltTunnelItem(Block p_i48527_1_, Properties p_i48527_2_) {
@@ -33,15 +35,15 @@ public class BeltTunnelItem extends BlockItem {
 	}
 
 	@Override
-	protected boolean updateCustomBlockEntityTag(BlockPos pos, Level world, Player p_195943_3_, ItemStack p_195943_4_,
-		BlockState state) {
-		boolean flag = BlockItem.updateCustomBlockEntityTag(world, p_195943_3_, pos, p_195943_4_);
+	public void onBlockPlacedBy(BlockPlaceContext ctx, Level world, BlockPos pos, BlockState state,
+		@Nullable Player player, ItemStack stack) {
+		// mc26.3: BlockItem#updateCustomBlockEntityTag is static now; the per-item hook is onBlockPlacedBy
+		super.onBlockPlacedBy(ctx, world, pos, state, player, stack);
 		if (!world.isClientSide()) {
 			BeltBlockEntity belt = BeltHelper.getSegmentBE(world, pos.below());
 			if (belt != null && belt.casing == CasingType.NONE)
 				belt.setCasingType(AllBlocks.ANDESITE_TUNNEL.has(state) ? CasingType.ANDESITE : CasingType.BRASS);
 		}
-		return flag;
 	}
 
 }

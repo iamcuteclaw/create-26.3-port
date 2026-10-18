@@ -168,7 +168,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		partialTicks = AnimationTickHolder.getPartialTicksUI();
+		partialTicks = AnimationTickHolder.getGuiPartialTicks();
 
 		if (menu.slotsActive)
 			super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
@@ -176,7 +176,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 			extractBackground(graphics, mouseX, mouseY, partialTicks);
 			extractBackground(graphics, mouseX, mouseY, partialTicks);
 			for (Renderable widget : this.renderables)
-				widget.render(graphics, mouseX, mouseY, partialTicks);
+				widget.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 			renderForeground(graphics, mouseX, mouseY, partialTicks);
 		}
 	}
@@ -236,7 +236,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 			entry.isEmpty() ? CreateLang.translate("gui.stock_ticker.empty_category_name_placeholder")
 				.string()
 				: entry.getHoverName()
-				.getStringOr(20, "")
+				.getString(20)
 				.stripTrailing()
 				+ (entry.getHoverName()
 				.getString()
@@ -459,7 +459,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 	}
 
 	@Override
-	protected void extractBackground(GuiGraphicsExtractor graphics, float pPartialTick, int pMouseX, int pMouseY) {
+	public void extractBackground(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
 		int y = topPos;
 		AllGuiTextures.STOCK_KEEPER_CATEGORY_HEADER.render(graphics, leftPos, y);
 		y += AllGuiTextures.STOCK_KEEPER_CATEGORY_HEADER.getHeight();
@@ -477,7 +477,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 
 		int center = leftPos + (AllGuiTextures.STOCK_KEEPER_CATEGORY.getWidth()) / 2;
 		graphics.text(font, formattedcharsequence, (center - font.width(formattedcharsequence) / 2),
-			(float) topPos + 4, 0x3D3C48, false);
+			topPos + 4, 0x3D3C48, false);
 
 		if (editingItem == null) {
 			renderCategories(graphics, pMouseX, pMouseY, pPartialTick);
@@ -499,7 +499,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 			.component()
 			.getVisualOrderText();
 		graphics.text(font, formattedcharsequence, (center - font.width(formattedcharsequence) / 2),
-			(float) topPos - 1, 0x3D3C48, false);
+			topPos - 1, 0x3D3C48, false);
 	}
 
 	@Override

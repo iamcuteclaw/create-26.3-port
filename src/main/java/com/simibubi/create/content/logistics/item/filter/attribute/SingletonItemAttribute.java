@@ -64,7 +64,8 @@ public final class SingletonItemAttribute implements ItemAttribute {
 
 		@Override
 		public MapCodec<? extends ItemAttribute> codec() {
-			return Codec.unit(attribute).fieldOf("value");
+			// mc26.3: Codec#unit was removed, MapCodec#unit is the replacement
+			return MapCodec.unit(attribute);
 		}
 
 		@Override

@@ -97,8 +97,7 @@ public class FactoryPanelModel extends WrappedBlockModel {
 					positions[i] = vertex;
 				}
 
-				Direction newNormal = Direction.fromDelta((int) Math.round(quadNormal.x),
-					(int) Math.round(quadNormal.y), (int) Math.round(quadNormal.z));
+				Direction newNormal = Direction.getApproximateNearest(quadNormal.x, quadNormal.y, quadNormal.z);
 				if (newNormal == null)
 					newNormal = bakedQuad.direction();
 				quads.add(BakedQuadHelper.withPositionsAndDirection(bakedQuad, positions, newNormal));

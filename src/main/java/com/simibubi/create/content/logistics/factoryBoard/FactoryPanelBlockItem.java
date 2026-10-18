@@ -45,9 +45,10 @@ public class FactoryPanelBlockItem extends LogisticallyLinkedBlockItem {
 	}
 
 	@Override
-	protected boolean updateCustomBlockEntityTag(BlockPos pos, Level level, Player player, ItemStack stack,
-		BlockState state) {
-		return BlockItem.updateCustomBlockEntityTag(level, player, pos, fixCtrlCopiedStack(stack));
+	public void onBlockPlacedBy(BlockPlaceContext ctx, Level level, BlockPos pos, BlockState state, Player player,
+		ItemStack stack) {
+		// mc26.3: BlockItem#updateCustomBlockEntityTag is static now; the per-item hook is onBlockPlacedBy
+		BlockItem.updateCustomBlockEntityTag(level, player, pos, fixCtrlCopiedStack(stack));
 	}
 
 	public static ItemStack fixCtrlCopiedStack(ItemStack stack) {
@@ -59,7 +60,7 @@ public class FactoryPanelBlockItem extends LogisticallyLinkedBlockItem {
 			UUID frequency = UUID.randomUUID();
 
 			for (PanelSlot slot : PanelSlot.values()) {
-				CompoundTag panelTag = bet.getCompound(CreateLang.asId(slot.name()));
+				CompoundTag panelTag = bet.getCompoundOrEmpty(CreateLang.asId(slot.name()));
 				if (panelTag.read("Freq", UUIDUtil.CODEC).isPresent())
 					frequency = panelTag.read("Freq", UUIDUtil.CODEC).orElse(null);
 			}

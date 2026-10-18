@@ -10,6 +10,7 @@ import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRende
 
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.api.client.render.CachedBuffers;
+import com.simibubi.create.foundation.render.CreateBuffers;
 import net.minecraft.client.Minecraft;
 import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
@@ -36,7 +37,7 @@ public class TableClothRenderer extends SmartBlockEntityRenderer<TableClothBlock
 		float rotationInRadians = Mth.DEG_TO_RAD * (180 - blockEntity.facing.toYRot());
 
 		if (blockEntity.isShop()) {
-			CachedBuffers
+			CreateBuffers
 				.partial(blockEntity.sideOccluded ? AllPartialModels.TABLE_CLOTH_PRICE_TOP
 					: AllPartialModels.TABLE_CLOTH_PRICE_SIDE, blockEntity.getBlockState())
 				.rotateCentered(rotationInRadians, Direction.UP)
@@ -64,7 +65,7 @@ public class TableClothRenderer extends SmartBlockEntityRenderer<TableClothBlock
 				TransformStack.of(ms)
 					.rotate(-rotationInRadians + Mth.PI, Direction.UP);
 
-			DepotRenderer.item(ms, buffer, light, OverlayTexture.NO_OVERLAY, entry, 0,
+			DepotRenderer.renderItem(ms, buffer, light, OverlayTexture.NO_OVERLAY, entry, 0,
 				null, Vec3.atCenterOf(blockEntity.getBlockPos()), true);
 			ms.popPose();
 		}

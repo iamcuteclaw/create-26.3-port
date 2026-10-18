@@ -96,7 +96,8 @@ public abstract class FilterItem extends Item implements MenuProvider, SupportsI
 
 	@Override
 	public Component getDisplayName() {
-		return getName();
+		// mc26.3: Item#getName() lost its no-arg form
+		return Component.translatable(getDescriptionId());
 	}
 
 	public static boolean testDirect(ItemStack filter, ItemStack stack, boolean matchNBT) {

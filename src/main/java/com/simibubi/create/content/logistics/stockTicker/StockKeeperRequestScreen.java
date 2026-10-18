@@ -53,7 +53,7 @@ import net.createmod.catnip.api.network.NetworkHelper;
 import net.createmod.catnip.api.client.network.ClientNetworkHelper;
 import net.createmod.catnip.api.animation.LerpedFloat;
 import net.createmod.catnip.api.animation.LerpedFloat.Chaser;
-import net.createmod.catnip.api.config.definition.ConfigBase.ConfigEnum;
+import com.simibubi.create.infrastructure.config.ConfigBase.ConfigEnum;
 import net.createmod.catnip.api.data.Couple;
 import net.createmod.catnip.api.data.Iterate;
 import net.createmod.catnip.api.data.Pair;
@@ -366,7 +366,8 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 				}
 
 				if (tagSearch) {
-					if (stack.getTags()
+					if (stack.typeHolder()
+						.tags()
 						.anyMatch(key -> key.location()
 							.toString()
 							.contains(value)))
@@ -467,16 +468,16 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
 		PoseStack ms = new PoseStack();
 		ms.pushPose();
 		ms.translate(0, 0, -300);
-		super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 		ms.popPose();
 	}
 
 	@Override
-	protected void extractBackground(GuiGraphicsExtractor graphics, float partialTicks, int mouseX, int mouseY) {
+	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		if (this != minecraft.gui.screen())
 			return; // stencil buffer does not cooperate with ponders gui fade out
 
@@ -527,33 +528,11 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 
 		BlazeBurnerBlockEntity keeperBE = blaze.get();
 		if (keeperBE != null && !keeperBE.isRemoved()) {
-			ms.pushPose();
-			int entityX = x - 35;
-			int entityY = y + windowHeight - 43;
-			ms.translate(entityX, entityY, -0);
-			ms.rotate(Axis.XP.rotationDegrees(-22.5f));
-			ms.rotate(Axis.YP.rotationDegrees(-45));
-			ms.scale(48, -48, 48);
-			float animation = keeperBE.headAnimation.getValue(AnimationTickHolder.getPartialTicks()) * .175f;
-			float horizontalAngle = AngleHelper.rad(270);
-			HeatLevel heatLevel = keeperBE.getHeatLevelForRender();
-			boolean canDrawFlame = heatLevel.isAtLeast(HeatLevel.FADING);
-			boolean drawGoggles = keeperBE.goggles;
-			PartialModel drawHat = AllPartialModels.LOGISTICS_HAT;
-			int hashCode = keeperBE.hashCode();
-			Lighting.setupForEntityInInventory();
-
-			VertexConsumer cutout = graphics.bufferSource().getBuffer(RenderTypes.cutoutMipped());
-			CreateBuffers.partial(AllPartialModels.BLAZE_CAGE, keeperBE.getBlockState())
-				.rotateCentered(horizontalAngle + Mth.PI, Direction.UP)
-				.light(LightCoordsUtil.FULL_BRIGHT)
-				.renderInto(ms, cutout);
-
-			BlazeBurnerRenderer.renderShared(ms, null, graphics.bufferSource(), minecraft.level,
-				keeperBE.getBlockState(), heatLevel, animation, horizontalAngle, canDrawFlame, drawGoggles, drawHat,
-				hashCode);
-			Lighting.setupFor3DItems();
-			ms.popPose();
+			// mc26.3: GUI immediate-mode rendering (bufferSource/Lighting) was removed;
+			// the block entity is submitted as a picture-in-picture element instead.
+			GuiGameElement.of(keeperBE).<GuiGameElement.GuiRenderBuilder>at(x - 55, y + windowHeight - 75)
+				.scale(5)
+				.submit(graphics);
 		}
 
 		// Render static item icons
@@ -1399,7 +1378,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 	@Override
 	public boolean keyPressed(KeyEvent event) {
 		ignoreTextInput = false;
-		if (!addressBox.isFocused() && !searchBox.isFocused() && minecraft.options.keyChat.matches(event.key(), event.input())) {
+		if (!addressBox.isFocused() && !searchBox.isFocused() && minecraft.options.keyChat.matches(event)) {
 			ignoreTextInput = true;
 			searchBox.setFocused(true);
 			return true;
@@ -1436,7 +1415,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		BlockPos pos = blockEntity.getBlockPos();
 		ClientNetworkHelper.INSTANCE.sendToServer(
 			new PackageOrderRequestPacket(pos, PackageOrderWithCrafts.empty(), addressBox.getValue(), false));
-		NetworkHelper.INSTANCE
+		ClientNetworkHelper.INSTANCE
 			.sendToServer(new StockKeeperCategoryHidingPacket(pos, new ArrayList<>(hiddenCategories)));
 		super.removed();
 	}
@@ -1647,7 +1626,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 
 	private Pair<Integer, List<List<BigItemStack>>> maxCraftable(CraftableBigItemStack cbis, InventorySummary summary,
 																 Function<ItemStack, Integer> countModifier, int newTypeLimit) {
-		List<Ingredient> ingredients = RecipeCompat.ingredients(cbis);
+		List<Ingredient> ingredients = RecipeCompat.ingredients(cbis.recipe);
 		List<List<BigItemStack>> validEntriesByIngredient = new ArrayList<>();
 		List<BigItemStack> alreadyCreated = new ArrayList<>();
 

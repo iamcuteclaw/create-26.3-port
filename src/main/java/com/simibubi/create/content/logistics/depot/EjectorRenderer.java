@@ -34,7 +34,7 @@ public class EjectorRenderer extends ShaftRenderer<EjectorBlockEntity> {
 	}
 
 	@Override
-	public boolean shouldRenderOffScreen(EjectorBlockEntity p_188185_1_) {
+	public boolean shouldRenderOffScreen() {
 		return true;
 	}
 
@@ -48,7 +48,7 @@ public class EjectorRenderer extends ShaftRenderer<EjectorBlockEntity> {
 
 		if (!VisualizationManager.supportsVisualization(be.getLevel())) {
 			CreateBuffer model = CreateBuffers.partial(AllPartialModels.EJECTOR_TOP, be.getBlockState());
-			applyLidAngle(be, angle, model);
+			applyLidAngle(be, angle, TransformStack.of(model.transforms()));
 			model.light(light)
 					.renderInto(ms, buffer.getBuffer(RenderTypes.solid()));
 		}

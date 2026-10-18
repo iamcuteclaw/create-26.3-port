@@ -109,7 +109,7 @@ public class FrogportRenderer extends SmartBlockEntityRenderer<FrogportBlockEnti
 			.uncenter()
 			.translate(8 / 16f, 10 / 16f, 11 / 16f)
 			.rotateXDegrees(headPitch)
-			.translateBack(8 / 16f, 10 / 16f, 11 / 16f);
+			.translate(-8 / 16f, -10 / 16f, -11 / 16f);
 
 		head.light(light)
 //			.color(color)
@@ -124,7 +124,7 @@ public class FrogportRenderer extends SmartBlockEntityRenderer<FrogportBlockEnti
 			.translate(8 / 16f, 10 / 16f, 11 / 16f)
 			.rotateXDegrees(tonguePitch)
 			.scale(1f, 1f, tongueLength / (7 / 16f))
-			.translateBack(8 / 16f, 10 / 16f, 11 / 16f);
+			.translate(-8 / 16f, -10 / 16f, -11 / 16f);
 
 		tongue.light(light)
 			.overlay(overlay)

@@ -148,8 +148,8 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 	}
 
 	@Override
-	public void lerpMotion(double x, double y, double z) {
-		setDeltaMovement(getDeltaMovement().add(x, y, z)
+	public void lerpMotion(Vec3 movement) {
+		setDeltaMovement(getDeltaMovement().add(movement)
 			.scale(.5f));
 	}
 
@@ -186,7 +186,7 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 		if (!(originalEntity instanceof ItemEntity itemEntity))
 			return;
 		TagValueOutput output = NbtCompat.output(level().registryAccess());
-		itemEntity.addAdditionalSaveData(output);
+		itemEntity.saveWithoutId(output);
 		if (output.buildResult()
 			.getIntOr("PickupDelay", 0) != 32767) // See: ItemEntity#makeFakeItem
 			return;
@@ -240,7 +240,7 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 	}
 
 	@Override
-	public boolean canBeCollidedWith() {
+	public boolean canBeCollidedWith(@Nullable Entity other) {
 		return false;
 	}
 
@@ -401,11 +401,7 @@ public class PackageEntity extends LivingEntity implements IEntityWithComplexSpa
 		output.store("Box", CompoundTag.CODEC, NBTHelper.writeStack(level().registryAccess(), box));
 	}
 
-	@Override
-	public Iterable<ItemStack> getArmorSlots() {
-		return Collections.emptyList();
-	}
-
+	// mc26.3: LivingEntity#getArmorSlots was removed
 	@Override
 	public ItemStack getItemBySlot(EquipmentSlot pSlot) {
 		if (pSlot == EquipmentSlot.MAINHAND)

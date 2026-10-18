@@ -201,7 +201,7 @@ public class AttributeFilterScreen extends AbstractFilterScreen<AttributeFilterM
 	}
 
 	@Override
-	protected void renderTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
 			if (this.hoveredSlot.index == 37) {
 				graphics.setComponentTooltipForNextFrame(font, selectedAttributes, mouseX, mouseY);
@@ -209,7 +209,7 @@ public class AttributeFilterScreen extends AbstractFilterScreen<AttributeFilterM
 			}
 			graphics.setTooltipForNextFrame(font, this.hoveredSlot.getItem(), mouseX, mouseY);
 		}
-		super.setTooltipForNextFrame(graphics, mouseX, mouseY);
+		super.extractTooltip(graphics, mouseX, mouseY);
 	}
 
 	@Override

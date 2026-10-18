@@ -39,10 +39,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class PostboxBlock extends HorizontalDirectionalBlock
 	implements IBE<PostboxBlockEntity>, IWrenchable, ProperWaterloggedBlock {
-	public static MapCodec<PostboxBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-		BlockBehaviour.propertiesCodec(),
-		DyeColor.CODEC.fieldOf("color").forGetter(PostboxBlock::getColor)
-	).apply(instance, PostboxBlock::new));
+	// mc26.3: BlockBehaviour#propertiesCodec and Block#codec were removed
 
 	public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 
@@ -89,7 +86,7 @@ public class PostboxBlock extends HorizontalDirectionalBlock
 
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-		return onBlockEntityUse(level, pos, be -> be.use(player).result());
+		return onBlockEntityUse(level, pos, be -> be.use(player));
 	}
 
 	@Override
@@ -125,8 +122,4 @@ public class PostboxBlock extends HorizontalDirectionalBlock
 		IBE.onRemove(pState, pLevel, pPos);
 	}
 
-	@Override
-	protected @NotNull MapCodec<? extends HorizontalDirectionalBlock> codec() {
-		return CODEC;
-	}
 }

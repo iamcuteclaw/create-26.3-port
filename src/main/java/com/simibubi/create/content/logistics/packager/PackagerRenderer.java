@@ -46,15 +46,15 @@ public class PackagerRenderer extends SmartBlockEntityRenderer<PackagerBlockEnti
 			CreateBuffer sbb = CreateBuffers.partial(hatchModel, blockState);
 			sbb.translate(Vec3.atLowerCornerOf(facing.getUnitVec3i())
 					.scale(.49999f))
-				.rotateYCenteredDegrees(AngleHelper.horizontalAngle(facing))
-				.rotateXCenteredDegrees(AngleHelper.verticalAngle(facing))
+				.rotateCentered(AngleHelper.rad(AngleHelper.horizontalAngle(facing)), Direction.UP)
+				.rotateCentered(AngleHelper.rad(AngleHelper.verticalAngle(facing)), Direction.EAST)
 				.light(light)
 				.renderInto(ms, buffer.getBuffer(RenderTypes.solid()));
 
 			sbb = CreateBuffers.partial(getTrayModel(blockState), blockState);
 			sbb.translate(Vec3.atLowerCornerOf(facing.getUnitVec3i())
 					.scale(trayOffset))
-				.rotateYCenteredDegrees(facing.toYRot())
+				.rotateCentered(AngleHelper.rad(facing.toYRot()), Direction.UP)
 				.light(light)
 				.renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMipped()));
 		}

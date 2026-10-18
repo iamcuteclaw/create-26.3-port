@@ -26,6 +26,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+import org.jetbrains.annotations.Nullable;
+
 public class ItemVaultItem extends BlockItem {
 
 	public ItemVaultItem(Block p_i48527_1_, Properties p_i48527_2_) {
@@ -42,11 +44,12 @@ public class ItemVaultItem extends BlockItem {
 	}
 
 	@Override
-	protected boolean updateCustomBlockEntityTag(BlockPos blockPos, Level level, Player player,
-		ItemStack itemStack, BlockState blockState) {
+	public void onBlockPlacedBy(BlockPlaceContext ctx, Level level, BlockPos blockPos, BlockState blockState,
+		@Nullable Player player, ItemStack itemStack) {
+		// mc26.3: BlockItem#updateCustomBlockEntityTag is static now; the per-item hook is onBlockPlacedBy
 		MinecraftServer minecraftserver = level.getServer();
 		if (minecraftserver == null)
-			return false;
+			return;
 		TypedEntityData<BlockEntityType<?>> blockEntityData = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
 		if (blockEntityData != null) {
 			CompoundTag nbt = blockEntityData.copyTagWithoutId();
@@ -58,7 +61,7 @@ public class ItemVaultItem extends BlockItem {
 			itemStack.set(DataComponents.BLOCK_ENTITY_DATA,
 				TypedEntityData.of(((IBE<?>) this.getBlock()).getBlockEntityType(), nbt));
 		}
-		return BlockItem.updateCustomBlockEntityTag(level, player, blockPos, itemStack);
+		BlockItem.updateCustomBlockEntityTag(level, player, blockPos, itemStack);
 	}
 
 	private void tryMultiPlace(BlockPlaceContext ctx) {
