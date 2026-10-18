@@ -117,11 +117,14 @@ public class StationRenderer extends SafeBlockEntityRenderer<StationBlockEntity>
 								  DeferredBufferSource buffer, int light, int overlay) {
 		if (!be.resolveFlagAngle())
 			return;
-		CreateBuffer flagBB = CreateBuffers.partial(flag, be.getBlockState());
-		transformFlag(flagBB, be, partialTicks, be.flagYRot, be.flagFlipped);
-		flagBB.translate(0.5f / 16, 0, 0)
+		// mc26.3: CreateBuffer 不再实现 flywheel 的 Transform，transformFlag 只能喂 PoseStack 的
+		// TransformStack——效果一致：变换直接叠加到 ms 上，CreateBuffer 只剩 light + renderInto
+		var msr = TransformStack.of(ms);
+		transformFlag(msr, be, partialTicks, be.flagYRot, be.flagFlipped);
+		msr.translate(0.5f / 16, 0, 0)
 			.rotateYDegrees(be.flagFlipped ? 0 : 180)
-			.translate(-0.5f / 16, 0, 0)
+			.translate(-0.5f / 16, 0, 0);
+		CreateBuffers.partial(flag, be.getBlockState())
 			.light(light)
 			.renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMipped()));
 	}
@@ -143,8 +146,9 @@ public class StationRenderer extends SafeBlockEntityRenderer<StationBlockEntity>
 			.rotateXDegrees((flipped ? 1 : -1) * (progress * 90 + 270));
 	}
 
+	// mc26.3: BlockEntityRenderer#shouldRenderOffScreen is now no-arg, the block entity is not passed in
 	@Override
-	public boolean shouldRenderOffScreen(StationBlockEntity pBlockEntity) {
+	public boolean shouldRenderOffScreen() {
 		return true;
 	}
 

@@ -167,9 +167,10 @@ public class ScheduleItem extends Item implements MenuProvider, SupportsItemCopy
 		return new ScheduleMenu(AllMenuTypes.SCHEDULE.get(), id, inv, heldItem);
 	}
 
+	// mc26.3: Item#getName() was removed; translatable(getDescriptionId()) is exactly what it returned.
 	@Override
 	public Component getDisplayName() {
-		return getName();
+		return Component.translatable(getDescriptionId());
 	}
 
 	@Override

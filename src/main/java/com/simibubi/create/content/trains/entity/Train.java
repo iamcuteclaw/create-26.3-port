@@ -60,6 +60,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -73,9 +74,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CookingFuel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Level.ExplosionInteraction;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
 import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -1126,7 +1129,11 @@ public class Train {
 
 			for (int slot = 0; slot < fuelItems.getSlots(); slot++) {
 				ItemStack stack = fuelItems.extractItem(slot, 1, true);
-				int burnTime = stack.getBurnTime(null);
+				// mc26.3: ItemStack#getBurnTime 没了，燃料时长改从 DataComponents.COOKING_FUEL 的常量里读
+				CookingFuel cookingFuel = stack.get(DataComponents.COOKING_FUEL);
+				int burnTime = cookingFuel != null && cookingFuel.burnTime() instanceof ResolvableInt.Constant constant
+					? constant.value()
+					: 0;
 				if (burnTime <= 0)
 					continue;
 
@@ -1163,7 +1170,10 @@ public class Train {
 		if (graph != null)
 			tag.store("Graph", UUIDUtil.CODEC, graph.id);
 		tag.put("Carriages", NBTHelper.writeCompoundList(carriages, c -> c.write(dimensions, registries)));
-		tag.putIntArray("CarriageSpacing", carriageSpacing);
+		// mc26.3: CompoundTag#putIntArray 只收 int[]，List<Integer> 要先摊平
+		tag.putIntArray("CarriageSpacing", carriageSpacing.stream()
+			.mapToInt(Integer::intValue)
+			.toArray());
 		tag.putBoolean("DoubleEnded", doubleEnded);
 		tag.putDouble("Speed", speed);
 		tag.putDouble("Throttle", throttle);
@@ -1213,7 +1223,9 @@ public class Train {
 		NBTHelper.iterateCompoundList(tag.getListOrEmpty("Carriages"),
 			c -> carriages.add(Carriage.read(c, registries, graph, dimensions)));
 		List<Integer> carriageSpacing = new ArrayList<>();
-		for (int i : tag.getIntArray("CarriageSpacing"))
+		// mc26.3: CompoundTag#getIntArray 返回 Optional<int[]>
+		for (int i : tag.getIntArray("CarriageSpacing")
+			.orElse(new int[0]))
 			carriageSpacing.add(i);
 		boolean doubleEnded = tag.getBooleanOr("DoubleEnded", false);
 		int mapColorIndex = tag.getIntOr("MapColorIndex", 0);

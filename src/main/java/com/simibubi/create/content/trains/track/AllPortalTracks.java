@@ -134,10 +134,12 @@ public class AllPortalTracks {
 		if (dimensiontransition == null)
 			return null;
 
-		if (!minecraftServer.isLevelEnabled(dimensiontransition.newLevel()))
+		// mc26.3: MinecraftServer#isLevelEnabled 被移除，改成判断目标维度是否还在服务器里加载着
+		if (minecraftServer.getLevel(dimensiontransition.newLevel().dimension()) == null)
 			return null;
 
-		BlockPos otherPortalPos = BlockPos.containing(dimensiontransition.pos());
+		// mc26.3: TeleportTransition#pos() 改名成 position()
+		BlockPos otherPortalPos = BlockPos.containing(dimensiontransition.position());
 		BlockState otherPortalState = otherLevel.getBlockState(otherPortalPos);
 		if (!otherPortalState.is(portalState.getBlock()))
 			return null;

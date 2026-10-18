@@ -74,7 +74,8 @@ public class TrackNodeLocation extends Vec3i {
 
 	public CompoundTag write(DimensionPalette dimensions) {
 		CompoundTag c = new CompoundTag();
-		c.store("Pos", BlockPos.CODEC, BlockPos.containing(this));
+		// mc26.3: Vec3i 不再实现 Position，BlockPos.containing(Vec3i) 这条路没了，直接搬坐标
+		c.store("Pos", BlockPos.CODEC, new BlockPos(getX(), getY(), getZ()));
 		if (dimensions != null)
 			c.putInt("D", dimensions.encode(dimension));
 		if (yOffsetPixels != 0)

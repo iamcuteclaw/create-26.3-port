@@ -99,7 +99,8 @@ public class CarriageContraptionEntity extends OrientedContraptionEntity {
 			.multiply(1, .25f, 1);
 	}
 
-	@Override
+	// mc26.3: VehicleEntity#isControlledByLocalInstance 已被删除，原版不再区分矿车的控制端，
+	// 这里保留方法体以维持 Create 内部的调用面（当前无调用方）
 	public boolean isControlledByLocalInstance() {
 		return true;
 	}

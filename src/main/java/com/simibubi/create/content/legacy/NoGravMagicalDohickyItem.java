@@ -1,6 +1,7 @@
 package com.simibubi.create.content.legacy;
 
 import net.createmod.catnip.api.math.VecHelper;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
@@ -30,7 +31,10 @@ public class NoGravMagicalDohickyItem extends Item {
 
 			if (entity.isSilent() && !persistentData.getBooleanOr("PlayEffects", false)) {
 				Vec3 basemotion = new Vec3(0, 1, 0);
-				world.addParticle(ParticleTypes.FLASH, pos.x, pos.y, pos.z, 0, 0, 0);
+				// mc26.3: ParticleType no longer implements ParticleOptions, so the FLASH type has to be
+				// wrapped in an explicit option (pure white, as the old default was).
+				world.addParticle(ColorParticleOption.create(ParticleTypes.FLASH, 1f, 1f, 1f),
+					pos.x, pos.y, pos.z, 0, 0, 0);
 				for (int i = 0; i < 20; i++) {
 					Vec3 motion = VecHelper.offsetRandomly(basemotion, world.getRandom(), 1);
 					world.addParticle(ParticleTypes.WITCH, pos.x, pos.y, pos.z, motion.x, motion.y, motion.z);

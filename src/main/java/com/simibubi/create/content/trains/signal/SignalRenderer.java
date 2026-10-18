@@ -41,7 +41,9 @@ public class SignalRenderer extends SafeBlockEntityRenderer<SignalBlockEntity> {
 		float renderTime = AnimationTickHolder.getRenderTime();
 		if (signalState.isRedLight(renderTime))
 			CreateBuffers.partial(AllPartialModels.SIGNAL_ON, blockState)
-				.light(LightCoordsUtil.FULL_BLOCK)
+				// mc26.3: LightCoordsUtil#FULL_BLOCK 被改名/重排（26.3 的 pack 是 block<<4 | sky<<20），
+				// 「满方块光、无天光」现在要写成 pack(15, 0)
+				.light(LightCoordsUtil.pack(15, 0))
 				.renderInto(ms, buffer.getBuffer(RenderTypes.solid()));
 		else
 			CreateBuffers.partial(AllPartialModels.SIGNAL_OFF, blockState)

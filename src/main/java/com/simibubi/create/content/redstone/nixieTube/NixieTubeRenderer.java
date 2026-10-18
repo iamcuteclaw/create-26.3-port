@@ -23,6 +23,7 @@ import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Style;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -113,7 +114,8 @@ public class NixieTubeRenderer extends SafeBlockEntityRenderer<NixieTubeBlockEnt
 		SubmitNodeCollector collector = buffer.collector();
 		if (collector == null)
 			return;
-		collector.submitText(ms, 0, 0, FormattedCharSequence.forward(c), false,
+		// mc26.3: FormattedCharSequence.forward now takes the Style as a second argument.
+		collector.submitText(ms, 0, 0, FormattedCharSequence.forward(c, Style.EMPTY), false,
 			Font.DisplayMode.NORMAL, LightCoordsUtil.FULL_BRIGHT, color, 0, 0);
 	}
 

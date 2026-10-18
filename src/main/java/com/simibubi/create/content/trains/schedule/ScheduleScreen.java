@@ -40,6 +40,7 @@ import com.simibubi.create.foundation.gui.widget.SelectionScrollInput;
 import com.simibubi.create.foundation.utility.CreateLang;
 
 import dev.engine_room.flywheel.lib.transform.TransformStack;
+import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.client.gui.UIRenderHelper;
 import net.createmod.catnip.api.network.NetworkHelper;
 import net.createmod.catnip.api.client.network.ClientNetworkHelper;
@@ -376,7 +377,8 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		partialTicks = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
+		// mc26.3: Minecraft#getTimer() 没了，GUI 的 partial tick 统一走 AnimationTickHolder
+		partialTicks = AnimationTickHolder.getGuiPartialTicks();
 
 		if (menu.slotsActive)
 			super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
@@ -384,7 +386,8 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 			extractBackground(graphics, mouseX, mouseY, partialTicks);
 			extractBackground(graphics, mouseX, mouseY, partialTicks);
 			for (Renderable widget : this.renderables)
-				widget.render(graphics, mouseX, mouseY, partialTicks);
+				// mc26.3: Renderable#render 变成 extractRenderState
+				widget.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 			renderForeground(graphics, mouseX, mouseY, partialTicks);
 		}
 	}
@@ -984,7 +987,8 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 		if (destinationSuggestions != null) {
 			matrixStack.pushPose();
 			matrixStack.translate(0, 0, 500);
-			destinationSuggestions.render(graphics, mouseX, mouseY);
+			// mc26.3: CommandSuggestions#render 变成 extractRenderState
+			destinationSuggestions.extractRenderState(graphics, mouseX, mouseY);
 			matrixStack.popPose();
 		}
 
@@ -1023,8 +1027,9 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 		}
 	}
 
+	// mc26.3: Screen#extractBackground 现在是 (graphics, mouseX, mouseY, partialTicks) 且 public
 	@Override
-	protected void extractBackground(GuiGraphicsExtractor graphics, float pPartialTick, int pMouseX, int pMouseY) {
+	public void extractBackground(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
 		AllGuiTextures.SCHEDULE.render(graphics, leftPos, topPos);
 		FormattedCharSequence formattedcharsequence = title.getVisualOrderText();
 		int center = leftPos + (AllGuiTextures.SCHEDULE.getWidth() - 8) / 2;
@@ -1048,8 +1053,9 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 			.getVisualOrderText()
 			: CreateLang.translateDirect("schedule.condition.editor")
 			.getVisualOrderText();
+		// mc26.3: GuiGraphicsExtractor#text 的坐标是 int，原来的 (float) 强转要去掉
 		graphics.text(font, formattedcharsequence, (center - font.width(formattedcharsequence) / 2),
-			(float) topPos + 44, 0x505050, false);
+			topPos + 44, 0x505050, false);
 
 		IScheduleInput rendered = editingCondition == null ? editingDestination : editingCondition;
 

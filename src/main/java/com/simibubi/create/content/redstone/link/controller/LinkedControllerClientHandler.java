@@ -226,9 +226,9 @@ public class LinkedControllerClientHandler {
 		poseStack.pushPose();
 		Screen tooltipScreen = new Screen(CommonComponents.EMPTY) {
 		};
-		tooltipScreen.width = width1;
-		tooltipScreen.height = height1;
-		tooltipScreen.init();
+		// mc26.3: Screen#init() is protected now; the public entry point is init(width, height),
+		// which also assigns width/height itself.
+		tooltipScreen.init(width1, height1);
 
 		Object[] keys = new Object[6];
 		List<KeyMapping> controls = ControlsUtil.getControls();

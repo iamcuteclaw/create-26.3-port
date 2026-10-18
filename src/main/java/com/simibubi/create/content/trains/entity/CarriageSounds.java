@@ -274,7 +274,8 @@ public class CarriageSounds {
 		private static final SubtitleOverlay OVERLAY = ((GuiAccessor) Minecraft.getInstance().gui).create$getSubtitleOverlay();
 
 		private final boolean repeatSubtitle;
-		private final WeighedSoundEvents weighedSoundEvents = this.resolve(Minecraft.getInstance().getSoundManager());
+		// mc26.3: SoundInstance#resolve 改名成 getOrResolve，并且返回 @Nullable
+		private final WeighedSoundEvents weighedSoundEvents = this.getOrResolve(Minecraft.getInstance().getSoundManager());
 		private byte subtitleTimer = 0;
 
 		protected LoopingSound(SoundEvent soundEvent, SoundSource source) {

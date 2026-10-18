@@ -63,7 +63,8 @@ public record TrainRelocationPacket(UUID trainId, BlockPos pos, Vec3 lookAngle, 
 			Create.LOGGER.warn(messagePrefix + train.name.getString() + ": player too far from clicked pos");
 			return;
 		}
-		if (!sender.canInteractWithEntity(cce, verifyDistance)) {
+		// mc26.3: Entity#canInteractWithEntity 被移除，改用与 InteractionCompat 相同的平方距离判定
+		if (!sender.canInteractWithLevel() || sender.distanceToSqr(cce) >= (double) verifyDistance * verifyDistance) {
 			Create.LOGGER.warn(messagePrefix + train.name.getString() + ": player too far from carriage entity");
 			return;
 		}

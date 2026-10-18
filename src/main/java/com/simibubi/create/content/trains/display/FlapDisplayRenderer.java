@@ -5,7 +5,6 @@ import java.util.List;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import org.joml.Matrix4f;
 
-import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -18,16 +17,15 @@ import com.simibubi.create.foundation.render.CreateBuffer;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.font.FontSet;
-import net.minecraft.client.gui.font.glyphs.BakedGlyph;
-import net.minecraft.client.gui.font.glyphs.EmptyGlyph;
+import net.minecraft.client.gui.font.TextRenderable;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
-import net.minecraft.client.renderer.DeferredBufferSource.BufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.FormattedCharSink;
 import net.minecraft.util.StringDecomposer;
 import net.minecraft.world.level.Level;
@@ -46,9 +44,6 @@ public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayB
 	protected void renderSafe(FlapDisplayBlockEntity be, float partialTicks, PoseStack ms, DeferredBufferSource buffer,
 		int light, int overlay) {
 		super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
-
-		Font fontRenderer = Minecraft.getInstance().font;
-		FontSet fontSet = fontRenderer.getFontSet(Style.DEFAULT_FONT);
 
 		float scale = 1 / 32f;
 
@@ -88,18 +83,16 @@ public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayB
 			for (int i = 0; i < line.size(); i++) {
 				FlapDisplaySection section = line.get(i);
 				renderOutput.nextSection(section);
-				int ticks = AnimationTickHolder.getTicks(be.getLevel());
+				// mc26.3: AnimationTickHolder#getTicks() 不再接收 level 参数
+				int ticks = AnimationTickHolder.getTicks();
 				String text = section.renderCharsIndividually() || !section.spinning[0] ? section.text
 					: section.cyclingOptions[((ticks / 3) + i * 13) % section.cyclingOptions.length];
 				StringDecomposer.iterateFormatted(text, Style.EMPTY, renderOutput);
 				ms.translate(section.size + (section.hasGap ? 8 : 1), 0, 0);
 			}
 
-			if (buffer instanceof BufferSource bs) {
-				BakedGlyph texturedglyph = fontSet.whiteGlyph();
-				bs.endBatch(texturedglyph.renderType(Font.DisplayMode.NORMAL));
-			}
-
+			// mc26.3: DeferredBufferSource.BufferSource 与 BakedGlyph#renderType 都已消失，
+			// 文本改走 TextRenderable，缓冲区由 Create 自己的 DeferredBufferSource 聚合后统一 submit
 			ms.popPose();
 			ms.translate(0, 16, 0);
 		}
@@ -121,6 +114,16 @@ public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayB
 		private int lineIndex;
 		private Level level;
 
+		// mc26.3: Font#prepareText 只产出 PreparedText，真正的绘制要通过 GlyphVisitor 拿到
+		// TextRenderable 再塞进 Create 自己的缓冲区
+		private final Font.GlyphVisitor glyphVisitor = new Font.GlyphVisitor() {
+			@Override
+			public void acceptRenderable(TextRenderable renderable) {
+				VertexConsumer vertexconsumer = bufferSource.getBuffer(renderable.renderType(Font.DisplayMode.NORMAL));
+				renderable.render(pose, vertexconsumer, light, false);
+			}
+		};
+
 		public FlapDisplayRenderOutput(DeferredBufferSource buffer, int color, Matrix4f pose, int light, int lineIndex,
 			boolean paused, Level level, boolean glowing) {
 			this.bufferSource = buffer;
@@ -141,8 +144,9 @@ public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayB
 		}
 
 		public boolean accept(int charIndex, Style style, int glyph) {
-			FontSet fontset = getFontSet();
-			int ticks = paused ? 0 : AnimationTickHolder.getTicks(level);
+			Font font = Minecraft.getInstance().font;
+			// mc26.3: AnimationTickHolder#getTicks() 不再接收 level 参数
+			int ticks = paused ? 0 : AnimationTickHolder.getTicks();
 			float time = paused ? 0 : AnimationTickHolder.getRenderTime();
 			float dim = 1;
 
@@ -155,8 +159,9 @@ public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayB
 				dim = 0.75f;
 			}
 
-			GlyphInfo glyphinfo = fontset.getGlyphInfo(glyph, false);
-			float glyphWidth = glyphinfo.getAdvance(false);
+			// mc26.3: FontSet 的 getGlyphInfo/getRandomGlyph 没了，宽度改从 Font 的 splitter 取
+			float glyphWidth = font.getSplitter()
+				.stringWidth(FormattedCharSequence.codepoint(glyph, style));
 
 			if (!section.renderCharsIndividually() && section.spinning[0]) {
 				glyph = ticks % 3 == 0 ? glyphWidth == 6 ? '-' : glyphWidth == 1 ? '\'' : glyph : glyph;
@@ -165,8 +170,6 @@ public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayB
 					dim = 0.75f;
 			}
 
-			BakedGlyph bakedglyph =
-				style.isObfuscated() && glyph != 32 ? fontset.getRandomGlyph(glyphinfo) : fontset.getGlyph(glyph);
 			TextColor textcolor = style.getColor();
 
 			float red = this.r * dim;
@@ -185,10 +188,11 @@ public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayB
 			if (section.renderCharsIndividually())
 				x += (standardWidth - glyphWidth) / 2f;
 
-			if (isNotEmpty(bakedglyph)) {
-				VertexConsumer vertexconsumer = bufferSource.getBuffer(renderTypeOf(bakedglyph));
-				bakedglyph.render(style.isItalic(), x, 0, pose, vertexconsumer, red, green, blue, a, light);
-			}
+			// mc26.3: BakedGlyph 不再直接写顶点，而是先造一个 TextRenderable.Styled（颜色在此时烘焙进去），
+			// 再用世界矩阵把它画进缓冲区；style.isObfuscated 的随机字形由 Font 内部处理。
+			int color = ARGB.colorFromFloat(a, red, green, blue);
+			font.prepareText(FormattedCharSequence.codepoint(glyph, style), x, 0, color, false, false, 0)
+				.visit(glyphVisitor);
 
 			if (section.renderCharsIndividually())
 				x += standardWidth - (standardWidth - glyphWidth) / 2f;
@@ -207,24 +211,11 @@ public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayB
 			float g = (bgColor >> 8 & 255) / 255f;
 			float b = (bgColor & 255) / 255f;
 
-			BakedGlyph bakedglyph = getFontSet().whiteGlyph();
-			VertexConsumer vertexconsumer = bufferSource.getBuffer(renderTypeOf(bakedglyph));
-			bakedglyph.renderEffect(new BakedGlyph.Effect(-1f, 9f, section.size, -2f, 0.01f, r, g, b, a), this.pose,
-				vertexconsumer, light);
+			// mc26.3: BakedGlyph.Effect 没了，等价物是 Font#prepareBackground(...) 返回的 TextRenderable
+			glyphVisitor.acceptRenderable(
+				Minecraft.getInstance().font.prepareBackground(-1f, 9f, section.size, -2f, ARGB.colorFromFloat(a, r, g, b)));
 
 			return x;
-		}
-
-		private FontSet getFontSet() {
-			return Minecraft.getInstance().font.getFontSet(Style.DEFAULT_FONT);
-		}
-
-		private RenderType renderTypeOf(BakedGlyph bakedglyph) {
-			return bakedglyph.renderType(Font.DisplayMode.NORMAL);
-		}
-
-		private boolean isNotEmpty(BakedGlyph bakedglyph) {
-			return !(bakedglyph instanceof EmptyGlyph);
 		}
 
 	}
@@ -235,9 +226,11 @@ public class FlapDisplayRenderer extends KineticBlockEntityRenderer<FlapDisplayB
 			state.getValue(FlapDisplayBlock.HORIZONTAL_FACING));
 	}
 
+	// mc26.3: BlockEntityRenderer#shouldRenderOffScreen is now no-arg, the block entity is not passed in,
+	// so the old "only controller blocks" condition is gone and every instance renders off-screen.
 	@Override
-	public boolean shouldRenderOffScreen(FlapDisplayBlockEntity be) {
-		return be.isController;
+	public boolean shouldRenderOffScreen() {
+		return true;
 	}
 
 }

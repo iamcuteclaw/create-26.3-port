@@ -3,6 +3,7 @@ package com.simibubi.create.content.trains;
 
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.particle.ParticleProvider;
@@ -11,7 +12,9 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 public class CubeParticle extends SingleQuadParticle {
@@ -19,14 +22,26 @@ public class CubeParticle extends SingleQuadParticle {
 	/**
 	 * 26.3 的粒子必须携带一张贴图；Create 的蒸汽烟雾原本是不着色的立方体，这里取粒子图集里的
 	 * 白色「缺失贴图」，视觉效果与原来的纯白立方体一致。
+	 * mc26.3: SpriteSet 多了 {@code get(RandomSource)}，TextureManager#getTexture 也只剩单参版，
+	 * 图集要自己强转成 TextureAtlas 再取 sprite。
 	 */
 	private static final SpriteSet BLANK_SPRITE = new SpriteSet() {
 		@Override
+		public TextureAtlasSprite get(int index, int max) {
+			return first();
+		}
+
+		@Override
+		public TextureAtlasSprite get(RandomSource random) {
+			return first();
+		}
+
+		@Override
 		public TextureAtlasSprite first() {
-			return Minecraft.getInstance()
+			return ((TextureAtlas) Minecraft.getInstance()
 				.getTextureManager()
-				.getTexture(TextureAtlas.LOCATION_PARTICLES, TextureAtlas.class)
-				.getSprite(net.minecraft.resources.Identifier.withDefaultNamespace("missing"));
+				.getTexture(TextureAtlas.LOCATION_PARTICLES))
+					.getSprite(Identifier.withDefaultNamespace("missing"));
 		}
 	};
 
@@ -86,7 +101,7 @@ public class CubeParticle extends SingleQuadParticle {
 		if (this.hot && this.age > 0) {
 			if (this.yo == this.y) {
 				billowing = true;
-				stoppedByCollision = false; // Prevent motion being ignored due to vertical collision
+				// mc26.3: Particle#stoppedByCollision 变成 private 且没有 setter，无法再手动复位
 				if (this.xd == 0 && this.zd == 0) {
 					Vec3 diff = Vec3.atLowerCornerOf(BlockPos.containing(x, y, z))
 						.add(0.5, 0.5, 0.5)
@@ -109,6 +124,12 @@ public class CubeParticle extends SingleQuadParticle {
 		return RENDER_TYPE;
 	}
 
+	// mc26.3: SingleQuadParticle 改为 abstract getLayer()，粒子落到哪个图集/管线由 Layer 决定。
+	@Override
+	protected SingleQuadParticle.Layer getLayer() {
+		return SingleQuadParticle.Layer.TRANSLUCENT;
+	}
+
 	@Override
 	public float getQuadSize(float a) {
 		return scale;
@@ -116,9 +137,10 @@ public class CubeParticle extends SingleQuadParticle {
 
 	public static class Factory implements ParticleProvider<CubeParticleData> {
 
+		// mc26.3: ParticleProvider#createParticle 末尾多了 RandomSource。
 		@Override
 		public Particle createParticle(CubeParticleData data, ClientLevel world, double x, double y, double z, double motionX,
-			double motionY, double motionZ) {
+			double motionY, double motionZ, RandomSource random) {
 			CubeParticle particle = new CubeParticle(world, x, y, z, motionX, motionY, motionZ);
 			particle.setColor(data.r, data.g, data.b);
 			particle.setScale(data.scale);

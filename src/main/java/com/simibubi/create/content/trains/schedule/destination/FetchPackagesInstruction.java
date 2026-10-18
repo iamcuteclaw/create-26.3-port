@@ -84,7 +84,16 @@ public class FetchPackagesInstruction extends TextScheduleInstruction {
 	@Override
 	@OnlyIn(Dist.CLIENT)
 	protected void modifyEditBox(EditBox box) {
-		box.setFilter(s -> StringUtils.countMatches(s, '*') <= 3);
+		// mc26.3: EditBox#setFilter 没了，改成 setResponder——非法输入直接把上一次合法的值写回去
+		// （与 ModularGuiLineBuilder#addIntegerTextInput 同一套路）
+		String[] lastValid = { "" };
+		box.setResponder(s -> {
+			if (StringUtils.countMatches(s, '*') <= 3) {
+				lastValid[0] = s;
+				return;
+			}
+			box.setValue(lastValid[0]);
+		});
 	}
 
 	@Override

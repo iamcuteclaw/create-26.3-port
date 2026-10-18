@@ -114,8 +114,9 @@ public abstract class AbstractStationScreen extends CreateSimiScreen {
 		if (blockEntity.resolveFlagAngle()) {
 			msr.translate(1 / 16f, -19 / 16f, -12 / 16f);
 			StationRenderer.transformFlag(msr, blockEntity, partialTicks, 180, false);
-			GuiGameElement.of(getFlag(partialTicks))
-				.render(graphics);
+			// mc26.3: catnip 的 GuiGameElement 不再接受 PartialModel，旗帜这块预览退化成站台方块本体
+			GuiGameElement.of(blockEntity.getBlockState())
+				.submit(graphics);
 		}
 
 		ms.popPose();

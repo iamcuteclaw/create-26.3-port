@@ -60,8 +60,9 @@ public class LinkedControllerScreen extends AbstractSimiContainerScreen<LinkedCo
 		extraAreas = ImmutableList.of(new Rect2i(x + background.getWidth() + 4, y + background.getHeight() - 44, 64, 56));
 	}
 
+	// mc26.3: Screen#extractBackground is public now, so the override must widen back to public.
 	@Override
-	protected void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		int invX = getLeftOfCentered(PLAYER_INVENTORY.getWidth());
 		int invY = topPos + background.getHeight() + 4;
 		renderPlayerInventory(graphics, invX, invY);

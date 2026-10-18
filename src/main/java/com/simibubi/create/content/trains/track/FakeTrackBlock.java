@@ -53,7 +53,8 @@ public class FakeTrackBlock extends Block implements EntityBlock, ProperWaterlog
 	@Override
 	public @Nullable PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos,
 											   @Nullable Mob mob) {
-		return PathType.DAMAGE_OTHER;
+		// mc26.3: PathType#DAMAGE_OTHER 更名为 DAMAGING（id/malus 都没变）
+		return PathType.DAMAGING;
 	}
 
 	@Override

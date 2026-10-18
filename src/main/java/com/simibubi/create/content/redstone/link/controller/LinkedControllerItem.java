@@ -14,6 +14,7 @@ import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
 import net.createmod.catnip.api.data.Couple;
 import net.createmod.catnip.api.platform.services.PlatformHelper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -99,7 +100,7 @@ public class LinkedControllerItem extends Item implements MenuProvider {
 			if (world.isClientSide())
 				PlatformHelper.INSTANCE.executeOnClientOnly(() -> this::toggleActive);
 			player.getCooldowns()
-				.addCooldown(ctx.getItemInHand(), 2);
+				.addCooldown(heldItem, 2);
 		}
 
 		return InteractionResult.PASS;
@@ -137,7 +138,15 @@ public class LinkedControllerItem extends Item implements MenuProvider {
 		return LinkedControllerMenu.create(id, inv, heldItem);
 	}
 
+	// mc26.3: MenuProvider#getDisplayName() is abstract again (no longer defaulted by NeoForge);
+	// the old Item#getName() is gone, and translatable(getDescriptionId()) is exactly what it returned.
 	@Override
+	public Component getDisplayName() {
+		return Component.translatable(getDescriptionId());
+	}
+
+	// mc26.3: NeoForge removed Item#initializeClient(Consumer<IClientItemExtensions>), so this hook
+	// is no longer invoked by the framework; the registration has to move to a client setup callback.
 	@OnlyIn(Dist.CLIENT)
 	public void initializeClient(Consumer<IClientItemExtensions> consumer) {
 		consumer.accept(SimpleCustomRenderer.create(this, new LinkedControllerItemRenderer()));

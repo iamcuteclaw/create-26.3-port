@@ -133,8 +133,9 @@ public class TrackRenderer extends SafeBlockEntityRenderer<TrackBlockEntity> {
 		return new Vec3(pitch, yaw, roll);
 	}
 
+	// mc26.3: BlockEntityRenderer#shouldRenderOffScreen is now no-arg, the block entity is not passed in
 	@Override
-	public boolean shouldRenderOffScreen(TrackBlockEntity pBlockEntity) {
+	public boolean shouldRenderOffScreen() {
 		return true;
 	}
 

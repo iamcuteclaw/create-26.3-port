@@ -29,8 +29,10 @@ public class RailwaySavedData extends SavedData {
 	private Map<UUID, SignalEdgeGroup> signalEdgeGroups = new HashMap<>();
 	private Map<UUID, Train> trains = new HashMap<>();
 
+	// mc26.3: SavedDataType 的 (Supplier, Codec) 构造器只能拿到一个与 level 无关的 Codec，
+	// 这里改用 NeoForge 补回来的 (Factory, Factory<Codec>) 版本，codec 才能拿到 ServerLevel 的注册表。
 	public static final SavedDataType<RailwaySavedData> TYPE =
-		new SavedDataType<>(Create.asResource("tracks"), RailwaySavedData::new, RailwaySavedData::codec);
+		new SavedDataType<>(Create.asResource("tracks"), level -> new RailwaySavedData(), RailwaySavedData::codec);
 
 	private static Codec<RailwaySavedData> codec(@org.jspecify.annotations.Nullable ServerLevel level) {
 		HolderLookup.Provider registries = level.registryAccess();

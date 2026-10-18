@@ -18,8 +18,9 @@ import net.minecraft.world.level.GameType;
 public class TrackPlacementOverlay implements GuiLayer {
 	public static final TrackPlacementOverlay INSTANCE = new TrackPlacementOverlay();
 
+	// mc26.3: GuiLayer 的方法名从 extractRenderState 改回了 render
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
+	public void render(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.gui.hud.isHidden() || mc.gameMode.getPlayerMode() == GameType.SPECTATOR)
 			return;

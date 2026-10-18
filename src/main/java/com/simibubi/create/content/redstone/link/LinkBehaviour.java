@@ -91,7 +91,7 @@ public class LinkBehaviour extends BlockEntityBehaviour implements IRedstoneLink
 
 	@Override
 	public int getTransmittedStrength() {
-		return mode == Mode.TRANSMIT ? transmission.intValue() : 0;
+		return mode == Mode.TRANSMIT ? transmission.getAsInt() : 0;
 	}
 
 	@Override

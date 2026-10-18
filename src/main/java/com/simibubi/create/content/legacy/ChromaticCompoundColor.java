@@ -1,5 +1,8 @@
 package com.simibubi.create.content.legacy;
 
+import java.util.function.Supplier;
+
+import com.mojang.serialization.MapCodec;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.theme.Color;
 import net.minecraft.client.Minecraft;
@@ -13,6 +16,18 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 public class ChromaticCompoundColor implements ItemTintSource {
+
+	// mc26.3: ItemTintSource gained an abstract type() returning the MapCodec it dispatches on.
+	// This tint source is stateless and only ever built programmatically, so a unit codec is enough.
+	// (Factory declared as a typed Supplier so javac doesn't have to choose between MapCodec#unit(A)
+	// and MapCodec#unit(Supplier<A>) for the constructor reference.)
+	private static final Supplier<ChromaticCompoundColor> FACTORY = ChromaticCompoundColor::new;
+	private static final MapCodec<ChromaticCompoundColor> MAP_CODEC = MapCodec.unit(FACTORY);
+
+	@Override
+	public MapCodec<? extends ItemTintSource> type() {
+		return MAP_CODEC;
+	}
 
 	@Override
 	public int calculate(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity owner) {
