@@ -50,13 +50,12 @@ public class EncasedShaftBlock extends AbstractEncasedShaftBlock
 		return InteractionResult.SUCCESS;
 	}
 
-	@Override
-	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
-		if (target instanceof BlockHitResult)
-			return ((BlockHitResult) target).getDirection()
-				.getAxis() == getRotationAxis(state) ? AllBlocks.SHAFT.asStack() : getCasing().asItem().getDefaultInstance();
-		return super.getCloneItemStack(level, pos, state, includeData, player);
-	}
+	// mc26.3: getCloneItemStack no longer receives the HitResult, so the "pick the shaft when
+	// looking at the rotation axis" shortcut cannot be resolved here any more. Pick-block now
+	// always yields the encased block itself, exactly like every other encased cogwheel.
+	//
+	// TODO(mc26.3): restore the axis-aware behaviour once a client-side hit result is reachable
+	// from this hook again (e.g. through a dedicated NeoForge extension).
 
 	@Override
 	public ItemRequirement getRequiredItems(BlockState state, BlockEntity be) {

@@ -42,7 +42,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -424,9 +424,9 @@ public class TrackPlacement {
 					else if (j == inv.getSelectedSlot())
 						continue;
 
-					// mc26.3: the offhand is a single EntityEquipment slot rather than a one-entry list
-					ItemStack stackInSlot = offhand ? inv.getEquipment()
-						.get(EquipmentSlot.OFF_HAND) : inv.getNonEquipmentItems()
+					// mc26.3: the offhand list is gone; Inventory#getItem resolves SLOT_OFFHAND
+					// through the new EntityEquipment holder
+					ItemStack stackInSlot = offhand ? inv.getItem(Inventory.SLOT_OFFHAND) : inv.getNonEquipmentItems()
 						.get(i);
 					boolean isTrack = AllTags.AllBlockTags.TRACKS.matches(stackInSlot) && stackInSlot.is(stack.getItem());
 					if (!isTrack && (!shouldPave || offhandItem.getItem() != stackInSlot.getItem()))

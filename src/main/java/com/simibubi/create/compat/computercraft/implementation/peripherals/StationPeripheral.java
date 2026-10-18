@@ -238,7 +238,7 @@ public class StationPeripheral extends SyncedPeripheral<StationBlockEntity> {
 		else if (type == Tag.TAG_FLOAT || type == Tag.TAG_DOUBLE)
 			return ((NumericTag) tag).getAsDouble();
 		else if (type == Tag.TAG_STRING)
-			return tag.getAsString();
+			return ((StringTag) tag).value();
 		else if (type == Tag.TAG_LIST || type == Tag.TAG_BYTE_ARRAY || type == Tag.TAG_INT_ARRAY || type == Tag.TAG_LONG_ARRAY) {
 			CreateLuaTable list = new CreateLuaTable();
 			CollectionTag<?> listTag = (CollectionTag<?>) tag;

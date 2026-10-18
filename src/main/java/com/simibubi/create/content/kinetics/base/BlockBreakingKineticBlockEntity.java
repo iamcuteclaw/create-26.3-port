@@ -7,6 +7,7 @@ import com.simibubi.create.foundation.utility.BlockHelper;
 
 import net.createmod.catnip.api.math.VecHelper;
 import com.simibubi.create.foundation.utility.NBTHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -140,7 +141,7 @@ public abstract class BlockBreakingKineticBlockEntity extends KineticBlockEntity
 		BlockHelper.destroyBlock(level, breakingPos, 1f, (stack) -> {
 			if (stack.isEmpty())
 				return;
-			if (!level.getGameRules()
+			if (!(level instanceof ServerLevel serverLevel) || !serverLevel.getGameRules()
 				.get(GameRules.BLOCK_DROPS))
 				return;
 			if (level.restoringBlockSnapshots)

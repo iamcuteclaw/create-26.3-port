@@ -329,8 +329,10 @@ public class AllTags {
 			this.tag = TagKey.create(Registries.ENTITY_TYPE, namespace.id(this, pathOverride));
 		}
 
+		// mc26.3: EntityType no longer implements is(TagKey); go through its registry holder
 		public boolean matches(EntityType<?> type) {
-			return type.is(tag);
+			return BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(type)
+				.is(tag);
 		}
 
 		public boolean matches(Entity entity) {
@@ -355,9 +357,10 @@ public class AllTags {
 			this.tag = TagKey.create(Registries.RECIPE_SERIALIZER, namespace.id(this, pathOverride));
 		}
 
+		// mc26.3: Registry#getHolder(ResourceKey) is gone; wrap the value itself as a holder
 		public boolean matches(RecipeSerializer<?> recipeSerializer) {
-			ResourceKey<RecipeSerializer<?>> key = BuiltInRegistries.RECIPE_SERIALIZER.getResourceKey(recipeSerializer).orElseThrow();
-			return BuiltInRegistries.RECIPE_SERIALIZER.getHolder(key).orElseThrow().is(tag);
+			return BuiltInRegistries.RECIPE_SERIALIZER.wrapAsHolder(recipeSerializer)
+				.is(tag);
 		}
 	}
 

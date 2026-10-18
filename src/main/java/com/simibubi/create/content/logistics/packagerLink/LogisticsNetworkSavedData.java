@@ -4,24 +4,29 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import com.mojang.serialization.Codec;
 import com.simibubi.create.Create;
 
 import com.simibubi.create.foundation.utility.NBTHelper;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
 public class LogisticsNetworkSavedData extends SavedData {
 
+	/**
+	 * mc26.3: {@code SavedData.Factory} was replaced by {@link SavedDataType}, which is keyed by an
+	 * {@link net.minecraft.resources.Identifier} and carries the (level-sensitive) codec itself.
+	 */
+	public static final SavedDataType<LogisticsNetworkSavedData> TYPE = new SavedDataType<>(Create.asResource("create_logistics"),
+		level -> new LogisticsNetworkSavedData(),
+		level -> CompoundTag.CODEC.xmap(nbt -> load(nbt, level == null ? null : level.registryAccess()),
+			data -> data.save(new CompoundTag(), level == null ? null : level.registryAccess())));
+
 	private Map<UUID, LogisticsNetwork> logisticsNetworks = new HashMap<>();
 
-	public static SavedData.Factory<LogisticsNetworkSavedData> factory() {
-		return new SavedData.Factory<>(LogisticsNetworkSavedData::new, LogisticsNetworkSavedData::load);
-	}
-
-	@Override
 	public CompoundTag save(CompoundTag nbt, HolderLookup.Provider registries) {
 		GlobalLogisticsManager logistics = Create.LOGISTICS;
 		nbt.put("LogisticsNetworks",
@@ -48,7 +53,7 @@ public class LogisticsNetworkSavedData extends SavedData {
 	public static LogisticsNetworkSavedData load(MinecraftServer server) {
 		return server.overworld()
 			.getDataStorage()
-			.computeIfAbsent(factory(), "create_logistics");
+			.computeIfAbsent(TYPE);
 	}
 
 }

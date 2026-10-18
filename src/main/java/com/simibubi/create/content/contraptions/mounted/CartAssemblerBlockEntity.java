@@ -44,6 +44,13 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class CartAssemblerBlockEntity extends SmartBlockEntity implements IDisplayAssemblyExceptions {
+
+	/**
+	 * mc26.3: NeoForge removed {@code IForgeBlock#getRailMaxSpeed}; vanilla caps rail-bound
+	 * minecarts at 0.4 blocks/tick, which is what the cart assembler always accelerated to.
+	 */
+	private static final float MAX_RAIL_SPEED = 0.4f;
+
 	private static final int assemblyCooldown = 8;
 
 	protected ScrollOptionBehaviour<CartMovementMode> movementMode;
@@ -95,7 +102,7 @@ public class CartAssemblerBlockEntity extends SmartBlockEntity implements IDispl
 						.isRedstoneConductor(level, worldPosition.relative(d)))
 						facing = d.getOpposite();
 
-				float speed = block.getRailMaxSpeed(state, level, worldPosition, cart);
+				float speed = MAX_RAIL_SPEED;
 				cart.setDeltaMovement(facing.getStepX() * speed, facing.getStepY() * speed, facing.getStepZ() * speed);
 			}
 		}
@@ -104,7 +111,7 @@ public class CartAssemblerBlockEntity extends SmartBlockEntity implements IDispl
 				ControllerRailBlock.getAccelerationVector(AllBlocks.CONTROLLER_RAIL.getDefaultState()
 					.setValue(ControllerRailBlock.SHAPE, state.getValue(CartAssemblerBlock.RAIL_SHAPE))
 					.setValue(ControllerRailBlock.BACKWARDS, state.getValue(CartAssemblerBlock.BACKWARDS)));
-			float speed = block.getRailMaxSpeed(state, level, worldPosition, cart);
+			float speed = MAX_RAIL_SPEED;
 			cart.setDeltaMovement(Vec3.atLowerCornerOf(accelerationVector)
 				.scale(speed));
 		}

@@ -249,7 +249,7 @@ public class AllPotatoProjectileEntityHitActions {
 	}
 
 	private static void applyEffect(LivingEntity entity, MobEffectInstance effect) {
-		if (effect.getEffect().value().isInstantenous()) {
+		if (effect.getEffect().value().isInstantaneous()) {
 			effect.getEffect().value()
 				.applyInstantenousEffect(null, null, entity, effect.getDuration(), 1.0);
 		} else {

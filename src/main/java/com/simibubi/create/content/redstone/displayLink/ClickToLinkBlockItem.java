@@ -126,7 +126,7 @@ public abstract class ClickToLinkBlockItem extends BlockItem {
 
 		CompoundTag beTag = new CompoundTag();
 		beTag.store("TargetOffset", BlockPos.CODEC, selectedPos.subtract(placedPos));
-		NBTHelper.writeResourceLocation(beTag, "TargetDimension", selectedDim);
+		NBTHelper.writeIdentifier(beTag, "TargetDimension", selectedDim);
 		// 26.3: TypedEntityData owns the "id" key
 		stack.set(DataComponents.BLOCK_ENTITY_DATA,
 			TypedEntityData.of(((IBE<?>) this.getBlock()).getBlockEntityType(), beTag));

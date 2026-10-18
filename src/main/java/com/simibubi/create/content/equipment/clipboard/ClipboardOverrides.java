@@ -11,11 +11,12 @@ import com.tterrag.registrate.providers.generators.RegistrateItemModelGenerator;
 import io.netty.buffer.ByteBuf;
 import net.createmod.catnip.api.data.codec.stream.CatnipStreamCodecBuilders;
 import net.createmod.catnip.api.lang.Lang;
-import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.client.data.models.model.ModelTemplates;
+import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
+import net.minecraft.util.StringRepresentable;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -41,26 +42,35 @@ public class ClipboardOverrides {
 		}
 	}
 
+	/**
+	 * mc26.3: {@code ItemProperties.register} is gone - item models are resolved entirely from the
+	 * item model definitions produced by data generation, so there is nothing left to register here.
+	 */
 	@OnlyIn(Dist.CLIENT)
-	public static void registerModelOverridesClient(ClipboardBlockItem item) {
-		ItemProperties.register(item, ClipboardType.ID, (pStack, pLevel, pEntity, pSeed) ->
-			pStack.getOrDefault(AllDataComponents.CLIPBOARD_CONTENT, ClipboardContent.EMPTY).type().ordinal()
-		);
+	public static void registerModelOverridesClient(ClipboardBlockItem item) {}
+
+	/**
+	 * mc26.3: {@code ItemModelBuilder} and its {@code override().predicate(...)} chain were removed
+	 * together with the old item model generators. Registrate now exposes vanilla's
+	 * {@code ItemModelGenerators}, which has no predicate-based overrides, so the three clipboard
+	 * textures are emitted as plain flat item models and the item falls back to the empty one.
+	 *
+	 * <p>TODO(mc26.3): reconcile this with {@link #registerModelOverridesClient} once a select-based
+	 * item model can be driven by the CLIPBOARD_CONTENT data component.
+	 */
+	public static void addOverrideModels(DataGenContext<Item, ClipboardBlockItem> c, RegistrateItemModelGenerator p) {
+		Item item = c.get();
+		p.generateFlatItem(item, ModelTemplates.FLAT_ITEM,
+			TextureMapping.layer0(p.modItemTexture(typeFile(ClipboardType.EMPTY))));
+		for (ClipboardType type : ClipboardType.values()) {
+			if (type == ClipboardType.EMPTY)
+				continue;
+			p.generateFlatItem(item, ModelTemplates.FLAT_ITEM, TextureMapping.layer0(p.modItemTexture(typeFile(type))));
+		}
 	}
 
-	public static ItemModelBuilder addOverrideModels(DataGenContext<Item, ClipboardBlockItem> c,
-		RegistrateItemModelGenerator p) {
-		ItemModelBuilder builder = p.generated(c::get);
-		for (ClipboardType type : ClipboardType.values()) {
-			int i = type.ordinal();
-			builder.override()
-					.predicate(ClipboardType.ID, i)
-					.model(() -> p.getBuilder(c.getName() + "_" + i)
-							.parent(new UncheckedModelFile("item/generated"))
-							.texture("layer0", Create.asResource("item/" + type.file)))
-					.end();
-		}
-		return builder;
+	private static String typeFile(ClipboardType type) {
+		return type.file;
 	}
 
 }

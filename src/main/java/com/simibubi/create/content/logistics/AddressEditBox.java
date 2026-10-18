@@ -106,11 +106,11 @@ public class AddressEditBox extends EditBox {
 
 	@Override
 	public void renderWidget(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-		super.renderWidget(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+		super.extractWidgetRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
 		PoseStack matrixStack = new PoseStack();
 		matrixStack.pushPose();
 		matrixStack.translate(0, 0, 500);
-		destinationSuggestions.render(pGuiGraphics, pMouseX, pMouseY);
+		destinationSuggestions.extractWidgetRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
 		matrixStack.popPose();
 
 		if (!destinationSuggestions.isEmpty())

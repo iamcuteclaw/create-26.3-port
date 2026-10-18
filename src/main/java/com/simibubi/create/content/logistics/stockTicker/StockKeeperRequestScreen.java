@@ -652,7 +652,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 
 		// Search bar
 		AllGuiTextures.STOCK_KEEPER_REQUEST_SEARCH.render(graphics, x + 42, searchBox.getY() - 5);
-		searchBox.render(graphics, mouseX, mouseY, partialTicks);
+		searchBox.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
 		if (searchBox.getValue()
 			.isBlank() && !searchBox.isFocused())
 			graphics.text(font, searchBox.getMessage(),

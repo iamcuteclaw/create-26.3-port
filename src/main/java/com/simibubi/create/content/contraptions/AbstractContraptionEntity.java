@@ -1,5 +1,6 @@
 package com.simibubi.create.content.contraptions;
 
+import com.simibubi.create.foundation.utility.NbtCompat;
 import com.simibubi.create.foundation.utility.InteractionCompat;
 import java.util.Collection;
 import java.util.IdentityHashMap;
@@ -40,6 +41,7 @@ import io.netty.handler.codec.DecoderException;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.network.NetworkHelper;
 import net.createmod.catnip.api.math.VecHelper;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -85,7 +87,8 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 	private static final EntityDataAccessor<Boolean> STALLED =
 		SynchedEntityData.defineId(AbstractContraptionEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Optional<UUID>> CONTROLLED_BY =
-		SynchedEntityData.defineId(AbstractContraptionEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+		SynchedEntityData.defineId(AbstractContraptionEntity.class, net.minecraft.network.syncher.EntityDataSerializer.forValueType(
+			net.minecraft.core.UUIDUtil.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs::optional)));
 
 	public final Map<Entity, MutableInt> collidingEntities;
 
@@ -418,7 +421,8 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 		float angle = AngleHelper.deg(-Mth.atan2(motion.x, motion.z));
 		angle = AngleHelper.angleLerp(0.4f, prevAngle, angle);
 		if (level().isClientSide()) {
-			living.lerpTo(0, 0, 0, 0, 0, 0);
+			// mc26.3: Entity#lerpTo is gone - the rotation is set explicitly below, and the
+			// client no longer keeps an interpolation target for contraption passengers
 			living.lerpHeadTo(0, 0);
 			living.setYRot(angle);
 			living.setXRot(0);

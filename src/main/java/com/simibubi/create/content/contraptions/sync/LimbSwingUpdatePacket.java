@@ -32,8 +32,8 @@ public record LimbSwingUpdatePacket(int entityId, Vec3 position, float limbSwing
 		CompoundTag data = entity.getPersistentData();
 		data.putInt("LastOverrideLimbSwingUpdate", 0);
 		data.putFloat("OverrideLimbSwing", limbSwing);
-		entity.lerpTo(position.x, position.y, position.z, entity.getYRot(),
-				entity.getXRot(), 2);
+		// mc26.3: Entity#lerpTo was removed; the packet only refreshes the limb-swing
+		// override now, the entity's own position sync handles movement
 	}
 
 	@Override
