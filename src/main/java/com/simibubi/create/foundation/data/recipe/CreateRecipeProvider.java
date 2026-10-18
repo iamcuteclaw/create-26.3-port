@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.data.recipe;
 
+import com.simibubi.create.foundation.recipe.CreateIngredients;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.AllTags.AllItemTags;
@@ -200,8 +201,10 @@ public final class CreateRecipeProvider {
 		}
 
 		static Ingredient netherite() {
-			// 26.3 移除了 Ingredient.of(TagKey)，这里直接解析已绑定到内置注册表的物品标签
-			return Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(Tags.Items.INGOTS_NETHERITE));
+			// 26.3 removed Ingredient.of(TagKey). Resolving the tag eagerly via getOrThrow fails
+			// while the tag data is still unbound, so go through the shared helper which falls back
+			// to an unresolved HolderSet.Named.
+			return CreateIngredients.of(Tags.Items.INGOTS_NETHERITE);
 		}
 
 	}

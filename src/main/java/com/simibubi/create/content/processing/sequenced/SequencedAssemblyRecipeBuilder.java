@@ -15,6 +15,7 @@ import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
 import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe.Builder;
 import com.simibubi.create.foundation.recipe.CreateIngredients;
 
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -90,7 +91,10 @@ public class SequencedAssemblyRecipeBuilder {
 	}
 
 	public SequencedAssemblyRecipeBuilder addOutput(ItemLike item, float weight) {
-		return addOutput(new ItemStack(item), weight);
+		// mc26.3: building an ItemStack just to read count/patch fails during data generation,
+		// where the item's data components are not bound yet. A fresh single item has no patch.
+		recipe.resultPool.add(new ProcessingOutput(item.asItem(), 1, DataComponentPatch.EMPTY, weight));
+		return this;
 	}
 
 	public SequencedAssemblyRecipeBuilder addOutput(ItemStack item, float weight) {

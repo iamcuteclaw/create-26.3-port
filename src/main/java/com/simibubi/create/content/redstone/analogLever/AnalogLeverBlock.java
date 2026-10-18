@@ -1,9 +1,11 @@
 package com.simibubi.create.content.redstone.analogLever;
 
 
+import java.util.Map;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.server.level.ServerLevel;
 
-import com.simibubi.create.foundation.mixin.accessor.BlockBehaviourAccessor;
 
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
@@ -116,9 +118,19 @@ public class AnalogLeverBlock extends FaceAttachedHorizontalDirectionalBlock imp
 		world.updateNeighborsAt(pos.relative(getConnectedDirection(state).getOpposite()), state.getBlock());
 	}
 
+	/**
+	 * 26.3: borrowed LeverBlock#getShape used to work, but LeverBlock now pre-computes its shapes
+	 * with {@code getShapeForEachState(..., POWERED)} - i.e. it reads a property this block does not
+	 * have, so passing our own state in threw "Cannot set property POWERED". The geometry only
+	 * depends on FACE/FACING anyway, so it is computed here directly.
+	 */
+	private static final Map<AttachFace, Map<Direction, VoxelShape>> SHAPES =
+		Shapes.rotateAttachFace(Block.boxZ(6.0, 8.0, 10.0, 16.0));
+
 	@Override
 	public @NotNull VoxelShape getShape(@NotNull BlockState state, @NotNull BlockGetter worldIn, @NotNull BlockPos pos, @NotNull CollisionContext context) {
-		return ((BlockBehaviourAccessor) Blocks.LEVER).create$getShape(state, worldIn, pos, context);
+		return SHAPES.get(state.getValue(FACE))
+			.get(state.getValue(FACING));
 	}
 
 	@Override
