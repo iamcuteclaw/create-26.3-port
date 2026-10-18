@@ -68,12 +68,13 @@ public class EncasedCogwheelBlock extends RotatedPillarKineticBlock
 
 	@Override
 	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
-		if (target instanceof BlockHitResult)
-			return ((BlockHitResult) target).getDirection()
-					.getAxis() != getRotationAxis(state)
-				? isLarge ? AllBlocks.LARGE_COGWHEEL.asStack() : AllBlocks.COGWHEEL.asStack()
-				: getCasing().asItem().getDefaultInstance();
-		return super.getCloneItemStack(level, pos, state, includeData, player);
+		// mc26.3: getCloneItemStack no longer receives a HitResult, approximate the clicked face from the player instead
+		Direction face = Direction.getApproximateNearest(player.getX() - (pos.getX() + .5),
+			player.getY() - (pos.getY() + .5),
+			player.getZ() - (pos.getZ() + .5));
+		if (face.getAxis() != getRotationAxis(state))
+			return isLarge ? AllBlocks.LARGE_COGWHEEL.asStack() : AllBlocks.COGWHEEL.asStack();
+		return getCasing().asItem().getDefaultInstance();
 	}
 
 	@Override

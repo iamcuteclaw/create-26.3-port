@@ -67,7 +67,8 @@ public class DeployerApplicationRecipe extends ItemApplicationRecipe implements 
             return Component.literal("Invalid");
         }
 		return CreateLang.translateDirect("recipe.assembly.deploying_item",
-			Component.translatable(matchingStacks[0].getDescriptionId()).getString());
+			// mc26.3: ItemStack no longer exposes getDescriptionId(), the id lives on Item
+			Component.translatable(matchingStacks[0].getItem().getDescriptionId()).getString());
 	}
 
 	@Override

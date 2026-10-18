@@ -184,7 +184,9 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 				level.getBrightness(LightLayer.SKY, tilePos.offset(blockPos)));
 
 			boolean far = Minecraft.getInstance().level == be.getLevel() && !Minecraft.getInstance()
-				.getBlockEntityRenderDispatcher().camera.position()
+				// mc26.3: BlockEntityRenderDispatcher's camera field is gone, use GameRenderer#mainCamera instead
+				.gameRenderer.mainCamera()
+				.position()
 					.closerThan(Vec3.atCenterOf(tilePos)
 						.add(blockPos.getX() / 2f, blockPos.getY() / 2f, blockPos.getZ() / 2f), MIP_DISTANCE);
 
@@ -254,7 +256,8 @@ public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConve
 	}
 
 	@Override
-	public boolean shouldRenderOffScreen(ChainConveyorBlockEntity be) {
+	// mc26.3: BlockEntityRenderer#shouldRenderOffScreen is now no-arg, the block entity is not passed in
+	public boolean shouldRenderOffScreen() {
 		return true;
 	}
 

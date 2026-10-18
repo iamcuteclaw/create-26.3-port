@@ -374,7 +374,8 @@ public class SawBlockEntity extends BlockBreakingKineticBlockEntity implements C
 			if (recipe instanceof CuttingRecipe)
 				results = ((CuttingRecipe) recipe).rollResults(level.getRandom());
 			else if (recipe instanceof StonecutterRecipe || recipe.getType() == woodcuttingRecipeType.get())
-				RecipeCompat.result(results.add(recipe)
+				// mc26.3: parens fixed, upstream is results.add(RecipeCompat.result(recipe).copy())
+				results.add(RecipeCompat.result(recipe)
 					.copy());
 
 			for (ItemStack stack : results) {

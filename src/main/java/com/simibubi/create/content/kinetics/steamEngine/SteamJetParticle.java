@@ -3,7 +3,6 @@ package com.simibubi.create.content.kinetics.steamEngine;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
 import net.minecraft.client.Camera;
@@ -14,7 +13,9 @@ import net.minecraft.client.particle.SimpleAnimatedParticle;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import com.simibubi.create.foundation.render.LightHelper;
@@ -43,8 +44,13 @@ public class SteamJetParticle extends SimpleAnimatedParticle {
 		return SingleQuadParticle.Layer.OPAQUE;
 	}
 
-	public void render(VertexConsumer pBuffer, Camera pRenderInfo, float pPartialTicks) {
-		Vec3 vec3 = pRenderInfo.getPosition();
+	// mc26.3: Particle#render(VertexConsumer, Camera, float) was replaced by
+	// SingleQuadParticle#extract(QuadParticleRenderState, Camera, float). Each of the 4 blades is now
+	// submitted as one quad; the per-blade local (0,1,0) offset is pre-rotated into camera space so the
+	// pinwheel arrangement stays identical.
+	@Override
+	public void extract(QuadParticleRenderState renderState, Camera pRenderInfo, float pPartialTicks) {
+		Vec3 vec3 = pRenderInfo.position();
 		float f = (float) (x - vec3.x);
 		float f1 = (float) (y - vec3.y);
 		float f2 = (float) (z - vec3.z);
@@ -54,43 +60,18 @@ public class SteamJetParticle extends SimpleAnimatedParticle {
 		float f5 = this.getV0();
 		float f6 = this.getV1();
 		float f4 = this.getQuadSize(pPartialTicks);
+		int color = ARGB.colorFromFloat(this.alpha, this.rCol, this.gCol, this.bCol);
+		int light = this.getLightCoords(pPartialTicks);
 
 		for (int i = 0; i < 4; i++) {
 			Quaternionf quaternion = Axis.YP.rotation(yaw);
 			quaternion.mul(Axis.XP.rotation(pitch));
 			quaternion.mul(Axis.YP.rotation(f3 + Mth.PI / 2 * i + roll));
-			Vector3f vector3f1 = new Vector3f(-1.0F, -1.0F, 0.0F);
-			vector3f1.rotate(quaternion);
 
-			Vector3f[] avector3f = new Vector3f[] { new Vector3f(-1.0F, -1.0F, 0.0F), new Vector3f(-1.0F, 1.0F, 0.0F),
-				new Vector3f(1.0F, 1.0F, 0.0F), new Vector3f(1.0F, -1.0F, 0.0F) };
+			Vector3f offset = new Vector3f(0.0F, 1.0F, 0.0F).rotate(quaternion).mul(f4);
 
-			for (int j = 0; j < 4; ++j) {
-				Vector3f vector3f = avector3f[j];
-				vector3f.add(0, 1, 0);
-				vector3f.rotate(quaternion);
-				vector3f.mul(f4);
-				vector3f.add(f, f1, f2);
-			}
-
-			int j = this.getLightCoords(pPartialTicks);
-			pBuffer.addVertex(avector3f[0].x(), avector3f[0].y(), avector3f[0].z())
-				.setUv(f8, f6)
-				.setColor(this.rCol, this.gCol, this.bCol, this.alpha)
-				.setLight(j);
-			pBuffer.addVertex(avector3f[1].x(), avector3f[1].y(), avector3f[1].z())
-				.setUv(f8, f5)
-				.setColor(this.rCol, this.gCol, this.bCol, this.alpha)
-				.setLight(j);
-			pBuffer.addVertex(avector3f[2].x(), avector3f[2].y(), avector3f[2].z())
-				.setUv(f7, f5)
-				.setColor(this.rCol, this.gCol, this.bCol, this.alpha)
-				.setLight(j);
-			pBuffer.addVertex(avector3f[3].x(), avector3f[3].y(), avector3f[3].z())
-				.setUv(f7, f6)
-				.setColor(this.rCol, this.gCol, this.bCol, this.alpha)
-				.setLight(j);
-
+			renderState.add(getLayer(), f + offset.x(), f1 + offset.y(), f2 + offset.z(), quaternion.x(),
+				quaternion.y(), quaternion.z(), quaternion.w(), f4, f7, f8, f5, f6, color, light);
 		}
 	}
 

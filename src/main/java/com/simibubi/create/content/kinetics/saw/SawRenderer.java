@@ -24,6 +24,7 @@ import net.createmod.catnip.api.math.VecHelper;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.multiplayer.ClientLevel;
 import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -83,7 +84,7 @@ public class SawRenderer extends SafeBlockEntityRenderer<SawBlockEntity> {
 				rotate = true;
 		}
 
-		CreateBuffer superBuffer = CreateBuffers.partialFacing(partial, blockState);
+		CreateBuffer superBuffer = CreateBuffers.partial(partial, blockState);
 		if (rotate) {
 			superBuffer.rotateCentered(AngleHelper.rad(90), Direction.UP);
 		}
@@ -177,7 +178,7 @@ public class SawRenderer extends SafeBlockEntityRenderer<SawBlockEntity> {
 		if (state.getValue(FACING)
 			.getAxis()
 			.isHorizontal())
-			return CreateBuffers.partialFacing(AllPartialModels.SHAFT_HALF,
+			return CreateBuffers.partial(AllPartialModels.SHAFT_HALF,
 				state.rotate(be.getLevel(), be.getBlockPos(), Rotation.CLOCKWISE_180));
 		return CreateBuffers.wrap(CachedBuffers.block(KineticBlockEntityRenderer.KINETIC_BLOCK, getRenderedBlockState(be)));
 	}
@@ -228,7 +229,7 @@ public class SawRenderer extends SafeBlockEntityRenderer<SawBlockEntity> {
 
 		superBuffer.uncenter()
 			.light(LightHelper.getLightColor(renderWorld, context.localPos))
-			.useLevelLight(context.world, matrices.getWorld())
+			.useLevelLight((ClientLevel) context.world, matrices.getWorld())
 			.renderInto(matrices.getViewProjection(), buffer.getBuffer(RenderTypes.cutoutMipped()));
 	}
 

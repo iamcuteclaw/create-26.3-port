@@ -13,8 +13,10 @@ import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.content.contraptions.mounted.MountedContraption;
 
 import com.simibubi.create.foundation.utility.NBTHelper;
+import com.simibubi.create.foundation.utility.NbtCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.Tag;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -49,8 +51,11 @@ public class DeployerMovingInteraction extends MovingInteractionBehaviour {
 				UUID owner = ctx.blockEntityData.contains("Owner") ? ctx.blockEntityData.read("Owner", UUIDUtil.CODEC).orElse(null) : null;
 				DeployerFakePlayer deployerFakePlayer = new DeployerFakePlayer((ServerLevel) ctx.world, owner);
 				deployerFakePlayer.onMinecartContraption = ctx.contraption instanceof MountedContraption;
+				// mc26.3: Inventory#load now takes a ValueInput.TypedInputList instead of a ListTag
+				CompoundTag inventoryRoot = new CompoundTag();
+				inventoryRoot.put("Items", ctx.blockEntityData.getListOrEmpty("Inventory"));
 				deployerFakePlayer.getInventory()
-					.load(ctx.blockEntityData.getListOrEmpty("Inventory"));
+					.load(NbtCompat.input(ctx.world.registryAccess(), inventoryRoot).listOrEmpty("Items", ItemStackWithSlot.CODEC));
 				ctx.temporaryData = fake = deployerFakePlayer;
 				ctx.blockEntityData.remove("Inventory");
 			} else

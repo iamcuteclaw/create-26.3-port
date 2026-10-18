@@ -42,6 +42,7 @@ import com.simibubi.create.foundation.transfer.ItemHandlerHelper;
 import com.simibubi.create.foundation.transfer.IItemHandler;
 import com.simibubi.create.foundation.transfer.CombinedInvWrapper;
 import com.simibubi.create.foundation.transfer.RecipeWrapper;
+import com.simibubi.create.foundation.blockEntity.ItemHandlerContainer;
 
 public class MillstoneBlockEntity extends KineticBlockEntity implements Clearable {
 	public ItemStackHandler inputInv;
@@ -114,7 +115,7 @@ public class MillstoneBlockEntity extends KineticBlockEntity implements Clearabl
 			.isEmpty())
 			return;
 
-		RecipeWrapper inventoryIn = new RecipeWrapper(inputInv);
+		RecipeWrapper inventoryIn = new RecipeWrapper(new ItemHandlerContainer(inputInv));
 		if (lastRecipe == null || !lastRecipe.matches(inventoryIn, level)) {
 			Optional<RecipeHolder<MillingRecipe>> recipe = AllRecipeTypes.MILLING.find(inventoryIn, level);
 			if (!recipe.isPresent()) {
@@ -152,7 +153,7 @@ public class MillstoneBlockEntity extends KineticBlockEntity implements Clearabl
 	}
 
 	private void process() {
-		RecipeWrapper inventoryIn = new RecipeWrapper(inputInv);
+		RecipeWrapper inventoryIn = new RecipeWrapper(new ItemHandlerContainer(inputInv));
 
 		if (lastRecipe == null || !lastRecipe.matches(inventoryIn, level)) {
 			Optional<RecipeHolder<MillingRecipe>> recipe = AllRecipeTypes.MILLING.find(inventoryIn, level);
@@ -215,7 +216,7 @@ public class MillstoneBlockEntity extends KineticBlockEntity implements Clearabl
 	private boolean canProcess(ItemStack stack) {
 		ItemStackHandler tester = new ItemStackHandler(1);
 		tester.setStackInSlot(0, stack);
-		RecipeWrapper inventoryIn = new RecipeWrapper(tester);
+		RecipeWrapper inventoryIn = new RecipeWrapper(new ItemHandlerContainer(tester));
 
 		if (lastRecipe != null && lastRecipe.matches(inventoryIn, level))
 			return true;

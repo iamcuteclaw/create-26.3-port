@@ -27,12 +27,12 @@ import net.createmod.catnip.api.math.VecHelper;
 import net.createmod.catnip.api.theme.Color;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -42,6 +42,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.equine.Horse;
 import net.minecraft.world.entity.animal.equine.SkeletonHorse;
@@ -159,11 +160,11 @@ public class AllFanProcessingTypes {
 			}
 
 			if (smeltingRecipe.isPresent()) {
-				RegistryAccess registryAccess = level.registryAccess();
+				// mc26.3: Recipe#getResultItem 被移除，改为用 assemble 取出配方产物
 				if (smokingRecipe.isEmpty() || !ItemStack.isSameItem(smokingRecipe.get().value()
-						.getResultItem(registryAccess),
+						.assemble(new SingleRecipeInput(stack)),
 					smeltingRecipe.get().value()
-						.getResultItem(registryAccess))) {
+						.assemble(new SingleRecipeInput(stack)))) {
 					return RecipeApplier.applyRecipeOn(level, stack, smeltingRecipe.get().value(), false);
 				}
 			}
@@ -298,16 +299,19 @@ public class AllFanProcessingTypes {
 				level.playSound(null, entity.blockPosition(), SoundEvents.GENERIC_EXTINGUISH_FIRE,
 					SoundSource.NEUTRAL, 1.25f, 0.65f);
 
-				SkeletonHorse skeletonHorse = EntityTypes.SKELETON_HORSE.create(level);
+				// mc26.3: EntityType#create 需要显式 EntitySpawnReason；
+				// Entity#spawnAtLocation 需要 ServerLevel；Entity#deserializeNBT 换成 load(ValueInput)
+				ServerLevel serverLevel = (ServerLevel) level;
+				SkeletonHorse skeletonHorse = EntityTypes.SKELETON_HORSE.create(serverLevel, EntitySpawnReason.TRIGGERED);
 				TagValueOutput serializeOutput = NbtCompat.output(entity.registryAccess());
 				horse.saveWithoutId(serializeOutput);
 				CompoundTag serializeNBT = serializeOutput.buildResult();
 				serializeNBT.remove("UUID");
 				if (!horse.getBodyArmorItem()
 					.isEmpty())
-					horse.spawnAtLocation(horse.getBodyArmorItem());
+					horse.spawnAtLocation(serverLevel, horse.getBodyArmorItem());
 
-				skeletonHorse.deserializeNBT(entity.registryAccess(), serializeNBT);
+				skeletonHorse.load(NbtCompat.input(entity.registryAccess(), serializeNBT));
 				skeletonHorse.setPos(horse.getPosition(0));
 				level.addFreshEntity(skeletonHorse);
 				horse.discard();

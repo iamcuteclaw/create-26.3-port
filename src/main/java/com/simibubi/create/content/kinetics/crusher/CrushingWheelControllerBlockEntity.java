@@ -52,6 +52,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import com.simibubi.create.foundation.transfer.RecipeWrapper;
+import com.simibubi.create.foundation.blockEntity.ItemHandlerContainer;
 import net.minecraft.core.UUIDUtil;
 
 public class CrushingWheelControllerBlockEntity extends SmartBlockEntity implements Clearable {
@@ -73,7 +74,7 @@ public class CrushingWheelControllerBlockEntity extends SmartBlockEntity impleme
 			}
 
 		};
-		wrapper = new RecipeWrapper(inventory);
+		wrapper = new RecipeWrapper(new ItemHandlerContainer(inventory));
 	}
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {

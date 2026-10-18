@@ -52,8 +52,9 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 	public BeltRenderer(BlockEntityRendererProvider.Context context) {}
 
 	@Override
-	public boolean shouldRenderOffScreen(BeltBlockEntity be) {
-		return be.isController();
+	// mc26.3: BlockEntityRenderer#shouldRenderOffScreen is now no-arg, the block entity is not passed in
+	public boolean shouldRenderOffScreen() {
+		return true;
 	}
 
 	@Override

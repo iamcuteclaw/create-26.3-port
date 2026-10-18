@@ -48,6 +48,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.ItemStackWithSlot;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.simibubi.create.foundation.utility.NbtCompat;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -225,8 +229,11 @@ public class DeployerMovementBehaviour implements MovementBehaviour {
 			return;
 
 		cancelStall(context);
-		context.blockEntityData.put("Inventory", player.getInventory()
-			.save(new ListTag()));
+		// mc26.3: Inventory#save now takes a ValueOutput.TypedOutputList instead of a ListTag
+		TagValueOutput inventoryOut = NbtCompat.output(context.world.registryAccess());
+		player.getInventory()
+			.save(inventoryOut.list("Items", ItemStackWithSlot.CODEC));
+		context.blockEntityData.put("Inventory", inventoryOut.buildResult().getListOrEmpty("Items"));
 		player.discard();
 	}
 
@@ -290,8 +297,12 @@ public class DeployerMovementBehaviour implements MovementBehaviour {
 			UUID owner = context.blockEntityData.contains("Owner") ? context.blockEntityData.read("Owner", UUIDUtil.CODEC).orElse(null) : null;
 			DeployerFakePlayer deployerFakePlayer = new DeployerFakePlayer((ServerLevel) context.world, owner);
 			deployerFakePlayer.onMinecartContraption = context.contraption instanceof MountedContraption;
+			// mc26.3: Inventory#load now takes a ValueInput.TypedInputList instead of a ListTag
+			CompoundTag inventoryRoot = new CompoundTag();
+			inventoryRoot.put("Items", context.blockEntityData.getListOrEmpty("Inventory"));
 			deployerFakePlayer.getInventory()
-				.load(context.blockEntityData.getListOrEmpty("Inventory"));
+				.load(NbtCompat.input(context.world.registryAccess(), inventoryRoot)
+					.listOrEmpty("Items", ItemStackWithSlot.CODEC));
 			if (context.data.contains("HeldItem"))
 				deployerFakePlayer.setItemInHand(InteractionHand.MAIN_HAND,
 					context.data.read("HeldItem", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));

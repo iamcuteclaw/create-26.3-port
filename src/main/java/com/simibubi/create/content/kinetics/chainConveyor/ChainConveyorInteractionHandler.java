@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.common.Tags;
 
 @EventBusSubscriber(Dist.CLIENT)
@@ -168,8 +168,10 @@ public class ChainConveyorInteractionHandler {
 		ms.popPose();
 	}
 
+	// mc26.3: NeoForge replaced RenderHighlightEvent.Block (cancelling it hid the vanilla outline)
+	// with the cancellable ExtractBlockOutlineRenderStateEvent - cancelling has the same effect.
 	@SubscribeEvent
-	public static void hideVanillaBlockSelection(RenderHighlightEvent.Block event) {
+	public static void hideVanillaBlockSelection(ExtractBlockOutlineRenderStateEvent event) {
 		if (selectedLift == null || selectedShape == null)
 			return;
 

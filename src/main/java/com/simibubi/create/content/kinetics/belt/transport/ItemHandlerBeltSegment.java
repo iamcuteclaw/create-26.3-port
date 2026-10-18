@@ -4,8 +4,11 @@ import com.simibubi.create.foundation.item.ItemHelper;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import com.simibubi.create.foundation.transfer.IItemHandler;
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
 
 public class ItemHandlerBeltSegment implements IItemHandler {
 
@@ -75,6 +78,11 @@ public class ItemHandlerBeltSegment implements IItemHandler {
 	@Override
 	public boolean isItemValid(int slot, ItemStack stack) {
 		return true;
+	}
+
+	@Override
+	public ResourceHandler<ItemResource> asResourceHandler() {
+		return new ItemHandlerResourceView(this);
 	}
 
 }

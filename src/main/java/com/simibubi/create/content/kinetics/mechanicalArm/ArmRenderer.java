@@ -114,7 +114,8 @@ public class ArmRenderer extends KineticBlockEntityRenderer<ArmBlockEntity> {
 			.light(light);
 		CreateBuffer upperBody = CreateBuffers.partial(AllPartialModels.ARM_UPPER_BODY, blockState)
 			.light(light);
-		CreateBuffer claw = CachedBuffers
+		// mc26.3: catnip's CachedBuffers no longer has partial(PartialModel, BlockState), use CreateBuffers.partial
+		CreateBuffer claw = CreateBuffers
 			.partial(goggles ? AllPartialModels.ARM_CLAW_BASE_GOGGLES : AllPartialModels.ARM_CLAW_BASE, blockState)
 			.light(light);
 		CreateBuffer upperClawGrip = CreateBuffers.partial(AllPartialModels.ARM_CLAW_GRIP_UPPER,
@@ -190,7 +191,8 @@ public class ArmRenderer extends KineticBlockEntityRenderer<ArmBlockEntity> {
 	}
 
 	@Override
-	public boolean shouldRenderOffScreen(ArmBlockEntity be) {
+	// mc26.3: BlockEntityRenderer#shouldRenderOffScreen is now no-arg, the block entity is not passed in
+	public boolean shouldRenderOffScreen() {
 		return true;
 	}
 

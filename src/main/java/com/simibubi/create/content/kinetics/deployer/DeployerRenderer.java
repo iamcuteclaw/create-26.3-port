@@ -30,6 +30,7 @@ import net.createmod.catnip.api.client.render.CachedBuffers;
 import com.simibubi.create.foundation.render.CreateBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.multiplayer.ClientLevel;
 import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -212,13 +213,13 @@ public class DeployerRenderer extends SafeBlockEntityRenderer<DeployerBlockEntit
 		transform(hand, blockState, false);
 
 		shaft.light(LightHelper.getLightColor(renderWorld, context.localPos))
-			.useLevelLight(context.world, matrices.getWorld())
+			.useLevelLight((ClientLevel) context.world, matrices.getWorld())
 			.renderInto(matrices.getViewProjection(), builder);
 		pole.light(LightHelper.getLightColor(renderWorld, context.localPos))
-			.useLevelLight(context.world, matrices.getWorld())
+			.useLevelLight((ClientLevel) context.world, matrices.getWorld())
 			.renderInto(matrices.getViewProjection(), builder);
 		hand.light(LightHelper.getLightColor(renderWorld, context.localPos))
-			.useLevelLight(context.world, matrices.getWorld())
+			.useLevelLight((ClientLevel) context.world, matrices.getWorld())
 			.renderInto(matrices.getViewProjection(), builder);
 
 		m.popPose();

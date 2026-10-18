@@ -33,7 +33,8 @@ public interface FanProcessingType {
 
 	@Nullable
 	static FanProcessingType parse(String str) {
-		return CreateBuiltInRegistries.FAN_PROCESSING_TYPE.get(Identifier.tryParse(str));
+		return CreateBuiltInRegistries.FAN_PROCESSING_TYPE.getOptional(Identifier.tryParse(str))
+			.orElse(null);
 	}
 
 	@Nullable

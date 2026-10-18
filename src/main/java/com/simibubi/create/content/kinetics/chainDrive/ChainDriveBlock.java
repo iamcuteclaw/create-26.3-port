@@ -20,6 +20,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.SignalGetter;
 import net.minecraft.world.level.block.Block;
@@ -80,6 +81,12 @@ public class ChainDriveBlock extends RotatedPillarKineticBlock
 				.getBlockState(offset), context.getLevel(), pos, offset);
 		}
 		return state;
+	}
+
+	// mc26.3: BlockBehaviour#updateShape gained LevelReader + ScheduledTickAccess + RandomSource params;
+	// this keeps the old 6-arg shape used by getStateForPlacement/updateAfterWrenched.
+	private BlockState updateShape(BlockState state, Direction direction, BlockState neighbourState, Level level, BlockPos pos, BlockPos facingPos) {
+		return updateShape(state, level, level, pos, direction, facingPos, neighbourState, level.getRandom());
 	}
 
 	@Override

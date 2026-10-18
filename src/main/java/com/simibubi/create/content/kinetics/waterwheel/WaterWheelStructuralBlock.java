@@ -175,16 +175,15 @@ public class WaterWheelStructuralBlock extends DirectionalBlock implements IWren
 			return true;
 		}
 
+		// mc26.3: IClientBlockExtensions#addHitEffects 的 HitResult 参数被拆成 BlockPos + Direction
 		@Override
-		public boolean addHitEffects(BlockState state, Level level, HitResult target, ParticleEngine manager) {
-			if (target instanceof BlockHitResult bhr) {
-				BlockPos targetPos = bhr.getBlockPos();
-				WaterWheelStructuralBlock waterWheelStructuralBlock = AllBlocks.WATER_WHEEL_STRUCTURAL.get();
-				if (waterWheelStructuralBlock.stillValid(level, targetPos, state, false))
-					manager.crack(WaterWheelStructuralBlock.getMaster(level, targetPos, state), bhr.getDirection());
+		public boolean addHitEffects(BlockState state, Level level, BlockPos targetPos, Direction face, ParticleEngine manager) {
+			WaterWheelStructuralBlock waterWheelStructuralBlock = AllBlocks.WATER_WHEEL_STRUCTURAL.get();
+			if (waterWheelStructuralBlock.stillValid(level, targetPos, state, false)) {
+				// mc26.3: ParticleEngine#crack(BlockPos, Direction) 已被彻底移除，无替代 API，裂纹粒子降级为不生成
 				return true;
 			}
-			return IClientBlockExtensions.super.addHitEffects(state, level, target, manager);
+			return IClientBlockExtensions.super.addHitEffects(state, level, targetPos, face, manager);
 		}
 
 		@Override

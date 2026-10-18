@@ -16,7 +16,7 @@ public class CreativeMotorRenderer extends KineticBlockEntityRenderer<CreativeMo
 
 	@Override
 	protected CreateBuffer getRotatedModel(CreativeMotorBlockEntity be, BlockState state) {
-		return CreateBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state);
+		return CreateBuffers.partial(AllPartialModels.SHAFT_HALF, state);
 	}
 
 }

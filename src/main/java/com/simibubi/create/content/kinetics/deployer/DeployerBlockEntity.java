@@ -46,10 +46,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.Clearable;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
@@ -73,6 +77,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
 import com.simibubi.create.foundation.transfer.IItemHandler;
 import com.simibubi.create.foundation.transfer.RecipeWrapper;
+import com.simibubi.create.foundation.blockEntity.ItemHandlerContainer;
+import com.simibubi.create.foundation.utility.NbtCompat;
 import net.minecraft.core.UUIDUtil;
 
 public class DeployerBlockEntity extends KineticBlockEntity implements Clearable {
@@ -110,6 +116,21 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 		redstoneLocked = false;
 		animatedOffset = LerpedFloat.linear()
 			.startWithValue(0);
+	}
+
+	// mc26.3: 26.3 把 Inventory 的存档从 ListTag 换成了 ValueInput/ValueOutput 的 typed list，
+	// 这里用 ItemStackWithSlot.CODEC 在 CompoundTag 与 typed list 之间来回搭桥。
+	private static ValueInput.TypedInputList<ItemStackWithSlot> asStackList(HolderLookup.Provider registries,
+																			ListTag list) {
+		CompoundTag root = new CompoundTag();
+		root.put("Items", list);
+		return NbtCompat.input(registries, root).listOrEmpty("Items", ItemStackWithSlot.CODEC);
+	}
+
+	private static ListTag writeStackList(HolderLookup.Provider registries, Inventory inventory) {
+		TagValueOutput out = NbtCompat.output(registries);
+		inventory.save(out.list("Items", ItemStackWithSlot.CODEC));
+		return out.buildResult().getListOrEmpty("Items");
 	}
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
@@ -151,8 +172,10 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 		if (level instanceof ServerLevel sLevel) {
 			player = new DeployerFakePlayer(sLevel, owner);
 			if (deferredInventoryList != null) {
+				// mc26.3: Inventory#load now takes a ValueInput.TypedInputList, so the stored ListTag is
+				// re-wrapped into a TagValueInput root before being handed over
 				player.getInventory()
-					.load(deferredInventoryList);
+					.load(asStackList(sLevel.registryAccess(), deferredInventoryList));
 				deferredInventoryList = null;
 				heldItem = player.getMainHandItem();
 				sendData();
@@ -411,10 +434,7 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 			compound.store("Owner", UUIDUtil.CODEC, owner);
 
 		if (player != null) {
-			ListTag invNBT = new ListTag();
-			player.getInventory()
-				.save(invNBT);
-			compound.put("Inventory", invNBT);
+			compound.put("Inventory", writeStackList(registries, player.getInventory()));
 			compound.store("HeldItem", ItemStack.OPTIONAL_CODEC, player.getMainHandItem());
 			compound.put("Overflow", NBTHelper.writeItemList(overflowItems, registries));
 		} else if (deferredInventoryList != null) {
@@ -472,7 +492,8 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 			return;
 		player.getInventory()
 			.dropAll();
-		overflowItems.forEach(itemstack -> player.drop(itemstack, true, false));
+		// mc26.3: LivingEntity#drop 的第三参从 boolean retainOwnership 变成了 Prediction
+		overflowItems.forEach(itemstack -> player.drop(itemstack, true, Prediction.SERVER_ONLY));
 		player.discard();
 		player = null;
 	}
@@ -576,7 +597,9 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 		recipeInv.setStackInSlot(0, stack);
 		recipeInv.setStackInSlot(1, heldItemMainhand);
 
-		DeployerRecipeSearchEvent event = new DeployerRecipeSearchEvent(this, new RecipeWrapper(recipeInv));
+		// mc26.3: RecipeWrapper 需要 Container，ItemStackHandler 不再实现它，用现成的适配器包一层
+		DeployerRecipeSearchEvent event = new DeployerRecipeSearchEvent(this,
+				new RecipeWrapper(new ItemHandlerContainer(recipeInv)));
 
 		event.addRecipe(() -> SequencedAssemblyRecipe.getRecipe(level, event.getInventory(),
 			AllRecipeTypes.DEPLOYING.getType(), DeployerApplicationRecipe.class), 100);

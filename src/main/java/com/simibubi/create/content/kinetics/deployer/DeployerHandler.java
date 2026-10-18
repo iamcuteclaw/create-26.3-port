@@ -34,6 +34,7 @@ import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -124,6 +125,12 @@ public class DeployerHandler {
 				return Blocks.BEDROCK.defaultBlockState();
 			return level.getBlockState(position);
 		}
+
+		@Override
+		public DifficultyInstance getCurrentDifficultyAt(BlockPos position) {
+			// mc26.3: ServerLevelAccessor 新增了这个抽象方法，直接委托给被包装的 ServerLevel
+			return getLevel().getCurrentDifficultyAt(position);
+		}
 	}
 
 	static boolean shouldActivate(ItemStack held, Level world, BlockPos targetPos, @Nullable Direction facing) {
@@ -186,13 +193,17 @@ public class DeployerHandler {
 
 			// Use on entity
 			if (mode == Mode.USE) {
-				InteractionResult cancelResult = CommonHooks.onInteractEntity(player, entity, hand);
+				// mc26.3: CommonHooks.onInteractEntity 现在还需要命中点 Vec3
+				Vec3 hitLocation = entity.getBoundingBox()
+					.getCenter();
+				InteractionResult cancelResult = CommonHooks.onInteractEntity(player, entity, hand, hitLocation);
 				if (cancelResult == InteractionResult.FAIL) {
 					entity.captureDrops(null);
 					return;
 				}
 				if (cancelResult == null) {
-					if (entity.interact(player, hand)
+					// mc26.3: Entity#interact 同样新增了 Vec3 命中点参数
+					if (entity.interact(player, hand, hitLocation)
 						.consumesAction()) {
 						if (entity instanceof AbstractVillager villager) {
 							if (villager.getTradingPlayer() instanceof DeployerFakePlayer)
@@ -205,7 +216,8 @@ public class DeployerHandler {
 				}
 				if (!success && entity instanceof Player playerEntity) {
 					if (stack.has(DataComponents.FOOD)) {
-						FoodProperties foodProperties = item.getFoodProperties(stack, player);
+						// mc26.3: Item#getFoodProperties 被移除，food 属性改由 DataComponents.FOOD 承载
+						FoodProperties foodProperties = stack.get(DataComponents.FOOD);
 						if (foodProperties != null && playerEntity.canEat(foodProperties.canAlwaysEat())) {
 							ItemStack copy = stack.copy();
 							player.setItemInHand(hand, stack.finishUsingItem(level, playerEntity));
@@ -413,7 +425,8 @@ public class DeployerHandler {
 			world.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
 			world.setBlock(posUp, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
 		} else {
-			if (!blockstate.onDestroyedByPlayer(world, pos, player, canHarvest, world.getFluidState(pos)))
+			// mc26.3: IBlockStateExtension#onDestroyedByPlayer 新增了 toolStack 参数（挖掘前的主手物品）
+			if (!blockstate.onDestroyedByPlayer(world, pos, player, heldItem, canHarvest, world.getFluidState(pos)))
 				return true;
 		}
 

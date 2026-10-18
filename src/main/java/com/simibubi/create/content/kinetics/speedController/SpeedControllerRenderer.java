@@ -12,7 +12,7 @@ import net.createmod.catnip.api.client.render.CachedBuffers;
 import com.simibubi.create.foundation.render.CreateBuffer;
 import net.minecraft.client.renderer.LevelRenderer;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
-import net.minecraft.client.renderer.Sheets;
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,7 +32,8 @@ public class SpeedControllerRenderer extends SmartBlockEntityRenderer<SpeedContr
 		DeferredBufferSource buffer, int light, int overlay) {
 		super.renderSafe(blockEntity, partialTicks, ms, buffer, light, overlay);
 
-		VertexConsumer builder = buffer.getBuffer(Sheets.solidBlockSheet());
+		// mc26.3: Sheets.solidBlockSheet() was removed, RenderTypes.solid() is Create's replacement
+		VertexConsumer builder = buffer.getBuffer(RenderTypes.solid());
 		if (!VisualizationManager.supportsVisualization(blockEntity.getLevel())) {
 			KineticBlockEntityRenderer.renderRotatingBuffer(blockEntity, getRotatedModel(blockEntity), ms, builder, light);
 		}

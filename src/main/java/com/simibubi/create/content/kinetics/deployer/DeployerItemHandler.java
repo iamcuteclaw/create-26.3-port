@@ -8,6 +8,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
 import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
+import com.simibubi.create.foundation.transfer.ItemHandlerResourceView;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 public class DeployerItemHandler implements IItemHandlerModifiable {
 
@@ -129,6 +132,11 @@ public class DeployerItemHandler implements IItemHandlerModifiable {
 			return;
 		}
 		set(stack);
+	}
+
+	@Override
+	public ResourceHandler<ItemResource> asResourceHandler() {
+		return new ItemHandlerResourceView(this);
 	}
 
 }

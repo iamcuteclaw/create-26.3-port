@@ -5,6 +5,7 @@ import net.createmod.catnip.api.network.NetworkHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -28,16 +29,17 @@ public class ArmItem extends BlockItem {
 		return super.useOn(ctx);
 	}
 
-	@Override
-	protected boolean updateCustomBlockEntityTag(BlockPos pos, Level world, Player player, ItemStack p_195943_4_,
-		BlockState p_195943_5_) {
+	// mc26.3: BlockItem#updateCustomBlockEntityTag 变成 static (Level, Player, BlockPos, ItemStack)，
+	// 不再是实例覆写点（static 方法无法被覆写，@Override 也不允许），因此这里只能改成静态隐藏
+	public static boolean updateCustomBlockEntityTag(Level world, Player player, BlockPos pos, ItemStack p_195943_4_) {
 		if (!world.isClientSide() && player instanceof ServerPlayer sp)
 			NetworkHelper.INSTANCE.sendToClient(sp, new ArmPlacementPacket.ClientBoundRequest(pos));
 		return BlockItem.updateCustomBlockEntityTag(world, player, pos, p_195943_4_);
 	}
 
+	// mc26.3: Item#canAttackBlock 改名为 canDestroyBlock，并追加了 ItemStack / LivingEntity 参数
 	@Override
-	public boolean canAttackBlock(BlockState state, Level world, BlockPos pos, Player p_195938_4_) {
+	public boolean canDestroyBlock(ItemStack stack, BlockState state, Level world, BlockPos pos, LivingEntity user) {
 		return !ArmInteractionPoint.isInteractable(world, pos, state);
 	}
 

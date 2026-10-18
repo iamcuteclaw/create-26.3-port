@@ -1,6 +1,5 @@
 package com.simibubi.create.content.kinetics.base;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
@@ -14,6 +13,7 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SimpleAnimatedParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.phys.Vec3;
 
@@ -59,15 +59,17 @@ public class RotationIndicatorParticle extends SimpleAnimatedParticle {
 		radius += (radius2 - radius) * .1f;
 	}
 
+	// mc26.3: Particle#render(VertexConsumer, Camera, float) 已改为提交渲染状态
+	// (SingleQuadParticle#extract(QuadParticleRenderState, Camera, float))，可见性判断随之平移。
 	@Override
-	public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
+	public void extract(QuadParticleRenderState renderState, Camera renderInfo, float partialTicks) {
 		if (!isVisible)
 			return;
-		super.render(buffer, renderInfo, partialTicks);
+		super.extract(renderState, renderInfo, partialTicks);
 	}
 
 	public void move(double x, double y, double z) {
-		float time = AnimationTickHolder.getTicks(level);
+		float time = AnimationTickHolder.getTicks();
 		float angle = (float) ((time * speed) % 360) - (speed / 2 * age * (((float) age) / lifetime));
 		if (speed < 0 && axis.isVertical())
 			angle += 180;

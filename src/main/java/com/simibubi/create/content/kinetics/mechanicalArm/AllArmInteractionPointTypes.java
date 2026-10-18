@@ -40,12 +40,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -516,9 +519,12 @@ public class AllArmInteractionPointTypes {
 		@Override
 		public ItemStack insert(ArmBlockEntity armBlockEntity, ItemStack stack, boolean simulate) {
 			BlockEntity blockEntity = level.getBlockEntity(pos);
-			if (!(blockEntity instanceof CampfireBlockEntity campfireBE))
+			if (!(blockEntity instanceof CampfireBlockEntity campfireBE) || !(level instanceof ServerLevel serverLevel))
 				return stack;
-			Optional<RecipeHolder<CampfireCookingRecipe>> recipe = campfireBE.getCookableRecipe(stack);
+			// mc26.3: CampfireBlockEntity#getCookableRecipe / #getCookingTime 被移除，
+			// 配方改为直接向 RecipeManager 查询，烹饪时间由 placeFood 内部自行处理
+			Optional<RecipeHolder<CampfireCookingRecipe>> recipe = serverLevel.recipeAccess()
+				.getRecipeFor(RecipeType.CAMPFIRE_COOKING, new SingleRecipeInput(stack), serverLevel);
 			if (recipe.isEmpty())
 				return stack;
 			if (simulate) {
@@ -536,8 +542,7 @@ public class AllArmInteractionPointTypes {
 				return remainder;
 			}
 			ItemStack remainder = stack.copy();
-			campfireBE.placeFood(null, remainder, recipe.get().value()
-				.getCookingTime());
+			campfireBE.placeFood(serverLevel, null, remainder);
 			return remainder;
 		}
 	}

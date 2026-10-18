@@ -144,16 +144,16 @@ public class RecipeGridHandler {
 		items.calcStats();
 		CraftingInput craftingInput = MechanicalCraftingInput.of(items);
 		ItemStack result = null;
-		RegistryAccess registryAccess = world.registryAccess();
+		// mc26.3: Recipe#assemble no longer takes a RegistryAccess
 		if (AllConfigs.server().recipes.allowRegularCraftingInCrafter.get())
 			result = CreateRecipeAccess.of(world)
 				.getRecipeFor(RecipeType.CRAFTING, craftingInput, world)
 				.filter(r -> isRecipeAllowed(r, craftingInput))
-				.map(r -> r.value().assemble(craftingInput, registryAccess))
+				.map(r -> r.value().assemble(craftingInput))
 				.orElse(null);
 		if (result == null)
 			result = AllRecipeTypes.MECHANICAL_CRAFTING.find(craftingInput, world)
-				.map(r -> r.value().assemble(craftingInput, registryAccess))
+				.map(r -> r.value().assemble(craftingInput))
 				.orElse(null);
 		return result;
 	}

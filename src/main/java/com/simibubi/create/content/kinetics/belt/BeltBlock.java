@@ -184,7 +184,7 @@ public class BeltBlock extends HorizontalKineticBlock
 		if (!(worldIn instanceof Level))
 			return;
 
-		entityInside(worldIn.getBlockState(beltPos), (Level) worldIn, beltPos, entityIn);
+		entityInside(worldIn.getBlockState(beltPos), (Level) worldIn, beltPos, entityIn, null, false);
 	}
 
 	@Override
@@ -558,7 +558,9 @@ public class BeltBlock extends HorizontalKineticBlock
 		Block tunnelBlock = world.getBlockState(pos)
 			.getBlock();
 		if (tunnelBlock instanceof BeltTunnelBlock)
-			((BeltTunnelBlock) tunnelBlock).updateTunnel(world, pos);
+			// mc26.3: updateShape declares LevelReader, but vanilla's Block.updateFromNeighbourShapes
+			// always passes a LevelAccessor (Level), which is what updateTunnel needs for setBlock.
+			((BeltTunnelBlock) tunnelBlock).updateTunnel((LevelAccessor) world, pos);
 	}
 
 	public static List<BlockPos> getBeltChain(LevelAccessor world, BlockPos controllerPos) {

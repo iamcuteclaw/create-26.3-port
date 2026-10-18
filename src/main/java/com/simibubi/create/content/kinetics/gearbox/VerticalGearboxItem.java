@@ -34,8 +34,10 @@ public class VerticalGearboxItem extends BlockItem {
 	public void registerBlocks(Map<Block, Item> p_195946_1_, Item p_195946_2_) {
 	}
 
-	@Override
-	protected boolean updateCustomBlockEntityTag(BlockPos pos, Level world, Player player, ItemStack stack, BlockState state) {
+	// mc26.3: BlockItem#updateCustomBlockEntityTag 变成 static (Level, Player, BlockPos, ItemStack)，
+	// 不再是实例覆写点（static 方法无法被覆写，@Override 也不允许），因此这里只能改成静态隐藏
+	public static boolean updateCustomBlockEntityTag(Level world, Player player, BlockPos pos, ItemStack stack) {
+		BlockState state = world.getBlockState(pos);
 		Axis prefferedAxis = null;
 		for (Direction side : Iterate.horizontalDirections) {
 			BlockState blockState = world.getBlockState(pos.relative(side));

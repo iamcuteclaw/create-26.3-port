@@ -23,7 +23,8 @@ public class MechanicalMixerRenderer extends KineticBlockEntityRenderer<Mechanic
 	}
 
 	@Override
-	public boolean shouldRenderOffScreen(MechanicalMixerBlockEntity be) {
+	// mc26.3: BlockEntityRenderer#shouldRenderOffScreen is now no-arg, the block entity is not passed in
+	public boolean shouldRenderOffScreen() {
 		return true;
 	}
 

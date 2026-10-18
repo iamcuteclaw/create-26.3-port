@@ -106,7 +106,8 @@ public class DeployerFakePlayer extends FakePlayer {
 		return false;
 	}
 
-	@Override
+	// mc26.3: Player#eat(Level, ItemStack, FoodProperties) 已被移除，
+	// 进食改走 Consumable/ConsumableListener，这里只保留不再被调用的实现。
 	public ItemStack eat(Level level, ItemStack food, FoodProperties foodProperties) {
 		food.shrink(1);
 		return food;
