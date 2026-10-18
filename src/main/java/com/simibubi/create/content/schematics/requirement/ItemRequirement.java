@@ -121,7 +121,7 @@ public class ItemRequirement {
 		// FD's rich soil extends FarmlandBlock so this is to make sure the cost is correct (it should be rich soil not dirt)
 		if (block == BuiltInRegistries.BLOCK.getValue(Mods.FD.asResource("rich_soil_farmland")))
 			return new ItemRequirement(ItemUseType.CONSUME, BuiltInRegistries.ITEM.getValue(Mods.FD.asResource("rich_soil")));
-		if (block instanceof FarmlandBlock || block instanceof DirtPathBlock)
+		if (block instanceof FarmBlock || block instanceof DirtPathBlock)
 			return new ItemRequirement(ItemUseType.CONSUME, Items.DIRT);
 		if (block instanceof AbstractBannerBlock && be instanceof BannerBlockEntity bannerBE)
 			return new ItemRequirement(new StrictNbtStackRequirement(bannerBE.getItem(), ItemUseType.CONSUME));

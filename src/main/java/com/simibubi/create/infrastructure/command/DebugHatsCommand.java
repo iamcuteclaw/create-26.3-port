@@ -1,6 +1,6 @@
 package com.simibubi.create.infrastructure.command;
 
-import net.minecraft.core.Vec3;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.permissions.Permissions;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.simibubi.create.AllBlocks;

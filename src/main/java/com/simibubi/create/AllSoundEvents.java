@@ -13,7 +13,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.Reference;
+import net.minecraft.core.Holder.Reference;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
@@ -502,12 +502,12 @@ public class AllSoundEvents {
 		}
 
 		/** mc26.3: the vanilla {@code SoundEvents} constants are {@link Reference}s now. */
-		public SoundEntryBuilder playExisting(Reference<SoundEvent> event, float volume, float pitch) {
+		public SoundEntryBuilder playExisting(Holder.Reference<SoundEvent> event, float volume, float pitch) {
 			return playExisting(event::value, volume, pitch);
 		}
 
 		/** mc26.3: the vanilla {@code SoundEvents} constants are {@link Reference}s now. */
-		public SoundEntryBuilder playExisting(Reference<SoundEvent> event) {
+		public SoundEntryBuilder playExisting(Holder.Reference<SoundEvent> event) {
 			return playExisting(event, 1, 1);
 		}
 

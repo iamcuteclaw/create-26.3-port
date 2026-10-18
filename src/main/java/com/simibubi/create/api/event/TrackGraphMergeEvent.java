@@ -2,7 +2,7 @@ package com.simibubi.create.api.event;
 
 import com.simibubi.create.content.trains.graph.TrackGraph;
 
-import org.snakeyaml.engine.v2.events.Event;
+import net.neoforged.bus.api.Event;
 
 public class TrackGraphMergeEvent extends Event {
 	private final TrackGraph mergedInto;
