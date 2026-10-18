@@ -80,8 +80,21 @@ neoForge {
             programArgument("--nogui")
         }
 
-        data {
-            data()
+        // mc26.3: the combined "data" run type was split into clientData (models/atlases)
+        // and serverData (recipes/loot/tags). Both write into the same generated resources dir.
+        clientData {
+            clientData()
+
+            programArguments.addAll(
+                "--mod", mod_id as String,
+                "--all",
+                "--output", file("src/generated/resources/").getAbsolutePath(),
+                "--existing", file("src/main/resources/").getAbsolutePath()
+            )
+        }
+
+        serverData {
+            serverData()
 
             programArguments.addAll(
                 "--mod", mod_id as String,

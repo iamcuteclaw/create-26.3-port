@@ -5,7 +5,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.advancement.AllAdvancements;
 
@@ -27,22 +26,24 @@ public class SmithingMenuMixin {
 		}
 	}
 
-	// Only add enchantments to the backtank if it supports them
-	@ModifyExpressionValue(
-		method = "createResult",
-		at = @At(
-			value = "INVOKE",
-			target = "Lnet/minecraft/world/item/crafting/SmithingRecipe;assemble(Lnet/minecraft/world/item/crafting/RecipeInput;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/item/ItemStack;"
-		)
-	)
-	private ItemStack create$preventUnbreakingOnBacktanks(ItemStack original) {
-		if (AllItems.COPPER_BACKTANK.isIn(original) || AllItems.NETHERITE_BACKTANK.isIn(original)) {
-			ItemEnchantments.Mutable mutableEnchantments =
-				new ItemEnchantments.Mutable(original.getTagEnchantments());
-			mutableEnchantments.removeIf(enchant -> !original.supportsEnchantment(enchant));
-			original.set(DataComponents.ENCHANTMENTS, mutableEnchantments.toImmutable());
-		}
+	// Only add enchantments to the backtank if it supports them.
+	//
+	// mc26.3: the recipe result used to be intercepted at SmithingRecipe#assemble, but that call now
+	// happens inside createResult's lambda (and assemble takes only the input), so a reliable
+	// injection point there is not available. The result slot is fixed up instead, right after
+	// createResult() has written it.
+	@Inject(method = "createResult", at = @At("TAIL"))
+	private void create$preventUnbreakingOnBacktanks(CallbackInfo ci) {
+		SmithingMenu self = (SmithingMenu) (Object) this;
+		ItemStack result = self.getSlot(SmithingMenu.RESULT_SLOT)
+			.getItem();
+		if (result.isEmpty())
+			return;
+		if (!(AllItems.COPPER_BACKTANK.isIn(result) || AllItems.NETHERITE_BACKTANK.isIn(result)))
+			return;
 
-		return original;
+		ItemEnchantments.Mutable mutableEnchantments = new ItemEnchantments.Mutable(result.getTagEnchantments());
+		mutableEnchantments.removeIf(enchant -> !result.supportsEnchantment(enchant));
+		result.set(DataComponents.ENCHANTMENTS, mutableEnchantments.toImmutable());
 	}
 }

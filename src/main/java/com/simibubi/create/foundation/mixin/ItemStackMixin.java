@@ -21,6 +21,9 @@ import net.minecraft.world.level.ItemLike;
 
 @ScheduledForRemoval(inVersion = "1.21.1+ Port")
 @Deprecated(since = "6.0.7", forRemoval = true)
+// mc26.3: unregistered in create.mixins.json (see create.mixins.json). This only migrated
+// pre-1.21 clipboard components and was already marked @ScheduledForRemoval by upstream;
+// Item#verifyComponentsAfterLoad and the ItemLike-based constructor it injected into are gone.
 @Mixin(ItemStack.class)
 public class ItemStackMixin {
 	@Inject(method = "<init>(Lnet/minecraft/world/level/ItemLike;ILnet/minecraft/core/component/PatchedDataComponentMap;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/Item;verifyComponentsAfterLoad(Lnet/minecraft/world/item/ItemStack;)V"))

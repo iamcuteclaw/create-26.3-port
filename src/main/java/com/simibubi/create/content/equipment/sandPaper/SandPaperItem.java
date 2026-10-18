@@ -11,7 +11,6 @@ import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.foundation.item.CustomUseEffectsItem;
 import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
-import com.simibubi.create.foundation.mixin.accessor.LivingEntityAccessor;
 
 import net.minecraft.util.TriState;
 import net.createmod.catnip.api.math.VecHelper;
@@ -202,12 +201,24 @@ public class SandPaperItem extends Item implements CustomUseEffectsItem {
 		return TriState.TRUE;
 	}
 
+	/**
+	 * mc26.3: {@code LivingEntity#shouldTriggerItemUseEffects} / {@code #triggerItemUseEffects} were
+	 * removed together with the whole use-effects dispatch, so the mixin that drove this is gone.
+	 * {@code Item#onUseTick} is called every tick while the item is in use, which is exactly the
+	 * "fine grained control over the animation" this wanted.
+	 */
+	@Override
+	public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int ticksRemaining) {
+		triggerUseEffects(stack, entity, 1, entity.getRandom());
+	}
+
 	@Override
 	public boolean triggerUseEffects(ItemStack stack, LivingEntity entity, int count, RandomSource random) {
 		if (stack.has(AllDataComponents.SAND_PAPER_POLISHING)) {
 			ItemStack polishing = stack.get(AllDataComponents.SAND_PAPER_POLISHING).item();
+			// mc26.3: spawnItemParticles is public now, the mixin accessor is no longer needed
 			if (!polishing.isEmpty())
-				((LivingEntityAccessor) entity).create$callSpawnItemParticles(polishing, 1);
+				entity.spawnItemParticles(polishing, 1);
 		}
 
 		// After 6 ticks play the sound every 7th

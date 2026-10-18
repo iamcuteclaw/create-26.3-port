@@ -11,7 +11,9 @@ import net.minecraft.client.Camera;
 @Mixin(Camera.class)
 public abstract class CameraMixin {
 	@ModifyArg(
-			method = "setup(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;ZZF)V",
+			// mc26.3: Camera#setup was replaced by update/extractRenderState; the getMaxZoom call
+			// that computes the third-person distance now lives in alignWithEntity.
+			method = "alignWithEntity(F)V",
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getMaxZoom(F)F"),
 			index = 0
 	)

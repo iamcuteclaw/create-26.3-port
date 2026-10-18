@@ -25,6 +25,10 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.neoforge.client.extensions.common.IClientBlockExtensions;
 
+// mc26.3: unregistered in create.mixins.json. LevelRenderer no longer holds the
+// destructionProgress Long2ObjectMap / level fields this mixin reads - block destruction
+// progress rendering moved somewhere else entirely, so MultiPosDestructionHandler is inert.
+// TODO(mc26.3): find the new destruction-progress render hook and re-attach this.
 @Mixin(LevelRenderer.class)
 public class LevelRendererMixin {
 	@Shadow

@@ -12,7 +12,10 @@ import net.minecraft.client.renderer.GameRenderer;
 
 @Mixin(GameRenderer.class)
 public class GameRendererMixin {
-	@Inject(method = "pick(F)V", at = @At("TAIL"))
+	// mc26.3: GameRenderer#pick(float) is gone. shouldRenderBlockOutline() runs right before the
+	// outline is drawn and Minecraft#hitResult is already up to date, which is what both pick
+	// helpers read, so the refresh is moved here.
+	@Inject(method = "shouldRenderBlockOutline()Z", at = @At("HEAD"))
 	private void create$bigShapePick(CallbackInfo ci) {
 		BigOutlines.pick();
 		TrackBlockOutline.pickCurves();
