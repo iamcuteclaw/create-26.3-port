@@ -10,6 +10,9 @@ import java.util.function.UnaryOperator;
 import com.simibubi.create.Create;
 import com.tterrag.registrate.util.entry.ItemProviderEntry;
 
+import net.minecraft.advancements.predicates.MinMaxBounds;
+import net.minecraft.advancements.predicates.DataComponentMatchers;
+import net.minecraft.core.HolderSet;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementType;
@@ -105,14 +108,6 @@ public class CreateAdvancement {
 		if (createBuilder.iconFunc != null)
 			createBuilder.icon = createBuilder.iconFunc.apply(registries);
 
-		if (createBuilder.pendingItemTag != null) {
-			createBuilder.externalTrigger(InventoryChangeTrigger.TriggerInstance.hasItems(
-				ItemPredicate.Builder.item()
-					.of(BuiltInRegistries.ITEM, createBuilder.pendingItemTag)
-					.build()));
-			createBuilder.pendingItemTag = null;
-		}
-
 		if (createBuilder.iconCollectedTrigger) {
 			createBuilder.iconCollectedTrigger = false;
 			createBuilder.externalTrigger(InventoryChangeTrigger.TriggerInstance
@@ -180,8 +175,6 @@ public class CreateAdvancement {
 		private Function<Provider, ItemStackTemplate> iconFunc;
 		/** Same reason: hasItems(icon) also needs a real stack, so it is deferred to save(). */
 		private boolean iconCollectedTrigger;
-		/** Tag-keyed items can't be resolved before the tag data is bound either. */
-		private TagKey<Item> pendingItemTag;
 
 		Builder special(TaskType type) {
 			this.type = type;
@@ -244,11 +237,16 @@ public class CreateAdvancement {
 		}
 
 		Builder whenItemCollected(TagKey<Item> tag) {
-			// mc26.3: ItemPredicate.Builder#of resolves the tag through the HolderGetter immediately,
-			// which throws "Tags not bound" during static initialisation. Defer to save().
-			pendingItemTag = tag;
-			externalTrigger = true; // see whenIconCollected
-			return this;
+			// mc26.3: ItemPredicate.Builder#of(HolderGetter, TagKey) resolves the tag eagerly and
+			// throws "Tags not bound" during data generation. ItemPredicate#CODEC however uses
+			// RegistryCodecs.holderSet, which serialises an unresolved HolderSet.Named straight back
+			// to "#namespace:path" - so the predicate can be built around one directly. This also
+			// covers Create's own tags (e.g. create:tracks), which only exist once datagen wrote them.
+			return externalTrigger(InventoryChangeTrigger.TriggerInstance.hasItems(
+				new ItemPredicate(
+					Optional.of(HolderSet.emptyNamed(BuiltInRegistries.ITEM, tag)),
+					MinMaxBounds.Ints.ANY,
+					DataComponentMatchers.ANY)));
 		}
 
 		Builder awardedForFree() {
