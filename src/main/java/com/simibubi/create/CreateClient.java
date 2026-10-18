@@ -2,6 +2,8 @@ package com.simibubi.create;
 
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
+import com.simibubi.create.foundation.item.render.CustomRenderedItems;
 import com.simibubi.create.compat.Mods;
 import com.simibubi.create.compat.ftb.FTBIntegration;
 import com.simibubi.create.compat.pojav.PojavChecker;
@@ -93,6 +95,11 @@ public class CreateClient {
 	private static void registerClientExtensions(RegisterClientExtensionsEvent event) {
 		event.registerItem(IClientItemExtensions.of(AllItems.POTATO_CANNON.get()), AllItems.POTATO_CANNON.get());
 		event.registerItem(IClientItemExtensions.of(AllItems.WORLDSHAPER.get()), AllItems.WORLDSHAPER.get());
+
+		// mc26.3: Item#initializeClient(Consumer<IClientItemExtensions>) was removed, so the per-item
+		// hook no longer runs. Anything that registers through CustomRenderedItems is wired up here
+		// instead - items must call CustomRenderedItems.register(this, renderer) to take part.
+		CustomRenderedItems.forEach((item, renderer) -> event.registerItem(SimpleCustomRenderer.create(item, renderer), item));
 	}
 
 	public static void clientInit(final FMLClientSetupEvent event) {
