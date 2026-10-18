@@ -50,7 +50,7 @@ public class PolishingCategory extends CreateRecipeCategory<SandPaperPolishingRe
 		AllGuiTextures.JEI_SHADOW.render(graphics, 61, 21);
 		AllGuiTextures.JEI_LONG_ARROW.render(graphics, 52, 32);
 
-		NonNullList<Ingredient> ingredients = RecipeCompat.ingredients(recipe);
+		NonNullList<Ingredient> ingredients = NonNullList.copyOf(RecipeCompat.ingredients(recipe));
 		ItemStack[] matchingStacks = ingredients.get(0)
 			.items()
 			.map(ItemStack::new)

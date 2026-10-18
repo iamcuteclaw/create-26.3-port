@@ -1,5 +1,9 @@
 package com.simibubi.create.compat.jei;
 
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import com.simibubi.create.foundation.recipe.CreateIngredients;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllTags;
@@ -44,8 +48,10 @@ public final class ToolboxColoringRecipeMaker {
 				Block coloredShulkerBox = AllBlocks.TOOLBOXES.get(color)
 					.get();
 				ItemStack output = new ItemStack(coloredShulkerBox);
-				ShapelessRecipe recipe = new ShapelessRecipe(group, CraftingBookCategory.MISC, output, inputs);
-				return new RecipeHolder<>(Create.asResource(group + "/" + color), recipe);
+				ShapelessRecipe recipe = new ShapelessRecipe(new Recipe.CommonInfo(true),
+			new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, group),
+			ItemStackTemplate.fromStack(output), inputs);
+				return new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, Create.asResource(group + "/" + color)), recipe);
 			});
 	}
 

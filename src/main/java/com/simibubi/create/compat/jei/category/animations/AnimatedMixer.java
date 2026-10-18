@@ -45,7 +45,7 @@ public class AnimatedMixer extends AnimatedKinetics {
 			.submit(graphics);
 
 		blockElement(AllBlocks.BASIN.getDefaultState())
-			.atLocal(0, 1.65, 0)
+			.atLocal(0, 1.65f, 0)
 			.scale(scale)
 			.render(graphics);
 

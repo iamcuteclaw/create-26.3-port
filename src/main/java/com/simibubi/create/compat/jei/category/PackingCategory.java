@@ -48,7 +48,7 @@ public class PackingCategory extends BasinCategory {
 		}
 
 		int i = 0;
-		NonNullList<Ingredient> ingredients = RecipeCompat.ingredients(recipe);
+		NonNullList<Ingredient> ingredients = NonNullList.copyOf(RecipeCompat.ingredients(recipe));
 		int size = ingredients.size();
 		int rows = size == 4 ? 2 : 3;
 		while (i < size) {

@@ -1,5 +1,7 @@
 package com.simibubi.create.compat.jei.category;
 
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.ItemStackTemplate;
 import com.simibubi.create.foundation.recipe.RecipeCompat;
 import com.simibubi.create.compat.jei.category.BlockCuttingCategory.CondensedBlockCuttingRecipe;
 import com.simibubi.create.compat.jei.category.animations.AnimatedSaw;
@@ -63,7 +65,7 @@ public class BlockCuttingCategory extends CreateRecipeCategory<CondensedBlockCut
 		List<ItemStack> outputs = new ArrayList<>();
 
 		public CondensedBlockCuttingRecipe(Ingredient ingredient) {
-			super("", ingredient, ItemStack.EMPTY);
+			super(new Recipe.CommonInfo(true), ingredient, ItemStackTemplate.fromStack(ItemStack.EMPTY));
 		}
 
 		public void addOutput(ItemStack stack) {
