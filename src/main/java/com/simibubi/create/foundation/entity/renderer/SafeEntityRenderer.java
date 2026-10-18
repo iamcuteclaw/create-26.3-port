@@ -23,6 +23,14 @@ import net.minecraft.world.entity.Entity;
  */
 public abstract class SafeEntityRenderer<T extends Entity> extends EntityRenderer<T, SafeEntityRenderer.State<T>> {
 
+	/**
+	 * Set for the duration of {@link #submit}. Subclasses that need to push work into the submit
+	 * node collector (e.g. re-rendering block entities inside a contraption) can read these instead
+	 * of threading the two objects through their own signatures.
+	 */
+	protected SubmitNodeCollector currentCollector;
+	protected CameraRenderState currentCamera;
+
 	public static class State<T extends Entity> extends EntityRenderState {
 		public T entity;
 		public float partialTicks;
@@ -49,8 +57,15 @@ public abstract class SafeEntityRenderer<T extends Entity> extends EntityRendere
 	@Override
 	public void submit(State<T> state, PoseStack ms, SubmitNodeCollector collector, CameraRenderState camera) {
 		DeferredBufferSource buffer = new DeferredBufferSource();
-		if (state.entity != null)
-			render(state.entity, state.yRot, state.partialTicks, ms, buffer, state.lightCoords);
+		this.currentCollector = collector;
+		this.currentCamera = camera;
+		try {
+			if (state.entity != null)
+				render(state.entity, state.yRot, state.partialTicks, ms, buffer, state.lightCoords);
+		} finally {
+			this.currentCollector = null;
+			this.currentCamera = null;
+		}
 		buffer.submit(collector, ms);
 		super.submit(state, ms, collector, camera);
 	}

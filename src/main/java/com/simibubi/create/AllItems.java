@@ -393,11 +393,15 @@ public class AllItems {
 		.model(() -> TrimmableArmorModelGenerator::generate)
 		.register();
 
+	// mc26.3: Item#getEnchantmentValue was removed, enchantability is a Properties flag now.
+	// Sand paper used to report 1, so the same value is set here.
 	public static final ItemEntry<SandPaperItem> SAND_PAPER = REGISTRATE.item("sand_paper", SandPaperItem::new)
+		.properties(p -> p.enchantable(1))
 		.tag(AllTags.AllItemTags.SANDPAPER.tag)
 		.register();
 
 	public static final ItemEntry<SandPaperItem> RED_SAND_PAPER = REGISTRATE.item("red_sand_paper", SandPaperItem::new)
+		.properties(p -> p.enchantable(1))
 		.tag(AllTags.AllItemTags.SANDPAPER.tag)
 		.onRegister(s -> ItemDescription.referKey(s, SAND_PAPER))
 		.register();

@@ -65,7 +65,10 @@ public class SchematicRenderer {
 			buffer.renderInto(ms, buffers.getBuffer(layer));
 		});
 		scratchErroredBlockEntities.clear();
-		BlockEntityRenderHelper.renderBlockEntities(renderedBlockEntities, shouldRenderBlockEntities, scratchErroredBlockEntities, null, schematic, ms, null, buffers, AnimationTickHolder.getPartialTicks());
+		// mc26.3: BE rendering needs the frame's SubmitNodeCollector + CameraRenderState. The schematic
+		// preview is drawn through its own buffer path and has neither, so block entities inside a
+		// preview stay invisible for now. TODO(mc26.3): route the preview through a submit pass.
+		BlockEntityRenderHelper.renderBlockEntities(renderedBlockEntities, shouldRenderBlockEntities, scratchErroredBlockEntities, null, schematic, ms, null, buffers, AnimationTickHolder.getPartialTicks(), null, null);
 
 		// Don't bother looping over errored BEs again.
 		shouldRenderBlockEntities.andNot(scratchErroredBlockEntities);

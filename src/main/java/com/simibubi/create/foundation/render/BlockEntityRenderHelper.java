@@ -16,6 +16,10 @@ import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import dev.engine_room.flywheel.lib.visualization.VisualizationHelper;
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
@@ -36,19 +40,24 @@ public class BlockEntityRenderHelper {
 	 * @param erroredBEsOut   A BitSet to mark BlockEntities that error during rendering. This will be modified.
 	 */
 	public static void renderBlockEntities(List<BlockEntity> blockEntities, BitSet shouldRenderBEs, BitSet erroredBEsOut, @javax.annotation.Nullable VirtualRenderWorld renderLevel, Level realLevel, PoseStack ms, @javax.annotation.Nullable Matrix4f lightTransform, DeferredBufferSource buffer,
-										   float pt) {
+										   float pt, @Nullable SubmitNodeCollector collector, @Nullable CameraRenderState camera) {
+		BlockEntityRenderDispatcher dispatcher = Minecraft.getInstance()
+			.getBlockEntityRenderDispatcher();
+
 		for (int i = shouldRenderBEs.nextSetBit(0); i >= 0 && i < blockEntities.size(); i = shouldRenderBEs.nextSetBit(i + 1)) {
 			BlockEntity blockEntity = blockEntities.get(i);
 			if (VisualizationManager.supportsVisualization(realLevel) && VisualizationHelper.skipVanillaRender(blockEntity))
 				continue;
 
 			// 26.3 BlockEntityRenderer gained a second type parameter for its render state.
-			BlockEntityRenderer<BlockEntity, ?> renderer = Minecraft.getInstance()
-				.getBlockEntityRenderDispatcher()
-				.getRenderer(blockEntity);
+			BlockEntityRenderer<BlockEntity, ?> renderer = dispatcher.getRenderer(blockEntity);
 			if (renderer == null) {
 				// Don't bother looping over it again if we can't do anything with it.
 				erroredBEsOut.set(i);
+				continue;
+			}
+			if (collector == null || camera == null) {
+				// No submit context available (e.g. schematic preview): cannot draw BE content.
 				continue;
 			}
 
@@ -68,12 +77,14 @@ public class BlockEntityRenderHelper {
 					light = realLevelLight;
 				}
 
-				// mc26.3: BlockEntityRenderer#render(blockEntity, pt, poseStack, buffer, light, overlay)
-				// is gone - rendering is now split into extractRenderState(...) + submit(state, poseStack,
-				// SubmitNodeCollector, CameraRenderState). Neither the collector nor the camera state is
-				// available at this point in the contraption render pass, so virtual BE rendering is
-				// suspended. TODO(mc26.3): thread the frame's SubmitNodeCollector down here and restore it.
-				// (light is still computed above because the value is shared with the lighting setup)
+				// mc26.3: BlockEntityRenderer#render(...) became extractRenderState + submit. The
+				// dispatcher owns both halves, and the collector / camera come from the enclosing
+				// entity renderer's submit pass.
+				dispatcher.prepare(camera.pos);
+				BlockEntityRenderState state =
+					dispatcher.tryExtractRenderState(blockEntity, pt, null, false, null);
+				if (state != null)
+					dispatcher.submit(state, ms, collector, camera);
 
 			} catch (Exception e) {
 				// Prevent this BE from causing more issues in the future.
