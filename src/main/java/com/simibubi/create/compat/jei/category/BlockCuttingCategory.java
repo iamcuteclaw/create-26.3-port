@@ -38,7 +38,7 @@ public class BlockCuttingCategory extends CreateRecipeCategory<CondensedBlockCut
 		builder
 				.addSlot(RecipeIngredientRole.INPUT, 5, 5)
 				.setBackground(getRenderedSlot(), -1 , -1)
-				.addItemStacks(RecipeCompat.stacks(recipe.input()));
+				.addItemStacks(Arrays.asList(RecipeCompat.stacks(recipe.input())));
 
 		int i = 0;
 		for (List<ItemStack> itemStacks : results) {
