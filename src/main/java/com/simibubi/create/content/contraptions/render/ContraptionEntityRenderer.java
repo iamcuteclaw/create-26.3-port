@@ -23,6 +23,7 @@ import com.simibubi.create.foundation.render.BlockModelBufferer;
 import com.simibubi.create.foundation.render.CreateBuffers;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import com.simibubi.create.foundation.render.RenderTypes;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -81,7 +82,7 @@ public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> exte
 
 	@Override
 	public boolean shouldRender(C entity, Frustum frustum, double cameraX, double cameraY,
-		double cameraZ) {
+		double cameraZ, float partialTicks) {
 		if (entity.getContraption() == null)
 			return false;
 		if (!entity.isAliveOrStale())
@@ -89,7 +90,7 @@ public class ContraptionEntityRenderer<C extends AbstractContraptionEntity> exte
 		if (!entity.isReadyForRender())
 			return false;
 
-		return super.shouldRender(entity, frustum, cameraX, cameraY, cameraZ);
+		return super.shouldRender(entity, frustum, cameraX, cameraY, cameraZ, partialTicks);
 	}
 
 	@Override

@@ -21,6 +21,7 @@ import com.simibubi.create.foundation.render.CreateBuffers;
 import net.createmod.catnip.api.theme.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;

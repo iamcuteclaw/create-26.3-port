@@ -55,7 +55,7 @@ public class ContraptionWorld extends WrappedLevel {
 	}
 
 	@Override
-	public int getMinBuildHeight() {
+	public int getMinY() { // mc26.3: getMinBuildHeight() renamed to getMinY()
 		return minY;
 	}
 }

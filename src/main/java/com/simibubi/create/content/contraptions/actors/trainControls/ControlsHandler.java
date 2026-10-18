@@ -69,9 +69,7 @@ public class ControlsHandler {
 		if (packetCooldown > 0)
 			packetCooldown--;
 
-		if (entity.isRemoved() || InputConstants.isKeyDown(Minecraft.getInstance()
-			.getWindow()
-			.handle(), GLFW.GLFW_KEY_ESCAPE)) {
+		if (entity.isRemoved() || InputConstants.isKeyDown(GLFW.GLFW_KEY_ESCAPE)) { // mc26.3: isKeyDown no longer takes a window handle
 			BlockPos pos = controlsPos;
 			stopControlling();
 			ClientNetworkHelper.INSTANCE.sendToServer(new ControlsInputPacket(currentlyPressed, false, entity.getId(), pos, true));

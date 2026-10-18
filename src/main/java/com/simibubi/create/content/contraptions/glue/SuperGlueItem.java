@@ -47,11 +47,6 @@ public class SuperGlueItem extends Item {
 		super(properties);
 	}
 
-	@Override
-	public boolean canAttackBlock(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer) {
-		return false;
-	}
-
 	@OnlyIn(Dist.CLIENT)
 	public static void spawnParticles(Level world, BlockPos pos, Direction direction, boolean fullBlock) {
 		Vec3 vec = Vec3.atLowerCornerOf(direction.getUnitVec3i());

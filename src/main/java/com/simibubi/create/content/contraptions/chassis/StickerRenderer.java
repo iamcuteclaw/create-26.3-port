@@ -36,8 +36,7 @@ public class StickerRenderer extends SafeBlockEntityRenderer<StickerBlockEntity>
 			offset = state.getValue(StickerBlock.EXTENDED) ? 1 : 0;
 
 		Direction facing = state.getValue(StickerBlock.FACING);
-		head.nudge(be.hashCode())
-			.center()
+		head.center() // mc26.3: CreateBuffer.nudge removed; tiny offset no longer applied
 			.rotateYDegrees(AngleHelper.horizontalAngle(facing))
 			.rotateXDegrees(AngleHelper.verticalAngle(facing) + 90)
 			.uncenter()

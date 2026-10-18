@@ -102,7 +102,7 @@ public class ContraptionControlsMovingInteraction extends MovingInteractionBehav
 
 		if (!(contraptionEntity instanceof CarriageContraptionEntity cce))
 			return true;
-		if (!filter.is(ItemTags.DOORS))
+		if (!filter.is(ItemTags.WOODEN_DOORS))
 			return true;
 
 		// Special case: Doors are toggled on all carriages of a train

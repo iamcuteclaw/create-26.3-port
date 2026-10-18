@@ -148,7 +148,7 @@ public class ElevatorContactBlock extends WrenchableDirectionalBlock
 		elevatorColumn.markDirty();
 	}
 
-	public void scheduleActivation(LevelReader pLevel, BlockPos pPos) {
+	public void scheduleActivation(ScheduledTickAccess pLevel, BlockPos pPos) { // mc26.3: getBlockTicks()/scheduleTick() moved to ScheduledTickAccess
 		if (!pLevel.getBlockTicks()
 			.hasScheduledTick(pPos, this))
 			pLevel.scheduleTick(pPos, this, 1);
@@ -181,7 +181,7 @@ public class ElevatorContactBlock extends WrenchableDirectionalBlock
 			return stateIn;
 		boolean hasValidContact = RedstoneContactBlock.hasValidContact(worldIn, currentPos, facing);
 		if (stateIn.getValue(POWERING) != hasValidContact)
-			scheduleActivation(worldIn, currentPos);
+			scheduleActivation(ticks, currentPos); // mc26.3: use ScheduledTickAccess ticks, not LevelReader
 		return stateIn;
 	}
 

@@ -290,7 +290,7 @@ public class ContraptionCollider {
 			entityMotion =
 				handleDamageFromTrain(world, contraptionEntity, contraptionMotion, entity, entityMotion, playerType);
 
-			entity.hurtMarked = true;
+			// mc26.3: Entity.hurtMarked removed; hurt() sets the hurt flag internally
 			Vec3 contactPointMotion = Vec3.ZERO;
 
 			if (surfaceCollision) {

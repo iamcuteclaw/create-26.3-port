@@ -181,8 +181,8 @@ public class PistonContraption extends TranslatingContraption {
 					return true;
 				else
 					throw AssemblyException.unmovableBlock(currentPos, state);
-			if (retracting && state.getPistonPushReaction() == PushReaction.PUSH_ONLY)
-				return true;
+		if (retracting && state.getPistonPushReaction() == PushReaction.PUSH) // mc26.3: PUSH_ONLY removed from PushReaction enum
+			return true;
 			frontier.add(currentPos);
 			if (BlockMovementChecks.isNotSupportive(state, orientation))
 				return true;

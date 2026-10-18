@@ -231,7 +231,7 @@ public abstract class AbstractPulleyVisual<T extends KineticBlockEntity> extends
 				return 0;
 			}
 
-			int light = Byte.toUnsignedInt(data.getByteOr(offset, (byte) 0));
+			int light = Byte.toUnsignedInt(data.getByte(offset)); // mc26.3: ByteList.getByteOr removed; bounds checked above
 			int blockLight = light & 0xF;
 			int skyLight = (light >>> 4) & 0xF;
 			return LightCoordsUtil.pack(blockLight, skyLight);

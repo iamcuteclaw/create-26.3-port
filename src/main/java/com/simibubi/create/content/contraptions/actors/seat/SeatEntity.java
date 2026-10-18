@@ -23,6 +23,8 @@ import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.monster.cubemob.Slime;
 import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -124,6 +126,11 @@ public class SeatEntity extends Entity implements IEntityWithComplexSpawn {
 	}
 
 	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+		return false;
+	}
+
+	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {}
 
 	@Override
@@ -141,8 +148,8 @@ public class SeatEntity extends Entity implements IEntityWithComplexSpawn {
 		}
 
 		@Override
-		public boolean shouldRender(SeatEntity seatEntity, Frustum frustum, double p_225626_3_, double p_225626_5_,
-			double p_225626_7_) {
+		public boolean shouldRender(SeatEntity seatEntity, Frustum frustum, double camX, double camY, double camZ,
+			float partialTicks) {
 			return false;
 		}
 

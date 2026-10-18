@@ -70,8 +70,9 @@ public class ContraptionHandler {
 			return;
 
 		Vec3 position = VecHelper.readNBT(data.getListOrEmpty("ContraptionDismountLocation"));
-		if (entityLiving.getVehicle() == null)
-			entityLiving.absMoveTo(position.x, position.y, position.z, entityLiving.getYRot(), entityLiving.getXRot());
+		if (entityLiving.getVehicle() == null) { // mc26.3: absMoveTo removed; set position directly (rotations unchanged)
+			entityLiving.setPos(position.x, position.y, position.z);
+		}
 		data.remove("ContraptionDismountLocation");
 		entityLiving.setOnGround(false);
 	}
