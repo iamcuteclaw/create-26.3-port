@@ -76,6 +76,15 @@ public class ProcessingOutput {
 		return stack;
 	}
 
+	/**
+	 * mc26.3: read-only accessor for the raw item. {@link #getStack()} cannot be used during data
+	 * generation because a freshly registered item's data components are not bound yet, but callers
+	 * that only need the Item (not a stack) still have to get at it somehow.
+	 */
+	public Item getItem() {
+		return item;
+	}
+
 	public ItemStack getStack() {
 		return getStack(count);
 	}

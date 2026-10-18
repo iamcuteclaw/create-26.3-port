@@ -12,6 +12,7 @@ import com.simibubi.create.foundation.data.SimpleDatagenIngredient;
 import com.simibubi.create.foundation.fluid.FluidHelper;
 import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
 
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -173,7 +174,9 @@ public abstract class ProcessingRecipeBuilder<P extends ProcessingRecipeParams, 
 	}
 
 	public S output(float chance, ItemLike item, int amount) {
-		return output(chance, new ItemStack(item, amount));
+		// mc26.3: describe the output directly. Building an ItemStack here fails during data
+		// generation because a freshly registered item's components are not bound yet.
+		return output(new ProcessingOutput(item.asItem(), amount, DataComponentPatch.EMPTY, chance));
 	}
 
 	public S output(ItemStack output) {

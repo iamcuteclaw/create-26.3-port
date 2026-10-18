@@ -15,6 +15,7 @@ import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 import com.simibubi.create.foundation.utility.CreateLang;
 
 import io.netty.buffer.ByteBuf;
+import net.minecraft.world.item.Item;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
@@ -286,6 +287,15 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 
 	public ItemStack getTransitionalItem() {
 		return transitionalItem.getStack();
+	}
+
+	/**
+	 * mc26.3: datagen only needs the Item here; building the stack fails because a freshly
+	 * registered item's data components are not bound yet. Safe to read directly because
+	 * the transitional item is always set through the Item-based constructor.
+	 */
+	public Item getTransitionalItemAsItem() {
+		return transitionalItem.getItem();
 	}
 
 	public record SequencedAssembly(Identifier id, int step, float progress) {

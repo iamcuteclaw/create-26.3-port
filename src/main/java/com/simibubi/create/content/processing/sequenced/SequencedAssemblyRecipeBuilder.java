@@ -59,7 +59,9 @@ public class SequencedAssemblyRecipeBuilder {
 		Function<Identifier, B> factory,
 		UnaryOperator<B> builder) {
 		B recipeBuilder = factory.apply(Identifier.withDefaultNamespace("dummy"));
-		Item placeHolder = recipe.getTransitionalItem().getItem();
+		// mc26.3: only the Item is needed, and getTransitionalItem() builds a stack that cannot
+		// exist yet during data generation
+		Item placeHolder = recipe.getTransitionalItemAsItem();
 		recipe.getSequence()
 			.add(new SequencedRecipe<>(builder.apply(recipeBuilder.require(placeHolder)
 					.output(placeHolder))
