@@ -58,7 +58,7 @@ public class ItemVaultItem extends BlockItem {
 			itemStack.set(DataComponents.BLOCK_ENTITY_DATA,
 				TypedEntityData.of(((IBE<?>) this.getBlock()).getBlockEntityType(), nbt));
 		}
-		return super.updateCustomBlockEntityTag(blockPos, level, player, itemStack, blockState);
+		return BlockItem.updateCustomBlockEntityTag(level, player, blockPos, itemStack);
 	}
 
 	private void tryMultiPlace(BlockPlaceContext ctx) {

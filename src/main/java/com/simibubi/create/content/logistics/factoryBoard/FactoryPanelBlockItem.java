@@ -47,7 +47,7 @@ public class FactoryPanelBlockItem extends LogisticallyLinkedBlockItem {
 	@Override
 	protected boolean updateCustomBlockEntityTag(BlockPos pos, Level level, Player player, ItemStack stack,
 		BlockState state) {
-		return super.updateCustomBlockEntityTag(pos, level, player, fixCtrlCopiedStack(stack), state);
+		return BlockItem.updateCustomBlockEntityTag(level, player, pos, fixCtrlCopiedStack(stack));
 	}
 
 	public static ItemStack fixCtrlCopiedStack(ItemStack stack) {

@@ -25,8 +25,8 @@ public class VerticalGearboxItem extends BlockItem {
 	}
 
 	@Override
-	public String getDescriptionId() {
-		return "item.create.vertical_gearbox";
+	public Component getName(ItemStack stack) {
+		return Component.translatable("item.create.vertical_gearbox");
 	}
 
 	@Override
@@ -54,7 +54,7 @@ public class VerticalGearboxItem extends BlockItem {
 				.getClockWise()
 				.getAxis() : prefferedAxis == Axis.X ? Axis.Z : Axis.X;
 		world.setBlockAndUpdate(pos, state.setValue(BlockStateProperties.AXIS, axis));
-		return super.updateCustomBlockEntityTag(pos, world, player, stack, state);
+		return BlockItem.updateCustomBlockEntityTag(world, player, pos, stack);
 	}
 
 }

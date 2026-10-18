@@ -21,7 +21,7 @@ public class PackagePortItem extends BlockItem {
 		BlockState p_195943_5_) {
 		if (!world.isClientSide() && player instanceof ServerPlayer sp)
 			NetworkHelper.INSTANCE.sendToClient(sp, new PackagePortPlacementPacket.ClientBoundRequest(pos));
-		return super.updateCustomBlockEntityTag(pos, world, player, p_195943_4_, p_195943_5_);
+		return BlockItem.updateCustomBlockEntityTag(world, player, pos, p_195943_4_);
 	}
 
 }

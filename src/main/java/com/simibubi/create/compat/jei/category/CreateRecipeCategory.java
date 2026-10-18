@@ -120,6 +120,16 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 	}
 
 	@Override
+	public int getWidth() {
+		return background.getWidth();
+	}
+
+	@Override
+	public int getHeight() {
+		return background.getHeight();
+	}
+
+	@Override
 	public IDrawable getIcon() {
 		return icon;
 	}

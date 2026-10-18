@@ -64,7 +64,7 @@ public class SymmetryWandItem extends Item {
 		if (player == null)
 			return InteractionResult.PASS;
 		player.getCooldowns()
-			.addCooldown(this, 5);
+			.addCooldown(new ItemStack(this), 5);
 		ItemStack wand = player.getItemInHand(context.getHand());
 		checkComponents(wand);
 
@@ -75,7 +75,7 @@ public class SymmetryWandItem extends Item {
 					openWandGUI(wand, context.getHand());
 				});
 				player.getCooldowns()
-					.addCooldown(this, 5);
+					.addCooldown(new ItemStack(this), 5);
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -137,7 +137,7 @@ public class SymmetryWandItem extends Item {
 					openWandGUI(playerIn.getItemInHand(handIn), handIn);
 				});
 				playerIn.getCooldowns()
-					.addCooldown(this, 5);
+					.addCooldown(new ItemStack(this), 5);
 			}
 			return InteractionResult.SUCCESS.heldItemTransformedTo(wand);
 		}

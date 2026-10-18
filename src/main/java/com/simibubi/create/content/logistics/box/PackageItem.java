@@ -71,8 +71,8 @@ public class PackageItem extends Item {
 	}
 
 	@Override
-	public String getDescriptionId() {
-		return "item." + Create.ID + (style.rare() ? ".rare_package" : ".package");
+	public Component getName(ItemStack stack) {
+		return Component.translatable("item." + Create.ID + (style.rare() ? ".rare_package" : ".package"));
 	}
 
 	public static boolean isPackage(ItemStack stack) {
