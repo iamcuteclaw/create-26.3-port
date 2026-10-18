@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains.station;
 
+import net.minecraft.client.input.KeyEvent;
 import com.simibubi.create.foundation.render.GlStates;
 import java.lang.ref.WeakReference;
 import java.util.List;
@@ -388,9 +389,9 @@ public class StationScreen extends AbstractStationScreen {
 	}
 
 	@Override
-	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
+	public boolean keyPressed(KeyEvent event) {
 		boolean hitEnter = getFocused() instanceof EditBox
-			&& (pKeyCode == InputConstants.KEY_RETURN || pKeyCode == InputConstants.KEY_NUMPADENTER);
+			&& (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER);
 
 		if (hitEnter && nameBox.isFocused()) {
 			nameBox.setFocused(false);
@@ -404,7 +405,7 @@ public class StationScreen extends AbstractStationScreen {
 			return true;
 		}
 
-		return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+		return super.keyPressed(event);
 	}
 
 	private void syncTrainNameAndColor() {

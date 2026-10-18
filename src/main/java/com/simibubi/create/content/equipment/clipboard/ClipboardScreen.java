@@ -643,16 +643,16 @@ public class ClipboardScreen extends CreateSimiScreen {
 			StringSplitter.getWordPosition(s, 1, pIndex, false));
 	}
 
-	public boolean mouseDragged(double pMouseX, double pMouseY, int pButton, double pDragX, double pDragY) {
-		if (super.mouseDragged(pMouseX, pMouseY, pButton, pDragX, pDragY))
+	public boolean mouseDragged(MouseButtonEvent event, double pDragX, double pDragY) {
+		if (super.mouseDragged(event, pDragX, pDragY))
 			return true;
-		if (pButton != 0)
+		if (event.button() != 0)
 			return true;
 		if (editingIndex == -1)
 			return false;
 
 		DisplayCache cache = getDisplayCache();
-		int i = cache.getIndexAtPosition(font, convertScreenToLocal(new Pos2i((int) pMouseX, (int) pMouseY)));
+		int i = cache.getIndexAtPosition(font, convertScreenToLocal(new Pos2i((int) event.x(), (int) event.y())));
 		editContext.setCursorPos(i, true);
 		clearDisplayCache();
 		return true;

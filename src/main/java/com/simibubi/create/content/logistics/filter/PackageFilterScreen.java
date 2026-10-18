@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.filter;
 
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import org.lwjgl.glfw.GLFW;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -88,15 +90,15 @@ public class PackageFilterScreen extends AbstractFilterScreen<PackageFilterMenu>
 	}
 
 	@Override
-	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-		if (pKeyCode == GLFW.GLFW_KEY_ENTER)
+	public boolean keyPressed(KeyEvent event) {
+		if (event.key() == GLFW.GLFW_KEY_ENTER)
 			setFocused(null);
-		return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+		return super.keyPressed(event);
 	}
 
 	@Override
-	public boolean charTyped(char pCodePoint, int pModifiers) {
-		return super.charTyped(pCodePoint, pModifiers);
+	public boolean charTyped(CharacterEvent event) {
+		return super.charTyped(event);
 	}
 
 	@Override

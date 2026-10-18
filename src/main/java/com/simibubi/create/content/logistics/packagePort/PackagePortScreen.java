@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.packagePort;
 
+import net.minecraft.client.input.KeyEvent;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
@@ -165,16 +166,16 @@ public class PackagePortScreen extends AbstractSimiContainerScreen<PackagePortMe
 	}
 
 	@Override
-	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
+	public boolean keyPressed(KeyEvent event) {
 		boolean hitEnter = getFocused() instanceof EditBox
-			&& (pKeyCode == InputConstants.KEY_RETURN || pKeyCode == InputConstants.KEY_NUMPADENTER);
+			&& (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER);
 
 		if (hitEnter && addressBox.isFocused()) {
 			addressBox.setFocused(false);
 			return true;
 		}
 
-		return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+		return super.keyPressed(event);
 	}
 
 	@Override

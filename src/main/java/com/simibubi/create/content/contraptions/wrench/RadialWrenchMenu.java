@@ -1,5 +1,6 @@
 package com.simibubi.create.content.contraptions.wrench;
 
+import net.minecraft.client.input.KeyEvent;
 import com.simibubi.create.foundation.render.GlStates;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -376,13 +377,13 @@ public class RadialWrenchMenu extends CreateSimiScreen {
 	}
 
 	@Override
-	public boolean keyReleased(int code, int scanCode, int modifiers) {
-		InputConstants.Key mouseKey = InputConstants.getKey(code, scanCode);
+	public boolean keyReleased(KeyEvent event) {
+		InputConstants.Key mouseKey = InputConstants.getKey(event);
 		if (AllKeys.ROTATE_MENU.getKeybind().isActiveAndMatches(mouseKey)) {
 			submitChange();
 			return true;
 		}
-		return super.keyReleased(code, scanCode, modifiers);
+		return super.keyReleased(event);
 	}
 
 	@Override

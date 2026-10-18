@@ -1,5 +1,6 @@
 package com.simibubi.create.content.schematics.client;
 
+import net.minecraft.client.input.KeyEvent;
 import org.lwjgl.glfw.GLFW;
 
 import com.simibubi.create.AllItems;
@@ -93,16 +94,16 @@ public class SchematicPromptScreen extends CreateSimiScreen {
 	}
 
 	@Override
-	public boolean keyPressed(int keyCode, int p_keyPressed_2_, int p_keyPressed_3_) {
-		if (keyCode == GLFW.GLFW_KEY_ENTER) {
+	public boolean keyPressed(KeyEvent event) {
+		if (event.key() == GLFW.GLFW_KEY_ENTER) {
 			confirm(false);
 			return true;
 		}
-		if (keyCode == 256 && this.shouldCloseOnEsc()) {
+		if (event.key() == 256 && this.shouldCloseOnEsc()) {
 			this.onClose();
 			return true;
 		}
-		return nameField.keyPressed(keyCode, p_keyPressed_2_, p_keyPressed_3_);
+		return nameField.keyPressed(event);
 	}
 
 	private void confirm(boolean convertImmediately) {

@@ -1,5 +1,6 @@
 package com.simibubi.create.content.contraptions.elevator;
 
+import net.minecraft.client.input.KeyEvent;
 import org.lwjgl.glfw.GLFW;
 
 import com.google.common.collect.ImmutableList;
@@ -167,14 +168,14 @@ public class ElevatorContactScreen extends CreateSimiScreen {
 	}
 
 	@Override
-	public boolean keyPressed(int keyCode, int p_keyPressed_2_, int p_keyPressed_3_) {
-		if (super.keyPressed(keyCode, p_keyPressed_2_, p_keyPressed_3_))
+	public boolean keyPressed(KeyEvent event) {
+		if (super.keyPressed(event))
 			return true;
-		if (keyCode == GLFW.GLFW_KEY_ENTER) {
+		if (event.key() == GLFW.GLFW_KEY_ENTER) {
 			confirm();
 			return true;
 		}
-		if (keyCode == 256 && this.shouldCloseOnEsc()) {
+		if (event.key() == 256 && this.shouldCloseOnEsc()) {
 			this.onClose();
 			return true;
 		}

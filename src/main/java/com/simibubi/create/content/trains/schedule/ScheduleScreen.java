@@ -1,5 +1,6 @@
 package com.simibubi.create.content.trains.schedule;
 
+import net.minecraft.client.input.KeyEvent;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -893,13 +894,13 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 	}
 
 	@Override
-	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-		if (destinationSuggestions != null && destinationSuggestions.keyPressed(pKeyCode, pScanCode, pModifiers))
+	public boolean keyPressed(KeyEvent event) {
+		if (destinationSuggestions != null && destinationSuggestions.keyPressed(event))
 			return true;
 		if (editingCondition == null && editingDestination == null)
-			return super.keyPressed(pKeyCode, pScanCode, pModifiers);
-		InputConstants.Key mouseKey = InputConstants.getKey(pKeyCode, pScanCode);
-		boolean hitEnter = getFocused() instanceof EditBox && (pKeyCode == 257 || pKeyCode == 335);
+			return super.keyPressed(event);
+		InputConstants.Key mouseKey = InputConstants.getKey(event);
+		boolean hitEnter = getFocused() instanceof EditBox && (event.key() == 257 || event.key() == 335);
 		boolean hitE = getFocused() == null || minecraft.options.keyInventory.isActiveAndMatches(mouseKey);
 		if (hitEnter) {
 			onEditorClose.accept(true);
@@ -908,7 +909,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 		} else if (hitE) {
 			return false;
 		}
-		return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+		return super.keyPressed(event);
 	}
 
 	@Override

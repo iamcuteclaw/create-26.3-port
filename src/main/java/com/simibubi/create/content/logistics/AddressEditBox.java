@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics;
 
+import net.minecraft.client.input.KeyEvent;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -50,16 +51,16 @@ public class AddressEditBox extends EditBox {
 	}
 
 	@Override
-	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-		if (destinationSuggestions.keyPressed(pKeyCode, pScanCode, pModifiers))
+	public boolean keyPressed(KeyEvent event) {
+		if (destinationSuggestions.keyPressed(event))
 			return true;
-		if (isFocused() && pKeyCode == GLFW.GLFW_KEY_ENTER) {
+		if (isFocused() && event.key() == GLFW.GLFW_KEY_ENTER) {
 			setFocused(false);
 			moveCursorToEnd(false);
 			mouseClicked(new MouseButtonEvent(0, 0, new MouseButtonInfo(0, 0)), false);
 			return true;
 		}
-		return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+		return super.keyPressed(event);
 	}
 
 	@Override

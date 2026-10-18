@@ -1,5 +1,6 @@
 package com.simibubi.create.content.logistics.stockTicker;
 
+import net.minecraft.client.input.KeyEvent;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -386,20 +387,20 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
 	}
 
 	@Override
-	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
+	public boolean keyPressed(KeyEvent event) {
 		if (editingItem == null)
-			return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+			return super.keyPressed(event);
 
-		InputConstants.Key mouseKey = InputConstants.getKey(pKeyCode, pScanCode);
-		boolean hitEscape = pKeyCode == GLFW.GLFW_KEY_ESCAPE;
-		boolean hitEnter = getFocused() instanceof EditBox && (pKeyCode == 257 || pKeyCode == 335);
+		InputConstants.Key mouseKey = InputConstants.getKey(event);
+		boolean hitEscape = event.key() == GLFW.GLFW_KEY_ESCAPE;
+		boolean hitEnter = getFocused() instanceof EditBox && (event.key() == 257 || event.key() == 335);
 		boolean hitE = getFocused() == null && minecraft.options.keyInventory.isActiveAndMatches(mouseKey);
 		if (hitE || hitEnter || hitEscape) {
 			stopEditing();
 			return true;
 		}
 
-		return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+		return super.keyPressed(event);
 	}
 
 	@Override

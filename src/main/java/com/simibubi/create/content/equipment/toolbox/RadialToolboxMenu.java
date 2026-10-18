@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.toolbox;
 
+import net.minecraft.client.input.KeyEvent;
 import com.simibubi.create.foundation.render.GlStates;
 import static com.simibubi.create.content.equipment.toolbox.ToolboxInventory.STACKS_PER_COMPARTMENT;
 
@@ -361,10 +362,10 @@ public class RadialToolboxMenu extends CreateSimiScreen {
 	}
 
 	@Override
-	public boolean keyPressed(int code, int scanCode, int modifiers) {
+	public boolean keyPressed(KeyEvent event) {
 		KeyMapping[] hotbarBinds = minecraft.options.keyHotbarSlots;
 		for (int i = 0; i < hotbarBinds.length && i < 8; i++) {
-			if (hotbarBinds[i].matches(code, scanCode)) {
+			if (hotbarBinds[i].matches(event.key(), event.input())) {
 
 				if (state == State.SELECT_ITEM || state == State.SELECT_ITEM_UNEQUIP) {
 					ToolboxInventory inv = selectedBox.inventory;
@@ -385,18 +386,18 @@ public class RadialToolboxMenu extends CreateSimiScreen {
 			}
 		}
 
-		return super.keyPressed(code, scanCode, modifiers);
+		return super.keyPressed(event);
 	}
 
 	@Override
-	public boolean keyReleased(int code, int scanCode, int modifiers) {
-		InputConstants.Key mouseKey = InputConstants.getKey(code, scanCode);
+	public boolean keyReleased(KeyEvent event) {
+		InputConstants.Key mouseKey = InputConstants.getKey(event);
 		if (AllKeys.TOOLBELT.getKeybind()
 			.isActiveAndMatches(mouseKey)) {
 			onClose();
 			return true;
 		}
-		return super.keyReleased(code, scanCode, modifiers);
+		return super.keyReleased(event);
 	}
 
 	public static enum State {

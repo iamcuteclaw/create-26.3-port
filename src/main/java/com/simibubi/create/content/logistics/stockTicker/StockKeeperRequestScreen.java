@@ -1,5 +1,7 @@
 package com.simibubi.create.content.logistics.stockTicker;
 
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import com.simibubi.create.foundation.recipe.RecipeCompat;
 import com.simibubi.create.foundation.render.GlStates;
 import java.lang.ref.WeakReference;
@@ -1249,14 +1251,14 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 	}
 
 	@Override
-	public boolean mouseReleased(double pMouseX, double pMouseY, int pButton) {
-		if (pButton == GLFW.GLFW_MOUSE_BUTTON_LEFT && scrollHandleActive) {
+	public boolean mouseReleased(MouseButtonEvent event) {
+		if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && scrollHandleActive) {
 			scrollHandleActive = false;
 			if (minecraft.isWindowActive())
 				GLFW.glfwSetInputMode(minecraft.getWindow()
 					.handle(), 208897, GLFW.GLFW_CURSOR_NORMAL);
 		}
-		return super.mouseReleased(pMouseX, pMouseY, pButton);
+		return super.mouseReleased(event);
 	}
 
 	@Override
@@ -1346,9 +1348,9 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 	}
 
 	@Override
-	public boolean mouseDragged(double pMouseX, double pMouseY, int pButton, double pDragX, double pDragY) {
-		if (pButton != GLFW.GLFW_MOUSE_BUTTON_LEFT || !scrollHandleActive)
-			return super.mouseDragged(pMouseX, pMouseY, pButton, pDragX, pDragY);
+	public boolean mouseDragged(MouseButtonEvent event, double pDragX, double pDragY) {
+		if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT || !scrollHandleActive)
+			return super.mouseDragged(event, pDragX, pDragY);
 
 		Window window = minecraft.getWindow();
 		double scaleX = window.getGuiScaledWidth() / (double) window.getScreenWidth();
@@ -1365,12 +1367,12 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			return true;
 
 		int barX = itemsX + cols * colWidth;
-		double target = (pMouseY - getTopPos() - 15 - barSize / 2.0) * totalH / (windowH - 2) / rowHeight;
+		double target = (event.y() - getTopPos() - 15 - barSize / 2.0) * totalH / (windowH - 2) / rowHeight;
 		itemScroll.chase(Mth.clamp(target, 0, getMaxScroll()), 0.8, Chaser.EXP);
 
 		if (minecraft.isWindowActive()) {
 			double forceX = (barX + 2) / scaleX;
-			double forceY = Mth.clamp(pMouseY, minY, maxY) / scaleY;
+			double forceY = Mth.clamp(event.y(), minY, maxY) / scaleY;
 			GLFW.glfwSetCursorPos(window.handle(), forceX, forceY);
 		}
 
@@ -1378,13 +1380,13 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 	}
 
 	@Override
-	public boolean charTyped(char pCodePoint, int pModifiers) {
+	public boolean charTyped(CharacterEvent event) {
 		if (ignoreTextInput)
 			return false;
-		if (addressBox.isFocused() && addressBox.charTyped(pCodePoint, pModifiers))
+		if (addressBox.isFocused() && addressBox.charTyped(event))
 			return true;
 		String s = searchBox.getValue();
-		if (!searchBox.charTyped(pCodePoint, pModifiers))
+		if (!searchBox.charTyped(event))
 			return false;
 		if (!Objects.equals(s, searchBox.getValue())) {
 			refreshSearchNextTick = true;
@@ -1395,31 +1397,31 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 	}
 
 	@Override
-	public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
+	public boolean keyPressed(KeyEvent event) {
 		ignoreTextInput = false;
-		if (!addressBox.isFocused() && !searchBox.isFocused() && minecraft.options.keyChat.matches(pKeyCode, pScanCode)) {
+		if (!addressBox.isFocused() && !searchBox.isFocused() && minecraft.options.keyChat.matches(event.key(), event.input())) {
 			ignoreTextInput = true;
 			searchBox.setFocused(true);
 			return true;
 		}
 
-		if (pKeyCode == GLFW.GLFW_KEY_ENTER && searchBox.isFocused()) {
+		if (event.key() == GLFW.GLFW_KEY_ENTER && searchBox.isFocused()) {
 			searchBox.setFocused(false);
 			return true;
 		}
 
-		if (pKeyCode == GLFW.GLFW_KEY_ENTER && Minecraft.getInstance().hasShiftDown()) {
+		if (event.key() == GLFW.GLFW_KEY_ENTER && Minecraft.getInstance().hasShiftDown()) {
 			sendIt();
 			return true;
 		}
 
-		if (addressBox.isFocused() && addressBox.keyPressed(pKeyCode, pScanCode, pModifiers))
+		if (addressBox.isFocused() && addressBox.keyPressed(event))
 			return true;
 
 		String s = searchBox.getValue();
-		if (!searchBox.keyPressed(pKeyCode, pScanCode, pModifiers)) {
-			return searchBox.isFocused() && searchBox.isVisible() && pKeyCode != 256
-				|| super.keyPressed(pKeyCode, pScanCode, pModifiers);
+		if (!searchBox.keyPressed(event)) {
+			return searchBox.isFocused() && searchBox.isVisible() && event.key() != 256
+				|| super.keyPressed(event);
 		}
 		if (!Objects.equals(s, searchBox.getValue())) {
 			refreshSearchNextTick = true;
@@ -1519,9 +1521,9 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 	}
 
 	@Override
-	public boolean keyReleased(int pKeyCode, int pScanCode, int pModifiers) {
+	public boolean keyReleased(KeyEvent event) {
 		ignoreTextInput = false;
-		return super.keyReleased(pKeyCode, pScanCode, pModifiers);
+		return super.keyReleased(event);
 	}
 
 	@Override
