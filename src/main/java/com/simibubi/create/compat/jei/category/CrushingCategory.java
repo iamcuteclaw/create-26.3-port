@@ -35,7 +35,7 @@ public class CrushingCategory extends CreateRecipeCategory<AbstractCrushingRecip
 				.setBackground(getRenderedSlot(), -1, -1)
 				.addIngredients(RecipeCompat.ingredients(recipe).get(0));
 
-		int xOffset = getBackground().getWidth() / 2;
+		int xOffset = background().getWidth() / 2;
 		int yOffset = 86;
 
 		layoutOutput(recipe).forEach(layoutEntry -> builder

@@ -137,7 +137,7 @@ public class SpoutCategory extends CreateRecipeCategory<FillingRecipe> {
 			.stream()
 			.map(fluid -> new FluidStack(fluid, requiredFluid.amount()))
 			.toList())
-			.draw(graphics, getBackground().getWidth() / 2 - 13, 22);
+			.draw(graphics, background().getWidth() / 2 - 13, 22);
 	}
 
 }

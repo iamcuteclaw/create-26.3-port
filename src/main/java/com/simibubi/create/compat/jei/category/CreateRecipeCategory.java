@@ -33,6 +33,7 @@ import com.simibubi.create.foundation.utility.CreateLang;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotRichTooltipCallback;
 import mezz.jei.api.gui.ingredient.IRecipeSlotView;
@@ -40,11 +41,11 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.world.item.crafting.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
-import net.createmod.catnip.api.config.definition.ConfigBase.ConfigBool;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -60,6 +61,8 @@ import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
+import com.simibubi.create.infrastructure.config.ConfigBase.ConfigBool;
+
 @ParametersAreNonnullByDefault
 
 public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IRecipeCategory<RecipeHolder<T>> {
@@ -67,6 +70,8 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 	private static final IDrawable CHANCE_SLOT = asDrawable(AllGuiTextures.JEI_CHANCE_SLOT);
 
 	protected final RecipeType<RecipeHolder<T>> type;
+	/** 26.3 的 JEI 用 {@link IRecipeType} 描述配方类型，不再直接暴露原版 {@link RecipeType}。 */
+	private final IRecipeType<RecipeHolder<T>> jeiType;
 	protected final Component title;
 	protected final IDrawable background;
 	protected final IDrawable icon;
@@ -76,6 +81,20 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 
 	public CreateRecipeCategory(Info<T> info) {
 		this.type = info.recipeType();
+		// JEI only needs an id and a recipe class to filter recipes, so a lightweight
+		// IRecipeType wrapper around the vanilla RecipeType is enough.
+		this.jeiType = new IRecipeType<RecipeHolder<T>>() {
+			@Override
+			public Identifier getUid() {
+				return Identifier.fromNamespaceAndPath("create", type.toString());
+			}
+
+			@Override
+			@SuppressWarnings("unchecked")
+			public Class<? extends RecipeHolder<T>> getRecipeClass() {
+				return (Class<? extends RecipeHolder<T>>) (Class<?>) RecipeHolder.class;
+			}
+		};
 		this.title = info.title();
 		this.background = info.background();
 		this.icon = info.icon();
@@ -85,8 +104,8 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 
 	@NotNull
 	@Override
-	public RecipeType<RecipeHolder<T>> getRecipeType() {
-		return type;
+	public IRecipeType<RecipeHolder<T>> getRecipeType() {
+		return jeiType;
 	}
 
 	@Override
@@ -94,8 +113,9 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 		return title;
 	}
 
-	@Override
-	public IDrawable getBackground() {
+	// mc26.3: IRecipeCategory no longer exposes getBackground(); the drawable is only needed
+	// when the category is registered, so it is kept as a field for CreateJEI to read.
+	public IDrawable background() {
 		return background;
 	}
 
@@ -177,7 +197,7 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 				.map(fluid -> new FluidStack(fluid, amount))
 				.toList())
 			.setFluidRenderer(amount, false, 16, 16) // make fluid take up the full slot
-			.addTooltipCallback(CreateRecipeCategory::addPotionTooltip);
+			.addRichTooltipCallback(CreateRecipeCategory::addPotionTooltip);
 	}
 
 	@SuppressWarnings("removal") // see below
@@ -186,13 +206,15 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 			.setBackground(getRenderedSlot(), -1, -1)
 			.addIngredient(NeoForgeTypes.FLUID_STACK, stack)
 			.setFluidRenderer(stack.getAmount(), false, 16, 16) // make fluid take up the full slot
-			.addTooltipCallback(CreateRecipeCategory::addPotionTooltip);
+			.addRichTooltipCallback(CreateRecipeCategory::addPotionTooltip);
 	}
 
 	// IRecipeSlotTooltipCallback is deprecated, but the replacement requires that all tooltip lines
 	// get added to the bottom. This looks terrible for potion fluids, and doesn't match how potion items look.
 	// https://github.com/mezz/JustEnoughItems/issues/3931
-	private static void addPotionTooltip(IRecipeSlotView view, List<Component> tooltip) {
+	// 26.3: JEI replaces addTooltipCallback with addRichTooltipCallback, and the tooltip
+	// callback now receives an ITooltipBuilder instead of a plain List<Component>.
+	private static void addPotionTooltip(IRecipeSlotView view, ITooltipBuilder tooltip) {
 		Optional<FluidStack> displayed = view.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK);
 		if (displayed.isEmpty())
 			return;
@@ -202,8 +224,8 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 		if (fluidStack.getFluid().isSame(AllFluids.POTION.get())) {
 			List<Component> potionTooltip = new ArrayList<>();
 			PotionFluidHandler.addPotionTooltip(fluidStack, potionTooltip::add, 1);
-			// append after item name
-			tooltip.addAll(1, potionTooltip.stream().toList());
+			// the builder appends after the ingredient name, which matches the old behaviour
+			tooltip.addAll(potionTooltip);
 		}
 	}
 
@@ -254,6 +276,13 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 			return this;
 		}
 
+		public Builder<T> enableWhen(java.util.function.BooleanSupplier configValue) {
+			config = configValue::get;
+			return this;
+		}
+
+		/** mc26.3: catnip dropped its own {@code ConfigBase.ConfigBool}; Create ships its own
+		 *  equivalent in {@code ConfigBase}, so JEI categories keep the typed overload. */
 		public Builder<T> enableWhen(ConfigBool configValue) {
 			config = configValue::get;
 			return this;

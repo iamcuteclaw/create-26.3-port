@@ -49,7 +49,7 @@ public class DeployingCategory extends CreateRecipeCategory<DeployerApplicationR
 		}
 
 		if (recipe.shouldKeepHeldItem())
-			handItemSlot.addTooltipCallback((recipeSlotView, tooltip) -> tooltip.add(1, CreateLang.translateDirect("recipe.deploying.not_consumed").withStyle(ChatFormatting.GOLD)));
+			handItemSlot.addRichTooltipCallback((recipeSlotView, tooltip) -> tooltip.add(CreateLang.translateDirect("recipe.deploying.not_consumed").withStyle(ChatFormatting.GOLD)));
 
 	}
 
@@ -57,7 +57,7 @@ public class DeployingCategory extends CreateRecipeCategory<DeployerApplicationR
 	public void draw(DeployerApplicationRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
 		AllGuiTextures.JEI_SHADOW.render(graphics, 62, 57);
 		AllGuiTextures.JEI_DOWN_ARROW.render(graphics, 126, 29 + (recipe.getRollableResults().size() > 2 ? -19 : 0));
-		deployer.draw(graphics, getBackground().getWidth() / 2 - 13, 22);
+		deployer.draw(graphics, background().getWidth() / 2 - 13, 22);
 	}
 
 }

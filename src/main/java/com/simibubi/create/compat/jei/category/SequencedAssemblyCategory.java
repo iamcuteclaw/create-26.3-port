@@ -60,12 +60,12 @@ public class SequencedAssemblyCategory extends CreateRecipeCategory<SequencedAss
 				.addSlot(RecipeIngredientRole.OUTPUT, 132 + xOffset, 91)
 				.setBackground(getRenderedSlot(recipe.getOutputChance()), -1 , -1)
 				.addItemStack(getResultItem(recipe))
-				.addTooltipCallback((recipeSlotView, tooltip) -> {
+				.addRichTooltipCallback((recipeSlotView, tooltip) -> {
 					if (noRandomOutput)
 						return;
 
 					float chance = recipe.getOutputChance();
-					tooltip.add(1, chanceComponent(chance));
+					tooltip.add(chanceComponent(chance));
 				});
 
 		int width = 0;
@@ -73,7 +73,7 @@ public class SequencedAssemblyCategory extends CreateRecipeCategory<SequencedAss
 		for (SequencedRecipe<?> sequencedRecipe : recipe.getSequence())
 			width += getSubCategory(sequencedRecipe).getWidth() + margin;
 		width -= margin;
-		int x = width / -2 + getBackground().getWidth() / 2;
+		int x = width / -2 + background().getWidth() / 2;
 
 		for (SequencedRecipe<?> sequencedRecipe : recipe.getSequence()) {
 			SequencedAssemblySubCategory subCategory = getSubCategory(sequencedRecipe);
@@ -147,7 +147,7 @@ public class SequencedAssemblyCategory extends CreateRecipeCategory<SequencedAss
 		for (SequencedRecipe<?> sequencedRecipe : recipe.getSequence())
 			width += getSubCategory(sequencedRecipe).getWidth() + margin;
 		width -= margin;
-		matrixStack.translate(width / -2 + getBackground().getWidth() / 2, 0, 0);
+		matrixStack.translate(width / -2 + background().getWidth() / 2, 0, 0);
 
 		matrixStack.pushPose();
 		List<SequencedRecipe<?>> sequence = recipe.getSequence();
@@ -202,7 +202,7 @@ public class SequencedAssemblyCategory extends CreateRecipeCategory<SequencedAss
 			for (SequencedRecipe<?> sequencedRecipe : recipe.getSequence())
 				width += getSubCategory(sequencedRecipe).getWidth() + margin;
 			width -= margin;
-			xOffset = width / 2 + getBackground().getWidth() / -2;
+			xOffset = width / 2 + background().getWidth() / -2;
 
 			double relativeX = mouseX + xOffset;
 			List<SequencedRecipe<?>> sequence = recipe.getSequence();
