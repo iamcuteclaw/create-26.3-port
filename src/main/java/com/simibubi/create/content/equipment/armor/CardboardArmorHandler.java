@@ -93,14 +93,14 @@ public class CardboardArmorHandler {
 		}
 
 		if (entity instanceof NeutralMob nMob && entity.level() instanceof ServerLevel sl) {
-			UUID uuid = nMob.getPersistentAngerTarget();
-			if (uuid != null && testForStealth(sl.getEntity(uuid)))
+			EntityReference<LivingEntity> persistentAnger = nMob.getPersistentAngerTarget();
+			if (persistentAnger != null && testForStealth(EntityReference.getLivingEntity(persistentAnger, sl)))
 				nMob.stopBeingAngry();
 		}
 
 		if (testForStealth(mob.getLastHurtByMob())) {
 			mob.setLastHurtByMob(null);
-			mob.setLastHurtByPlayer(null);
+			mob.setLastHurtByPlayer(mob.getUUID(), 0);
 		}
 	}
 

@@ -53,7 +53,7 @@ public class PeculiarBellBlock extends AbstractBellBlock<PeculiarBellBlockEntity
 
 	@Override
 	public BlockState updateShape(BlockState state, LevelReader world, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random) {
-		BlockState newState = super.updateShape(state, facing, facingState, world, currentPos, facingPos);
+		BlockState newState = super.updateShape(state, world, ticks, currentPos, facing, facingPos, facingState, random);
 		if (facing != Direction.DOWN)
 			return newState;
 
@@ -69,7 +69,7 @@ public class PeculiarBellBlock extends AbstractBellBlock<PeculiarBellBlockEntity
 			return state;
 
 		if (world.isClientSide()) {
-			spawnConversionParticles(world, pos);
+			if (world instanceof LevelAccessor la) spawnConversionParticles(la, pos);
 		} else if (world instanceof Level) {
 			AllSoundEvents.HAUNTED_BELL_CONVERT.playOnServer((Level) world, pos);
 		}

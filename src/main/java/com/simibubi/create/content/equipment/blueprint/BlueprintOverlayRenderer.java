@@ -266,7 +266,7 @@ public class BlueprintOverlayRenderer {
 					recipe = CreateRecipeAccess.of(mc.level)
 						.getRecipeFor(RecipeType.CRAFTING, craftingInventory.asCraftInput(), mc.level);
 				ItemStack resultFromRecipe = recipe.filter(r -> r.value().matches(craftingInventory.asCraftInput(), mc.level))
-					.map(r -> r.value().assemble(craftingInventory.asCraftInput(), mc.level.registryAccess()))
+					.map(r -> r.value().assemble(craftingInventory.asCraftInput()))
 					.orElse(ItemStack.EMPTY);
 
 				if (resultFromRecipe.isEmpty()) {
@@ -344,8 +344,7 @@ public class BlueprintOverlayRenderer {
 		int y = guiGraphics.guiHeight() - 100;
 
 		if (shopContext != null) {
-			TooltipRenderUtil.renderTooltipBackground(guiGraphics, x - 2, y + 1, w + 4, 19, 0, 0x55_000000, 0x55_000000, 0,
-				0);
+			guiGraphics.fill(x - 2, y + 1, x + w + 4, y + 20, 0x55000000);
 
 			AllGuiTextures.TRADE_OVERLAY.render(guiGraphics, guiGraphics.guiWidth() / 2 - 48, y - 19);
 			if (shopContext.purchases() > 0) {
@@ -407,9 +406,9 @@ public class BlueprintOverlayRenderer {
 						cycle++;
 						continue;
 					}
-					if ((mc.gui.getGuiTicks() / 40) % cycle != i)
+					if ((mc.getTimer().getGameTime() / 40) % cycle != i)
 						continue;
-					guiGraphics.setComponentTooltipForNextFrame(mc.gui.getFont(), tooltipLines, mc.getWindow()
+					guiGraphics.setComponentTooltipForNextFrame(mc.font, tooltipLines, mc.getWindow()
 							.getGuiScaledWidth(),
 						mc.getWindow()
 							.getGuiScaledHeight());
@@ -422,7 +421,7 @@ public class BlueprintOverlayRenderer {
 	public static void drawItemStack(GuiGraphicsExtractor graphics, Minecraft mc, int x, int y, ItemStack itemStack,
 									 String count) {
 		if (itemStack.getItem() instanceof FilterItem) {
-			int step = AnimationTickHolder.getTicks(mc.level) / 10;
+			int step = AnimationTickHolder.getTicks() / 10;
 			ItemStack[] itemsMatchingFilter = getItemsMatchingFilter(itemStack);
 			if (itemsMatchingFilter.length > 0)
 				itemStack = itemsMatchingFilter[step % itemsMatchingFilter.length];

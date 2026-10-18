@@ -543,7 +543,7 @@ public class BlueprintEntity extends BlockAttachedEntity
 		@Override
 		public Component getDisplayName() {
 			return AllItems.CRAFTING_BLUEPRINT.get()
-				.getName();
+				.getName(ItemStack.EMPTY);
 		}
 
 		@Override

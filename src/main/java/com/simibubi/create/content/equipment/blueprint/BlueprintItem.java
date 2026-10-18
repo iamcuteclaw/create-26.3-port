@@ -54,13 +54,12 @@ public class BlueprintItem extends Item {
 			return InteractionResult.FAIL;
 
 		Level world = ctx.getLevel();
-		HangingEntity hangingentity = new BlueprintEntity(world, pos, face, face.getAxis()
+		BlueprintEntity hangingentity = new BlueprintEntity(world, pos, face, face.getAxis()
 			.isHorizontal() ? Direction.DOWN : ctx.getHorizontalDirection());
-		CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+		TypedEntityData<?> customData = stack.get(DataComponents.ENTITY_DATA);
 
 		if (customData != null)
-			EntityType.updateCustomEntityTag(world, player, hangingentity, customData);
-		if (!hangingentity.survives())
+			customData.apply(hangingentity);
 			return InteractionResult.CONSUME;
 		if (!world.isClientSide()) {
 			hangingentity.playPlacementSound();
@@ -72,7 +71,10 @@ public class BlueprintItem extends Item {
 	}
 
 	public static void assignCompleteRecipe(Level level, ItemStackHandler inv, Recipe<?> recipe) {
-		NonNullList<Ingredient> ingredients = RecipeCompat.ingredients(recipe);
+		NonNullList<Ingredient> ingredients = NonNullList.withSize(9, Ingredient.EMPTY);
+		for (int idx = 0; idx < RecipeCompat.ingredients(recipe).size(); idx++) {
+			ingredients.set(idx, RecipeCompat.ingredients(recipe).get(idx));
+		}
 
 		for (int i = 0; i < 9; i++)
 			inv.setStackInSlot(i, ItemStack.EMPTY);

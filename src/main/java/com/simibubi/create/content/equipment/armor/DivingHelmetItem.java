@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import com.simibubi.create.foundation.utility.FireResistanceHelper;
 import net.minecraft.world.level.Level;
 
 import net.neoforged.bus.api.SubscribeEvent;
@@ -40,10 +41,10 @@ public class DivingHelmetItem extends BaseArmorItem {
 	}
 
 	@Override
-	public int getEnchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment) {
+	public int getEnchantmentLevel(ItemStack stack, HolderLookup<Enchantment> lookup, Holder<Enchantment> enchantment) {
 		if (enchantment.is(Enchantments.AQUA_AFFINITY))
 			return 1;
-		return super.getEnchantmentLevel(stack, enchantment);
+		return super.getEnchantmentLevel(stack, lookup, enchantment);
 	}
 
 	@Override

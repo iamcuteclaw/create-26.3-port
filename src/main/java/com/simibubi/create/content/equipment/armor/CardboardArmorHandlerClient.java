@@ -33,7 +33,7 @@ public class CardboardArmorHandlerClient {
 
 	@SubscribeEvent
 	public static void keepCacheAliveDesignDespiteNotRendering(PlayerTickEvent.Post event) {
-		Player player = event.getEntity();
+		Player player = event.getLivingEntity();
 		if (!CardboardArmorHandler.testForStealth(player))
 			return;
 		try {
@@ -45,7 +45,7 @@ public class CardboardArmorHandlerClient {
 
 	@SubscribeEvent(priority = EventPriority.HIGH)
 	public static void playerRendersAsBoxWhenSneaking(RenderPlayerEvent.Pre event) {
-		Player player = event.getEntity();
+		Player player = event.getLivingEntity();
 		if (!CardboardArmorHandler.testForStealth(player))
 			return;
 
@@ -58,7 +58,7 @@ public class CardboardArmorHandlerClient {
 		PoseStack ms = event.getPoseStack();
 		ms.pushPose();
 
-		Vec3 renderOffset = event.getRenderer().getRenderOffset((AbstractClientPlayer)player, event.getPartialTick());
+		Vec3 renderOffset = event.getRenderer().getRenderOffset(event.getState());
 		ms.translate(0, -renderOffset.y, 0);
 
 		float movement = (float) player.position()

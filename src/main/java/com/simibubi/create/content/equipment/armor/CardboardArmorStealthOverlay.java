@@ -18,7 +18,7 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 public class CardboardArmorStealthOverlay extends Gui implements IClientItemExtensions {
 
 	public CardboardArmorStealthOverlay() {
-		super(Minecraft.getInstance());
+		super();
 	}
 
 	private static final Identifier PACKAGE_BLUR_LOCATION = Create.asResource("textures/misc/package_blur.png");
@@ -37,7 +37,7 @@ public class CardboardArmorStealthOverlay extends Gui implements IClientItemExte
 	}
 
 	@Override
-	public void renderHelmetOverlay(ItemStack stack, Player player, int width, int height, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
 		Minecraft mc = Minecraft.getInstance();
 		float value = opacity.getValue(partialTick);
 		if (value == 0)

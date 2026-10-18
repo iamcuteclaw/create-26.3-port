@@ -18,7 +18,7 @@ public record BlueprintAssignCompleteRecipePacket(Identifier recipeId) implement
 	public void handle(ServerPlayer player) {
 		if (player.containerMenu instanceof BlueprintMenu c) {
 			CreateRecipeAccess.of(player.level())
-					.byKey(recipeId)
+					.getRecipe(ResourceKey.create(net.minecraft.core.registries.BuiltInRegistries.RECIPE, recipeId))
 					.ifPresent(r -> BlueprintItem.assignCompleteRecipe(c.player.level(), c.ghostInventory, r.value()));
 		}
 	}

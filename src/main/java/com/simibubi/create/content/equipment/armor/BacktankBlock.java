@@ -162,7 +162,7 @@ public class BacktankBlock extends HorizontalKineticBlock implements IBE<Backtan
 			return InteractionResult.PASS;
 		if (!level.isClientSide()) {
 			level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, .75f, 1);
-			player.setItemSlot(EquipmentSlot.CHEST, getCloneItemStack(level, pos, state));
+			player.setItemSlot(EquipmentSlot.CHEST, getCloneItemStack(level, pos, state, true, player));
 			level.destroyBlock(pos, false);
 		}
 		return InteractionResult.SUCCESS;

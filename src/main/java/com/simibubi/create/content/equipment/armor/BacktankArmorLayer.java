@@ -86,13 +86,13 @@ public class BacktankArmorLayer<S extends HumanoidRenderState, M extends Humanoi
 	public static void registerOnAll(EntityRenderDispatcher renderManager) {
 		for (EntityRenderer<?, ?> renderer : renderManager.getPlayerRenderers().values())
 			registerOn(renderer);
-		for (EntityRenderer<?> renderer : ((EntityRenderDispatcherAccessor) renderManager).create$getRenderers().values())
+		for (EntityRenderer<?, ?> renderer : ((EntityRenderDispatcherAccessor) renderManager).create$getRenderers().values())
 			registerOn(renderer);
 	}
 
 	@SuppressWarnings({"rawtypes", "unchecked"})
-	public static void registerOn(EntityRenderer<?> entityRenderer) {
-		if (!(entityRenderer instanceof LivingEntityRenderer<?, ?> livingRenderer))
+	public static void registerOn(EntityRenderer<?, ?> entityRenderer) {
+		if (!(entityRenderer instanceof LivingEntityRenderer<?, ?, ?> livingRenderer))
 			return;
 		if (!(livingRenderer.getModel() instanceof HumanoidModel))
 			return;
