@@ -54,6 +54,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -161,7 +162,7 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 				entity.stopRiding();
 			}
 		}
-		passenger.startRiding(this, true);
+		passenger.startRiding(this, true, true);
 		if (passenger instanceof TamableAnimal ta)
 			ta.setInSittingPose(true);
 		if (level().isClientSide())
@@ -716,9 +717,9 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 	protected abstract StructureTransform makeStructureTransform();
 
 	@Override
-	public void kill() {
+	public void kill(ServerLevel level) {
 		ejectPassengers();
-		super.kill();
+		super.kill(level);
 	}
 
 	@Override
@@ -818,7 +819,7 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 	}
 
 	@Override
-	public boolean hurt(DamageSource source, float amount) {
+	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
 		return false;
 	}
 
@@ -908,20 +909,9 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 
 	}
 
-	@Override
-	protected boolean updateInWaterStateAndDoFluidPushing() {
-		/*
-		 * Override this with an empty method to reduce enormous calculation time when
-		 * contraptions are in water WARNING: THIS HAS A BUNCH OF SIDE EFFECTS! - Fluids
-		 * will not try to change contraption movement direction - this.inWater and
-		 * this.isInWater() will return unreliable data - entities riding a contraption
-		 * will not cause water splashes (seats are their own entity so this should be
-		 * fine) - fall distance is not reset when the contraption is in water -
-		 * this.eyesInWater and this.canSwim() will always be false - swimming state
-		 * will never be updated
-		 */
-		return false;
-	}
+	// mc26.3: updateInWaterStateAndDoFluidPushing no longer exists on Entity; the
+	// per-tick fluid-push skip optimization is no longer available, contraptions now
+	// use the default fluid handling.
 
 	@Override
 	public void igniteForTicks(int ticks) {
