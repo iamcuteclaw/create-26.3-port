@@ -12,6 +12,8 @@ import net.createmod.catnip.api.data.IntAttached;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.math.VecHelper;
 import net.createmod.catnip.api.client.render.FluidRenderHelper;
+
+import com.simibubi.create.foundation.render.RenderTypes;
 import net.minecraft.client.Minecraft;
 import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
@@ -176,8 +178,10 @@ public class BasinRenderer extends SmartBlockEntityRenderer<BasinBlockEntity> {
 
 				float partial = Mth.clamp(units / totalUnits, 0, 1);
 				xMax += partial * 12 / 16f;
-				FluidRenderHelper.renderFluidBox(renderedFluid, xMin, yMin, zMin, xMax, yMax, zMax,
-					buffer, ms, light, false, false);
+				// mc26.3: renderFluidBox takes a FluidState and a VertexConsumer
+				FluidRenderHelper.renderFluidBox(renderedFluid.getFluid()
+					.defaultFluidState(), xMin, yMin, zMin, xMax, yMax, zMax,
+					buffer.getBuffer(RenderTypes.translucent()), ms, light, false, false);
 
 				xMin = xMax;
 			}

@@ -18,10 +18,15 @@ import com.tterrag.registrate.util.entry.BlockEntry;
 import net.createmod.catnip.api.lang.Lang;
 import com.simibubi.create.foundation.data.BlockStateGen;
 import net.minecraft.client.data.models.MultiVariant;
+import net.minecraft.client.data.models.model.ModelTemplates;
+import net.minecraft.client.data.models.model.TextureMapping;
+import net.minecraft.client.data.models.model.TextureSlot;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -117,7 +122,7 @@ public abstract class PaletteBlockPartial<B extends Block> {
 		@Override
 		protected void generateBlockState(DataGenContext<Block, StairBlock> ctx, RegistrateBlockModelGenerator prov,
 										  String variantName, PaletteBlockPattern pattern, Supplier<? extends Block> block) {
-			prov.stairsBlock(ctx.get(), getTexture(variantName, pattern, 0));
+			prov.generateStairsBlock(ctx.get(), new Material(getTexture(variantName, pattern, 0)));
 		}
 
 		@Override
@@ -127,7 +132,7 @@ public abstract class PaletteBlockPartial<B extends Block> {
 
 		@Override
 		protected Iterable<TagKey<Item>> getItemTags() {
-			return Arrays.asList(ItemTags.STAIRS);
+			return Arrays.asList(BlockItemTags.STAIRS.item());
 		}
 
 		@Override
@@ -180,7 +185,7 @@ public abstract class PaletteBlockPartial<B extends Block> {
 					.getExistingFile(prov.modLoc(pattern.createName(variantName)));
 			}
 
-			prov.slabBlock(ctx.get(), bottom, top, doubleSlab);
+			prov.generateSlabBlock(ctx.get(), bottom, top, doubleSlab);
 		}
 
 		@Override
@@ -190,7 +195,7 @@ public abstract class PaletteBlockPartial<B extends Block> {
 
 		@Override
 		protected Iterable<TagKey<Item>> getItemTags() {
-			return Arrays.asList(ItemTags.SLABS);
+			return Arrays.asList(BlockItemTags.SLABS.item());
 		}
 
 		@Override
@@ -231,14 +236,21 @@ public abstract class PaletteBlockPartial<B extends Block> {
 		protected ItemBuilder<BlockItem, BlockBuilder<WallBlock, CreateRegistrate>> transformItem(
 			ItemBuilder<BlockItem, BlockBuilder<WallBlock, CreateRegistrate>> builder, String variantName,
 			PaletteBlockPattern pattern) {
-			builder.model(() -> (c, p) -> p.wallInventory(c.getName(), getTexture(variantName, pattern, 0)));
+			// mc26.3: ItemModelGenerators has no wallInventory(); emit the vanilla wall inventory model and
+			// point the item at it.
+			builder.model(() -> (c, p) -> {
+				Identifier inventory = ModelTemplates.WALL_INVENTORY.create(c.get()
+					.getBlock(), TextureMapping.singleSlot(TextureSlot.WALL,
+					new Material(getTexture(variantName, pattern, 0))), p.modelOutput);
+				p.createWithExistingModel(c.get(), inventory);
+			});
 			return super.transformItem(builder, variantName, pattern);
 		}
 
 		@Override
 		protected void generateBlockState(DataGenContext<Block, WallBlock> ctx, RegistrateBlockModelGenerator prov,
 										  String variantName, PaletteBlockPattern pattern, Supplier<? extends Block> block) {
-			prov.wallBlock(ctx.get(), pattern.createName(variantName), getTexture(variantName, pattern, 0));
+			prov.generateWallBlock(ctx.get(), pattern.createName(variantName), new Material(getTexture(variantName, pattern, 0)));
 		}
 
 		@Override
@@ -262,7 +274,7 @@ public abstract class PaletteBlockPartial<B extends Block> {
 				.pattern("XXX")
 				.define('X', ingredient.toVanilla())
 				.unlockedBy("has_" + p.safeName(ingredient), ingredient.getCriterion(p))
-				.save(p, p.safeId(c.get()));
+				.save(p, p.safeKey(c.get()));
 		}
 
 	}

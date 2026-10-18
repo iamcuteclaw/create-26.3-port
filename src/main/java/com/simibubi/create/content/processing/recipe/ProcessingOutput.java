@@ -98,10 +98,15 @@ public class ProcessingOutput {
 		}
 	}
 
+	// mc26.3: ItemStack.SINGLE_ITEM_CODEC was removed; reproduce its count == 1 constraint locally
+	private static final Codec<ItemStack> SINGLE_ITEM_CODEC = ItemStack.CODEC.validate(stack -> stack.getCount() == 1
+		? DataResult.success(stack)
+		: DataResult.error(() -> "Expected a single item, got " + stack.getCount()));
+
 	@ScheduledForRemoval(inVersion = "1.21.1+ Port")
 	@Deprecated(since = "6.0.3", forRemoval = true)
 	private static final Codec<Either<ItemStack, Pair<Identifier, Integer>>> ITEM_CODEC_OLD = Codec.either(
-		ItemStack.SINGLE_ITEM_CODEC,
+		SINGLE_ITEM_CODEC,
 		Identifier.CODEC.comapFlatMap(
 			loc -> DataResult.error(() -> "Compat cannot be deserialized"),
 			Pair::getFirst

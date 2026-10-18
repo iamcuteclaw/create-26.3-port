@@ -25,6 +25,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GrassColor;
@@ -251,16 +252,21 @@ public abstract class CopycatBlock extends Block implements IBE<CopycatBlockEnti
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side,
+	public BlockState getAppearance(BlockState state, BlockAndLightGetter level, BlockPos pos, Direction side,
 									@Nullable BlockState queryState, @Nullable BlockPos queryPos) {
 
-		if (isIgnoredConnectivitySide(level, state, side, pos, queryPos))
+		// mc26.3: IBlockExtension#getAppearance takes a BlockAndLightGetter; the render context is still a
+		// BlockAndTintGetter, which the Create-side connectivity check requires.
+		if (isIgnoredConnectivitySide((BlockAndTintGetter) level, state, side, pos, queryPos))
 			return state;
 
 		ModelData modelData = level.getModelData(pos);
-		if (modelData == ModelData.EMPTY)
-			return getMaterial(level, pos);
-		return CopycatModel.getMaterial(modelData);
+		if (modelData != ModelData.EMPTY) {
+			BlockState material = modelData.get(CopycatModel.MATERIAL_PROPERTY);
+			if (material != null)
+				return material;
+		}
+		return getMaterial(level, pos);
 	}
 
 	public boolean isIgnoredConnectivitySide(BlockAndTintGetter reader, BlockState state, Direction face,
@@ -328,7 +334,7 @@ public abstract class CopycatBlock extends Block implements IBE<CopycatBlockEnti
 		BlockState material = getMaterial(level, pos);
 		if (AllBlocks.COPYCAT_BASE.has(material) || player != null && player.isShiftKeyDown())
 			return new ItemStack(this);
-		return material.getCloneItemStack(level, pos, includeData, player);
+		return material.getCloneItemStack(level, pos, includeData);
 	}
 
 	@Override
@@ -343,8 +349,10 @@ public abstract class CopycatBlock extends Block implements IBE<CopycatBlockEnti
 	}
 
 	@Override
-	public float getEnchantPowerBonus(BlockState state, LevelReader level, BlockPos pos) {
-		return getMaterial(level, pos).getEnchantPowerBonus(level, pos);
+	public float getEnchantPowerBonus(BlockState state, BlockGetter level, BlockPos pos) {
+		// mc26.3: the block-level hook takes a BlockGetter, but BlockState#getEnchantPowerBonus still wants a
+		// LevelReader (the enchanting table always passes a Level)
+		return getMaterial(level, pos).getEnchantPowerBonus((LevelReader) level, pos);
 	}
 
 	@Override

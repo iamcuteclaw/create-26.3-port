@@ -34,7 +34,8 @@ public class WhistleGenerator extends SpecialBlockStateGen {
 		MultiVariant model = AssetLookup.partialBaseModel(ctx, prov, size, wall);
 		if (!powered)
 			return model;
-		Identifier parentLocation = model.getLocation();
+		// mc26.3: MultiVariant no longer exposes the model location; rebuild the same path AssetLookup used
+		Identifier parentLocation = prov.modLoc("block/" + ctx.getName() + "/block_" + size + "_" + wall);
 		return BlockStateGen.models(prov)
 			.withExistingParent(parentLocation.getPath() + "_powered", parentLocation)
 			.texture("2", Create.asResource("block/copper_redstone_plate_powered")).build();

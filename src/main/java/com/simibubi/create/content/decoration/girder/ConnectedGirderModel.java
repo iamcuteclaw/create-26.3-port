@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class ConnectedGirderModel extends CTModel {
@@ -25,7 +26,8 @@ public class ConnectedGirderModel extends CTModel {
 		List<BlockStateModelPart> output) {
 		super.collectParts(level, pos, state, random, output);
 		for (Direction d : Iterate.horizontalDirections) {
-			if (!GirderBlock.isConnected(level, pos, state, d))
+			// mc26.3: collectParts gets a BlockAndTintGetter; the render context is always a ClientLevel (a LevelReader)
+			if (!GirderBlock.isConnected((LevelReader) level, pos, state, d))
 				continue;
 			AllPartialModels.METAL_GIRDER_BRACKETS.get(d)
 				.get()

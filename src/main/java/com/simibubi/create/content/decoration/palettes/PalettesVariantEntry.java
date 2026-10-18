@@ -6,6 +6,7 @@ import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
 import com.google.common.collect.ImmutableList;
 import com.simibubi.create.Create;
 import com.simibubi.create.foundation.data.CreateRegistrate;
+import com.simibubi.create.foundation.data.TagGen.CreateTagsProvider;
 import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.builders.ItemBuilder;
 import com.tterrag.registrate.providers.ProviderType;
@@ -72,7 +73,8 @@ public class PalettesVariantEntry {
 		REGISTRATE.addDataGenerator(ProviderType.RECIPE,
 			p -> p.stonecutting(DataIngredient.tag(com.simibubi.create.AllTags.namedItems(paletteStoneVariants.materialTag)), RecipeCategory.BUILDING_BLOCKS,
 				baseBlock));
-		REGISTRATE.addDataGenerator(ProviderType.ITEM_TAGS, p -> p.addTag(paletteStoneVariants.materialTag)
+		REGISTRATE.addDataGenerator(ProviderType.ITEM_TAGS, p -> new CreateTagsProvider<>(p, Item::builtInRegistryHolder)
+			.tag(paletteStoneVariants.materialTag)
 			.add(baseBlock.get()
 				.asItem()));
 

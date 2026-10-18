@@ -55,7 +55,7 @@ public class MetalLadderBlock extends LadderBlock implements IWrenchable {
 	public boolean skipRendering(BlockState pState, BlockState pAdjacentBlockState, Direction pDirection) {
 		if (pDirection != null && pDirection.getAxis()
 			.isHorizontal())
-			return pAdjacentBlockState.isAir() || !pAdjacentBlockState.blocksMotion();
+			return pAdjacentBlockState.isAir() || !pAdjacentBlockState.isSolid();
 		return pDirection == Direction.UP && pAdjacentBlockState.getBlock() instanceof LadderBlock;
 	}
 
@@ -68,7 +68,7 @@ public class MetalLadderBlock extends LadderBlock implements IWrenchable {
 	public BlockState updateShape(BlockState pState, LevelReader pLevel, ScheduledTickAccess ticks, BlockPos pCurrentPos, Direction pFacing, BlockPos pFacingPos, BlockState pFacingState, RandomSource random) {
 		if (!pState.canSurvive(pLevel, pCurrentPos))
 			return Blocks.AIR.defaultBlockState();
-		return super.updateShape(pState, pFacing, pFacingState, pLevel, pCurrentPos, pFacingPos);
+		return super.updateShape(pState, pLevel, ticks, pCurrentPos, pFacing, pFacingPos, pFacingState, random);
 	}
 
 	@Override

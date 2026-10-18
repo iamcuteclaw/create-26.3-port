@@ -61,7 +61,7 @@ public abstract class CopycatModel extends WrappedBlockModel {
 		BlockAndTintGetter materialLevel = new FilteredBlockAndTintGetter(level,
 			targetPos -> copycatBlock.canConnectTexturesToward(level, pos, targetPos, state));
 
-		boolean emissive = material.emissiveRendering(level, pos);
+		boolean emissive = material.emissiveRendering();
 
 		List<BakedQuad> unculled = new ArrayList<>(getCroppedQuads(state, null, random, material, materialLevel, pos));
 		Map<Direction, List<BakedQuad>> culled = new EnumMap<>(Direction.class);

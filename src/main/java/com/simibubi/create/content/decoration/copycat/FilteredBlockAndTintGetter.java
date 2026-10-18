@@ -46,14 +46,11 @@ public class FilteredBlockAndTintGetter implements BlockAndTintGetter {
 	}
 
 	@Override
-	public int getMinBuildHeight() {
+	public int getMinY() {
 		return wrapped.getMinY();
 	}
 
-	@Override
-	public float getShade(Direction pDirection, boolean pShade) {
-		return wrapped.getShade(pDirection, pShade);
-	}
+	// mc26.3: BlockAndTintGetter#getShade(Direction, boolean) was removed (replaced by CardinalLighting)
 
 	@Override
 	public LevelLightEngine getLightEngine() {

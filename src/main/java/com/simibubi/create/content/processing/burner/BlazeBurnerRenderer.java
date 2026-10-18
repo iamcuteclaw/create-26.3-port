@@ -115,12 +115,12 @@ public class BlazeBurnerRenderer extends SafeBlockEntityRenderer<BlazeBurnerBloc
 				hatBuffer.transform(modelTransform);
 			hatBuffer.translate(0, headY, 0);
 			if (blazeModel == AllPartialModels.BLAZE_INERT) {
-				hatBuffer.translateY(0.5f)
+				hatBuffer.translate(0, 0.5f, 0)
 						.center()
 						.scale(0.75f)
 						.uncenter();
 			} else {
-				hatBuffer.translateY(0.75f);
+				hatBuffer.translate(0, 0.75f, 0);
 			}
 			VertexConsumer cutout = bufferSource.getBuffer(RenderTypes.cutoutMipped());
 			hatBuffer

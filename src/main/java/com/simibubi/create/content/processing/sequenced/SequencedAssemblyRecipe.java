@@ -121,7 +121,8 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 	 */
 	@SuppressWarnings("unchecked")
 	private static <R extends Recipe<?>> RecipeHolder<R> aliasKey(ResourceKey<?> key, R value) {
-		return new RecipeHolder<>((ResourceKey<R>) key, value);
+		// mc26.3: RecipeHolder#id is ResourceKey<Recipe<?>> regardless of the value's recipe type
+		return new RecipeHolder<>((ResourceKey<Recipe<?>>) key, value);
 	}
 
 	private ItemStack advance(Identifier id, ItemStack input, RandomSource random) {
@@ -229,9 +230,8 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeWrapper> {
 	}
 
 	@Override
-	@SuppressWarnings("unchecked")
 	public RecipeType<? extends Recipe<RecipeWrapper>> getType() {
-		return (RecipeType<? extends Recipe<RecipeWrapper>>) AllRecipeTypes.SEQUENCED_ASSEMBLY.getType();
+		return AllRecipeTypes.SEQUENCED_ASSEMBLY.<RecipeWrapper, SequencedAssemblyRecipe>getType();
 	}
 
 	@OnlyIn(Dist.CLIENT)

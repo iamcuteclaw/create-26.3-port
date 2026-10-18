@@ -26,6 +26,7 @@ import com.tterrag.registrate.util.nullness.NonNullFunction;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 
 import com.simibubi.create.foundation.data.BlockStateGen;
+import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.resources.Identifier;
@@ -178,24 +179,12 @@ public class PaletteBlockPattern {
 		Identifier side = toLocation(variant, textures[0]);
 		Identifier end = toLocation(variant, textures[1]);
 
-		return (ctx, prov) -> prov.getVariantBuilder(ctx.getEntry())
-			.forAllStatesExcept(state -> {
-				Axis axis = state.getValue(BlockStateProperties.AXIS);
-				if (axis == Axis.Y)
-					return ConfiguredModel.builder()
-						.modelFile(BlockStateGen.models(prov)
-							.cubeColumn(createName(variant), side, end))
-						.uvLock(false)
-						.build();
-				return ConfiguredModel.builder()
-					.modelFile(BlockStateGen.models(prov)
-						.cubeColumnHorizontal(createName(variant) + "_horizontal", side, end))
-					.uvLock(false)
-					.rotationX(90)
-					.rotationY(axis == Axis.X ? 90 : 0)
-					.build();
-			}, BlockStateProperties.WATERLOGGED, ConnectedPillarBlock.NORTH, ConnectedPillarBlock.SOUTH,
-				ConnectedPillarBlock.EAST, ConnectedPillarBlock.WEST);
+		// mc26.3: use the vanilla rotated-pillar dispatch (selects on AXIS only) instead of the removed
+		// ConfiguredModel / VariantBlockStateBuilder API.
+		return (ctx, prov) -> prov.blockStateOutput.accept(
+			BlockModelGenerators.createRotatedPillarWithHorizontalVariant(ctx.getEntry(),
+				BlockStateGen.models(prov).cubeColumn(createName(variant), side, end),
+				BlockStateGen.models(prov).cubeColumnHorizontal(createName(variant) + "_horizontal", side, end)));
 	}
 
 	public IBlockStateProvider cubeColumn(String variant) {
