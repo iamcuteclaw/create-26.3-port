@@ -154,7 +154,7 @@ public class MechanicalCraftingCategory extends CreateRecipeCategory<CraftingRec
 		}
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor graphics, @NotNull ItemStack ingredient) {
+		public void render(GuiGraphicsExtractor graphics, @NotNull ItemStack ingredient) {
 			PoseStack matrixStack = new PoseStack();
 			matrixStack.pushPose();
 			float scale = getScale(recipe);
