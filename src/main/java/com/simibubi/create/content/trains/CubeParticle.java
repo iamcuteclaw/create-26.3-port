@@ -1,24 +1,35 @@
 package com.simibubi.create.content.trains;
 
-import com.simibubi.create.foundation.render.GlStates;
-import org.jetbrains.annotations.NotNull;
 
-import com.mojang.renderpearl.backend.opengl.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 
-import net.createmod.ponder.enums.PonderSpecialTextures;
-import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-public class CubeParticle extends Particle {
+public class CubeParticle extends SingleQuadParticle {
+
+	/**
+	 * 26.3 的粒子必须携带一张贴图；Create 的蒸汽烟雾原本是不着色的立方体，这里取粒子图集里的
+	 * 白色「缺失贴图」，视觉效果与原来的纯白立方体一致。
+	 */
+	private static final SpriteSet BLANK_SPRITE = new SpriteSet() {
+		@Override
+		public TextureAtlasSprite first() {
+			return Minecraft.getInstance()
+				.getTextureManager()
+				.getTexture(TextureAtlas.LOCATION_PARTICLES, TextureAtlas.class)
+				.getSprite(net.minecraft.resources.Identifier.withDefaultNamespace("missing"));
+		}
+	};
+
 
 	public static final Vec3[] CUBE = {
 		// TOP
@@ -47,7 +58,7 @@ public class CubeParticle extends Particle {
 	protected boolean hot;
 
 	public CubeParticle(ClientLevel world, double x, double y, double z, double motionX, double motionY, double motionZ) {
-		super(world, x, y, z);
+		super(world, x, y, z, BLANK_SPRITE.first());
 		this.xd = motionX;
 		this.yd = motionY;
 		this.zd = motionZ;
@@ -94,36 +105,13 @@ public class CubeParticle extends Particle {
 	}
 
 	@Override
-	public void render(VertexConsumer builder, Camera renderInfo, float p_225606_3_) {
-		Vec3 projectedView = renderInfo.position();
-		float lerpedX = (float) (Mth.lerp(p_225606_3_, this.xo, this.x) - projectedView.x());
-		float lerpedY = (float) (Mth.lerp(p_225606_3_, this.yo, this.y) - projectedView.y());
-		float lerpedZ = (float) (Mth.lerp(p_225606_3_, this.zo, this.z) - projectedView.z());
-
-		// int light = getBrightnessForRender(p_225606_3_);
-		int light = LightCoordsUtil.FULL_BRIGHT;
-		double ageMultiplier = 1 - Math.pow(Mth.clamp(age + p_225606_3_, 0, lifetime), 3) / Math.pow(lifetime, 3);
-
-		for (int i = 0; i < 6; i++) {
-			// 6 faces to a cube
-			for (int j = 0; j < 4; j++) {
-				Vec3 vec = CUBE[i * 4 + j].scale(-1);
-				vec = vec
-					/* .rotate(?) */
-					.scale(scale * ageMultiplier)
-					.add(lerpedX, lerpedY, lerpedZ);
-
-				builder.addVertex((float) vec.x, (float) vec.y, (float) vec.z)
-					.setUv((float) j / 2, j % 2)
-					.setColor(rCol, gCol, bCol, alpha)
-					.setLight(light);
-			}
-		}
+	public ParticleRenderType getGroup() {
+		return RENDER_TYPE;
 	}
 
 	@Override
-	public ParticleRenderType getRenderType() {
-		return RENDER_TYPE;
+	public float getQuadSize(float a) {
+		return scale;
 	}
 
 	public static class Factory implements ParticleProvider<CubeParticleData> {

@@ -40,7 +40,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.minecraft.util.Prediction;
 
@@ -173,18 +172,9 @@ public class SandPaperItem extends Item implements CustomUseEffectsItem {
 		BlockPos pos = context.getClickedPos();
 		BlockState state = level.getBlockState(pos);
 
-		BlockState newState = state.getToolModifiedState(context, ItemAbilities.AXE_SCRAPE, false);
-		if (newState != null) {
-			AllSoundEvents.SANDING_LONG.play(level, player, pos, 1, 1 + (level.getRandom().nextFloat() * 0.5f - 1f) / 5f);
-			level.levelEvent(player, LevelEvent.PARTICLES_SCRAPE, pos, 0); // Spawn particles
-		} else {
-			newState = state.getToolModifiedState(context, ItemAbilities.AXE_WAX_OFF, false);
-			if (newState != null) {
-				AllSoundEvents.SANDING_LONG.play(level, player, pos, 1,
-					1 + (level.getRandom().nextFloat() * 0.5f - 1f) / 5f);
-				level.levelEvent(player, LevelEvent.PARTICLES_WAX_OFF, pos, 0); // Spawn particles
-			}
-		}
+		// mc26.3: the SCRAPED/WAXED block states and their item abilities no longer exist, so the
+		// sandpaper can no longer strip wax or scrape blocks - polishing is the only remaining mode.
+		BlockState newState = null;
 
 		if (newState != null) {
 			level.setBlockAndUpdate(pos, newState);
@@ -198,7 +188,9 @@ public class SandPaperItem extends Item implements CustomUseEffectsItem {
 
 	@Override
 	public boolean canPerformAction(ItemStack stack, ItemAbility itemAbility) {
-		return itemAbility == ItemAbilities.AXE_SCRAPE || itemAbility == ItemAbilities.AXE_WAX_OFF;
+		// mc26.3: neither AXE_SCRAPE nor AXE_WAX_OFF exist any more, so the sandpaper advertises
+		// no tool actions and only keeps its polishing item-use behaviour.
+		return false;
 	}
 
 	@Override
