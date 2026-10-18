@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.advancement;
 
+import java.util.function.Supplier;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -101,8 +102,27 @@ public class CreateAdvancement {
 		if (parent != null)
 			mcBuilder.parent(parent.datagenResult);
 
+		if (createBuilder.pendingIcon != null) {
+			createBuilder.icon = createBuilder.pendingIcon.get();
+			createBuilder.pendingIcon = null;
+		}
+
 		if (createBuilder.func != null)
 			createBuilder.icon(createBuilder.func.apply(registries));
+
+		if (createBuilder.pendingItemTag != null) {
+			createBuilder.externalTrigger(InventoryChangeTrigger.TriggerInstance.hasItems(
+				ItemPredicate.Builder.item()
+					.of(BuiltInRegistries.ITEM, createBuilder.pendingItemTag)
+					.build()));
+			createBuilder.pendingItemTag = null;
+		}
+
+		if (createBuilder.iconCollectedTrigger) {
+			createBuilder.iconCollectedTrigger = false;
+			createBuilder.externalTrigger(
+				InventoryChangeTrigger.TriggerInstance.hasItems(createBuilder.icon.getItem()));
+		}
 
 		// 26.3: display(...) no longer takes a background; only rootDisplay/DisplayInfo do.
 		mcBuilder.display(new DisplayInfo(ItemStackTemplate.fromStack(createBuilder.icon),
@@ -153,6 +173,16 @@ public class CreateAdvancement {
 		private int keyIndex;
 		private ItemStack icon;
 		private Function<Provider, ItemStack> func;
+		/**
+		 * mc26.3: building an ItemStack needs the item's data components to be bound, which has not
+		 * happened yet while AllAdvancements is being statically initialised. Icons are therefore
+		 * recorded as suppliers and resolved in {@link #save}, where the registries are live.
+		 */
+		private Supplier<ItemStack> pendingIcon;
+		/** Same reason: hasItems(icon) also needs a real stack, so it is deferred to save(). */
+		private boolean iconCollectedTrigger;
+		/** Tag-keyed items can't be resolved before the tag data is bound either. */
+		private TagKey<Item> pendingItemTag;
 
 		Builder special(TaskType type) {
 			this.type = type;
@@ -165,11 +195,13 @@ public class CreateAdvancement {
 		}
 
 		Builder icon(ItemProviderEntry<?, ?> item) {
-			return icon(item.asStack());
+			pendingIcon = item::asStack;
+			return this;
 		}
 
 		Builder icon(ItemLike item) {
-			return icon(new ItemStack(item));
+			pendingIcon = () -> new ItemStack(item);
+			return this;
 		}
 
 		Builder icon(ItemStack stack) {
@@ -199,12 +231,14 @@ public class CreateAdvancement {
 		}
 
 		Builder whenIconCollected() {
-			return externalTrigger(InventoryChangeTrigger.TriggerInstance.hasItems(icon.getItem()));
+			iconCollectedTrigger = true;
+			return this;
 		}
 
 		Builder whenItemCollected(ItemProviderEntry<?, ?> item) {
-			return whenItemCollected(item.asStack()
-				.getItem());
+			// mc26.3: only the Item is needed here, and building an ItemStack would require the
+			// item's data components to be bound (not the case during static initialisation).
+			return whenItemCollected((ItemLike) item.get());
 		}
 
 		Builder whenItemCollected(ItemLike itemProvider) {
@@ -212,9 +246,10 @@ public class CreateAdvancement {
 		}
 
 		Builder whenItemCollected(TagKey<Item> tag) {
-			// 26.3: ItemPredicate.Builder#of takes the HolderGetter as its first argument.
-			return externalTrigger(InventoryChangeTrigger.TriggerInstance
-				.hasItems(ItemPredicate.Builder.item().of(BuiltInRegistries.ITEM, tag).build()));
+			// mc26.3: ItemPredicate.Builder#of resolves the tag through the HolderGetter immediately,
+			// which throws "Tags not bound" during static initialisation. Defer to save().
+			pendingItemTag = tag;
+			return this;
 		}
 
 		Builder awardedForFree() {
