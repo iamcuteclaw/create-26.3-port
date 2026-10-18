@@ -93,10 +93,17 @@ public abstract class EntityContraptionInteractionMixin {
 	}
 
 	// involves block step sounds on contraptions
-	// injecting before `!blockstate1.isAir(this.world, blockpos)`
-	// `if (this.moveDist > this.nextStep && !blockstate1.isAir())
-	@Inject(method = "move", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;isAir()Z", ordinal = 0))
-	private void create$contraptionStepSounds(MoverType mover, Vec3 movement, CallbackInfo ci) {
+	// injecting before `!supportingState.isAir()`
+	// `if (this.moveDist > this.nextStep && !supportingState.isAir())`
+	// mc26.3: `move()` no longer contains the `!supportingState.isAir()` check -- the whole step-sound
+	// block was extracted into `Entity#applyMovementEmissionAndPlaySound(MovementEmission, Vec3, BlockPos, BlockState)`.
+	// The `BlockState.isAir()` INVOKE itself is unchanged, only the enclosing method moved.
+	@Inject(
+			method = "applyMovementEmissionAndPlaySound",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;isAir()Z", ordinal = 0)
+	)
+	private void create$contraptionStepSounds(Entity.MovementEmission emission, Vec3 clippedMovement,
+											   BlockPos effectPos, BlockState effectState, CallbackInfo ci) {
 		Vec3 worldPos = position.add(0, -0.2, 0);
 		MutableBoolean stepped = new MutableBoolean(false);
 

@@ -31,7 +31,8 @@ public class TrackPlacementOverlay implements GuiLayer {
 		if (TrackPlacement.extraTipWarmup < 4)
 			return;
 
-		if (((GuiAccessor) mc.gui).create$getToolHighlightTimer() > 0)
+		// mc26.3: toolHighlightTimer moved from Gui to Hud (reachable via the public mc.gui.hud field)
+		if (((GuiAccessor) mc.gui.hud).create$getToolHighlightTimer() > 0)
 			return;
 
 		boolean active = mc.options.keySprint.isDown();

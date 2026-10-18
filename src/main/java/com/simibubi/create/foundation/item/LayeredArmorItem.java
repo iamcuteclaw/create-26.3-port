@@ -1,20 +1,15 @@
 package com.simibubi.create.foundation.item;
 
-import java.util.Map;
-
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.simibubi.create.foundation.mixin.accessor.HumanoidArmorLayerAccessor;
 
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -29,29 +24,13 @@ public interface LayeredArmorItem extends CustomRenderedArmorItem {
 	default void renderArmorPiece(HumanoidArmorLayer<?, ?, ?> layer, PoseStack poseStack,
 								  DeferredBufferSource bufferSource, LivingEntity entity, EquipmentSlot slot, int light,
 								  HumanoidModel<?> originalModel, ItemStack stack) {
-		// TODO(mc26.3): ArmorItem 已移除（装备改由 EQUIPPABLE 组件驱动），
-		// 这里直接信任调用方：只有带有 EQUIPPABLE 组件的盔甲才会走到自定义渲染路径
-		if (!stack.has(DataComponents.EQUIPPABLE)) {
-			return;
-		}
-
-		HumanoidArmorLayerAccessor accessor = (HumanoidArmorLayerAccessor) layer;
-		Map<String, Identifier> locationCache = HumanoidArmorLayerAccessor.create$getArmorLocationCache();
-		boolean glint = stack.hasFoil();
-
-		HumanoidModel<?> innerModel = accessor.create$getInnerModel();
-		// 26.3: HumanoidModel#copyPropertiesTo was removed - models are now posed from the render state
-		// in setupAnim(), so there is no per-part pose to copy from the parent model any more.
-		accessor.create$callSetPartVisibility(innerModel, slot);
-		String locationStr2 = getArmorTextureLocation(entity, slot, stack, 2);
-		Identifier location2 = locationCache.computeIfAbsent(locationStr2, Identifier::parse);
-		renderModel(poseStack, bufferSource, light, innerModel, glint, -1, location2);
-
-		HumanoidModel<?> outerModel = accessor.create$getOuterModel();
-		accessor.create$callSetPartVisibility(outerModel, slot);
-		String locationStr1 = getArmorTextureLocation(entity, slot, stack, 1);
-		Identifier location1 = locationCache.computeIfAbsent(locationStr1, Identifier::parse);
-		renderModel(poseStack, bufferSource, light, outerModel, glint, -1, location1);
+		// TODO(mc26.3): ARMOR LAYER RENDERING DISABLED -- HumanoidArmorLayer was rewritten around the
+		// render-state system (ArmorModelSet / EquipmentLayerRenderer), and the members this path relied on
+		// (ARMOR_LOCATION_CACHE, innerModel, outerModel, setPartVisibility) no longer exist, so
+		// HumanoidArmorLayerAccessor is unregistered and this hook can no longer drive custom rendering.
+		// Armor is now drawn entirely through the EQUIPPABLE component, so layered armor pieces render with
+		// the vanilla armor pipeline instead of a custom layered model.
+		// Reimplement against the 26.3 render-state pipeline, or remove the feature.
 	}
 
 	// from HumanoidArmorLayer.renderModel

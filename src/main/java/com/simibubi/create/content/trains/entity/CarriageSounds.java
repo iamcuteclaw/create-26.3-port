@@ -271,7 +271,8 @@ public class CarriageSounds {
 	}
 
 	static class LoopingSound extends AbstractTickableSoundInstance {
-		private static final SubtitleOverlay OVERLAY = ((GuiAccessor) Minecraft.getInstance().gui).create$getSubtitleOverlay();
+		// mc26.3: subtitleOverlay moved from Gui to Hud (reachable via the public mc.gui.hud field)
+		private static final SubtitleOverlay OVERLAY = ((GuiAccessor) Minecraft.getInstance().gui.hud).create$getSubtitleOverlay();
 
 		private final boolean repeatSubtitle;
 		// mc26.3: SoundInstance#resolve 改名成 getOrResolve，并且返回 @Nullable

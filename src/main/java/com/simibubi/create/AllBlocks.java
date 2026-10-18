@@ -285,6 +285,7 @@ import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.BlockLootSubProvider;
@@ -2560,7 +2561,8 @@ public class AllBlocks {
 				.withPool(r.applyExplosionCondition(b, LootPool.lootPool()
 					.setRolls(ContextIntProviders.exactly(1))
 					.add(LootItem.lootTableItem(AllBlocks.CARDBOARD_BLOCK.asItem()))
-					.when(((BlockLootSubProviderAccessor) r).create$hasSilkTouch().invert())))))
+					.when(Holder.direct(((BlockLootSubProviderAccessor) r).create$doesNotHaveSilkTouch()
+						.build()))))))
 			.item()
 			.burnTime(4000)
 			.build()
