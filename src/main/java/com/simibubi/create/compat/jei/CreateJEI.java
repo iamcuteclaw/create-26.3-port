@@ -389,7 +389,8 @@ public class CreateJEI implements IModPlugin {
 
 			if (potionContents.hasEffects()) {
 				Set<Holder<MobEffect>> effectSet = new HashSet<>();
-				potionContents.forEachEffect(mei -> effectSet.add(mei.getEffect()));
+				// mc26.3: PotionContents#forEachEffect now requires an effect duration scale.
+				potionContents.forEachEffect(mei -> effectSet.add(mei.getEffect()), 1.0f);
 				if (!visitedEffects.add(effectSet))
 					continue;
 }
@@ -478,8 +479,7 @@ public class CreateJEI implements IModPlugin {
 	}
 
 	public static boolean doOutputsMatch(Recipe<?> recipe1, Recipe<?> recipe2) {
-		RegistryAccess registryAccess = Minecraft.getInstance().level.registryAccess();
-		return RecipeCompat.result(ItemHelper.sameItem(recipe1), RecipeCompat.result(recipe2));
+		return ItemHelper.sameItem(RecipeCompat.result(recipe1), RecipeCompat.result(recipe2));
 	}
 
 	@Override

@@ -67,7 +67,8 @@ public class NixieTubePeripheral extends SyncedPeripheral<NixieTubeBlockEntity> 
 			return;
 		blockEntity.computerSignal = null;
 
-		String tagElement = NBTHelper.componentToJson(Component.literal(arguments.getStringOr(0, "")), level.registryAccess());
+		// mc26.3: IArguments#getStringOr(int, String) was removed in CC:T 1.120; optString keeps the default value.
+		String tagElement = NBTHelper.componentToJson(Component.literal(arguments.optString(0, "")), level.registryAccess());
 
 		@Nullable String colour = arguments.optString(1, null);
 		BlockState state = null;

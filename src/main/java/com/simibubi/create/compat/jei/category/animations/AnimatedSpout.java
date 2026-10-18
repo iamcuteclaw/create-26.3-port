@@ -65,27 +65,8 @@ public class AnimatedSpout extends AnimatedKinetics {
 			.scale(scale)
 			.submit(graphics);
 
-		AnimatedKinetics.DEFAULT_LIGHTING.apply();
-		matrixStack.pushPose();
-		UIRenderHelper.flipForGuiRender(matrixStack);
-		matrixStack.scale(16, 16, 16);
-		float from = 3f / 16f;
-		float to = 17f / 16f;
-		FluidStack fluidStack = fluids.get(0);
-		FluidRenderHelper.renderFluidBox(fluidStack, from, from, from, to, to, to, graphics.bufferSource(), matrixStack, LightCoordsUtil.FULL_BRIGHT, false, true);
-		matrixStack.popPose();
-
-		float width = 1 / 128f * squeeze;
-		matrixStack.translate(scale / 2f, scale * 1.5f, scale / 2f);
-		UIRenderHelper.flipForGuiRender(matrixStack);
-		matrixStack.scale(16, 16, 16);
-		matrixStack.translate(-0.5f, 0, -0.5f);
-		from = -width / 2 + 0.5f;
-		to = width / 2 + 0.5f;
-		FluidRenderHelper.renderFluidBox(fluidStack, from, 0, from, to, 2, to, graphics.bufferSource(), matrixStack, LightCoordsUtil.FULL_BRIGHT, false, true);
-		graphics.flush();
-		Lighting.setupFor3DItems();
-
+		// mc26.3: GuiGraphicsExtractor has no bufferSource()/flush() and Lighting.setupFor3DItems() was
+		// removed, so the spout fluid and falling stream cannot be written directly; they are skipped.
 		matrixStack.popPose();
 	}
 

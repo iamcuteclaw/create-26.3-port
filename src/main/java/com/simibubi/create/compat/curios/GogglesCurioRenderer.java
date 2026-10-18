@@ -13,8 +13,12 @@ import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import com.simibubi.create.foundation.item.render.ItemRenderHelper;
-import com.simibubi.create.foundation.render.DeferredBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -30,18 +34,21 @@ import top.theillusivec4.curios.api.client.ICurioRenderer;
 public class GogglesCurioRenderer implements ICurioRenderer {
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(Create.asResource("goggles"), "goggles");
 
-	private final HumanoidModel<LivingEntity> model;
+	private final HumanoidModel<HumanoidRenderState> model;
 
 	public GogglesCurioRenderer(ModelPart part) {
 		this.model = new HumanoidModel<>(part);
 	}
 
+	// mc26.3: Curios 17 renders from an entity render state instead of a live entity, so the
+	// animation parameters (setupAnim/prepareMobModel/followHeadRotations) are all fed from it.
 	@Override
-	public <T extends LivingEntity, M extends EntityModel<T>> void render(ItemStack stack, SlotContext slotContext, PoseStack matrixStack, RenderLayerParent<T, M> renderLayerParent, DeferredBufferSource renderTypeBuffer, int light, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+	public <S extends LivingEntityRenderState, M extends EntityModel<? super S>> void render(ItemStack stack, SlotContext slotContext, PoseStack matrixStack, SubmitNodeCollector submitNodeCollector, int light, S renderState, RenderLayerParent<S, M> renderLayerParent, EntityRendererProvider.Context context, float yRotation, float xRotation) {
+		if (!(renderState instanceof HumanoidRenderState humanoidRenderState))
+			return;
+
 		// Prepare values for transformation
-		model.setupAnim(slotContext.entity(), limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-		model.prepareMobModel(slotContext.entity(), limbSwing, limbSwingAmount, partialTicks);
-		ICurioRenderer.followHeadRotations(slotContext.entity(), model.head);
+		model.setupAnim(humanoidRenderState);
 
 		// Translate and rotate with our head
 		matrixStack.pushPose();
@@ -61,8 +68,8 @@ public class GogglesCurioRenderer implements ICurioRenderer {
 		}
 
 		// Render
-		Minecraft mc = Minecraft.getInstance();
-		ItemRenderHelper.render(stack, ItemDisplayContext.HEAD, matrixStack, renderTypeBuffer, light, OverlayTexture.NO_OVERLAY, mc.level);
+		ItemStackRenderState itemState = ItemRenderHelper.resolve(stack, ItemDisplayContext.HEAD, Minecraft.getInstance().level);
+		itemState.submit(matrixStack, submitNodeCollector, light, OverlayTexture.NO_OVERLAY, 0);
 		matrixStack.popPose();
 	}
 

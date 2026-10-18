@@ -25,6 +25,7 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.createmod.catnip.api.data.Pair;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
@@ -43,7 +44,9 @@ public class BasinCategory extends CreateRecipeCategory<BasinRecipe> {
 
 	@Override
 	public void setRecipe(IRecipeLayoutBuilder builder, BasinRecipe recipe, IFocusGroup focuses) {
-		List<Pair<Ingredient, MutableInt>> condensedIngredients = RecipeCompat.ingredients(ItemHelper.condenseIngredients(recipe));
+		// mc26.3: condenseIngredients takes a NonNullList while Recipe#getIngredients returns a List.
+		List<Pair<Ingredient, MutableInt>> condensedIngredients =
+			ItemHelper.condenseIngredients(NonNullList.copyOf(RecipeCompat.ingredients(recipe)));
 
 		int size = condensedIngredients.size() + recipe.getFluidIngredients().size();
 		int xOffset = size < 3 ? (3 - size) * 19 / 2 : 0;

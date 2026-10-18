@@ -33,13 +33,8 @@ public class AnimatedItemDrain extends AnimatedKinetics {
 			.scale(scale)
 			.submit(graphics);
 
-		UIRenderHelper.flipForGuiRender(matrixStack);
-		matrixStack.scale(scale, scale, scale);
-		float from = 2 / 16f;
-		float to = 1f - from;
-		FluidRenderHelper.renderFluidBox(fluid, from, from, from, to, 3 / 4f, to, graphics.bufferSource(), matrixStack, LightCoordsUtil.FULL_BRIGHT, false, true);
-		graphics.flush();
-
+		// mc26.3: GuiGraphicsExtractor has no bufferSource()/flush(), so the fluid box inside the drain
+		// cannot be written directly; only the drain model is drawn now.
 		matrixStack.popPose();
 	}
 }

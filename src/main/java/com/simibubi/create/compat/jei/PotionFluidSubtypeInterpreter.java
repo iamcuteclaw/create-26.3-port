@@ -41,9 +41,5 @@ public class PotionFluidSubtypeInterpreter implements ISubtypeInterpreter<FluidS
 				.append(effect);
 		return stringBuilder.toString();
 	}
-
-	@Override
-	public String getLegacyStringSubtypeInfo(FluidStack ingredient, UidContext context) {
-		return "";
-	}
+	// mc26.3: ISubtypeInterpreter now only has getSubtypeData; getLegacyStringSubtypeInfo was removed.
 }

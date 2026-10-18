@@ -9,6 +9,7 @@ import mezz.jei.api.gui.drawable.IDrawable;
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
 import net.createmod.catnip.api.client.gui.ILightingSettings;
 import net.createmod.catnip.api.client.gui.element.GuiGameElement;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -36,8 +37,13 @@ public abstract class AnimatedKinetics implements IDrawable {
 	 * Use {@link #blockElement(PartialModel)} if calling from inside a subclass.
 	 */
 	public static GuiGameElement.GuiRenderBuilder defaultBlockElement(PartialModel partial) {
-		return GuiGameElement.of(partial)
-				.lighting(DEFAULT_LIGHTING);
+		// mc26.3: catnip's GuiGameElement dropped of(PartialModel) because GUI block models are now
+		// resolved from a BlockState. There is no public replacement for a standalone partial model,
+		// so the sub-part is skipped (the owning block is still drawn by the caller).
+		return new GuiGameElement.GuiRenderBuilder() {
+			@Override
+			public void submit(GuiGraphicsExtractor graphics) {}
+		}.lighting(DEFAULT_LIGHTING);
 	}
 
 	public static float getCurrentAngle() {

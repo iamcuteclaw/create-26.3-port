@@ -1,7 +1,6 @@
 package com.simibubi.create.compat.jei.category;
 
 import com.simibubi.create.foundation.recipe.RecipeCompat;
-import static mezz.jei.api.recipe.RecipeType.createRecipeHolderType;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -41,6 +40,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.recipe.types.IRecipeHolderType;
 import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.world.item.crafting.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
@@ -69,9 +69,8 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 	private static final IDrawable BASIC_SLOT = asDrawable(AllGuiTextures.JEI_SLOT);
 	private static final IDrawable CHANCE_SLOT = asDrawable(AllGuiTextures.JEI_CHANCE_SLOT);
 
-	protected final RecipeType<RecipeHolder<T>> type;
 	/** 26.3 的 JEI 用 {@link IRecipeType} 描述配方类型，不再直接暴露原版 {@link RecipeType}。 */
-	private final IRecipeType<RecipeHolder<T>> jeiType;
+	protected final IRecipeType<RecipeHolder<T>> type;
 	protected final Component title;
 	protected final IDrawable background;
 	protected final IDrawable icon;
@@ -81,20 +80,6 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 
 	public CreateRecipeCategory(Info<T> info) {
 		this.type = info.recipeType();
-		// JEI only needs an id and a recipe class to filter recipes, so a lightweight
-		// IRecipeType wrapper around the vanilla RecipeType is enough.
-		this.jeiType = new IRecipeType<RecipeHolder<T>>() {
-			@Override
-			public Identifier getUid() {
-				return Identifier.fromNamespaceAndPath("create", type.toString());
-			}
-
-			@Override
-			@SuppressWarnings("unchecked")
-			public Class<? extends RecipeHolder<T>> getRecipeClass() {
-				return (Class<? extends RecipeHolder<T>>) (Class<?>) RecipeHolder.class;
-			}
-		};
 		this.title = info.title();
 		this.background = info.background();
 		this.icon = info.icon();
@@ -105,7 +90,7 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 	@NotNull
 	@Override
 	public IRecipeType<RecipeHolder<T>> getRecipeType() {
-		return jeiType;
+		return type;
 	}
 
 	@Override
@@ -144,9 +129,10 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 		draw(holder.value(), recipeSlotsView, gui, mouseX, mouseY);
 	}
 
+	// mc26.3: IRecipeCategory#getTooltipStrings was replaced by getTooltip(ITooltipBuilder, ...).
 	@Override
-	public List<Component> getTooltipStrings(RecipeHolder<T> holder, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
-		return getTooltipStrings(holder.value(), recipeSlotsView, mouseX, mouseY);
+	public void getTooltip(ITooltipBuilder tooltip, RecipeHolder<T> holder, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
+		tooltip.addAll(getTooltipStrings(holder.value(), recipeSlotsView, mouseX, mouseY));
 	}
 
 	protected abstract void setRecipe(IRecipeLayoutBuilder builder, T recipe, IFocusGroup focuses);
@@ -162,7 +148,8 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 	}
 
 	public void registerCatalysts(IRecipeCatalystRegistration registration) {
-		catalysts.forEach(s -> registration.addRecipeCatalyst(s.get(), type));
+		// mc26.3: addRecipeCatalyst(ItemStack, IRecipeType...) is deprecated in favour of addCraftingStation.
+		catalysts.forEach(s -> registration.addCraftingStation(type, s.get()));
 	}
 
 	public static IDrawable getRenderedSlot() {
@@ -258,7 +245,7 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 		};
 	}
 
-	public record Info<T extends Recipe<?>>(RecipeType<RecipeHolder<T>> recipeType, Component title, IDrawable background,
+	public record Info<T extends Recipe<?>>(IRecipeType<RecipeHolder<T>> recipeType, Component title, IDrawable background,
 											IDrawable icon, Supplier<List<RecipeHolder<T>>> recipes,
 											List<Supplier<? extends ItemStack>> catalysts) {
 	}
@@ -287,7 +274,7 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 		}
 
 		public Builder<T> enableWhen(java.util.function.BooleanSupplier configValue) {
-			config = configValue::get;
+			config = configValue::getAsBoolean;
 			return this;
 		}
 
@@ -430,7 +417,7 @@ public abstract class CreateRecipeCategory<T extends Recipe<?>> implements IReci
 			}
 
 			Info<T> info = new Info<>(
-				createRecipeHolderType(id),
+				IRecipeHolderType.<T>create(id),
 				Component.translatable(id.getNamespace() + ".recipe." + id.getPath()),
 				background,
 				icon,
