@@ -30,8 +30,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.monster.zombie.ZombieVillager;
-import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.food.FoodProperties.PossibleEffect;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.consume_effects.ConsumeEffect;
 import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -110,10 +110,14 @@ public class AllPotatoProjectileEntityHitActions {
 		}
 	}
 
-	public record FoodEffects(FoodProperties foodProperty,
+	/**
+	 * 26.3 把状态效果从 {@code FoodProperties} 挪到了 {@code Consumable#onConsumeEffects}，
+	 * 这里改为直接持有一份 {@link Consumable} 并逐条施加它的消耗效果。
+	 */
+	public record FoodEffects(Consumable consumable,
 							  boolean recoverable) implements PotatoProjectileEntityHitAction {
 		public static final MapCodec<FoodEffects> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-			FoodProperties.DIRECT_CODEC.fieldOf("food_property").forGetter(FoodEffects::foodProperty),
+			Consumable.CODEC.fieldOf("consumable").forGetter(FoodEffects::consumable),
 			Codec.BOOL.fieldOf("recoverable").forGetter(FoodEffects::recoverable)
 		).apply(instance, FoodEffects::new));
 
@@ -124,10 +128,9 @@ public class AllPotatoProjectileEntityHitActions {
 				return true;
 
 			if (entity instanceof LivingEntity livingEntity) {
-				for (PossibleEffect effect : foodProperty.effects()) {
-					if (livingEntity.getRandom().nextFloat() < effect.probability())
-						applyEffect(livingEntity, effect.effect());
-				}
+				// 26.3 的 ConsumeEffect 自带触发概率，这里不再额外掷骰
+				for (ConsumeEffect effect : consumable.onConsumeEffects())
+					effect.apply(entity.level(), projectile, livingEntity);
 			}
 			return !recoverable;
 		}
