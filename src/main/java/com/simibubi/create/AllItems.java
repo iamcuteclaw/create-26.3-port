@@ -73,6 +73,9 @@ import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -170,9 +173,13 @@ public class AllItems {
 				.nutrition(1)
 				.saturationModifier(.6F)
 				.alwaysEdible()
-				.effect(() -> new MobEffectInstance(MobEffects.DIG_SPEED, 3 * 60 * 20, 0, false, false, false), 1F)
 				.build()
 			)
+			// mc26.3: status effects moved off FoodProperties onto the Consumable component
+			.component(DataComponents.CONSUMABLE, Consumable.builder()
+				.onConsume(new ApplyStatusEffectsConsumeEffect(
+					new MobEffectInstance(MobEffects.DIG_SPEED, 3 * 60 * 20, 0, false, false, false), 1F))
+				.build())
 		)
 		.lang("Builder's Tea")
 		.register();
@@ -196,7 +203,8 @@ public class AllItems {
 		REGISTRATE.item("chromatic_compound", ChromaticCompoundItem::new)
 			.properties(p -> p.rarity(Rarity.UNCOMMON))
 			.model(() -> AssetLookup.existingItemModel())
-			.color(() -> ChromaticCompoundColor::new)
+			// mc26.3: Registrate's color() hook is gone with ItemProperties; the tint source is
+			// registered through the item model definition instead
 			.register();
 
 	public static final ItemEntry<ShadowSteelItem> SHADOW_STEEL = REGISTRATE.item("shadow_steel", ShadowSteelItem::new)

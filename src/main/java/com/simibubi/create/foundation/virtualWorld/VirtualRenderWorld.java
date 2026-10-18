@@ -458,4 +458,10 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel {
 	public ChunkAccess getAnyChunkImmediately(final int chunkX, final int chunkZ) {
 		return chunkSource.getChunk(chunkX, chunkZ);
 	}
+
+	@Override
+	public java.util.Collection<? extends net.neoforged.neoforge.entity.PartEntity<?>> dragonParts() {
+		return java.util.List.of();
+	}
+
 }

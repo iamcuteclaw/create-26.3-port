@@ -1,5 +1,7 @@
 package com.simibubi.create.api.contraption.storage.item;
 
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.ResourceHandler;
 import com.simibubi.create.foundation.transfer.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 
@@ -46,6 +48,11 @@ public abstract class WrapperMountedItemStorage<T extends IItemHandlerModifiable
 	@NotNull
 	public ItemStack extractItem(int slot, int amount, boolean simulate) {
 		return this.wrapped.extractItem(slot, amount, simulate);
+	}
+
+	@Override
+	public ResourceHandler<ItemResource> asResourceHandler() {
+		return this.wrapped.asResourceHandler();
 	}
 
 	@Override

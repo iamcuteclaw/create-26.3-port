@@ -130,7 +130,8 @@ public class BuilderTransformers {
 			.properties(p -> p.noOcclusion()
 				.mapColor(MapColor.NONE)
 				.isValidSpawn((state, level, pos, type) -> false))
-			.color(() -> CopycatBlock::wrappedColor)
+			// mc26.3: Registrate's color() hook is gone with ItemProperties; CopycatBlock's tint
+			// source is registered through the item model definition instead
 			.transform(TagGen.axeOrPickaxe());
 	}
 
