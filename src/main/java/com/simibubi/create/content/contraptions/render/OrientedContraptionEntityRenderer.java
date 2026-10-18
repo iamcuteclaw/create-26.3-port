@@ -11,10 +11,11 @@ public class OrientedContraptionEntityRenderer extends ContraptionEntityRenderer
 		super(context);
 	}
 
+	// mc26.3: EntityRenderer#shouldRender 新增末位 float partialTicks。
 	@Override
 	public boolean shouldRender(OrientedContraptionEntity entity, Frustum frustum, double cameraX, double cameraY,
-			double cameraZ) {
-		if (!super.shouldRender(entity, frustum, cameraX, cameraY, cameraZ))
+			double cameraZ, float partialTicks) {
+		if (!super.shouldRender(entity, frustum, cameraX, cameraY, cameraZ, partialTicks))
 			return false;
 		if (entity.getVehicle() == null && AllContraptionTypeTags.REQUIRES_VEHICLE_FOR_RENDER.matches(entity.getContraption().getType()))
 			return false;

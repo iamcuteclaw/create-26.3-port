@@ -13,7 +13,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
-import com.simibubi.create.foundation.transfer.IFluidHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import com.simibubi.create.foundation.transfer.IFluidHandler;
 
 public class PortableFluidInterfaceBlockEntity extends PortableStorageInterfaceBlockEntity {
@@ -112,6 +113,32 @@ public class PortableFluidInterfaceBlockEntity extends PortableStorageInterfaceB
 			if (!drain.isEmpty() && action.execute())
 				keepAlive();
 			return drain;
+		}
+
+		@Override
+		public int fill(int tank, FluidStack resource, FluidAction action) {
+			if (!isConnected())
+				return 0;
+			int fill = wrapped.fill(tank, resource, action);
+			if (fill > 0 && action.execute())
+				keepAlive();
+			return fill;
+		}
+
+		@Override
+		public FluidStack drain(int tank, FluidStack resource, FluidAction action) {
+			if (!canTransfer())
+				return FluidStack.EMPTY;
+			FluidStack drain = wrapped.drain(tank, resource, action);
+			if (!drain.isEmpty() && action.execute())
+				keepAlive();
+			return drain;
+		}
+
+		// mc26.3: IFluidHandler 新增抽象方法 asResourceHandler()，包装类直接转发。
+		@Override
+		public ResourceHandler<FluidResource> asResourceHandler() {
+			return wrapped.asResourceHandler();
 		}
 
 		public void keepAlive() {

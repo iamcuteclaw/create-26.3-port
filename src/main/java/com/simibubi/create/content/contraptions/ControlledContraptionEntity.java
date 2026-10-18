@@ -83,7 +83,10 @@ public class ControlledContraptionEntity extends AbstractContraptionEntity {
 		super.readAdditional(compound, spawnPacket);
 		if (compound.keySet()
 			.contains("ControllerRelative"))
-			controllerPos = NBTHelper.readBlockPos(compound, "ControllerRelative").offset(blockPosition());
+			// mc26.3: readAdditional 收的是 ValueInput，NBTHelper.readBlockPos 只吃 CompoundTag，改走 BlockPos.CODEC。
+			controllerPos = compound.read("ControllerRelative", BlockPos.CODEC)
+				.orElse(BlockPos.ZERO)
+				.offset(blockPosition());
 		if (compound.keySet()
 			.contains("Axis"))
 			rotationAxis = NBTHelper.readEnum(compound, "Axis", Axis.class);
@@ -148,11 +151,8 @@ public class ControlledContraptionEntity extends AbstractContraptionEntity {
 	public void teleportTo(double p_70634_1_, double p_70634_3_, double p_70634_5_) {
 	}
 
-	// Always noop this. Controlled Contraptions are given their position on the client from the BE
-	@Override
-	@OnlyIn(Dist.CLIENT)
-	public void lerpTo(double pX, double pY, double pZ, float pYRot, float pXRot, int pSteps) {
-	}
+	// mc26.3: Entity#lerpTo 已被 26.3 移除（只剩 lerpHeadTo 与 protected lerpPositionAndRotationStep），
+	// 这个空覆写因此失去目标，连同 @Override 一并删除。全工程已无 lerpTo 调用点。
 
 	protected void tickContraption() {
 		angleDelta = angle - prevAngle;

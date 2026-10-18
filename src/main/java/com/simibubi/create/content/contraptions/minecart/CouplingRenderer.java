@@ -26,6 +26,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -137,12 +138,15 @@ public class CouplingRenderer {
 		Vec3 frontVec = positionVec.add(VecHelper.rotate(new Vec3(.5, 0, 0), 180 - yaw, Direction.Axis.Y));
 		Vec3 backVec = positionVec.add(VecHelper.rotate(new Vec3(-.5, 0, 0), 180 - yaw, Direction.Axis.Y));
 
-		Vec3 railVecOfPos = cart.getPos(xIn, yIn, zIn);
+		// mc26.3: getPos/getPosOffs 从 AbstractMinecart 搬到了 OldMinecartBehavior（26.3 新增了 NewMinecartBehavior）。
+		// 只有旧行为实现了这两个方法，取不到时按原来的 null 分支退回普通坐标。
+		OldMinecartBehavior oldBehavior = cart.getBehavior() instanceof OldMinecartBehavior ob ? ob : null;
+		Vec3 railVecOfPos = oldBehavior != null ? oldBehavior.getPos(xIn, yIn, zIn) : null;
 		boolean flip = false;
 
 		if (railVecOfPos != null) {
-			frontVec = cart.getPosOffs(xIn, yIn, zIn, (double) 0.3F);
-			backVec = cart.getPosOffs(xIn, yIn, zIn, (double) -0.3F);
+			frontVec = oldBehavior.getPosOffs(xIn, yIn, zIn, (double) 0.3F);
+			backVec = oldBehavior.getPosOffs(xIn, yIn, zIn, (double) -0.3F);
 			if (frontVec == null)
 				frontVec = railVecOfPos;
 			if (backVec == null)

@@ -190,10 +190,7 @@ public class GantryContraptionEntity extends AbstractContraptionEntity {
 	public void teleportTo(double p_70634_1_, double p_70634_3_, double p_70634_5_) {
 	}
 
-	@Override
-	@OnlyIn(Dist.CLIENT)
-	public void lerpTo(double pX, double pY, double pZ, float pYRot, float pXRot, int pSteps) {
-	}
+	// mc26.3: Entity#lerpTo 已被 26.3 移除，这个空覆写连同 @Override 一并删除。
 
 	@Override
 	protected void handleStallInformation(double x, double y, double z, float angle) {

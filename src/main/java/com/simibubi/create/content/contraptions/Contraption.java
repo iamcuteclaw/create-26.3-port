@@ -93,9 +93,12 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -128,7 +131,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-import net.neoforged.neoforge.registries.GameData;
 import net.minecraft.core.UUIDUtil;
 
 public abstract class Contraption {
@@ -784,7 +786,8 @@ public abstract class Contraption {
 
 		stabilizedSubContraptions.clear();
 		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("SubContraptions"),
-			c -> stabilizedSubContraptions.put(c.read("Id", UUIDUtil.CODEC).orElse(null), BlockFace.fromNBT(c.getCompoundOrEmpty("Location"))));
+			// mc26.3: catnip's BlockFace#fromNBT is gone; use its bundled CODEC.
+			c -> stabilizedSubContraptions.put(c.read("Id", UUIDUtil.CODEC).orElse(null), c.read("Location", BlockFace.CODEC).orElse(null)));
 
 		interactors.clear();
 		NBTHelper.iterateCompoundList(nbt.getListOrEmpty("Interactors"), c -> {
@@ -798,11 +801,35 @@ public abstract class Contraption {
 		});
 
 		if (nbt.contains("BoundsFront"))
-			bounds = NBTHelper.readAABB(nbt.getListOrEmpty("BoundsFront"));
+			bounds = readBounds(nbt.getListOrEmpty("BoundsFront"));
 
 		stalled = nbt.getBooleanOr("Stalled", false);
 		hasUniversalCreativeCrate = nbt.getBooleanOr("BottomlessSupply", false);
 		anchor = NBTHelper.readBlockPos(nbt, "Anchor");
+	}
+
+	/**
+	 * mc26.3: NBTHelper.readAABB/writeAABB do not exist on this branch's NBTHelper (catnip dropped them and
+	 * they were never restored here), and 26.3's AABB has no CODEC. The original 6-double ListTag layout is
+	 * therefore reproduced in place: minX, minY, minZ, maxX, maxY, maxZ.
+	 */
+	private static AABB readBounds(ListTag list) {
+		if (list.size() < 6)
+			return null;
+		return new AABB(list.getDouble(0), list.getDouble(1), list.getDouble(2),
+			list.getDouble(3), list.getDouble(4), list.getDouble(5));
+	}
+
+	/** mc26.3: see {@link #readBounds(ListTag)}. */
+	private static ListTag writeBounds(AABB bounds) {
+		ListTag list = new ListTag();
+		list.addAndUnwrap(DoubleTag.valueOf(bounds.minX));
+		list.addAndUnwrap(DoubleTag.valueOf(bounds.minY));
+		list.addAndUnwrap(DoubleTag.valueOf(bounds.minZ));
+		list.addAndUnwrap(DoubleTag.valueOf(bounds.maxX));
+		list.addAndUnwrap(DoubleTag.valueOf(bounds.maxY));
+		list.addAndUnwrap(DoubleTag.valueOf(bounds.maxZ));
+		return list;
 	}
 
 	public CompoundTag writeNBT(HolderLookup.Provider registries, boolean spawnPacket) {
@@ -876,8 +903,8 @@ public abstract class Contraption {
 		nbt.put("SubContraptions", NBTHelper.writeCompoundList(stabilizedSubContraptions.entrySet(), e -> {
 			CompoundTag tag = new CompoundTag();
 			tag.store("Id", UUIDUtil.CODEC, e.getKey());
-			tag.put("Location", e.getValue()
-				.serializeNBT());
+			// mc26.3: catnip's BlockFace#serializeNBT is gone; use its bundled CODEC.
+			tag.store("Location", BlockFace.CODEC, e.getValue());
 			return tag;
 		}));
 
@@ -892,7 +919,7 @@ public abstract class Contraption {
 		nbt.putBoolean("BottomlessSupply", hasUniversalCreativeCrate);
 
 		if (bounds != null) {
-			ListTag bb = NBTHelper.writeAABB(bounds);
+			ListTag bb = writeBounds(bounds);
 			nbt.put("BoundsFront", bb);
 		}
 
@@ -905,13 +932,14 @@ public abstract class Contraption {
 
 	private CompoundTag writeBlocksCompound(boolean spawnPacket) {
 		CompoundTag compound = new CompoundTag();
-		HashMapPalette<BlockState> palette = new HashMapPalette<>(GameData.getBlockStateIDMap(), 16, (i, s) -> {
-			throw new IllegalStateException("Palette Map index exceeded maximum");
-		});
+		// mc26.3: HashMapPalette no longer takes an IdMap; use (bits) plus idFor(value, resizeHandler).
+		HashMapPalette<BlockState> palette = new HashMapPalette<>(16);
 		ListTag blockList = new ListTag();
 
 		for (StructureBlockInfo block : this.blocks.values()) {
-			int id = palette.idFor(block.state());
+			int id = palette.idFor(block.state(), (bits, value) -> {
+				throw new IllegalStateException("Palette Map index exceeded maximum");
+			});
 			BlockPos pos = block.pos();
 			CompoundTag c = new CompoundTag();
 			c.putLong("Pos", pos.asLong());
@@ -942,8 +970,9 @@ public abstract class Contraption {
 		}
 
 		ListTag paletteNBT = new ListTag();
-		for (int i = 0; i < palette.getSize(); ++i)
-			paletteNBT.add(NbtUtils.writeBlockState(palette.values.byId(i)));
+		// mc26.3: the values field is now private; use getEntries() instead.
+		for (BlockState state : palette.getEntries())
+			paletteNBT.add(NbtUtils.writeBlockState(state));
 
 		compound.put("Palette", paletteNBT);
 		compound.put("BlockList", blockList);
@@ -961,14 +990,13 @@ public abstract class Contraption {
 		ListTag blockList;
 		if (usePalettedDeserialization) {
 			CompoundTag c = ((CompoundTag) compound);
-			palette = new HashMapPalette<>(GameData.getBlockStateIDMap(), 16, (i, s) -> {
-				throw new IllegalStateException("Palette Map index exceeded maximum");
-			});
-
+			// mc26.3: HashMapPalette no longer takes an IdMap; (bits, entries) fills it in one go,
+			// which keeps the palette indices identical to the old implementation.
 			ListTag list = c.getListOrEmpty("Palette");
-			palette.values.clear();
+			List<BlockState> paletteEntries = new ArrayList<>(list.size());
 			for (int i = 0; i < list.size(); ++i)
-				palette.values.add(NbtUtils.readBlockState(holderGetter, list.getCompoundOrEmpty(i)));
+				paletteEntries.add(NbtUtils.readBlockState(holderGetter, list.getCompoundOrEmpty(i)));
+			palette = new HashMapPalette<>(16, paletteEntries);
 
 			blockList = c.getListOrEmpty("BlockList");
 		} else {
@@ -1122,8 +1150,11 @@ public abstract class Contraption {
 
 				if (nonBrittles)
 					for (Direction face : Iterate.directions)
-						state = state.updateShape(face, world.getBlockState(targetPos.relative(face)), world, targetPos,
-							targetPos.relative(face));
+						// mc26.3: updateShape is now (level, ticks, pos, dir, neighbourPos,
+					// neighbourState, random), mirroring vanilla's Block#updateFromNeighbourShapes;
+					// Level serves as both the LevelReader and the ScheduledTickAccess.
+					state = state.updateShape(world, world, targetPos, face, targetPos.relative(face),
+						world.getBlockState(targetPos.relative(face)), world.getRandom());
 
 				BlockState blockState = world.getBlockState(targetPos);
 				if (blockState.getDestroySpeed(world, targetPos) == -1 || (state.getCollisionShape(world, targetPos)
@@ -1193,7 +1224,10 @@ public abstract class Contraption {
 						}
 					}
 
-					blockEntity.loadWithComponents(tag, world.registryAccess());
+					// mc26.3: loadWithComponents only takes a ValueInput now;
+					// the registries ride along inside the TagValueInput.
+					blockEntity.loadWithComponents(
+						TagValueInput.create(ProblemReporter.DISCARDING, world.registryAccess(), tag));
 				}
 
 				storage.unmount(world, block, targetPos, blockEntity);

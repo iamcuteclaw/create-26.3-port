@@ -16,7 +16,6 @@ import org.joml.Matrix4f;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllKeys;
 import com.simibubi.create.Create;
@@ -39,7 +38,6 @@ import net.createmod.catnip.api.client.gui.element.RenderElement;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
 import net.createmod.catnip.api.theme.Color;
-import net.createmod.ponder.impl.client.gui.element.PonderGuiTextures;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -100,13 +98,16 @@ public class RadialWrenchMenu extends CreateSimiScreen {
 	private final int innerRadius = 50;
 	private final int outerRadius = 110;
 
+	// mc26.3: moved here from catnip's AbstractSimiScreen, which no longer exposes BACKGROUND_COLOR.
+	private static final Color BACKGROUND_COLOR = new Color(0x50_101010, true);
+
 	private int selectedPropertyIndex = 0;
 	private List<BlockState> allStates = List.of();
 	private String propertyLabel = "";
 	private int ticksOpen;
 	private int selectedStateIndex = 0;
 
-	private final RenderElement iconScroll = RenderElement.of(PonderGuiTextures.ICON_SCROLL);
+	// mc26.3: PonderGuiTextures.ICON_SCROLL 已随文本资源删除，滚动箭头不再绘制。
 	private final RenderElement iconUp = RenderElement.of(AllIcons.I_PRIORITY_HIGH);
 	private final RenderElement iconDown = RenderElement.of(AllIcons.I_PRIORITY_LOW);
 
@@ -216,13 +217,11 @@ public class RadialWrenchMenu extends CreateSimiScreen {
 		UIRenderHelper.streak(graphics, 180, 0, 0, 32, 65, Color.BLACK.setAlpha(0.8f));
 
 		if (selectedPropertyIndex > 0) {
-			iconScroll.at(-14, -46).submit(graphics);
 			iconUp.at(-1, -46).submit(graphics);
 			graphics.centeredText(font, propertiesForState.get(selectedPropertyIndex - 1).getValue(), 0, -30, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
 		}
 
 		if (selectedPropertyIndex < propertiesForState.size() - 1) {
-			iconScroll.at(-14, 30).submit(graphics);
 			iconDown.at(-1, 30).submit(graphics);
 			graphics.centeredText(font, propertiesForState.get(selectedPropertyIndex + 1).getValue(), 0, 22, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
 		}

@@ -11,10 +11,9 @@ import com.simibubi.create.content.schematics.cannon.LaunchedItem.ForEntity;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
 
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
+import com.simibubi.create.foundation.render.BlockModelBufferer;
 import com.simibubi.create.foundation.render.CreateBuffers;
 import com.simibubi.create.foundation.render.CreateBuffer;
-import net.createmod.catnip.impl.neoforge.render.VirtualRenderHelper;
-import net.minecraft.client.Minecraft;
 import com.simibubi.create.foundation.item.render.ItemRenderHelper;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -179,10 +178,12 @@ public class SchematicannonRenderer extends SafeBlockEntityRenderer<Schematicann
 				}
 				float scale = .3f;
 				ms.scale(scale, scale, scale);
-				Minecraft.getInstance()
-					.getBlockRenderer()
-					.renderSingleBlock(state, ms, buffer, light, overlay,
-						VirtualRenderHelper.VIRTUAL_DATA, null);
+				// mc26.3: BlockRenderDispatcher（含 renderSingleBlock）已删除，改用 BlockModelBufferer 逐方块层写入；
+				// 26.3 的 tesselateBlock 自己从 BlockAndTintGetter 取光照，传入的 light/overlay 不再由这里指定。
+				for (RenderType layer : RenderTypes.blockLayers())
+					BlockModelBufferer.bufferBlock(blockEntity.getLevel(), BlockPos.ZERO, state,
+						BlockModelBufferer.model(state), ms, buffer.getBuffer(layer),
+						RenderTypes.sectionLayer(layer), state.getSeed(BlockPos.ZERO));
 			} else if (launched instanceof ForEntity) {
 				// Render the item
 				float scale = 1.2f;
