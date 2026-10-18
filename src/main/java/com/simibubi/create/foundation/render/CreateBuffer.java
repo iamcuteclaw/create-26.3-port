@@ -13,6 +13,7 @@ import com.mojang.math.Axis;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import net.createmod.catnip.api.theme.Color;
 import net.createmod.catnip.api.client.render.SpriteShiftEntry;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.phys.Vec3;
@@ -205,6 +206,20 @@ public class CreateBuffer implements SuperByteBuffer {
 	@Override
 	public void renderInto(PoseStack ms, VertexConsumer consumer) {
 		delegate.renderInto(ms, consumer);
+	}
+
+	/**
+	 * 26.3 没有「立即绘制」了，几何体必须先写进 {@link DeferredBufferSource} 再随
+	 * {@link net.minecraft.client.renderer.SubmitNodeCollector} 一起提交。
+	 */
+	public void submit(net.minecraft.client.renderer.SubmitNodeCollector collector, PoseStack ms) {
+		DeferredBufferSource buffers = new DeferredBufferSource(collector);
+		renderInto(ms, buffers.getBuffer(renderType()));
+		buffers.submit(collector, ms);
+	}
+
+	private RenderType renderType() {
+		return net.minecraft.client.renderer.Sheets.cutoutBlockSheet();
 	}
 
 	@Override

@@ -9,7 +9,7 @@ import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.color.block.BlockColor;
+import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -367,21 +367,25 @@ public abstract class CopycatBlock extends Block implements IBE<CopycatBlockEnti
 	//
 
 	@OnlyIn(Dist.CLIENT)
-	public static BlockColor wrappedColor() {
+	public static BlockTintSource wrappedColor() {
 		return new WrappedBlockColor();
 	}
 
 	@OnlyIn(Dist.CLIENT)
-	public static class WrappedBlockColor implements BlockColor {
+	public static class WrappedBlockColor implements BlockTintSource {
 
 		@Override
-		public int getColor(BlockState pState, @Nullable BlockAndTintGetter pLevel, @Nullable BlockPos pPos,
-							int pTintIndex) {
-			if (pLevel == null || pPos == null)
-				return GrassColor.get(0.5D, 1.0D);
-			return Minecraft.getInstance()
+		public int color(BlockState pState) {
+			// 26.3 的 BlockTintSource#color 只拿到方块状态，世界内的染色走 colorInWorld
+			return 0xFFFFFF;
+		}
+
+		@Override
+		public int colorInWorld(BlockState pState, BlockAndTintGetter pLevel, BlockPos pPos) {
+			BlockTintSource source = Minecraft.getInstance()
 				.getBlockColors()
-				.getColor(getMaterial(pLevel, pPos), pLevel, pPos, pTintIndex);
+				.getTintSource(getMaterial(pLevel, pPos), 0);
+			return source == null ? GrassColor.get(0.5D, 1.0D) : source.color(getMaterial(pLevel, pPos));
 		}
 
 	}
