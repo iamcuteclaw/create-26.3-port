@@ -80,7 +80,7 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 	}
 
 	@Override
-	protected void extractBackground(GuiGraphicsExtractor graphics, float partialTicks, int mouseX, int mouseY) {
+	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		int x = leftPos + imageWidth - BG.getWidth();
 		int y = topPos;
 
@@ -121,7 +121,8 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 				hoveredToolboxSlot = slot;
 				GlStates.disableDepthTest();
 				GlStates.colorMask(true, true, true, false);
-				int slotColor = this.getSlotColor(baseIndex);
+				// mc26.3: AbstractContainerScreen#getSlotColor was removed; use the old default highlight colour.
+				int slotColor = 0x80FFFFFF;
 				graphics.fillGradient(i, j, i + 16, j + 16, slotColor, slotColor);
 				GlStates.colorMask(true, true, true, true);
 				GlStates.enableDepthTest();
@@ -147,16 +148,17 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
 			.translate(0, -6 / 16f, 12 / 16f)
 			.rotateXDegrees(-105 * menu.contentHolder.lid.getValue(partialTicks))
 			.translate(0, 6 / 16f, -12 / 16f);
-		GuiGameElement.of(AllPartialModels.TOOLBOX_LIDS.get(color))
-			.render(graphics);
+		// mc26.3: PartialModel GUI rendering was removed from catnip; the animated lid/drawer previews are
+		// skipped (the toolbox base above still renders normally).
+		/* GuiGameElement.of(AllPartialModels.TOOLBOX_LIDS.get(color)).submit(graphics); */
 		ms.popPose();
 
 		for (int offset : Iterate.zeroAndOne) {
 			ms.pushPose();
 			ms.translate(0, -offset * 1 / 8f,
 				menu.contentHolder.drawers.getValue(partialTicks) * -.175f * (2 - offset));
-			GuiGameElement.of(AllPartialModels.TOOLBOX_DRAWER)
-				.render(graphics);
+			// mc26.3: PartialModel GUI rendering was removed from catnip.
+			/* GuiGameElement.of(AllPartialModels.TOOLBOX_DRAWER).submit(graphics); */
 			ms.popPose();
 		}
 		ms.popPose();

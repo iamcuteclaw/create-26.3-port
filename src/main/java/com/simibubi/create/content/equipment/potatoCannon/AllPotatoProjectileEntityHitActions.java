@@ -31,7 +31,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.monster.zombie.ZombieVillager;
 import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ConsumeEffect;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -167,11 +169,10 @@ public class AllPotatoProjectileEntityHitActions {
 				double teleportZ = entityZ + (livingEntity.getRandom()
 					.nextDouble() - 0.5D) * teleportDiameter;
 
-				EntityTeleportEvent.ChorusFruit event =
-					EventHooks.onChorusFruitTeleport(livingEntity, teleportX, teleportY, teleportZ);
-				if (event.isCanceled())
-					return false;
-				if (livingEntity.randomTeleport(event.getTargetX(), event.getTargetY(), event.getTargetZ(), true)) {
+				// mc26.3: EntityTeleportEvent.ChorusFruit moved inside LivingEntity#randomTeleport, which fires
+				// the ItemConsumption sub-event when the consumed stack is passed in.
+				if (livingEntity.randomTeleport(teleportX, teleportY, teleportZ, true,
+					BlockTags.CONSUMABLE_DOES_NOT_TELEPORT_TO, projectile)) {
 					if (livingEntity.isPassenger())
 						livingEntity.stopRiding();
 
@@ -196,7 +197,7 @@ public class AllPotatoProjectileEntityHitActions {
 	public enum CureZombieVillager implements PotatoProjectileEntityHitAction {
 		INSTANCE;
 
-		private static final FoodEffects EFFECT = new FoodEffects(Foods.GOLDEN_APPLE, false);
+		private static final FoodEffects EFFECT = new FoodEffects(Consumables.GOLDEN_APPLE, false);
 		private static final GameProfile ZOMBIE_CONVERTER_NAME =
 			new GameProfile(UUID.fromString("be12d3dc-27d3-4992-8c97-66be53fd49c5"), "Converter");
 		private static final WorldAttached<FakePlayer> ZOMBIE_CONVERTERS =
@@ -251,7 +252,7 @@ public class AllPotatoProjectileEntityHitActions {
 	private static void applyEffect(LivingEntity entity, MobEffectInstance effect) {
 		if (effect.getEffect().value().isInstantaneous()) {
 			effect.getEffect().value()
-				.applyInstantenousEffect(null, null, entity, effect.getDuration(), 1.0);
+				.applyInstantaneousEffect((ServerLevel) entity.level(), null, null, entity, effect.getDuration(), 1.0);
 		} else {
 			entity.addEffect(effect);
 		}

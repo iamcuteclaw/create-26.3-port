@@ -1,6 +1,7 @@
 package com.simibubi.create.content.equipment.blueprint;
 
 import com.google.common.collect.ImmutableList;
+import com.simibubi.create.AllItems;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.logistics.filter.FilterScreenPacket;
 import com.simibubi.create.content.logistics.filter.FilterScreenPacket.Option;
@@ -65,7 +66,7 @@ public class BlueprintScreen extends AbstractSimiContainerScreen<BlueprintMenu> 
 	}
 
 	@Override
-	protected void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		int invX = getLeftOfCentered(PLAYER_INVENTORY.getWidth());
 		int invY = topPos + background.getHeight() + 4;
 		renderPlayerInventory(graphics, invX, invY);
@@ -76,15 +77,16 @@ public class BlueprintScreen extends AbstractSimiContainerScreen<BlueprintMenu> 
 		background.render(graphics, x, y);
 		graphics.text(font, title, x + 15, y + 4, 0xFFFFFF, false);
 
-		GuiGameElement.of(AllPartialModels.CRAFTING_BLUEPRINT_1x1).<GuiGameElement
+		// mc26.3: GuiGameElement lost its PartialModel overload; preview the blueprint item model instead.
+		GuiGameElement.of(AllItems.CRAFTING_BLUEPRINT.asStack()).<GuiGameElement
 			.GuiRenderBuilder>at(x + background.getWidth() + 20, y + background.getHeight() - 32, 0)
 			.rotate(45, -45, 22.5f)
 			.scale(40)
-			.render(graphics);
+			.submit(graphics);
 	}
 
 	@Override
-	protected void renderTooltip(GuiGraphicsExtractor graphics, int x, int y) {
+	protected void extractTooltip(GuiGraphicsExtractor graphics, int x, int y) {
 		if (!menu.getCarried()
 			.isEmpty() || this.hoveredSlot == null || hoveredSlot.container == menu.playerInventory) {
 			graphics.setComponentTooltipForNextFrame(font, java.util.Collections.emptyList(), x, y);

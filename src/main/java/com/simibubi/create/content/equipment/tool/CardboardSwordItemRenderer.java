@@ -18,7 +18,10 @@ public class CardboardSwordItemRenderer extends CustomRenderedItemModelRenderer 
 	@Override
 	protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer,
 		ItemDisplayContext transformType, PoseStack ms, DeferredBufferSource buffer, int light, int overlay) {
-		renderer.render(transformType == ItemDisplayContext.GUI ? model.getOriginalModel() : HELD.get(), light);
+		if (transformType == ItemDisplayContext.GUI)
+			renderer.render(model.getOriginalModel(), light);
+		else
+			renderer.render(HELD.get(), light);
 	}
 
 }

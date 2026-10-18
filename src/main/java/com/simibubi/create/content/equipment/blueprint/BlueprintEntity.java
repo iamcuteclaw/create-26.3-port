@@ -220,7 +220,7 @@ public class BlueprintEntity extends BlockAttachedEntity
 
 	@Override
 	public boolean survives() {
-		if (hasLevelCollision(getBoundingBox()))
+		if (!level().noCollision(this, getBoundingBox()))
 			return false;
 
 		int i = Math.max(1, this.getWidth() / 16);

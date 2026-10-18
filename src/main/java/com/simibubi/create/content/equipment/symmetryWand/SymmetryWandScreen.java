@@ -147,8 +147,9 @@ public class SymmetryWandScreen extends CreateSimiScreen {
 		ms.rotate(Axis.of(new Vector3f(.3f, 1f, 0f)).rotationDegrees(-22.5f));
 		currentElement.applyModelTransform(ms);
 		// RenderSystem.multMatrix(ms.peek().getModel());
-		GuiGameElement.of(currentElement.getModel())
-			.render(graphics);
+		// mc26.3: catnip's GuiGameElement no longer accepts a PartialModel, and the symmetry mirror
+		// models have no item/block form. The 3D preview is skipped until a model-based GUI element exists.
+		// GuiGameElement.of(currentElement.getModel()).submit(graphics);
 
 		ms.popPose();
 	}

@@ -26,6 +26,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.context.UseOnContext;
@@ -152,9 +153,9 @@ public class SandPaperItem extends Item implements CustomUseEffectsItem {
 	}
 
 	@Override
-	public void releaseUsing(ItemStack stack, Level worldIn, LivingEntity entityLiving, int timeLeft) {
+	public boolean releaseUsing(ItemStack stack, Level worldIn, LivingEntity entityLiving, int timeLeft) {
 		if (!(entityLiving instanceof Player player))
-			return;
+			return false;
 		if (stack.has(AllDataComponents.SAND_PAPER_POLISHING)) {
 			ItemStack toPolish = stack.get(AllDataComponents.SAND_PAPER_POLISHING).item();
 			//noinspection DataFlowIssue - toPolish won't be null as we do call .has before calling .get
@@ -162,6 +163,7 @@ public class SandPaperItem extends Item implements CustomUseEffectsItem {
 				.placeItemBackInInventory(toPolish, Prediction.SERVER_ONLY);
 			stack.remove(AllDataComponents.SAND_PAPER_POLISHING);
 		}
+		return false;
 	}
 
 	@Override
@@ -187,7 +189,7 @@ public class SandPaperItem extends Item implements CustomUseEffectsItem {
 	}
 
 	@Override
-	public boolean canPerformAction(ItemStack stack, ItemAbility itemAbility) {
+	public boolean canPerformAction(ItemInstance stack, ItemAbility itemAbility) {
 		// mc26.3: neither AXE_SCRAPE nor AXE_WAX_OFF exist any more, so the sandpaper advertises
 		// no tool actions and only keeps its polishing item-use behaviour.
 		return false;
@@ -209,16 +211,13 @@ public class SandPaperItem extends Item implements CustomUseEffectsItem {
 
 		// After 6 ticks play the sound every 7th
 		if ((entity.getTicksUsingItem() - 6) % 7 == 0)
-			entity.playSound(entity.getEatingSound(stack), 0.9F + 0.2F * random.nextFloat(),
+			entity.playSound(AllSoundEvents.SANDING_SHORT.getMainEvent(), 0.9F + 0.2F * random.nextFloat(),
 				random.nextFloat() * 0.2F + 0.9F);
 
 		return true;
 	}
 
-	@Override
-	public SoundEvent getEatingSound() {
-		return AllSoundEvents.SANDING_SHORT.getMainEvent();
-	}
+	// mc26.3: Item#getEatingSound was removed; the sound is now played directly in triggerUseEffects.
 
 	@Override
 	public ItemUseAnimation getUseAnimation(ItemStack stack) {
@@ -230,12 +229,11 @@ public class SandPaperItem extends Item implements CustomUseEffectsItem {
 		return 32;
 	}
 
-	@Override
-	public int getEnchantmentValue() {
-		return 1;
-	}
+	// mc26.3: Item#getEnchantmentValue was removed; enchantability now comes from the
+	// DataComponents.ENCHANTABLE component applied at registration time.
 
-	@Override
+	// mc26.3: NeoForge removed Item#initializeClient(Consumer<IClientItemExtensions>); registration has to
+	// move to a client setup callback.
 	@OnlyIn(Dist.CLIENT)
 	public void initializeClient(Consumer<IClientItemExtensions> consumer) {
 		consumer.accept(SimpleCustomRenderer.create(this, new SandPaperItemRenderer()));

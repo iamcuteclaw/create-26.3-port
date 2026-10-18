@@ -13,6 +13,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -41,10 +42,10 @@ public class DivingHelmetItem extends BaseArmorItem {
 	}
 
 	@Override
-	public int getEnchantmentLevel(ItemStack stack, HolderLookup<Enchantment> lookup, Holder<Enchantment> enchantment) {
+	public int getEnchantmentLevel(ItemInstance stack, Holder<Enchantment> enchantment) {
 		if (enchantment.is(Enchantments.AQUA_AFFINITY))
 			return 1;
-		return super.getEnchantmentLevel(stack, lookup, enchantment);
+		return super.getEnchantmentLevel(stack, enchantment);
 	}
 
 	@Override

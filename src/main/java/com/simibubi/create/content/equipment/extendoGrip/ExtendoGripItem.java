@@ -303,7 +303,7 @@ public class ExtendoGripItem extends Item {
 		if (!isUncaughtClientInteraction(entity, target))
 			return;
 		if (isHoldingExtendoGrip(entity))
-			ClientNetworkHelper.INSTANCE.sendToServer(new ExtendoGripInteractionPacket(target, event.getHand(), event.getLocalPos()));
+			ClientNetworkHelper.INSTANCE.sendToServer(new ExtendoGripInteractionPacket(target, event.getHand(), event.getLocation()));
 	}
 
 	public static boolean isHoldingExtendoGrip(Player player) {
@@ -313,7 +313,8 @@ public class ExtendoGripItem extends Item {
 		return holdingGrip;
 	}
 
-	@Override
+	// mc26.3: NeoForge removed Item#initializeClient(Consumer<IClientItemExtensions>), so this hook is no
+	// longer invoked by the framework; the registration has to move to a client setup callback.
 	@OnlyIn(Dist.CLIENT)
 	public void initializeClient(Consumer<IClientItemExtensions> consumer) {
 		consumer.accept(SimpleCustomRenderer.create(this, new ExtendoGripItemRenderer()));

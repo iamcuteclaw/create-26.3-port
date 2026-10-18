@@ -1,27 +1,15 @@
 package com.simibubi.create.content.equipment.armor;
 
-import com.simibubi.create.Create;
-import com.simibubi.create.foundation.mixin.accessor.GuiAccessor;
-
 import net.createmod.catnip.api.animation.LerpedFloat;
 import net.createmod.catnip.api.animation.LerpedFloat.Chaser;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
-public class CardboardArmorStealthOverlay extends Gui implements IClientItemExtensions {
-
-	public CardboardArmorStealthOverlay() {
-		super();
-	}
-
-	private static final Identifier PACKAGE_BLUR_LOCATION = Create.asResource("textures/misc/package_blur.png");
+// mc26.3: Gui lost its no-arg constructor and renderTextureOverlay(); this class is only instantiated as an
+// empty client extension for the cardboard armor items, so the unused Gui-based overlay was dropped.
+public class CardboardArmorStealthOverlay implements IClientItemExtensions {
 
 	private static LerpedFloat opacity = LerpedFloat.linear()
 		.startWithValue(0)
@@ -34,16 +22,6 @@ public class CardboardArmorStealthOverlay extends Gui implements IClientItemExte
 
 		opacity.tickChaser();
 		opacity.updateChaseTarget(CardboardArmorHandler.testForStealth(player) ? 1 : 0);
-	}
-
-	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
-		Minecraft mc = Minecraft.getInstance();
-		float value = opacity.getValue(partialTick);
-		if (value == 0)
-			return;
-		((GuiAccessor) this).create$renderTextureOverlay(new GuiGraphicsExtractor(mc, mc.renderBuffers()
-			.bufferSource()), PACKAGE_BLUR_LOCATION, value);
 	}
 
 }

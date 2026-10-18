@@ -55,7 +55,8 @@ public class SandPaperPolishingRecipe extends StandardProcessingRecipe<SingleRec
 
 	public static List<RecipeHolder<SandPaperPolishingRecipe>> getMatchingRecipes(Level world, ItemStack stack) {
 		SingleRecipeInput input = new SingleRecipeInput(stack);
-		return CreateRecipeAccess.allRecipesFor(world, AllRecipeTypes.SANDPAPER_POLISHING.getType())
+		return CreateRecipeAccess.allRecipesFor(world,
+				AllRecipeTypes.SANDPAPER_POLISHING.<SingleRecipeInput, SandPaperPolishingRecipe>getType())
 			.stream()
 			.filter(holder -> holder.value()
 				.matches(input, world))

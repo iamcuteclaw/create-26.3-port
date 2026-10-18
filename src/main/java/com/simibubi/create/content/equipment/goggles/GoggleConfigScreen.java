@@ -78,9 +78,8 @@ public class GoggleConfigScreen extends CreateSimiScreen {
 	}
 
 	@Override
-	public boolean mouseDragged(double p_mouseDragged_1_, double p_mouseDragged_3_, int p_mouseDragged_5_,
-								double p_mouseDragged_6_, double p_mouseDragged_8_) {
-		updateOffset(p_mouseDragged_1_, p_mouseDragged_3_);
+	public boolean mouseDragged(MouseButtonEvent event, double p_mouseDragged_6_, double p_mouseDragged_8_) {
+		updateOffset(event.x(), event.y());
 
 		return true;
 	}

@@ -28,6 +28,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -59,7 +60,7 @@ public class BlueprintItem extends Item {
 		TypedEntityData<?> customData = stack.get(DataComponents.ENTITY_DATA);
 
 		if (customData != null)
-			customData.apply(hangingentity);
+			customData.loadInto(hangingentity);
 			return InteractionResult.CONSUME;
 		if (!world.isClientSide()) {
 			hangingentity.playPlacementSound();
@@ -71,7 +72,8 @@ public class BlueprintItem extends Item {
 	}
 
 	public static void assignCompleteRecipe(Level level, ItemStackHandler inv, Recipe<?> recipe) {
-		NonNullList<Ingredient> ingredients = NonNullList.withSize(9, Ingredient.EMPTY);
+		// mc26.3: Ingredient.EMPTY was removed together with empty ingredients.
+		List<Ingredient> ingredients = new ArrayList<>(RecipeCompat.ingredients(recipe));
 		for (int idx = 0; idx < RecipeCompat.ingredients(recipe).size(); idx++) {
 			ingredients.set(idx, RecipeCompat.ingredients(recipe).get(idx));
 		}

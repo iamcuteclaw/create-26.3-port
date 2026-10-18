@@ -6,6 +6,7 @@ import com.simibubi.create.AllParticleTypes;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
@@ -82,10 +83,10 @@ public class SoulParticle extends CustomRotationParticle {
 	}
 
 	@Override
-	public void render(VertexConsumer builder, Camera camera, float partialTicks) {
+	public void extract(QuadParticleRenderState renderState, Camera camera, float partialTicks) {
 		if (!isVisible)
 			return;
-		super.render(builder, camera, partialTicks);
+		super.extract(renderState, camera, partialTicks);
 	}
 
 	public void setFrame(int frame) {

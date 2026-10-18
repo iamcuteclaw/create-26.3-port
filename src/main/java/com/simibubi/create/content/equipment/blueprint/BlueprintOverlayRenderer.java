@@ -406,7 +406,7 @@ public class BlueprintOverlayRenderer {
 						cycle++;
 						continue;
 					}
-					if ((mc.getTimer().getGameTime() / 40) % cycle != i)
+					if ((AnimationTickHolder.getTicks() / 40) % cycle != i)
 						continue;
 					guiGraphics.setComponentTooltipForNextFrame(mc.font, tooltipLines, mc.getWindow()
 							.getGuiScaledWidth(),

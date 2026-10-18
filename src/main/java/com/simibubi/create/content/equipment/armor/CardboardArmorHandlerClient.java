@@ -7,6 +7,7 @@ import com.google.common.cache.Cache;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.logistics.box.PackageRenderer;
+import com.simibubi.create.foundation.render.DeferredBufferSource;
 import com.simibubi.create.foundation.utility.TickBasedCache;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
@@ -33,7 +34,7 @@ public class CardboardArmorHandlerClient {
 
 	@SubscribeEvent
 	public static void keepCacheAliveDesignDespiteNotRendering(PlayerTickEvent.Post event) {
-		Player player = event.getLivingEntity();
+		Player player = event.getEntity();
 		if (!CardboardArmorHandler.testForStealth(player))
 			return;
 		try {
@@ -44,9 +45,13 @@ public class CardboardArmorHandlerClient {
 	}
 
 	@SubscribeEvent(priority = EventPriority.HIGH)
-	public static void playerRendersAsBoxWhenSneaking(RenderPlayerEvent.Pre event) {
-		Player player = event.getLivingEntity();
-		if (!CardboardArmorHandler.testForStealth(player))
+	public static void playerRendersAsBoxWhenSneaking(RenderPlayerEvent.Pre<?> event) {
+		// mc26.3: render states no longer expose the entity directly; AvatarRenderState carries its network id.
+		Player player = null;
+		if (Minecraft.getInstance().level != null
+			&& Minecraft.getInstance().level.getEntity(event.getRenderState().id) instanceof Player p)
+			player = p;
+		if (player == null || !CardboardArmorHandler.testForStealth(player))
 			return;
 
 		event.setCanceled(true);
@@ -58,7 +63,7 @@ public class CardboardArmorHandlerClient {
 		PoseStack ms = event.getPoseStack();
 		ms.pushPose();
 
-		Vec3 renderOffset = event.getRenderer().getRenderOffset(event.getState());
+		Vec3 renderOffset = event.getRenderer().getRenderOffset(event.getRenderState());
 		ms.translate(0, -renderOffset.y, 0);
 
 		float movement = (float) player.position()
@@ -77,8 +82,10 @@ public class CardboardArmorHandlerClient {
 
 		try {
 			PartialModel model = AllPartialModels.PACKAGES_TO_HIDE_AS.get(getCurrentBoxIndex(player));
-			PackageRenderer.renderBox(player, interpolatedYaw, ms, event.getMultiBufferSource(),
-				event.getPackedLight(), model);
+			// mc26.3: no immediate MultiBufferSource any more - record vertices then submit them to the collector.
+			DeferredBufferSource buffer = new DeferredBufferSource(event.getSubmitNodeCollector());
+			PackageRenderer.renderBox(player, interpolatedYaw, ms, buffer, event.getRenderState().lightCoords, model);
+			buffer.submit(event.getSubmitNodeCollector(), ms);
 		} catch (ExecutionException e) {
 			e.printStackTrace();
 		}

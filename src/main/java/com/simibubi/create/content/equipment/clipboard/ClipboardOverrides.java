@@ -61,11 +61,11 @@ public class ClipboardOverrides {
 	public static void addOverrideModels(DataGenContext<Item, ClipboardBlockItem> c, RegistrateItemModelGenerator p) {
 		Item item = c.get();
 		p.generateFlatItem(item, ModelTemplates.FLAT_ITEM,
-			TextureMapping.layer0(p.modItemTexture(typeFile(ClipboardType.EMPTY))));
+			p.modItemTexture(typeFile(ClipboardType.EMPTY)));
 		for (ClipboardType type : ClipboardType.values()) {
 			if (type == ClipboardType.EMPTY)
 				continue;
-			p.generateFlatItem(item, ModelTemplates.FLAT_ITEM, TextureMapping.layer0(p.modItemTexture(typeFile(type))));
+			p.generateFlatItem(item, ModelTemplates.FLAT_ITEM, p.modItemTexture(typeFile(type)));
 		}
 	}
 

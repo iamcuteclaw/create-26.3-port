@@ -204,9 +204,11 @@ public class SymmetryWandItem extends Item {
 
 			if (world.isUnobstructed(block, position, CollisionContext.of(player))) {
 				BlockState blockState = blockSet.get(position);
-				for (Direction face : Iterate.directions)
-					blockState = blockState.updateShape(face, world.getBlockState(position.relative(face)), world,
-						position, position.relative(face));
+				for (Direction face : Iterate.directions) {
+					BlockPos neighbourPos = position.relative(face);
+					blockState = blockState.updateShape(world, world, position, face, neighbourPos,
+						world.getBlockState(neighbourPos), world.getRandom());
+				}
 
 				if (player.isCreative()) {
 					world.setBlockAndUpdate(position, blockState);
@@ -312,7 +314,8 @@ public class SymmetryWandItem extends Item {
 		return false;
 	}
 
-	@Override
+	// mc26.3: NeoForge removed Item#initializeClient(Consumer<IClientItemExtensions>); registration has to
+	// move to a client setup callback.
 	@OnlyIn(Dist.CLIENT)
 	public void initializeClient(Consumer<IClientItemExtensions> consumer) {
 		consumer.accept(SimpleCustomRenderer.create(this, new SymmetryWandItemRenderer()));

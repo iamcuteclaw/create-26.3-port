@@ -73,7 +73,7 @@ public class BlueprintMenu extends GhostItemMenu<BlueprintSection> {
 
 		ServerPlayer serverplayerentity = (ServerPlayer) player;
 		CraftingContainer craftingInventory = new BlueprintCraftingInventory(this, ghostInventory);
-		Optional<RecipeHolder<CraftingRecipe>> optional = com.simibubi.create.foundation.recipe.CreateRecipeAccess.of(player.level()).getRecipeFor(RecipeType.CRAFTING, craftingInventory.asCraftInput());
+		Optional<RecipeHolder<CraftingRecipe>> optional = com.simibubi.create.foundation.recipe.CreateRecipeAccess.of(player.level()).getRecipeFor(RecipeType.CRAFTING, craftingInventory.asCraftInput(), player.level());
 
 		if (!optional.isPresent()) {
 			if (ghostInventory.getStackInSlot(9)

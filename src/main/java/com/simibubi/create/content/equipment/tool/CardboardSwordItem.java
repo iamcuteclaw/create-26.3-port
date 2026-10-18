@@ -49,15 +49,8 @@ public class CardboardSwordItem extends Item {
 		return enchantment.getKey() == Enchantments.KNOCKBACK;
 	}
 
-	@Override
-	public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
-		ItemEnchantments enchants = book.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
-		for (Holder<Enchantment> enchantment : enchants.keySet()) {
-			if (enchantment.getKey() != Enchantments.KNOCKBACK)
-				return false;
-		}
-		return true;
-	}
+	// mc26.3: Item#isBookEnchantable was removed; anvils now consult supportsEnchantment, which already
+	// restricts this sword to Knockback.
 
 	@SubscribeEvent
 	public static void cardboardSwordsMakeNoiseOnClick(PlayerInteractEvent.LeftClickBlock event) {
@@ -76,7 +69,7 @@ public class CardboardSwordItem extends Item {
 	@SubscribeEvent(priority = EventPriority.HIGHEST)
 	public static void cardboardSwordsCannotHurtYou(AttackEntityEvent event) {
 		Player attacker = event.getEntity();
-		if (!(event.getTarget() instanceof LivingEntity target) || target.getType().is(EntityTypeTags.ARTHROPOD))
+		if (!(event.getTarget() instanceof LivingEntity target) || target.getType().builtInRegistryHolder().is(EntityTypeTags.ARTHROPOD))
 			return;
 		ItemStack stack = attacker.getItemInHand(InteractionHand.MAIN_HAND);
 		if (!(AllItems.CARDBOARD_SWORD.isIn(stack)))
@@ -117,10 +110,12 @@ public class CardboardSwordItem extends Item {
 
 	public static void knockback(LivingEntity target, double knockbackStrength, float yRot) {
 		target.stopRiding();
-		target.knockback(knockbackStrength * 0.5F, Mth.sin(yRot * Mth.DEG_TO_RAD), -Mth.cos(yRot * Mth.DEG_TO_RAD));
+		target.knockback(knockbackStrength * 0.5F, Mth.sin(yRot * Mth.DEG_TO_RAD), -Mth.cos(yRot * Mth.DEG_TO_RAD),
+			target.damageSources().generic(), 0);
 	}
 
-	@Override
+	// mc26.3: NeoForge removed Item#initializeClient(Consumer<IClientItemExtensions>); registration has to
+	// move to a client setup callback.
 	@OnlyIn(Dist.CLIENT)
 	public void initializeClient(Consumer<IClientItemExtensions> consumer) {
 		consumer.accept(SimpleCustomRenderer.create(this, new CardboardSwordItemRenderer()));

@@ -12,6 +12,7 @@ import com.simibubi.create.foundation.mixin.accessor.EntityRenderDispatcherAcces
 import com.simibubi.create.foundation.render.CreateBuffers;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.ModelPart.Cube;
@@ -25,6 +26,7 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 
 /**
  * 26.3 全面改写了实体渲染：{@code RenderLayer#render} 变成
@@ -40,7 +42,9 @@ public class CreateHatArmorLayer<S extends LivingEntityRenderState, M extends En
 
 	@Override
 	public void submit(PoseStack ms, SubmitNodeCollector collector, int lightCoords, S state, float yRot, float xRot) {
-		if (!(state.entity instanceof LivingEntity entity))
+		// mc26.3: render states no longer carry the entity; resolve it from the level by type and position.
+		LivingEntity entity = findEntity(state);
+		if (entity == null)
 			return;
 
 		PartialModel hat = EntityHats.getHatFor(entity);
@@ -66,7 +70,7 @@ public class CreateHatArmorLayer<S extends LivingEntityRenderState, M extends En
 
 		ms.scale(1, -1, -1);
 		ms.translate(0, -2.25F / 16.0F, 0);
-		ms.mulPose(Axis.XP.rotationDegrees(-8.5F));
+		ms.rotate(Axis.XP.rotationDegrees(-8.5F));
 
 		CreateBuffers.partial(hat, Blocks.AIR.defaultBlockState())
 			.disableDiffuse()
@@ -74,6 +78,26 @@ public class CreateHatArmorLayer<S extends LivingEntityRenderState, M extends En
 			.submit(collector, ms);
 
 		ms.popPose();
+	}
+
+	private static LivingEntity findEntity(LivingEntityRenderState state) {
+		var level = Minecraft.getInstance().level;
+		if (level == null)
+			return null;
+		AABB area = AABB.ofSize(new net.minecraft.world.phys.Vec3(state.x, state.y + 1.0, state.z), 4.0, 4.0, 4.0);
+		LivingEntity closest = null;
+		double closestDistance = Double.MAX_VALUE;
+		for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, area)) {
+			if (entity.getType() != state.entityType)
+				continue;
+			double distance = entity.position()
+				.distanceToSqr(state.x, state.y, state.z);
+			if (distance < closestDistance) {
+				closestDistance = distance;
+				closest = entity;
+			}
+		}
+		return closest;
 	}
 
 	/// 26.3 的模型不再区分 head/body part 列表，取第一个非空部件作为头部。
@@ -97,10 +121,10 @@ public class CreateHatArmorLayer<S extends LivingEntityRenderState, M extends En
 
 	@SuppressWarnings({"rawtypes", "unchecked"})
 	public static void registerOn(EntityRenderer<?, ?> entityRenderer) {
-		if (!(entityRenderer instanceof LivingEntityRenderer<?, ?> livingRenderer))
+		if (!(entityRenderer instanceof LivingEntityRenderer<?, ?, ?> livingRenderer))
 			return;
 
-		CreateHatArmorLayer<?, ?> layer = new CreateHatArmorLayer<>(livingRenderer);
-		livingRenderer.addLayer((CreateHatArmorLayer) layer);
+		CreateHatArmorLayer layer = new CreateHatArmorLayer(livingRenderer);
+		((LivingEntityRenderer) livingRenderer).addLayer(layer);
 	}
 }

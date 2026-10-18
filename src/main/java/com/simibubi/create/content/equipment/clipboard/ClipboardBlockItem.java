@@ -17,6 +17,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -43,14 +44,14 @@ public class ClipboardBlockItem extends BlockItem implements SupportsItemCopying
 	}
 
 	@Override
-	protected boolean updateCustomBlockEntityTag(BlockPos pPos, Level pLevel, Player pPlayer, ItemStack pStack,
-		BlockState pState) {
-		if (pLevel.isClientSide())
-			return false;
-		if (!(pLevel.getBlockEntity(pPos) instanceof ClipboardBlockEntity cbe))
-			return false;
-		cbe.notifyUpdate();
-		return true;
+	public void onBlockPlacedBy(BlockPlaceContext context, Level level, BlockPos pos, BlockState state, Player player,
+		ItemStack stack) {
+		// mc26.3: BlockItem#updateCustomBlockEntityTag is static now, so the subclass hook moved to
+		// BlockItemExtension#onBlockPlacedBy (the static method itself is invoked by vanilla before this).
+		if (level.isClientSide())
+			return;
+		if (level.getBlockEntity(pos) instanceof ClipboardBlockEntity cbe)
+			cbe.notifyUpdate();
 	}
 
 	@Override

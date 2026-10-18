@@ -72,11 +72,12 @@ public class ToolboxHandlerClient {
 			BlockState state = level.getBlockState(pos);
 			if (state.isAir())
 				return false;
-			result = state.getCloneItemStack(hitResult, level, pos, player);
+			result = state.getBlock().getCloneItemStack(level, pos, state, true, player);
 
 		} else if (hitResult.getType() == HitResult.Type.ENTITY) {
 			Entity entity = ((EntityHitResult) hitResult).getEntity();
-			result = entity.getPickedResult(hitResult);
+			ItemStack picked = entity.getPickResult();
+			result = picked == null ? ItemStack.EMPTY : picked;
 		}
 
 		if (result.isEmpty())

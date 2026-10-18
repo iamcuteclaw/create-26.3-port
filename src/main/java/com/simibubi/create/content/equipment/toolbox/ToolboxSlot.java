@@ -8,11 +8,13 @@ public class ToolboxSlot extends SlotItemHandler {
 
 	private ToolboxMenu toolboxMenu;
 	private boolean isVisible;
+	private final IItemHandler itemHandler;
 
 	public ToolboxSlot(ToolboxMenu menu, IItemHandler itemHandler, int index, int xPosition, int yPosition, boolean isVisible) {
 		super(itemHandler, index, xPosition, yPosition);
 		this.toolboxMenu = menu;
 		this.isVisible = isVisible;
+		this.itemHandler = itemHandler;
 	}
 
 	@Override
@@ -26,9 +28,11 @@ public class ToolboxSlot extends SlotItemHandler {
 		int maxInput = stack.getMaxStackSize();
 		maxAdd.setCount(maxInput);
 
-		IItemHandler handler = this.getItemHandler();
-		ItemStack currentStack = handler.getStackInSlot(index);
-		ItemStack remainder = handler.insertItem(index, maxAdd, true);
+		// mc26.3: SlotItemHandler keeps its handler/index private; use the index from Slot#getSlotIndex().
+		IItemHandler handler = this.itemHandler;
+		int slot = this.getSlotIndex();
+		ItemStack currentStack = handler.getStackInSlot(slot);
+		ItemStack remainder = handler.insertItem(slot, maxAdd, true);
 		int current = currentStack.getCount();
 		int added = maxInput - remainder.getCount();
 		return current + added;

@@ -48,6 +48,8 @@ public class RadialToolboxMenu extends CreateSimiScreen {
 
 	private static final int DEPOSIT = -7;
 	private static final int UNEQUIP = -5;
+	// mc26.3: moved here from catnip's AbstractSimiScreen, which no longer exposes BACKGROUND_COLOR.
+	private static final Color BACKGROUND_COLOR = new Color(0x50_101010, true);
 
 	public RadialToolboxMenu(List<ToolboxBlockEntity> toolboxes, State state, @Nullable ToolboxBlockEntity selectedBox) {
 		this.toolboxes = toolboxes;
@@ -365,7 +367,7 @@ public class RadialToolboxMenu extends CreateSimiScreen {
 	public boolean keyPressed(KeyEvent event) {
 		KeyMapping[] hotbarBinds = minecraft.options.keyHotbarSlots;
 		for (int i = 0; i < hotbarBinds.length && i < 8; i++) {
-			if (hotbarBinds[i].matches(event.key(), event.input())) {
+			if (hotbarBinds[i].matches(event)) {
 
 				if (state == State.SELECT_ITEM || state == State.SELECT_ITEM_UNEQUIP) {
 					ToolboxInventory inv = selectedBox.inventory;
