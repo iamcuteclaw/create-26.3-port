@@ -52,6 +52,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.Level;
 
+import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -152,9 +153,18 @@ public class Create {
 		modEventBus.addListener(Create::init);
 		modEventBus.addListener(Create::onRegister);
 		modEventBus.addListener(AllEntityTypes::registerEntityAttributes);
-		modEventBus.addListener(EventPriority.HIGHEST, CreateDatagen::gatherDataHighPriority);
+		// mc26.3: GatherDataEvent is abstract+sealed now (the single "data" run was split into
+		// clientData / serverData), so listeners have to be registered against a concrete
+		// subclass. Both halves share the same handler.
+		modEventBus.addListener(EventPriority.HIGHEST, GatherDataEvent.Client.class,
+			(GatherDataEvent.Client event) -> CreateDatagen.gatherDataHighPriority(event));
+		modEventBus.addListener(EventPriority.HIGHEST, GatherDataEvent.Server.class,
+			(GatherDataEvent.Server event) -> CreateDatagen.gatherDataHighPriority(event));
 		modEventBus.addListener(CreateDatagen::gatherRegistryEntries);
-		modEventBus.addListener(EventPriority.LOWEST, CreateDatagen::gatherData);
+		modEventBus.addListener(EventPriority.LOWEST, GatherDataEvent.Client.class,
+			(GatherDataEvent.Client event) -> CreateDatagen.gatherData(event));
+		modEventBus.addListener(EventPriority.LOWEST, GatherDataEvent.Server.class,
+			(GatherDataEvent.Server event) -> CreateDatagen.gatherData(event));
 		modEventBus.addListener(AllSoundEvents::register);
 
 		// FIXME: this is not thread-safe
