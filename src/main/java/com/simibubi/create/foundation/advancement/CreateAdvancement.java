@@ -104,8 +104,6 @@ public class CreateAdvancement {
 
 		if (createBuilder.iconFunc != null)
 			createBuilder.icon = createBuilder.iconFunc.apply(registries);
-		else if (createBuilder.func != null)
-			createBuilder.icon = ItemStackTemplate.fromStack(createBuilder.func.apply(registries));
 
 		if (createBuilder.pendingItemTag != null) {
 			createBuilder.externalTrigger(InventoryChangeTrigger.TriggerInstance.hasItems(
@@ -174,7 +172,6 @@ public class CreateAdvancement {
 		 * is a plain (Holder<Item>, count, patch) record and needs no components at all.
 		 */
 		private ItemStackTemplate icon;
-		private Function<Provider, ItemStack> func;
 		/**
 		 * mc26.3: building an ItemStack needs the item's data components to be bound, which has not
 		 * happened yet while AllAdvancements is being statically initialised. Icons are therefore
@@ -204,16 +201,6 @@ public class CreateAdvancement {
 
 		Builder icon(ItemLike item) {
 			icon = new ItemStackTemplate(item.asItem());
-			return this;
-		}
-
-		Builder icon(ItemStack stack) {
-			icon = ItemStackTemplate.fromStack(stack);
-			return this;
-		}
-
-		Builder icon(Function<Provider, ItemStack> func) {
-			this.func = func;
 			return this;
 		}
 

@@ -64,8 +64,16 @@ public class PackageStyles {
 		return new ItemStack(pool.get(STYLE_PICKER.nextInt(pool.size())));
 	}
 
+	/**
+	 * mc26.3: data generation cannot build an ItemStack, so callers that only need the item
+	 * (advancement icons, which use ItemStackTemplate) go through this.
+	 */
+	public static PackageItem getDefaultBoxItem() {
+		return ALL_BOXES.get(0);
+	}
+
 	public static ItemStack getDefaultBox() {
-		return new ItemStack(ALL_BOXES.get(0));
+		return new ItemStack(getDefaultBoxItem());
 	}
 
 	private static PackageStyle rare(String name) {

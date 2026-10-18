@@ -22,6 +22,8 @@ import com.simibubi.create.AllTags.AllItemTags;
 import com.simibubi.create.content.logistics.box.PackageStyles;
 import com.simibubi.create.foundation.advancement.CreateAdvancement.Builder;
 
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.HolderLookup;
@@ -283,14 +285,14 @@ public class AllAdvancements implements DataProvider {
 	// Logistics - Secret
 
 	PACKAGE_CHUTE_THROW = create("package_chute_throw", // mc26.3: must not build the stack during static init - resolve it at datagen time
-		b -> b.icon(registries -> PackageStyles.getDefaultBox())
+		b -> b.iconTemplate(registries -> new ItemStackTemplate(PackageStyles.getDefaultBoxItem()))
 		.title("Nothing but net")
 		.description("Land your cardboard package throw in an item chute")
 		.after(CARDBOARD_ARMOR)
 		.special(SECRET)),
 
 	CARDBOARD_ARMOR_TRIM = create("cardboard_armor_trim",
-		b -> b.icon(AllAdvancements::createArmorTrimmedCardboardChestplate)
+		b -> b.iconTemplate(AllAdvancements::createArmorTrimmedCardboardChestplate)
 			.title("Arts and Crafts")
 			.description("Decorate your cardboard equipment with armor trims")
 			.after(CARDBOARD_ARMOR)
@@ -669,7 +671,9 @@ public class AllAdvancements implements DataProvider {
 	//
 	END = null;
 
-	private static ItemStack createArmorTrimmedCardboardChestplate(HolderLookup.Provider registries) {
+	// mc26.3: returns a template rather than a stack - the trim is a patch entry, so nothing here
+	// needs bound data components.
+	private static ItemStackTemplate createArmorTrimmedCardboardChestplate(HolderLookup.Provider registries) {
 		HolderLookup.RegistryLookup<TrimMaterial> materialLookup = registries.lookupOrThrow(Registries.TRIM_MATERIAL);
 		HolderLookup.RegistryLookup<TrimPattern> patternLookup = registries.lookupOrThrow(Registries.TRIM_PATTERN);
 
@@ -678,9 +682,10 @@ public class AllAdvancements implements DataProvider {
 			patternLookup.getOrThrow(TrimPatterns.SENTRY)
 		);
 
-		ItemStack asStack = AllItems.CARDBOARD_CHESTPLATE.asStack();
-		asStack.set(DataComponents.TRIM, trim);
-		return asStack;
+		return new ItemStackTemplate(AllItems.CARDBOARD_CHESTPLATE.get(),
+			DataComponentPatch.builder()
+				.set(DataComponents.TRIM, trim)
+				.build());
 	}
 
 	private static CreateAdvancement create(String id, UnaryOperator<Builder> b) {
