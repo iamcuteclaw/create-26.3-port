@@ -97,8 +97,27 @@ public class CreateClient {
 		event.registerItem(IClientItemExtensions.of(AllItems.WORLDSHAPER.get()), AllItems.WORLDSHAPER.get());
 
 		// mc26.3: Item#initializeClient(Consumer<IClientItemExtensions>) was removed, so the per-item
-		// hook no longer runs. Anything that registers through CustomRenderedItems is wired up here
-		// instead - items must call CustomRenderedItems.register(this, renderer) to take part.
+		// hook never runs. Each custom-rendered item now exposes registerCustomRenderer(), which feeds
+		// CustomRenderedItems; the extensions are registered from that map.
+		AllItems.WRENCH.get()
+			.registerCustomRenderer();
+		AllItems.SAND_PAPER.get()
+			.registerCustomRenderer();
+		AllItems.RED_SAND_PAPER.get()
+			.registerCustomRenderer();
+		AllItems.POTATO_CANNON.get()
+			.registerCustomRenderer();
+		AllItems.EXTENDO_GRIP.get()
+			.registerCustomRenderer();
+		AllItems.CARDBOARD_SWORD.get()
+			.registerCustomRenderer();
+		AllItems.WAND_OF_SYMMETRY.get()
+			.registerCustomRenderer();
+		AllItems.WORLDSHAPER.get()
+			.registerCustomRenderer();
+		AllItems.LINKED_CONTROLLER.get()
+			.registerCustomRenderer();
+
 		CustomRenderedItems.forEach((item, renderer) -> event.registerItem(SimpleCustomRenderer.create(item, renderer), item));
 	}
 

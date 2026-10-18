@@ -3,6 +3,7 @@ package com.simibubi.create.foundation.item.render;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
@@ -15,7 +16,7 @@ import net.minecraft.world.item.Item;
  */
 public class CustomRenderedItems {
 
-	private static final Map<Item, CustomRenderedItemModelRenderer> ITEMS = new IdentityHashMap<>();
+	private static final Map<Item, Supplier<CustomRenderedItemModelRenderer>> ITEMS = new IdentityHashMap<>();
 
 	private CustomRenderedItems() {}
 
@@ -26,21 +27,33 @@ public class CustomRenderedItems {
 	 * @param renderer The renderer that draws it.
 	 */
 	public static void register(Item item, CustomRenderedItemModelRenderer renderer) {
+		register(item, () -> renderer);
+	}
+
+	/**
+	 * mc26.3: prefer this overload. Renderer classes are client-only, so they must not be instantiated
+	 * while items are being constructed on the server - the supplier is resolved during
+	 * {@code RegisterClientExtensionsEvent} instead.
+	 */
+	public static void register(Item item, Supplier<CustomRenderedItemModelRenderer> renderer) {
 		ITEMS.put(item, renderer);
 	}
 
 	public static CustomRenderedItemModelRenderer get(Item item) {
-		return ITEMS.get(item);
+		Supplier<CustomRenderedItemModelRenderer> supplier = ITEMS.get(item);
+		return supplier == null ? null : supplier.get();
 	}
 
 	/**
 	 * This method must not be called before item registration is finished!
 	 */
 	public static void forEach(BiConsumer<Item, CustomRenderedItemModelRenderer> consumer) {
-		ITEMS.forEach((item, renderer) -> {
+		ITEMS.forEach((item, supplier) -> {
 			if (!BuiltInRegistries.ITEM.containsValue(item))
 				return;
-			consumer.accept(item, renderer);
+			CustomRenderedItemModelRenderer renderer = supplier.get();
+			if (renderer != null)
+				consumer.accept(item, renderer);
 		});
 	}
 

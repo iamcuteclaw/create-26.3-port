@@ -1,6 +1,7 @@
 package com.simibubi.create.content.equipment.sandPaper;
 
 import net.minecraft.world.item.ItemStackTemplate;
+import com.simibubi.create.foundation.item.render.CustomRenderedItems;
 import com.simibubi.create.foundation.item.ItemHelper;
 import java.util.function.Consumer;
 
@@ -233,9 +234,9 @@ public class SandPaperItem extends Item implements CustomUseEffectsItem {
 	// DataComponents.ENCHANTABLE component applied at registration time.
 
 	// mc26.3: NeoForge removed Item#initializeClient(Consumer<IClientItemExtensions>); registration has to
-	// move to a client setup callback.
-	@OnlyIn(Dist.CLIENT)
-	public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-		consumer.accept(SimpleCustomRenderer.create(this, new SandPaperItemRenderer()));
+	// mc26.3: NeoForge removed Item#initializeClient, so the renderer is registered explicitly
+	// instead; CreateClient picks it up during RegisterClientExtensionsEvent.
+	public void registerCustomRenderer() {
+		CustomRenderedItems.register(this, () -> new SandPaperItemRenderer());
 	}
 }

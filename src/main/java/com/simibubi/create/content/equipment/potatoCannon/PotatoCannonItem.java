@@ -7,6 +7,7 @@ import java.util.ArrayList;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.simibubi.create.foundation.item.render.CustomRenderedItems;
 import com.simibubi.create.AllEntityTypes;
 import com.simibubi.create.CreateClient;
 import com.simibubi.create.api.equipment.potatoCannon.PotatoCannonProjectileType;
@@ -297,10 +298,10 @@ public class PotatoCannonItem extends ProjectileWeaponItem implements CustomArmP
 	}
 
 	// mc26.3: NeoForge removed Item#initializeClient(Consumer<IClientItemExtensions>); registration has to
-	// move to a client setup callback.
-	@OnlyIn(Dist.CLIENT)
-	public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-		consumer.accept(SimpleCustomRenderer.create(this, new PotatoCannonItemRenderer()));
+	// mc26.3: NeoForge removed Item#initializeClient, so the renderer is registered explicitly
+	// instead; CreateClient picks it up during RegisterClientExtensionsEvent.
+	public void registerCustomRenderer() {
+		CustomRenderedItems.register(this, () -> new PotatoCannonItemRenderer());
 	}
 
 	public record Ammo(ItemStack stack, PotatoCannonProjectileType type) {

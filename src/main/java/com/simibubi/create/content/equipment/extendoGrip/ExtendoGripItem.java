@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
+import com.simibubi.create.foundation.item.render.CustomRenderedItems;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.equipment.armor.BacktankUtil;
@@ -314,10 +315,10 @@ public class ExtendoGripItem extends Item {
 	}
 
 	// mc26.3: NeoForge removed Item#initializeClient(Consumer<IClientItemExtensions>), so this hook is no
-	// longer invoked by the framework; the registration has to move to a client setup callback.
-	@OnlyIn(Dist.CLIENT)
-	public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-		consumer.accept(SimpleCustomRenderer.create(this, new ExtendoGripItemRenderer()));
+	// mc26.3: NeoForge removed Item#initializeClient, so the renderer is registered explicitly
+	// instead; CreateClient picks it up during RegisterClientExtensionsEvent.
+	public void registerCustomRenderer() {
+		CustomRenderedItems.register(this, () -> new ExtendoGripItemRenderer());
 	}
 
 }

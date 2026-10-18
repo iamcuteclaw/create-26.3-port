@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.simibubi.create.foundation.item.render.CustomRenderedItems;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.AllItems;
@@ -315,10 +316,10 @@ public class SymmetryWandItem extends Item {
 	}
 
 	// mc26.3: NeoForge removed Item#initializeClient(Consumer<IClientItemExtensions>); registration has to
-	// move to a client setup callback.
-	@OnlyIn(Dist.CLIENT)
-	public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-		consumer.accept(SimpleCustomRenderer.create(this, new SymmetryWandItemRenderer()));
+	// mc26.3: NeoForge removed Item#initializeClient, so the renderer is registered explicitly
+	// instead; CreateClient picks it up during RegisterClientExtensionsEvent.
+	public void registerCustomRenderer() {
+		CustomRenderedItems.register(this, () -> new SymmetryWandItemRenderer());
 	}
 
 }
