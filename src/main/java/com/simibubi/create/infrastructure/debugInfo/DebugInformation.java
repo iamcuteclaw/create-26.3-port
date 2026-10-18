@@ -1,5 +1,7 @@
 package com.simibubi.create.infrastructure.debugInfo;
 
+import java.util.Map;
+import java.util.HashMap;
 import com.mojang.renderpearl.api.device.DeviceInfo;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -45,7 +47,11 @@ public class DebugInformation {
 	private static final ImmutableMap<String, String> mcSystemInfo = Util.make(() -> {
 		SystemReport systemReport = new SystemReport();
 		SystemReportAccessor access = (SystemReportAccessor) systemReport;
-		return ImmutableMap.copyOf(access.getEntries());
+		// mc26.3: entries is a list of (key, value) records now
+		Map<String, String> entries = new HashMap<>();
+		access.getEntries()
+			.forEach(entry -> entries.put(entry.key(), entry.value()));
+		return ImmutableMap.copyOf(entries);
 	});
 
 	public static void registerClientInfo(DebugInfoSection section) {

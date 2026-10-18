@@ -1,6 +1,8 @@
 package com.simibubi.create.foundation.mixin.accessor;
 
-import java.util.Map;
+import java.util.List;
+
+import net.minecraft.CrashReportCategory;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
@@ -19,6 +21,7 @@ public interface SystemReportAccessor {
 		throw new AssertionError();
 	}
 
+	// mc26.3: SystemReport#entries changed from Map<String, String> to a List of crash-report entries.
 	@Accessor
-	Map<String, String> getEntries();
+	List<CrashReportCategory.Entry> getEntries();
 }
