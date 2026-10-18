@@ -131,8 +131,12 @@ public class SpoutCategory extends CreateRecipeCategory<FillingRecipe> {
 	public void draw(FillingRecipe recipe, IRecipeSlotsView iRecipeSlotsView, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
 		AllGuiTextures.JEI_SHADOW.render(graphics, 62, 57);
 		AllGuiTextures.JEI_DOWN_ARROW.render(graphics, 126, 29);
-		spout.withFluids(Arrays.asList(recipe.getRequiredFluid()
-				.getFluids()))
+		var requiredFluid = recipe.getRequiredFluid();
+		spout.withFluids(requiredFluid.ingredient()
+			.fluids()
+			.stream()
+			.map(fluid -> new FluidStack(fluid, requiredFluid.amount()))
+			.toList())
 			.draw(graphics, getBackground().getWidth() / 2 - 13, 22);
 	}
 

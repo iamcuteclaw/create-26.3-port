@@ -20,6 +20,7 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 public abstract class SequencedAssemblySubCategory {
@@ -85,10 +86,14 @@ public abstract class SequencedAssemblySubCategory {
 			ms.pushPose();
 			ms.translate(-7, 50, 0);
 			ms.scale(.75f, .75f, .75f);
-			spout.withFluids(Arrays.asList(recipe.getRecipe()
-					.getFluidIngredients()
-					.get(0)
-					.getFluids()))
+			var fluidIngredient = recipe.getRecipe()
+				.getFluidIngredients()
+				.get(0);
+			spout.withFluids(fluidIngredient.ingredient()
+				.fluids()
+				.stream()
+				.map(fluid -> new FluidStack(fluid, fluidIngredient.amount()))
+				.toList())
 				.draw(graphics, getWidth() / 2, 0);
 			ms.popPose();
 		}

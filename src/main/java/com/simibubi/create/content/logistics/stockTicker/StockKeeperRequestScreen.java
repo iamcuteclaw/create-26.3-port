@@ -38,7 +38,6 @@ import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts.
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerRenderer;
-import com.simibubi.create.content.trains.station.NoShadowFontWrapper;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
@@ -234,7 +233,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		besideSearchButtonY = y + 18;
 
 		MutableComponent searchLabel = CreateLang.translateDirect("gui.stock_keeper.search_items");
-		searchBox = new EditBox(new NoShadowFontWrapper(font), x + 71, y + 22, 100, 9, searchLabel);
+		searchBox = new EditBox(font, x + 71, y + 22, 100, 9, searchLabel);
 		searchBox.setMaxLength(50);
 		searchBox.setBordered(false);
 		searchBox.setTextColor(0x4A2D31);
@@ -247,7 +246,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		boolean initial = addressBox == null;
 		String previouslyUsedAddress = initial ? blockEntity.previouslyUsedAddress : addressBox.getValue();
 		addressBox =
-			new AddressEditBox(this, new NoShadowFontWrapper(font), x + 27, y + windowHeight - 36, 92, 10, true);
+			new AddressEditBox(this, font, x + 27, y + windowHeight - 36, 92, 10, true);
 		addressBox.setTextColor(0x714A40);
 		addressBox.setValue(previouslyUsedAddress);
 		addRenderableWidget(addressBox);
@@ -466,11 +465,11 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 	}
 
 	@Override
-	public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
 		PoseStack ms = new PoseStack();
 		ms.pushPose();
 		ms.translate(0, 0, -300);
-		super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+		super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
 		ms.popPose();
 	}
 
@@ -516,8 +515,11 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 				.getYsize() - 1) * 25);
 			int entityX = x - 35 - entitySizeOffset;
 			int entityY = y + windowHeight - 47 - entitySizeOffsetY;
-			InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, entityX - 100, entityY - 100, entityX + 100,
-				entityY + 100, 50, 0, mouseX, Mth.clamp(mouseY, entityY - 50, entityY + 10), keeper);
+			// 26.3 合并了鼠标跟随版与角度版的实体预览，这里沿用原版的鼠标偏移换算
+			float followX = (mouseX - entityX) / 15.0F;
+			float followY = (Mth.clamp(mouseY, entityY - 50, entityY + 10) - entityY) / 15.0F;
+			InventoryScreen.renderEntityInInventoryFollowsAngle(graphics, entityX - 100, entityY - 100,
+				entityX + 100, entityY + 100, 50, 0, followX, followY, keeper);
 			ms.popPose();
 		}
 
