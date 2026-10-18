@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Configuration status="warn" shutdownHook="disable">
     <filters>
+        <!-- mc26.3 port: must come BEFORE ThresholdFilter, which ACCEPTs every WARN+ event and
+             short-circuits the rest. NeoForge prints one ERROR line per @OnlyIn member, flooding
+             latest.log and burying the stack traces we are chasing.
+             Run with -Dcreate.log.onlyin=false to see them again. -->
+        <RegexFilter regex="^(The mod .* uses the @OnlyIn annotation|@OnlyIn used on ).*"
+                     onMatch="${sys:create.log.onlyin:-DENY}" onMismatch="NEUTRAL"/>
         <ThresholdFilter level="WARN" onMatch="ACCEPT" onMismatch="NEUTRAL"/>
         <MarkerFilter marker="NETWORK_PACKETS" onMatch="${sys:forge.logging.marker.networking:-DENY}"
                       onMismatch="NEUTRAL"/>
@@ -74,6 +80,11 @@
         <Logger level="${sys:forge.logging.mojang.level:-info}" name="com.mojang"/>
         <Logger level="${sys:forge.logging.mojang.level:-info}" name="net.minecraft"/>
         <Logger level="${sys:forge.logging.classtransformer.level:-info}" name="cpw.mods.modlauncher.ClassTransformer"/>
+
+        <!-- mc26.3 port: NeoForge emits one ERROR line per @OnlyIn member, which floods latest.log
+             and buries the actual stack trace we are chasing. Silenced by default; run with
+             -Dcreate.log.onlyin.level=ERROR to see them again. -->
+        <Logger level="${sys:create.log.onlyin.level:-OFF}" name="net.neoforged.neoforge.common.OnlyInWarningsHandler"/>
 
         <!-- Netty reflects into JDK internals, and it's causing useless DEBUG-level error stacktraces. We just ignore them -->
         <Logger name="io.netty.util.internal.PlatformDependent0">

@@ -23,7 +23,9 @@ public final class CreateItemApplicationRecipeGen extends ItemApplicationRecipeG
 	BOUND_CARDBOARD_BLOCK = create("bound_cardboard_inworld",
 		b -> b.require(AllBlocks.CARDBOARD_BLOCK.asItem())
 			.require(Tags.Items.STRINGS)
-		.output(AllBlocks.BOUND_CARDBOARD_BLOCK.asStack())),
+		// mc26.3: output(ItemLike) builds the ProcessingOutput directly; asStack() would need
+		// bound data components, which datagen does not have
+		.output(AllBlocks.BOUND_CARDBOARD_BLOCK.asItem())),
 
 	ANDESITE = woodCasing("andesite", CreateRecipeProvider.I::andesiteAlloy, CreateRecipeProvider.I::andesiteCasing),
 	COPPER = woodCasingTag("copper", CreateRecipeProvider.I::copper, CreateRecipeProvider.I::copperCasing),
