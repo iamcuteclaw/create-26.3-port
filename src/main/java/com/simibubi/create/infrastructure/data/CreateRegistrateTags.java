@@ -83,7 +83,9 @@ public class CreateRegistrateTags {
 		prov.tag(AllBlockTags.FAN_TRANSPARENT.tag)
 			.add(Blocks.IRON_BARS)
 			.add(Blocks.MANGROVE_ROOTS)
-			.add(Blocks.COPPER_GRATE.asList())
+			// mc26.3: COPPER_GRATE is a WeatheringCopperCollection now, expand it into the varargs add
+			.add(Blocks.COPPER_GRATE.asList()
+				.toArray(new Block[0]))
 			.addTag(BlockTags.CAMPFIRES)
 			.addTag(BlockTags.FENCES)
 			.addTag(BlockTags.LEAVES);

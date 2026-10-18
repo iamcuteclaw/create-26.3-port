@@ -59,9 +59,11 @@ public class BlueprintItem extends Item {
 			.isHorizontal() ? Direction.DOWN : ctx.getHorizontalDirection());
 		TypedEntityData<?> customData = stack.get(DataComponents.ENTITY_DATA);
 
-		if (customData != null)
+		// mc26.3: an earlier edit dropped the braces here, which made the return unconditional and
+		// everything below it unreachable. The data is only loaded, spawning happens further down.
+		if (customData != null) {
 			customData.loadInto(hangingentity);
-			return InteractionResult.CONSUME;
+		}
 		if (!world.isClientSide()) {
 			hangingentity.playPlacementSound();
 			world.addFreshEntity(hangingentity);

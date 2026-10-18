@@ -816,8 +816,9 @@ public abstract class Contraption {
 	private static AABB readBounds(ListTag list) {
 		if (list.size() < 6)
 			return null;
-		return new AABB(list.getDouble(0), list.getDouble(1), list.getDouble(2),
-			list.getDouble(3), list.getDouble(4), list.getDouble(5));
+		// mc26.3: ListTag#getDouble returns Optional<Double>, the plain accessor is getDoubleOr
+		return new AABB(list.getDoubleOr(0, 0), list.getDoubleOr(1, 0), list.getDoubleOr(2, 0),
+			list.getDoubleOr(3, 0), list.getDoubleOr(4, 0), list.getDoubleOr(5, 0));
 	}
 
 	/** mc26.3: see {@link #readBounds(ListTag)}. */

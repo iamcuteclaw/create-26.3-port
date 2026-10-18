@@ -1,7 +1,7 @@
 package com.simibubi.create.foundation.utility;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.component.DamageResistant;
 import net.minecraft.world.damagesource.DamageType;
@@ -26,11 +26,12 @@ public class FireResistanceHelper {
 		if (resistant == null)
 			return false;
 
+		// mc26.3: there is no BuiltInRegistries.DAMAGE_TYPE, so the check is done against the
+		// resource keys the holder set was built from. This also keeps datapack damage types working.
 		for (ResourceKey<DamageType> key : FIRE_TYPES) {
-			var holder = BuiltInRegistries.DAMAGE_TYPE.get(key);
-			if (holder.isPresent() && resistant.types()
-				.contains(holder.get())) {
-				return true;
+			for (Holder<DamageType> type : resistant.types()) {
+				if (type.is(key))
+					return true;
 			}
 		}
 		return false;

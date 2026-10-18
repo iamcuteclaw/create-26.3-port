@@ -14,6 +14,8 @@ import dev.engine_room.flywheel.api.visualization.VisualizationLevel;
 import it.unimi.dsi.fastutil.objects.Object2ShortMap;
 import it.unimi.dsi.fastutil.objects.Object2ShortOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.core.particles.ExplosionParticleInfo;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.core.particles.ParticleOptions;
@@ -61,6 +63,7 @@ import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.WritableLevelData;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.ticks.LevelTickAccess;
@@ -113,6 +116,16 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, Blo
 	@Override
 	public int getSeaLevel() {
 		return level.getSeaLevel();
+	}
+
+	@Override
+	public WorldBorder getWorldBorder() {
+		return level.getWorldBorder();
+	}
+
+	@Override
+	public List<VoxelShape> getEntityCollisions(@Nullable Entity source, AABB testArea) {
+		return List.of();
 	}
 
 	// mc26.3: the contraption's virtual render world never runs explosions

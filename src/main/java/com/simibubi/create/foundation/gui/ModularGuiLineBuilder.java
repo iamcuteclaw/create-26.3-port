@@ -66,7 +66,7 @@ public class ModularGuiLineBuilder {
 													 String dataKey) {
 		// 26.3 replaced EditBox#setFilter with #setResponder, so invalid input is rejected by
 		// restoring the last accepted value instead of filtering the keystroke.
-		return addTextInput(x, width, inputTransform.andThen(editBox -> {
+		return addTextInput(x, width, inputTransform.andThen((editBox, tooltipArea) -> {
 			String[] lastValid = { "" };
 			editBox.setResponder(s -> {
 				if (s.isEmpty()) {

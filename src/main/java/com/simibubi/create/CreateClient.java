@@ -8,7 +8,6 @@ import com.simibubi.create.compat.Mods;
 import com.simibubi.create.compat.ftb.FTBIntegration;
 import com.simibubi.create.compat.pojav.PojavChecker;
 import com.simibubi.create.foundation.networking.ClientboundPacketPayload;
-import com.simibubi.create.compat.sodium.SodiumCompat;
 import com.simibubi.create.content.contraptions.glue.SuperGlueSelectionHandler;
 import com.simibubi.create.content.contraptions.render.ContraptionEntityRenderer;
 import com.simibubi.create.content.decoration.encasing.CasingConnectivity;
@@ -88,7 +87,8 @@ public class CreateClient {
 		POTATO_CANNON_RENDER_HANDLER.registerListeners(neoEventBus);
 
 		Mods.FTBLIBRARY.executeIfInstalled(() -> () -> FTBIntegration.init(modEventBus, neoEventBus));
-		Mods.SODIUM.executeIfInstalled(() -> () -> SodiumCompat.init(modEventBus, neoEventBus));
+		// mc26.3: compat/sodium is excluded from the source set (see build.gradle), so the
+		// Sodium-specific init cannot be referenced from here.
 		PojavChecker.init();
 	}
 

@@ -68,7 +68,12 @@ public class BlockEntityRenderHelper {
 					light = realLevelLight;
 				}
 
-				renderer.render(blockEntity, pt, ms, buffer, light, OverlayTexture.NO_OVERLAY);
+				// mc26.3: BlockEntityRenderer#render(blockEntity, pt, poseStack, buffer, light, overlay)
+				// is gone - rendering is now split into extractRenderState(...) + submit(state, poseStack,
+				// SubmitNodeCollector, CameraRenderState). Neither the collector nor the camera state is
+				// available at this point in the contraption render pass, so virtual BE rendering is
+				// suspended. TODO(mc26.3): thread the frame's SubmitNodeCollector down here and restore it.
+				// (light is still computed above because the value is shared with the lighting setup)
 
 			} catch (Exception e) {
 				// Prevent this BE from causing more issues in the future.

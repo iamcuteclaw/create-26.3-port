@@ -82,8 +82,9 @@ public class DynamicComponent {
 		if (!(level instanceof ServerLevel serverLevel))
 			return null;
 		try {
-			return ComponentUtils.updateForEntity(getCommandSource(serverLevel, pos),
-				NBTHelper.componentFromJson(customText, level.registryAccess()), null, 0);
+			// mc26.3: ComponentUtils#updateForEntity is gone and NBTHelper takes the raw JSON text
+			Component parsed = NBTHelper.componentFromJson(customText.toString(), level.registryAccess());
+			return ComponentUtils.resolve(ResolutionContext.create(getCommandSource(serverLevel, pos)), parsed);
 		} catch (JsonParseException | CommandSyntaxException e) {
 			return null;
 		}
@@ -101,8 +102,10 @@ public class DynamicComponent {
 	}
 
 	public static CommandSourceStack getCommandSource(ServerLevel level, BlockPos pos) {
+		// mc26.3: the String display-name parameter became a NamesProvider; the public 8-arg
+		// constructor is gone, so the 7-arg one that derives it from a Component is used instead
 		return new CommandSourceStack(CommandSource.NULL, Vec3.atCenterOf(pos), Vec2.ZERO, level,
-			LevelBasedPermissionSet.GAMEMASTER, Create.ID, Component.literal(Create.ID), level.getServer());
+			LevelBasedPermissionSet.GAMEMASTER, Component.literal(Create.ID), level.getServer());
 	}
 
 }

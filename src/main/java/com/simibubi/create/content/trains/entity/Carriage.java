@@ -736,7 +736,8 @@ public class Carriage {
 
 				} else {
 					// mc26.3: loadEntityRecursive 现在还要一个 EntitySpawnReason；这里只是从存档里还原乘客，用 LOAD
-					passenger = EntityType.loadEntityRecursive(tag, entity.level(), EntitySpawnReason.LOAD, e -> {
+					passenger = EntityType.loadEntityRecursive(tag, entity.level(),
+						new EntitySpawnRequest(EntitySpawnReason.LOAD, false), e -> {
 						e.snapTo(positionAnchor);
 						return e;
 					});

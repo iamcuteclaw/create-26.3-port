@@ -92,7 +92,8 @@ public enum AllRecipeTypes implements IRecipeTypeInfo, StringRepresentable {
 	private boolean isProcessingRecipe;
 
 	@Nullable
-	public final StandardProcessingRecipe.Factory<?> processingFactory;
+	// mc26.3: this cannot be final - the delegating constructor assigns it after this(...)
+	public StandardProcessingRecipe.Factory<?> processingFactory;
 
 	public boolean isProcessingRecipe() {
 		return isProcessingRecipe;
