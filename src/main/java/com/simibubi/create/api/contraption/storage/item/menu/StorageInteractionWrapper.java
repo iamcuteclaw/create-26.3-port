@@ -32,6 +32,7 @@ public class StorageInteractionWrapper extends ItemHandlerContainer {
 
 	@Override
 	public void stopOpen(ContainerUser player) {
-		this.onClose.accept(player);
+		if (player instanceof Player p)
+			this.onClose.accept(p);
 	}
 }

@@ -36,14 +36,14 @@ public class CreateDatagen {
 
 	public static void gatherDataHighPriority(GatherDataEvent event) {
 		if (event.getModContainer()
-			.modId()
+			.getModId()
 			.equals(Create.ID))
 			addExtraRegistrateData();
 	}
 
 	public static void gatherData(GatherDataEvent event) {
 		if (!event.getModContainer()
-			.modId()
+			.getModId()
 			.equals(Create.ID))
 			return;
 

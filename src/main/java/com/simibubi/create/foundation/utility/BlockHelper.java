@@ -344,8 +344,9 @@ public class BlockHelper {
 			state = Blocks.CAULDRON.defaultBlockState();
 		}
 
-		if (world.dimensionType()
-			.ultraWarm() && state.getFluidState().is(FluidTags.WATER)) {
+		// mc26.3: DimensionType#ultraWarm is gone; the only ultra-warm vanilla dimension is the nether
+		if (world.dimension() == Level.NETHER && state.getFluidState()
+			.is(FluidTags.WATER)) {
 			int i = target.getX();
 			int j = target.getY();
 			int k = target.getZ();
@@ -459,7 +460,7 @@ public class BlockHelper {
 				player.getItemInHand(hand), level, player, hand, ray
 		);
 		if (iteminteractionresult.consumesAction()) {
-			return iteminteractionresult.result();
+			return iteminteractionresult;
 		}
 
 		if (iteminteractionresult == InteractionResult.PASS && hand == InteractionHand.MAIN_HAND) {
