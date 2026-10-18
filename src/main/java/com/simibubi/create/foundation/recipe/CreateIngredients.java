@@ -102,6 +102,15 @@ public class CreateIngredients {
 	}
 
 	/**
+	 * True while {@link #runWithDatagenLookups} is active, i.e. while recipes are being generated.
+	 * Used to skip work that can only be done once the registries are live (building ItemStacks or
+	 * FluidStacks requires bound data components, which datagen does not have).
+	 */
+	public static boolean isDatagen() {
+		return ITEM_LOOKUP.get() != null;
+	}
+
+	/**
 	 * Makes the given datagen lookups available to tag based ingredient construction for the
 	 * duration of the action.
 	 */

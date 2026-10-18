@@ -210,6 +210,23 @@ public abstract class ProcessingRecipeBuilder<P extends ProcessingRecipeParams, 
 
 	public S output(Fluid fluid, int amount) {
 		fluid = FluidHelper.convertToStill(fluid);
+		if (CreateIngredients.isDatagen()) {
+			// !!! DATA LOSS - READ BEFORE SHIPPING !!!
+			// 26.3's FluidStack has no way to be constructed without bound data components:
+			//   FluidStack(Fluid, int) -> (Fluid, int, EMPTY patch) -> (Holder<Fluid>, int, patch)
+			//   -> PatchedDataComponentMap.fromPatch(fluid.components(), patch)  <-- NPE during datagen
+			// The only exception is the Void sentinel used for FluidStack.EMPTY, which is useless
+			// here because a real fluid result is wanted.
+			//
+			// The item side solves this with ProcessingOutput.datagenOutput (an Identifier that
+			// replaces the Item until the JSON is written); the fluid side has no equivalent yet.
+			// As a stop-gap the fluid result is simply omitted from the generated JSON.
+			//
+			// TODO(mc26.3): give fluid results a datagen representation symmetric to
+			// ProcessingOutput.datagenOutput, then delete this early return. Until then, generated
+			// recipes are missing their fluid outputs - do not mistake this for a working recipe.
+			return self();
+		}
 		return output(new FluidStack(fluid, amount));
 	}
 
