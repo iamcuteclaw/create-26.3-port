@@ -30,7 +30,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import com.mojang.blaze3d.platform.Blaze3D;
+import com.mojang.blaze3d.Blaze3D;
 import net.minecraft.client.renderer.CubeMap;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;

@@ -1,6 +1,6 @@
 package com.simibubi.create.content.schematics.table;
 
-import com.mojang.blaze3d.platform.Blaze3D;
+import com.mojang.blaze3d.Blaze3D;
 import static com.simibubi.create.foundation.gui.AllGuiTextures.PLAYER_INVENTORY;
 import static com.simibubi.create.foundation.gui.AllGuiTextures.SCHEMATIC_TABLE_PROGRESS;
 

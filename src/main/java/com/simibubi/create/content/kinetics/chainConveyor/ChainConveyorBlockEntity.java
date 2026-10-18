@@ -47,6 +47,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -748,7 +749,10 @@ public class ChainConveyorBlockEntity extends KineticBlockEntity implements Tran
 			else if (j == inv.getSelectedSlot())
 				continue;
 
-			ItemStack stackInSlot = (offhand ? inv.offhand : inv.getNonEquipmentItems()).get(i);
+			// mc26.3: the offhand is a single EntityEquipment slot rather than a one-entry list
+			ItemStack stackInSlot = offhand ? inv.getEquipment()
+				.get(EquipmentSlot.OFF_HAND) : inv.getNonEquipmentItems()
+				.get(i);
 			if (!stackInSlot.is(chain.getItem()))
 				continue;
 			if (found >= cost)
