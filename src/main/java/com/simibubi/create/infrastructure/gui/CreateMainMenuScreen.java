@@ -216,7 +216,7 @@ public class CreateMainMenuScreen extends CreateSimiScreen {
 			if (p_213069_2_)
 				Blaze3D.openUri(URI.create(url));
 			this.minecraft.gui.setScreen(this);
-		}, url, true));
+		}, URI.create(url), true));
 	}
 
 	@Override
@@ -236,8 +236,7 @@ public class CreateMainMenuScreen extends CreateSimiScreen {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pt) {
-			super.extractWidgetRenderState(graphics, pMouseX, pMouseY, pt);
+		protected void extractContents(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pt) {
 			PoseStack pPoseStack = new PoseStack();
 			pPoseStack.pushPose();
 			pPoseStack.translate(getX() + width / 2 - (icon.getWidth() * scale) / 2, getY() + height / 2 - (icon.getHeight() * scale) / 2, 0);

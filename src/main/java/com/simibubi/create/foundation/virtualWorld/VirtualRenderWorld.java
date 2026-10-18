@@ -14,6 +14,12 @@ import dev.engine_room.flywheel.api.visualization.VisualizationLevel;
 import it.unimi.dsi.fastutil.objects.Object2ShortMap;
 import it.unimi.dsi.fastutil.objects.Object2ShortOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import net.minecraft.core.particles.ExplosionParticleInfo;
+import net.minecraft.util.random.WeightedList;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.ExplosionDamageCalculator;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -103,6 +109,19 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel, Blo
 
 	@Override
 	public void setRespawnData(LevelData.RespawnData respawnData) {}
+
+	@Override
+	public int getSeaLevel() {
+		return level.getSeaLevel();
+	}
+
+	// mc26.3: the contraption's virtual render world never runs explosions
+	@Override
+	public void explode(@Nullable Entity source, @Nullable DamageSource damageSource,
+						@Nullable ExplosionDamageCalculator damageCalculator, double x, double y, double z, float r,
+						boolean fire, Level.ExplosionInteraction interactionType, ParticleOptions smallExplosionParticles,
+						ParticleOptions largeExplosionParticles, WeightedList<ExplosionParticleInfo> blockParticles,
+						Holder<SoundEvent> explosionSound) {}
 
 	public VirtualRenderWorld(Level level, int minBuildHeight, int height, Vec3i biomeOffset, Runnable onBlockUpdated) {
 		super((WritableLevelData) level.getLevelData(), level.dimension(), level.registryAccess(), level.dimensionTypeRegistration(),
