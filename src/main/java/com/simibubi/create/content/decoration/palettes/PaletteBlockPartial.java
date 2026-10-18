@@ -61,7 +61,7 @@ public abstract class PaletteBlockPartial<B extends Block> {
 		String blockName = patternName + "_" + this.name;
 
 		BlockBuilder<B, CreateRegistrate> blockBuilder = Create.registrate()
-			.block(blockName, p -> createBlock(block))
+			.block(blockName, p -> createBlock(block, p))
 			.blockstate(() -> (c, p) -> generateBlockState(c, p, variantName, pattern, block))
 			.recipe((c, p) -> createRecipes(variant, block, c, p))
 			.transform(b -> transformBlock(b, variantName, pattern));
@@ -100,7 +100,10 @@ public abstract class PaletteBlockPartial<B extends Block> {
 
 	protected abstract Iterable<TagKey<Item>> getItemTags();
 
-	protected abstract B createBlock(Supplier<? extends Block> block);
+	// mc26.3: Properties must carry the block id (Properties#effectiveDrops requires it), and
+	// Registrate only puts it on the instance it hands to the factory - so that instance has to be
+	// used instead of building a fresh one with ofFullCopy().
+	protected abstract B createBlock(Supplier<? extends Block> block, Properties props);
 
 	protected abstract void createRecipes(AllPaletteStoneTypes type, BlockEntry<? extends Block> patternBlock,
 										  DataGenContext<Block, ? extends Block> c, RegistrateRecipeProvider p);
@@ -115,8 +118,8 @@ public abstract class PaletteBlockPartial<B extends Block> {
 		}
 
 		@Override
-		protected StairBlock createBlock(Supplier<? extends Block> block) {
-			return new StairBlock(block.get().defaultBlockState(), Properties.ofFullCopy(block.get()));
+		protected StairBlock createBlock(Supplier<? extends Block> block, Properties props) {
+			return new StairBlock(block.get().defaultBlockState(), props);
 		}
 
 		@Override
@@ -155,8 +158,8 @@ public abstract class PaletteBlockPartial<B extends Block> {
 		}
 
 		@Override
-		protected SlabBlock createBlock(Supplier<? extends Block> block) {
-			return new SlabBlock(Properties.ofFullCopy(block.get()));
+		protected SlabBlock createBlock(Supplier<? extends Block> block, Properties props) {
+			return new SlabBlock(props);
 		}
 
 		@Override
@@ -228,8 +231,8 @@ public abstract class PaletteBlockPartial<B extends Block> {
 		}
 
 		@Override
-		protected WallBlock createBlock(Supplier<? extends Block> block) {
-			return new WallBlock(Properties.ofFullCopy(block.get()).forceSolidOn());
+		protected WallBlock createBlock(Supplier<? extends Block> block, Properties props) {
+			return new WallBlock(props.forceSolidOn());
 		}
 
 		@Override
