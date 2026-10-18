@@ -30,6 +30,9 @@ import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.crafting.RecipeAccess;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.world.level.CardinalLighting;
+import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
@@ -50,6 +53,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.WritableLevelData;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Scoreboard;
@@ -57,7 +61,7 @@ import net.minecraft.world.ticks.LevelTickAccess;
 
 import net.neoforged.neoforge.model.data.ModelData;
 
-public class VirtualRenderWorld extends Level implements VisualizationLevel {
+public class VirtualRenderWorld extends Level implements VisualizationLevel, BlockAndTintGetter {
 	protected final Level level;
 	protected final int minBuildHeight;
 	protected final int height;
@@ -77,6 +81,25 @@ public class VirtualRenderWorld extends Level implements VisualizationLevel {
 	protected final Runnable onBlockUpdated;
 
 	private int externalPackedLight = 0;
+
+	// mc26.3: Level no longer implements BlockAndTintGetter, but the contraption render pipeline
+	// (CreateBuffer#useLevelLight, WrappedBlockAndTintGetter) requires one. VirtualRenderWorld already
+	// carries the real level it was captured from, so the tint lookup is forwarded to it.
+
+	@Override
+	public CardinalLighting cardinalLighting() {
+		return CardinalLighting.DEFAULT;
+	}
+
+	@Override
+	public int getBlockTint(BlockPos pos, ColorResolver color) {
+		return level instanceof BlockAndTintGetter batg ? batg.getBlockTint(pos, color) : -1;
+	}
+
+	@Override
+	public LevelData.RespawnData getRespawnData() {
+		return LevelData.RespawnData.DEFAULT;
+	}
 
 	public VirtualRenderWorld(Level level, int minBuildHeight, int height, Vec3i biomeOffset, Runnable onBlockUpdated) {
 		super((WritableLevelData) level.getLevelData(), level.dimension(), level.registryAccess(), level.dimensionTypeRegistration(),
