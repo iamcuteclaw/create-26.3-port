@@ -35,9 +35,20 @@ public abstract class SimpleBackendMixin {
 
 	@Inject(method = "isSupported", at = @At("HEAD"), cancellable = true)
 	private void create$disableInstancingOnVulkan(CallbackInfoReturnable<Boolean> cir) {
-		if (!FORCE_ON_VULKAN && !isUsingOpenGl()) {
+		boolean gl = isUsingOpenGl();
+		// 排查辅助：把实际设备后端名打出来，确认判定依据对不对
+		// （此前无法判断 "OFF" 是配置导致还是这里的判定导致）。
+		org.slf4j.LoggerFactory.getLogger("CreateFlywheelCompat").info(
+			"[FlywheelCompat] SimpleBackend.isSupported: deviceBackend={} isOpenGl={} forceOnVulkan={}",
+			deviceBackendName(), gl, FORCE_ON_VULKAN);
+		if (!FORCE_ON_VULKAN && !gl) {
 			cir.setReturnValue(false);
 		}
+	}
+
+	private static String deviceBackendName() {
+		DeviceInfo device = RenderSystemDevice.get();
+		return device == null ? "<null>" : String.valueOf(device.backendName());
 	}
 
 	private static final boolean FORCE_ON_VULKAN =
