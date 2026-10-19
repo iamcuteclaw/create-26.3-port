@@ -29,9 +29,20 @@ public class StaticModelSuppressor {
 
 	/** flywheel:off（BER 兜底）时，整块由 BER 渲染的方块应隐藏静态模型。 */
 	public static boolean shouldSuppress() {
-		if (!net.createmod.catnip.api.platform.services.PlatformHelper.INSTANCE.getEnv().isClient())
+		try {
+			if (!net.createmod.catnip.api.platform.services.PlatformHelper.INSTANCE.getEnv().isClient())
+				return false;
+			// mc26.3 第二版：不能再用 supportsVisualization 判断。
+			// Create 通过 compat.flywheel.SimpleBackendMixin 给 Flywheel 装了兜底后端，
+			// 所以即使后端显示 flywheel:off，supportsVisualization 仍可能返回 true
+			// —— 此时渲染由 Visual/SimpleBackend（内部走 BER）完成，
+			// 静态模型也在画 → 依旧重叠。
+			// 对这些「整块都是旋转体」的方块，客户端一律让静态模型让位。
+			return Minecraft.getInstance().level != null;
+		} catch (Throwable t) {
+			// 客户端实例尚未就绪等任何意外情况：一律按「不抑制」处理，
+			// 保证最坏情况只是回到原来的双重渲染，绝不影响加载/崩溃。
 			return false;
-		Level level = Minecraft.getInstance().level;
-		return level != null && !VisualizationManager.supportsVisualization(level);
+		}
 	}
 }
