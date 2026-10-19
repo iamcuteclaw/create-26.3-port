@@ -150,12 +150,17 @@ public class CreateBuffer implements SuperByteBuffer {
 	}
 
 	public CreateBuffer rotateCentered(float radians, Direction axis) {
-		//绕方块中心 (0.5,0.5,0.5) 旋转。必须用原生 rotateAround，
-		// 不能写成 center().rotate().uncenter() —— 后者算的是 R(v+C)-C，
-		// 而正确的是 R(v-C)+C。方块中心不在旋转轴上时两者结果不同
-		// （实测 90° 绕 Y：前者把前缘点甩到 z=-1.5，后者是 z=0.5），
-		// 表现为部件不绕自身轴转、看起来像换了旋转轴。
-		transforms().rotateAround(new Quaternionf().rotateAxis(radians, axisVec(axis)), 0.5f, 0.5f, 0.5f);
+		// 绕方块中心 (0.5,0.5,0.5) 旋转，正确公式是 R(v-C)+C。
+		//
+		// 不能用 PoseStack.rotateAround(quat, .5,.5,.5)：JOML 那个方法的中心参数语义是
+		// T(-C)·R·T(+C)，即 R(v+C)-C，与正确的 R(v-C)+C 正好相反。实测 90° 绕 Y，
+		// 点 (1,0.5,0.5)：正确结果 (0.5,0.5,0)，rotateAround 给的是 (0,0.5,0.5)。
+		//也不能写成 center().rotate().uncenter()，那同样是 R(v+C)-C。
+		//
+		// 显式写 T(+C)·R·T(-C) 才是对的。
+		transforms().translate(0.5, 0.5, 0.5);
+		transforms().rotate(new Quaternionf().rotateAxis(radians, axisVec(axis)));
+		transforms().translate(-0.5, -0.5, -0.5);
 		return this;
 	}
 
@@ -164,8 +169,11 @@ public class CreateBuffer implements SuperByteBuffer {
 	}
 
 	public CreateBuffer rotateCentered(Quaternionf quaternion) {
-		// 同rotateCentered(float, Direction)：必须用原生 rotateAround绕中心
-		transforms().rotateAround(quaternion, 0.5f, 0.5f, 0.5f);
+		// 同 rotateCentered(float, Direction)：必须显式 T(+C)·R·T(-C)，
+		// PoseStack.rotateAround 的中心参数是反的。
+		transforms().translate(0.5, 0.5, 0.5);
+		transforms().rotate(quaternion);
+		transforms().translate(-0.5, -0.5, -0.5);
 		return this;
 	}
 
