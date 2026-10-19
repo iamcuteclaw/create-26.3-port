@@ -84,18 +84,40 @@ public class KineticBlockEntityRenderer<T extends KineticBlockEntity> extends Sa
 		return angle;
 	}
 
-	public static CreateBuffer standardKineticRotationTransform(CreateBuffer buffer, KineticBlockEntity be,
-																   int light) {
+public static CreateBuffer standardKineticRotationTransform(CreateBuffer buffer, KineticBlockEntity be,
+															   int light) {
 		final BlockPos pos = be.getBlockPos();
-		Axis axis = ((IRotate) be.getBlockState()
-			.getBlock()).getRotationAxis(be.getBlockState());
-		return kineticRotationTransform(buffer, be, axis, getAngleForBe(be, pos, axis), light);
+		BlockState state = be.getBlockState();
+		Axis axis = ((IRotate) state.getBlock()).getRotationAxis(state);
+		return kineticRotationTransform(buffer, be, axis, getAngleForBe(be, pos, axis), light,
+				getRotationDirection(state, axis));
+	}
+
+	/**
+	 * mc26.3: {@link Axis} 与 {@link Direction} 是分离的，{@code getRotationAxis} 只给出轴、不含朝向。
+	 * 旋转的**方向**必须从方块状态的 {@code facing} 属性取，否则 west/north 会被当成 east/south
+	 * （Y 轴取反看不出问题，所以只有水平轴暴露）。
+	 * 优先用状态里的 facing；没有该属性时才退回轴的正方向。
+	 */
+	private static Direction getRotationDirection(BlockState state, Axis axis) {
+		if (state.hasProperty(BlockStateProperties.FACING)) {
+			Direction facing = state.getValue(BlockStateProperties.FACING);
+			if (facing.getAxis() == axis)
+				return facing;
+		}
+		return Direction.get(AxisDirection.POSITIVE, axis);
 	}
 
 	public static CreateBuffer kineticRotationTransform(CreateBuffer buffer, KineticBlockEntity be, Axis axis,
-														   float angle, int light) {
+													   float angle, int light) {
+		return kineticRotationTransform(buffer, be, axis, angle, light,
+				Direction.get(AxisDirection.POSITIVE, axis));
+	}
+
+	public static CreateBuffer kineticRotationTransform(CreateBuffer buffer, KineticBlockEntity be, Axis axis,
+													   float angle, int light, Direction rotationDirection) {
 		buffer.light(light);
-		buffer.rotateCentered(angle, Direction.get(AxisDirection.POSITIVE, axis));
+		buffer.rotateCentered(angle, rotationDirection);
 
 		if (KineticDebugger.isActive()) {
 			rainbowMode = true;
