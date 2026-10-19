@@ -55,6 +55,7 @@
         "client.BlockDestructionProgressMixin",
         "client.AvatarRenderStateMixin",
         "client.AvatarRendererMixin",
+        "client.BlockRenderShapeMixin",
         "client.CameraMixin",
         "client.EntityContraptionInteractionMixin",
         "client.GameRendererMixin",
