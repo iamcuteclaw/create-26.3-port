@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.client.render.CachedBuffers;
+import net.createmod.catnip.api.client.render.SuperBufferFactory;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import net.createmod.catnip.api.client.render.SuperByteBufferCache;
 import net.createmod.catnip.api.math.AngleHelper;
@@ -55,9 +56,20 @@ public class CreateBuffers {
 	}
 
 	public static CreateBuffer blockStateModel(BlockStateModel model, BlockState referenceState) {
+		// mc26.3 二次修复：181bf054 加了 PARTIAL_MODEL 这层外层缓存（key = (model, state)），
+		// 但它内部的 CachedBuffers.blockStateModel(model, state) **自己也缓存了一份**，
+		// 而那层的 key 只有 model（反编译确认：
+		//     get(BLOCK_STATE_MODEL, model, () -> createForBlock(model, state))
+		//                       ^^^^^ key      ^^^^^^^^^^^^^^^ state 只在闭包里）。
+		//
+		// 于是内层会先按 model 返回**上一个 referenceState** 烘焙出来的几何，
+		// 外层拿到它再缓存起来 —— 朝向错乱依旧。
+		//
+		// 这里绕开内层：直接用 SuperBufferFactory.createForBlock(model, state)，
+		// 由我们自己的 PARTIAL_MODEL 缓存（key 含 state）独家持有。
 		return wrap(SuperByteBufferCache.getInstance()
 			.get(PARTIAL_MODEL, new PartialModelState(model, referenceState),
-				() -> CachedBuffers.blockStateModel(model, referenceState)));
+				() -> SuperBufferFactory.getInstance().createForBlock(model, referenceState)));
 	}
 
 	public static CreateBuffer partialFacing(PartialModel model, BlockState referenceState, Direction facing) {
