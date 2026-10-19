@@ -121,14 +121,16 @@ public static CreateBuffer standardKineticRotationTransform(CreateBuffer buffer,
 		// 而 PoseStack 是**后乘**，所以总变换为 T = R_face · R_spin ——
 		// 旋转动画作用在 **模型空间**（即 R_face 之前的坐标系）。
 		//
-		// 若 buffer 已被 rotateToFace 转过（partialFacing 系列），模型轴的朝向由 R_face 提供，
-		// 模型在自身坐标系里的轴恒为 +Z（SOUTH）—— 动画就必须绕 +Z 转。
-		// 传世界空间的 rotationDirection 只在 facing 恰好是 Z 轴（south/north）时才碰巧正确，
-		// east/west/up/down 会绕错轴（表现为「都变成绕 Z 轴转」）。
+		// 被 rotateToFace 转过的 buffer，朝向由 R_face 提供，动画必须绕
+		// **模型自身轴**（rotateToFace 时记在 buffer 上）转：
+		//   shaft_half 等 → SOUTH(+Z)；齿轮类 partialFacingVertical → UP(+Y)
+		// 传世界空间的 rotationDirection 只在 facing 恰好与该轴重合时才碰巧正确，
+		// 其余会绕错轴（表现为「都变成绕 Z 轴转」/「水平轮面绕水平轴翻滚」）。
 		//
-		// 未被 rotateToFace 的 buffer（如 blockstate 烘焙的普通方块模型），
+		// 未被 rotateToFace 的 buffer（blockstate 烘焙的普通方块模型），
 		// buffer 空间 == 世界空间，此时绕世界方向旋转才是对的。
-		buffer.rotateCentered(angle, buffer.isFaceRotated() ? Direction.SOUTH : rotationDirection);
+		Direction modelAxis = buffer.getModelAxis();
+		buffer.rotateCentered(angle, modelAxis != null ? modelAxis : rotationDirection);
 
 		if (KineticDebugger.isActive()) {
 			rainbowMode = true;

@@ -73,22 +73,32 @@ public class CreateBuffers {
 	}
 
 	public static CreateBuffer partialFacing(PartialModel model, BlockState referenceState, Direction facing) {
-		return rotateToFace(partial(model, referenceState), facing, 0);
+		// 模型自身轴沿 +Z（如 shaft_half：几何 from[6,6,8] to[10,10,16]）
+		return rotateToFace(partial(model, referenceState), facing, 0, Direction.SOUTH);
 	}
 
 	public static CreateBuffer partialFacingVertical(PartialModel model, BlockState referenceState, Direction facing) {
-		return rotateToFace(partial(model, referenceState), facing, 90);
+		// 齿轮类模型（SHAFTLESS_*_COGWHEEL / COGWHEEL_SHAFT）自身轴沿 +Y，
+		// extraVertical=90 正是把 +Y 摆到 facing 上
+		return rotateToFace(partial(model, referenceState), facing, 90, Direction.UP);
 	}
 
 	public static CreateBuffer rotateToFace(CreateBuffer buffer, Direction facing, float extraVertical) {
+		// 未显式给出模型自身轴时，按 extraVertical 推断：
+		// 90° 对应竖直轴模型（+Y），否则 +Z。
+		return rotateToFace(buffer, facing, extraVertical,
+			Math.abs(extraVertical - 90f) < 1e-3f ? Direction.UP : Direction.SOUTH);
+	}
+
+	public static CreateBuffer rotateToFace(CreateBuffer buffer, Direction facing, float extraVertical,
+											Direction modelAxis) {
 		PoseStack transforms = buffer.getTransforms();
 		transforms.translate(0.5, 0.5, 0.5);
 		transforms.rotateDegrees(Axis.YP, AngleHelper.horizontalAngle(facing));
 		transforms.rotateDegrees(Axis.XP, AngleHelper.verticalAngle(facing) + extraVertical);
 		transforms.translate(-0.5, -0.5, -0.5);
-		// 标记：此后该 buffer 的几何已在自身坐标系里被旋转过，
-		// 后续动画旋转要用模型空间轴（+Z），见 CreateBuffer#isFaceRotated。
-		buffer.markFaceRotated();
+		// 记录模型自身轴：此后旋转动画要绕它（模型空间）转，见 CreateBuffer#getModelAxis。
+		buffer.setModelAxis(modelAxis);
 		return buffer;
 	}
 

@@ -29,21 +29,25 @@ public class CreateBuffer implements SuperByteBuffer {
 	private final SuperByteBuffer delegate;
 
 	/**
-	 * 该 buffer 的几何是否被 {@code rotateToFace} 转过（即 {@code partialFacing} 系列）。
+	 * 该 buffer 的几何被 {@code rotateToFace} 转过之后，模型在 <b>自身坐标系</b> 里的轴向。
+	 * 为 {@code null} 表示没有转过（buffer 空间 == 世界空间）。
 	 * <p>
-	 * 意义：转过之后，模型在 buffer 自身坐标系里的「自身轴」仍是 {@code +Z}（朝南），
-	 * 朝向由那次旋转提供。此时后续的旋转动画必须绕 <b>模型空间</b> 的 +Z 转，
-	 * 而不是绕世界空间的 facing —— 详见
+	 * 意义：转过之后朝向由那次旋转提供，后续的旋转动画必须绕 <b>模型空间</b> 的自身轴转，
+	 * 而不是绕世界空间的 facing。
+	 * <p>
+	 * 不同模型的自身轴不同：{@code shaft_half} 沿 +Z（SOUTH），
+	 * 齿轮类（{@code partialFacingVertical}）沿 +Y（UP）—— 所以必须按模型记录，
+	 * 不能统一写死。详见
 	 * {@link com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer#kineticRotationTransform}。
 	 */
-	private boolean faceRotated;
+	private net.minecraft.core.Direction modelAxis;
 
-	public boolean isFaceRotated() {
-		return faceRotated;
+	public net.minecraft.core.Direction getModelAxis() {
+		return modelAxis;
 	}
 
-	public void markFaceRotated() {
-		this.faceRotated = true;
+	public void setModelAxis(net.minecraft.core.Direction modelAxis) {
+		this.modelAxis = modelAxis;
 	}
 
 	public CreateBuffer(SuperByteBuffer delegate) {
