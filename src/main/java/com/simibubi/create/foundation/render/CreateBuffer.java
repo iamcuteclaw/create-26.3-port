@@ -150,8 +150,13 @@ public class CreateBuffer implements SuperByteBuffer {
 	}
 
 	public CreateBuffer rotateCentered(float radians, Direction axis) {
-		return center().rotate(radians, axis)
-			.uncenter();
+		//绕方块中心 (0.5,0.5,0.5) 旋转。必须用原生 rotateAround，
+		// 不能写成 center().rotate().uncenter() —— 后者算的是 R(v+C)-C，
+		// 而正确的是 R(v-C)+C。方块中心不在旋转轴上时两者结果不同
+		// （实测 90° 绕 Y：前者把前缘点甩到 z=-1.5，后者是 z=0.5），
+		// 表现为部件不绕自身轴转、看起来像换了旋转轴。
+		transforms().rotateAround(new Quaternionf().rotateAxis(radians, axisVec(axis)), 0.5f, 0.5f, 0.5f);
+		return this;
 	}
 
 	public CreateBuffer rotateCentered(Direction facing, float radians) {
@@ -159,8 +164,9 @@ public class CreateBuffer implements SuperByteBuffer {
 	}
 
 	public CreateBuffer rotateCentered(Quaternionf quaternion) {
-		return center().mulPose(quaternion)
-			.uncenter();
+		// 同rotateCentered(float, Direction)：必须用原生 rotateAround绕中心
+		transforms().rotateAround(quaternion, 0.5f, 0.5f, 0.5f);
+		return this;
 	}
 
 	/** 把模型从朝 {@code target} 转向朝 {@code face}。 */
