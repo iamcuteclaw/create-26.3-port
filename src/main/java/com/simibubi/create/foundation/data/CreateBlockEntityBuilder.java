@@ -107,12 +107,24 @@ public class CreateBlockEntityBuilder<T extends BlockEntity, P> extends BlockEnt
 			var visualFactory = this.visualFactory;
 			if (visualFactory != null) {
 				Predicate<@NotNull T> renderNormally = this.renderNormally;
-				//排查用：统计方块实体 Visualizer 到底注册了多少个。
-				// /flywheel debug info 显示「Block Entity Visuals: 0」，
-				// 需要确认是这里没跑（0 个）还是注册了但 VisualManager 没取到。
+				// 排查用：69 个 Visualizer 全部注册成功（failed=0），
+				// 但 /flywheel debug info 显示「Block Entity Visuals: 0」——
+				// 说明 Flywheel 请求创建 Visual 时出了问题，而异常被它自己吞掉了（日志无痕）。
+				// 这里把工厂包一层，把创建过程（含堆栈）打出来。
+				SimpleBlockEntityVisualizer.Factory<T> factory = visualFactory.get();
+				SimpleBlockEntityVisualizer.Factory<T> traced = (ctx, be, pt) -> {
+					try {
+						var v = factory.create(ctx, be, pt);
+						com.simibubi.create.foundation.util.VisualRegistryProbe.created(getEntry());
+						return v;
+					} catch (Throwable t) {
+						com.simibubi.create.foundation.util.VisualRegistryProbe.createFailed(getEntry(), be, t);
+						throw t;
+					}
+				};
 				try {
 					SimpleBlockEntityVisualizer.builder(getEntry())
-						.factory(visualFactory.get())
+						.factory(traced)
 						.skipVanillaRender(be -> !renderNormally.test(be))
 						.apply();
 					com.simibubi.create.foundation.util.VisualRegistryProbe.countUp(getEntry());

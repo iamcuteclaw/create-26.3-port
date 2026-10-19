@@ -27,6 +27,8 @@ public class VisualRegistryProbe {
 
 	private static int registered = 0;
 	private static int failed = 0;
+	private static int createdCount = 0;
+	private static int createFailed = 0;
 
 	public static void countUp(Object blockEntityType) {
 		registered++;
@@ -41,8 +43,25 @@ public class VisualRegistryProbe {
 	}
 
 	/** 在客户端初始化结束时汇总一次，便于一眼看全。 */
+	public static void created(Object type) {
+		createdCount++;
+		if (createdCount <= 3 || createdCount % 100 == 0)
+			LOGGER.info("[CreateVisualProbe] visual created #{} for {}", createdCount, name(type));
+	}
+
+	/** Flywheel 请求创建 Visual 时抛了异常——这就是它自己吞掉的那一类。 */
+	public static void createFailed(Object type, Object be, Throwable t) {
+		createFailed++;
+		LOGGER.info("[CreateVisualProbe] visual CREATE FAILED #{} for {} / be={}: {}",
+			createFailed, name(type), be == null ? "null" : be.getClass().getSimpleName(), t.toString());
+		java.util.Arrays.stream(t.getStackTrace())
+			.limit(8)
+			.forEach(sf -> LOGGER.info("[CreateVisualProbe]    at {}", sf));
+	}
+
 	public static void summary() {
-		LOGGER.info("[CreateVisualProbe] SUMMARY applied={} failed={}", registered, failed);
+		LOGGER.info("[CreateVisualProbe] SUMMARY applied={} failed={} created={} createFailed={}",
+			registered, failed, createdCount, createFailed);
 	}
 
 	/** 客户端初始化结束时打印汇总（比逐条日志更好定位）。 */
