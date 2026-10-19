@@ -39,17 +39,40 @@ public abstract class SimpleBackendMixin {
 		// 排查辅助：Flywheel 的 supported 判定是三个条件的与
 		//   GlCompat.SUPPORTS_INSTANCING && InstancingPrograms.allLoaded() && !shaderPackInUse
 		// 逐个打出来，确认到底哪个为 false。
+		// 用反射读取：这些类在 flywheel 的 impl jar 里，不在本项目编译路径上。
 		try {
 			org.slf4j.LoggerFactory.getLogger("CreateFlywheelCompat").info(
 				"[FlywheelCompat] deviceBackend={} isOpenGl={} force={} | SUPPORTS_INSTANCING={} allLoaded={} shaderPack={}",
 				deviceBackendName(), gl, FORCE_ON_VULKAN,
-				dev.engine_room.flywheel.backend.gl.GlCompat.SUPPORTS_INSTANCING,
-				dev.engine_room.flywheel.backend.compile.InstancingPrograms.allLoaded(),
-				dev.engine_room.flywheel.lib.util.ShadersModHelper.isShaderPackInUse());
+				readStatic("dev.engine_room.flywheel.backend.gl.GlCompat", "SUPPORTS_INSTANCING"),
+				callStatic("dev.engine_room.flywheel.backend.compile.InstancingPrograms", "allLoaded"),
+				callStatic("dev.engine_room.flywheel.lib.util.ShadersModHelper", "isShaderPackInUse"));
 		} catch (Throwable ignored) {
 		}
 		if (!FORCE_ON_VULKAN && !gl) {
 			cir.setReturnValue(false);
+		}
+	}
+
+	private static Object readStatic(String cls, String field) {
+		try {
+			Class<?> c = Class.forName(cls);
+			java.lang.reflect.Field f = c.getDeclaredField(field);
+			f.setAccessible(true);
+			return f.get(null);
+		} catch (Throwable t) {
+			return "n/a(" + t.getClass().getSimpleName() + ")";
+		}
+	}
+
+	private static Object callStatic(String cls, String method) {
+		try {
+			Class<?> c = Class.forName(cls);
+			java.lang.reflect.Method m = c.getDeclaredMethod(method);
+			m.setAccessible(true);
+			return m.invoke(null);
+		} catch (Throwable t) {
+			return "n/a(" + t.getClass().getSimpleName() + ")";
 		}
 	}
 
