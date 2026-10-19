@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "P": "create:mechanical_piston",
-    "S": "#c:slimeballs"
+    "S": "minecraft:slime_ball"
   },
   "pattern": [
     "S",

@@ -319,7 +319,6 @@ import net.minecraft.world.level.storage.loot.LootTable.Builder;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
-import net.minecraft.world.level.storage.loot.functions.CopyNameFunction;
 import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
@@ -609,6 +608,7 @@ public class AllBlocks {
 				.mapColor(MapColor.DIRT))
 			.transform(axeOrPickaxe())
 			.lang("Large Water Wheel")
+		.loot((lt, b) -> lt.add(b, BlockLootSubProvider.noDrop()))
 			.register();
 
 	public static final BlockEntry<EncasedFanBlock> ENCASED_FAN = REGISTRATE.block("encased_fan", EncasedFanBlock::new)
@@ -1060,6 +1060,7 @@ public class AllBlocks {
 				.forceSolidOn())
 			.transform(pickaxeOnly())
 			.blockstate(() -> BlockStateGen.whistleExtender())
+		.loot((lt, b) -> lt.add(b, BlockLootSubProvider.noDrop()))
 			.register();
 
 	public static final BlockEntry<PoweredShaftBlock> POWERED_SHAFT =
@@ -1199,6 +1200,7 @@ public class AllBlocks {
 		.tag(BlockTags.CLIMBABLE)
 		.blockstate(() -> (c, p) -> BlockStateGen.simple(p, c.get(), BlockStateGen.models(p)
 			.getExistingFile(p.modLoc("block/rope_pulley/" + c.getName()))))
+		.loot((lt, b) -> lt.add(b, BlockLootSubProvider.noDrop()))
 		.register();
 
 	public static final BlockEntry<PulleyBlock.MagnetBlock> PULLEY_MAGNET =
@@ -1208,6 +1210,7 @@ public class AllBlocks {
 			.tag(BlockTags.CLIMBABLE)
 			.blockstate(() -> (c, p) -> BlockStateGen.simple(p, c.get(), BlockStateGen.models(p)
 				.getExistingFile(p.modLoc("block/rope_pulley/" + c.getName()))))
+		.loot((lt, b) -> lt.add(b, BlockLootSubProvider.noDrop()))
 			.register();
 
 	public static final BlockEntry<ElevatorPulleyBlock> ELEVATOR_PULLEY =
@@ -1251,6 +1254,7 @@ public class AllBlocks {
 			.initialProperties(SharedProperties::stone)
 			.blockstate(() -> (c, p) -> BlockStateGen.simple(p, c.get(), BlockStateGen.models(p)
 				.getExistingFile(p.modLoc("block/cart_assembler/" + c.getName()))))
+		.loot((lt, b) -> lt.add(b, BlockLootSubProvider.noDrop()))
 			.register();
 
 	public static final BlockEntry<LinearChassisBlock> LINEAR_CHASSIS =
@@ -1596,6 +1600,7 @@ public class AllBlocks {
 		.blockstate(() -> (c, p) -> BlockStateGen.simple(p, c.get(), BlockStateGen.models(p)
 			.withExistingParent(c.getName(), p.mcLoc("block/air"))))
 		.lang("Track Marker for Maps")
+		.loot((lt, b) -> lt.add(b, BlockLootSubProvider.noDrop()))
 		.register();
 
 	public static final BlockEntry<CasingBlock> RAILWAY_CASING = REGISTRATE.block("railway_casing", CasingBlock::new)
@@ -2173,7 +2178,6 @@ public class AllBlocks {
 						.when(ExplosionCondition.survivesExplosion())
 						.setRolls(ContextIntProviders.exactly(1))
 						.add(LootItem.lootTableItem(block)
-								.apply(CopyNameFunction.copyName(net.minecraft.world.level.storage.loot.LootContextArg.of(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)))
 								.apply(CopyComponentsFunction.copyComponentsFromBlockEntity(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)
 										.include(AllDataComponents.TOOLBOX_UUID)
 										.include(AllDataComponents.TOOLBOX_INVENTORY)
@@ -2296,6 +2300,7 @@ public class AllBlocks {
 		.tag(AllBlockTags.FAN_TRANSPARENT.tag)
 		.transform(pickaxeOnly())
 		.blockstate(() -> (c, p) -> BlockStateGen.simple(p, c.get(), AssetLookup.partialBaseModel(c, p)))
+		.loot((lt, b) -> lt.add(b, BlockLootSubProvider.noDrop()))
 		.register();
 
 	public static final BlockEntry<CopycatStepBlock> COPYCAT_STEP =
@@ -2323,6 +2328,7 @@ public class AllBlocks {
 		REGISTRATE.block("copycat_bars", WrenchableDirectionalBlock::new)
 			.blockstate(() -> new SpecialCopycatPanelBlockState("bars")::generate)
 			.onRegister(CreateRegistrate.blockModel(() -> CopycatBarsModel::new))
+		.loot((lt, b) -> lt.add(b, BlockLootSubProvider.noDrop()))
 			.register();
 
 	public static final DyedBlockList<SeatBlock> SEATS = new DyedBlockList<>(colour -> {
