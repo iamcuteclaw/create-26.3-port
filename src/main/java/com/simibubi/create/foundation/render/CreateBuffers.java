@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.api.client.render.CachedBuffers;
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
+import net.createmod.catnip.api.client.render.SuperByteBufferCache;
 import net.createmod.catnip.api.math.AngleHelper;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.Direction;
@@ -20,8 +21,20 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class CreateBuffers {
 
+	/**
+	 * 26.3 的 {@code CachedBuffers#blockStateModel} 只把 {@code BlockStateModel} 当缓存 key，
+	 * {@code referenceState} 被闭包捕获却不参与 key。而 {@link #partial} 是用某个
+	 * {@link BlockState} 去烘焙一个 partial model —— 同一个 partial model 配不同的
+	 * referenceState 会烘焙出<b>不同朝向</b>的几何，共用同一缓存条目就会取到别人的朝向
+	 * （表现为部件朝向错乱、看起来像旋转轴被互换）。
+	 * <p>
+	 * 所以这里自己开一个 compartment，用 {@code (model, state)} 联合做 key。
+	 */
+	private static final SuperByteBufferCache.Compartment<PartialModelState> PARTIAL_MODEL =
+		new SuperByteBufferCache.Compartment<>();
+
 	public static CreateBuffer partial(PartialModel model, BlockState referenceState) {
-		return wrap(CachedBuffers.blockStateModel(model.get(), referenceState));
+		return blockStateModel(model.get(), referenceState);
 	}
 
 	public static CreateBuffer block(BlockState state) {
@@ -29,7 +42,9 @@ public class CreateBuffers {
 	}
 
 	public static CreateBuffer blockStateModel(BlockStateModel model, BlockState referenceState) {
-		return wrap(CachedBuffers.blockStateModel(model, referenceState));
+		return wrap(SuperByteBufferCache.getInstance()
+			.get(PARTIAL_MODEL, new PartialModelState(model, referenceState),
+				() -> CachedBuffers.blockStateModel(model, referenceState)));
 	}
 
 	public static CreateBuffer partialFacing(PartialModel model, BlockState referenceState, Direction facing) {
@@ -52,5 +67,8 @@ public class CreateBuffers {
 	public static CreateBuffer wrap(SuperByteBuffer buffer) {
 		return buffer instanceof CreateBuffer createBuffer ? createBuffer : new CreateBuffer(buffer);
 	}
+
+	/** partial model 烘焙缓存的联合 key：模型 + 参考方块状态。 */
+	private record PartialModelState(BlockStateModel model, BlockState state) {}
 
 }
