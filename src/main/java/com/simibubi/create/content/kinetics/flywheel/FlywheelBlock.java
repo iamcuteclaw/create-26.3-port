@@ -34,6 +34,10 @@ public class FlywheelBlock extends RotatedPillarKineticBlock implements IBE<Flyw
 	
 	@Override
 	public RenderShape getRenderShape(BlockState pState) {
+		// mc26.3: flywheel:off 时 BER 兜底渲染整个旋转体，静态模型必须让位，
+		// 否则「运动化 + 方块化」同时渲染（见 StaticModelSuppressor）。
+		if (com.simibubi.create.foundation.render.StaticModelSuppressor.shouldSuppress())
+			return RenderShape.INVISIBLE;
 		return RenderShape.MODEL;
 	}
 

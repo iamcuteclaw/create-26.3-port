@@ -17,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,6 +33,14 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 @ParametersAreNonnullByDefault
 @EventBusSubscriber
 public class ValveHandleBlock extends HandCrankBlock {
+	@Override
+	public RenderShape getRenderShape(BlockState state) {
+		// mc26.3: flywheel:off 时 BER 兜底渲染整个旋转体，静态模型必须让位
+		if (com.simibubi.create.foundation.render.StaticModelSuppressor.shouldSuppress())
+			return RenderShape.INVISIBLE;
+		return RenderShape.MODEL;
+	}
+
 
 	public final DyeColor color;
 

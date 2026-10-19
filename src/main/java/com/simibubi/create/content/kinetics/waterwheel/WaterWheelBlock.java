@@ -20,6 +20,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -79,6 +80,14 @@ public class WaterWheelBlock extends DirectionalKineticBlock implements IBE<Wate
 	@Override
 	public void tick(BlockState pState, ServerLevel pLevel, BlockPos pPos, RandomSource pRandom) {
 		withBlockEntityDo(pLevel, pPos, WaterWheelBlockEntity::determineAndApplyFlowScore);
+	}
+
+	@Override
+	public RenderShape getRenderShape(BlockState state) {
+		// mc26.3: flywheel:off 时 BER 兜底渲染整个旋转体，静态模型必须让位
+		if (com.simibubi.create.foundation.render.StaticModelSuppressor.shouldSuppress())
+			return RenderShape.INVISIBLE;
+		return RenderShape.MODEL;
 	}
 
 	@Override
