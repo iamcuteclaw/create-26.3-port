@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "create:block/diodes/pulse_extender/item"
+    "model": "create:block/diodes/pulse_extender"
   }
 }
