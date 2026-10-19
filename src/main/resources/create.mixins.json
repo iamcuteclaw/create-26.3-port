@@ -60,9 +60,9 @@
         "client.GameRendererMixin",
         "client.HeavyBootsOnPlayerMixin",
         "client.HumanoidModelMixin",
-        "client.ModelGroupCollectorMixin",
         "compat.flywheel.FlwProgramsReloaderMixin",
-        "compat.flywheel.SimpleBackendMixin"
+        "compat.flywheel.SimpleBackendMixin",
+        "client.ModelGroupCollectorMixin"
     ],
     "injectors": {
         "defaultRequire": 1

@@ -22,24 +22,26 @@ import net.minecraft.world.level.block.state.BlockState;
 public class CreateBuffers {
 
 	/**
-	 * 26.3 的 {@code CachedBuffers#blockStateModel} 只把 {@code BlockStateModel} 当缓存 key，
-	 * {@code referenceState} 被闭包捕获却不参与 key。而 {@link #partial} 是用某个
-	 * {@link BlockState} 去烘焙一个 partial model —— 同一个 partial model 配不同的
-	 * referenceState 会烘焙出<b>不同朝向</b>的几何，共用同一缓存条目就会取到别人的朝向
-	 * （表现为部件朝向错乱、看起来像旋转轴被互换）。
+	 * 26.3 的 {@code CachedBuffers#blockStateModel} 只把 {@code BlockStateModel} 当缓存 key：
+	 * <pre>
+	 * get(compartment, toRender, () -&gt; createForBlock(toRender, referenceState))
+	 * </pre>
+	 * {@code referenceState} 参与烘焙却不进 key。而 {@link #partial} 的语义正是「用某个
+	 * {@link BlockState} 去烘焙一个 partial model」—— 同一个 partial model 配不同的
+	 * referenceState 会烘焙出<b>不同朝向</b>的几何，共用缓存条目就会取到别人的朝向。
 	 * <p>
-	 * 所以这里自己开一个 compartment，用 {@code (model, state)} 联合做 key。
+	 * Create 源码里这类调用有 148 处（contraption actor / 传动部件 / 装饰件），
+	 * 所以现象是广泛的部件朝向错乱，看起来像旋转轴被互换。
+	 * <p>
+	 * <b>注意</b>：自建 compartment 必须先在客户端初始化时
+	 * {@code SuperByteBufferCache#getInstance().registerCompartment(...)} 注册，
+	 * 否则 {@code get} 会抛 {@code IllegalArgumentException:
+	 * Trying to access Buffer Cache for not registered Compartment}。
 	 */
 	private static final SuperByteBufferCache.Compartment<PartialModelState> PARTIAL_MODEL =
 		new SuperByteBufferCache.Compartment<>();
 
-	/**
-	 * 供客户端初始化时向 {@link SuperByteBufferCache} 注册。
-	 * <p>
-	 * 26.3 的 {@code get} 遇到未注册的 compartment 会直接抛
-	 * {@code IllegalArgumentException: Trying to access Buffer Cache for not registered Compartment}，
-	 * 所以必须在任何渲染发生前注册。
-	 */
+	/** 供客户端初始化时注册，见 {@link #PARTIAL_MODEL} 的说明。 */
 	public static SuperByteBufferCache.Compartment<PartialModelState> partialModelCompartment() {
 		return PARTIAL_MODEL;
 	}

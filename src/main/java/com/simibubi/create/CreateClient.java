@@ -52,68 +52,21 @@ import net.neoforged.neoforge.common.NeoForge;
 @Mod(value = Create.ID, dist = Dist.CLIENT)
 public class CreateClient {
 
-	public static final ModelSwapper MODEL_SWAPPER;
-	public static final CasingConnectivity CASING_CONNECTIVITY;
-	public static final ClientSchematicLoader SCHEMATIC_SENDER;
-	public static final SchematicHandler SCHEMATIC_HANDLER;
-	public static final SchematicAndQuillHandler SCHEMATIC_AND_QUILL_HANDLER;
-	public static final SuperGlueSelectionHandler GLUE_HANDLER;
-	public static final ZapperRenderHandler ZAPPER_RENDER_HANDLER;
-	public static final PotatoCannonRenderHandler POTATO_CANNON_RENDER_HANDLER;
-	public static final SoulPulseEffectHandler SOUL_PULSE_EFFECT_HANDLER;
-	public static final GlobalRailwayManager RAILWAYS;
-	public static final ValueSettingsClient VALUE_SETTINGS_HANDLER;
-	public static final ClientResourceReloadListener RESOURCE_RELOAD_LISTENER;
+	public static final ModelSwapper MODEL_SWAPPER = new ModelSwapper();
+	public static final CasingConnectivity CASING_CONNECTIVITY = new CasingConnectivity();
 
-	// mc26.3 port: static initialisation order is dumped to stderr so a failure here can be
-	// attributed to a specific handler instead of a bare 'ExceptionInInitializerError: null'.
-	static {
-		System.err.println("### CreateClient init: MODEL_SWAPPER");
-		System.err.flush();
-		MODEL_SWAPPER = new ModelSwapper();
-		System.err.println("### CreateClient init: CASING_CONNECTIVITY");
-		System.err.flush();
-		CASING_CONNECTIVITY = new CasingConnectivity();
-		System.err.println("### CreateClient init: SCHEMATIC_SENDER");
-		System.err.flush();
-		SCHEMATIC_SENDER = new ClientSchematicLoader();
-		System.err.println("### CreateClient init: SCHEMATIC_HANDLER");
-		System.err.flush();
-		try {
-			SCHEMATIC_HANDLER = new SchematicHandler();
-		} catch (Throwable t) {
-			System.err.println("### SchematicHandler CONSTRUCTOR FAILED: " + t);
-			t.printStackTrace(System.err);
-			System.err.flush();
-			throw t;
-		}
-		System.err.println("### CreateClient init: SCHEMATIC_AND_QUILL_HANDLER");
-		System.err.flush();
-		SCHEMATIC_AND_QUILL_HANDLER = new SchematicAndQuillHandler();
-		System.err.println("### CreateClient init: GLUE_HANDLER");
-		System.err.flush();
-		GLUE_HANDLER = new SuperGlueSelectionHandler();
-		System.err.println("### CreateClient init: ZAPPER_RENDER_HANDLER");
-		System.err.flush();
-		ZAPPER_RENDER_HANDLER = new ZapperRenderHandler();
-		System.err.println("### CreateClient init: POTATO_CANNON_RENDER_HANDLER");
-		System.err.flush();
-		POTATO_CANNON_RENDER_HANDLER = new PotatoCannonRenderHandler();
-		System.err.println("### CreateClient init: SOUL_PULSE_EFFECT_HANDLER");
-		System.err.flush();
-		SOUL_PULSE_EFFECT_HANDLER = new SoulPulseEffectHandler();
-		System.err.println("### CreateClient init: RAILWAYS");
-		System.err.flush();
-		RAILWAYS = new GlobalRailwayManager();
-		System.err.println("### CreateClient init: VALUE_SETTINGS_HANDLER");
-		System.err.flush();
-		VALUE_SETTINGS_HANDLER = new ValueSettingsClient();
-		System.err.println("### CreateClient init: RESOURCE_RELOAD_LISTENER");
-		System.err.flush();
-		RESOURCE_RELOAD_LISTENER = new ClientResourceReloadListener();
-		System.err.println("### CreateClient <clinit> completed");
-		System.err.flush();
-	}
+	public static final ClientSchematicLoader SCHEMATIC_SENDER = new ClientSchematicLoader();
+	public static final SchematicHandler SCHEMATIC_HANDLER = new SchematicHandler();
+	public static final SchematicAndQuillHandler SCHEMATIC_AND_QUILL_HANDLER = new SchematicAndQuillHandler();
+	public static final SuperGlueSelectionHandler GLUE_HANDLER = new SuperGlueSelectionHandler();
+
+	public static final ZapperRenderHandler ZAPPER_RENDER_HANDLER = new ZapperRenderHandler();
+	public static final PotatoCannonRenderHandler POTATO_CANNON_RENDER_HANDLER = new PotatoCannonRenderHandler();
+	public static final SoulPulseEffectHandler SOUL_PULSE_EFFECT_HANDLER = new SoulPulseEffectHandler();
+	public static final GlobalRailwayManager RAILWAYS = new GlobalRailwayManager();
+	public static final ValueSettingsClient VALUE_SETTINGS_HANDLER = new ValueSettingsClient();
+
+	public static final ClientResourceReloadListener RESOURCE_RELOAD_LISTENER = new ClientResourceReloadListener();
 
 	public CreateClient(IEventBus modEventBus) {
 		onCtorClient(modEventBus);
@@ -141,14 +94,12 @@ public class CreateClient {
 	}
 
 	private static void registerClientExtensions(RegisterClientExtensionsEvent event) {
+		event.registerItem(IClientItemExtensions.of(AllItems.POTATO_CANNON.get()), AllItems.POTATO_CANNON.get());
+		event.registerItem(IClientItemExtensions.of(AllItems.WORLDSHAPER.get()), AllItems.WORLDSHAPER.get());
+
 		// mc26.3: Item#initializeClient(Consumer<IClientItemExtensions>) was removed, so the per-item
 		// hook never runs. Each custom-rendered item now exposes registerCustomRenderer(), which feeds
 		// CustomRenderedItems; the extensions are registered from that map.
-		//
-		// mc26.3: registerItem allows one registration per item, and every item below is now
-		// registered exactly once through SimpleCustomRenderer (which also forwards getArmPose).
-		// The previous extra registerItem calls for POTATO_CANNON / WORLDSHAPER caused
-		// "Duplicate client extensions registration for create:potato_cannon".
 		AllItems.WRENCH.get()
 			.registerCustomRenderer();
 		AllItems.SAND_PAPER.get()

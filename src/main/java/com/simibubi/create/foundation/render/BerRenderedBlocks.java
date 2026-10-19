@@ -7,12 +7,21 @@ import net.minecraft.world.level.block.state.BlockState;
  * 判定某个方块的「方块本体」是否由 {@code BlockEntityRenderer} / Flywheel visual 绘制，
  * 从而需要让区块渲染器跳过它。
  * <p>
- * 清单来自 1.21.1 上游返回 {@code RenderShape.ENTITYBLOCK_ANIMATED} 的方块
- * （mc26.3 删掉该枚举值后，移植时被降级成了 {@code RenderShape.MODEL}，
- * 导致区块渲染与 BER 各画一遍）。
+ * mc26.3 删除了 {@code RenderShape.ENTITYBLOCK_ANIMATED}（只剩 {@code INVISIBLE} /
+ * {@code MODEL}）。1.21.1 上游有一批方块返回 {@code ENTITYBLOCK_ANIMATED}，语义是
+ * 「方块本体<b>不</b>参与区块渲染，但方块本身仍要存在（碰撞、光照、结构）」——
+ * 因为它们的可见几何完全由 BER / Flywheel visual 绘制。
  * <p>
- * 用类型判断而非注册表 {@code Set}，一是滑门有多个注册变体（andesite/brass/copper…），
- * 二是避免在 mixin 静态初始化时触碰 {@code AllBlocks} 的注册顺序。
+ * 移植时这批方块被降级成了 {@code RenderShape.MODEL}，于是区块渲染器把静态本体也画一遍，
+ * 与 BER 画的旋转部件叠加（用户观察到的「构件在旋转，但方块化建模还留着」）。
+ * <p>
+ * 也不能简单改成 {@code RenderShape.INVISIBLE}：26.3 里 {@code INVISIBLE} 还会影响
+ * {@code Entity} 的落地判定、Breeze / Warden / Sniffer 的刷怪 AI、{@code BrushItem}
+ * 的粒子。
+ * <p>
+ * <b>注意</b>：本类必须放在 {@code foundation.render} 而不是 {@code foundation.mixin.*} ——
+ * mixin 包内的普通辅助类不能被注入代码直接引用，运行时抛
+ * {@code IllegalClassLoadError: ... is in a defined mixin package}。
  */
 public final class BerRenderedBlocks {
 
