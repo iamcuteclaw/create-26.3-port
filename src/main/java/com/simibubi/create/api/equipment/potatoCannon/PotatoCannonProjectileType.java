@@ -10,6 +10,7 @@ import com.simibubi.create.api.equipment.potatoCannon.PotatoProjectileEntityHitA
 import com.simibubi.create.api.registry.CreateRegistries;
 import com.simibubi.create.content.equipment.potatoCannon.AllPotatoProjectileRenderModes.Billboard;
 import com.simibubi.create.content.equipment.potatoCannon.AllPotatoProjectileRenderModes.TowardMotion;
+import com.simibubi.create.foundation.codec.LenientItemStackCodec;
 import com.simibubi.create.content.equipment.potatoCannon.AllPotatoProjectileRenderModes.Tumble;
 
 import net.minecraft.core.Holder;
@@ -44,7 +45,10 @@ public record PotatoCannonProjectileType(HolderSet<Item> items, int reloadTicks,
 		Codec.FLOAT.optionalFieldOf("gravity_multiplier", 1f).forGetter(PotatoCannonProjectileType::gravityMultiplier),
 		Codec.FLOAT.optionalFieldOf("sound_pitch", 1f).forGetter(PotatoCannonProjectileType::soundPitch),
 		Codec.BOOL.optionalFieldOf("sticky", false).forGetter(PotatoCannonProjectileType::sticky),
-		ItemStack.CODEC.optionalFieldOf("drop_stack", ItemStack.EMPTY).forGetter(PotatoCannonProjectileType::dropStack),
+		// mc26.3: 不能用 ItemStack.CODEC —— 它内部走 Item.CODEC_WITH_BOUND_COMPONENTS，
+		// 会校验「物品组件已绑定」，而本注册表在 datapack 加载期解析，那时组件必然还没绑定，
+		// 于是 create:suspicious_stew 的 drop_stack 解析失败 → 整个注册表加载失败 → 世界进不去。
+		LenientItemStackCodec.OPTIONAL_CODEC.optionalFieldOf("drop_stack", ItemStack.EMPTY).forGetter(PotatoCannonProjectileType::dropStack),
 		PotatoProjectileRenderMode.CODEC.optionalFieldOf("render_mode", Billboard.INSTANCE).forGetter(PotatoCannonProjectileType::renderMode),
 		PotatoProjectileEntityHitAction.CODEC.optionalFieldOf("pre_entity_hit").forGetter(p -> p.preEntityHit),
 		PotatoProjectileEntityHitAction.CODEC.optionalFieldOf("on_entity_hit").forGetter(p -> p.onEntityHit),
