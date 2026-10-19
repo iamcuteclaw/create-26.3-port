@@ -6,6 +6,10 @@
     "plugin": "com.simibubi.create.foundation.mixin.CreateMixinPlugin",
     "compatibilityLevel": "JAVA_21",
     "mixins": [
+        "KineticBufferProbeMixin",
+        "CreateBufferProbeMixin",
+        "KineticRendererProbeMixin",
+        "CreativeMotorProbeMixin",
         "BeehiveBlockMixin",
         "BlockItemMixin",
         "BlockMixin",
