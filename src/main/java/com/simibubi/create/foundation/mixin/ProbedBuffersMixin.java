@@ -71,27 +71,29 @@ public class ProbedBuffersMixin {
 	}
 
 	private static String quatOf(CreateBuffer b) {
-		// 26.3 的 PoseStack 不暴露 last()，用反射取内部 poses 列表的栈顶。
-		// 反射失败不影响探针其余部分的价值。
+		// 26.3 的 PoseStack 不暴露 last()；PoseStack.Pose.pose() 存在，
+		// 直接反射调用它拿 Matrix4f，再看列向量（即模型三个局部轴在世界里的指向）。
 		try {
 			java.lang.reflect.Field f = com.mojang.blaze3d.vertex.PoseStack.class.getDeclaredField("poses");
 			f.setAccessible(true);
 			java.util.List<?> list = (java.util.List<?>) f.get(b.getTransforms());
 			Object top = list.get(list.size() - 1);
-			java.lang.reflect.Field pf = top.getClass().getDeclaredField("pose");
-			pf.setAccessible(true);
-			Object pose = pf.get(top);
-			java.lang.reflect.Method rot = pose.getClass().getMethod("rotation");
-			Object q = rot.invoke(pose);
-			java.lang.reflect.Field[] fs = q.getClass().getFields();
-			StringBuilder sb = new StringBuilder("(");
-			for (int i = 0; i < 4; i++) {
-				if (i > 0) sb.append(',');
-				java.lang.reflect.Field qf = fs[i];
-				qf.setAccessible(true);
-				sb.append(String.format("%.3f", (float) qf.getFloat(q)));
-			}
-			return sb.append(')').toString();
+			java.lang.reflect.Method poseM = top.getClass().getMethod("pose");
+			Object m4 = poseM.invoke(top);
+			// Matrix4f 的列向量：m30/m31/m32 是平移，列向量在 m10..m13/m20..m23/m30..m33
+			java.lang.reflect.Field f10 = m4.getClass().getField("m10");
+			java.lang.reflect.Field f20 = m4.getClass().getField("m20");
+			java.lang.reflect.Field f21 = m4.getClass().getField("m21");
+			java.lang.reflect.Field f22 = m4.getClass().getField("m22");
+			f10.setAccessible(true); f20.setAccessible(true);
+			f21.setAccessible(true); f22.setAccessible(true);
+			// 局部 Z 轴（0,0,1）在世界里的方向 = (m13, m23, m33)
+			java.lang.reflect.Field f13 = m4.getClass().getField("m13");
+			java.lang.reflect.Field f23 = m4.getClass().getField("m23");
+			java.lang.reflect.Field f33 = m4.getClass().getField("m33");
+			f13.setAccessible(true); f23.setAccessible(true); f33.setAccessible(true);
+			return String.format("Zaxis=(%.2f,%.2f,%.2f)",
+				f13.getFloat(m4), f23.getFloat(m4), f33.getFloat(m4));
 		} catch (Throwable t) {
 			return "n/a(" + t.getClass().getSimpleName() + ")";
 		}
