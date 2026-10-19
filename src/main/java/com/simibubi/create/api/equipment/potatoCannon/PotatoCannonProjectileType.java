@@ -10,7 +10,6 @@ import com.simibubi.create.api.equipment.potatoCannon.PotatoProjectileEntityHitA
 import com.simibubi.create.api.registry.CreateRegistries;
 import com.simibubi.create.content.equipment.potatoCannon.AllPotatoProjectileRenderModes.Billboard;
 import com.simibubi.create.content.equipment.potatoCannon.AllPotatoProjectileRenderModes.TowardMotion;
-import com.simibubi.create.foundation.codec.LenientItemStackCodec;
 import com.simibubi.create.content.equipment.potatoCannon.AllPotatoProjectileRenderModes.Tumble;
 
 import net.minecraft.core.Holder;
@@ -29,7 +28,7 @@ import net.minecraft.world.phys.EntityHitResult;
 // TODO: 1.21.1+ - Move into api package
 public record PotatoCannonProjectileType(HolderSet<Item> items, int reloadTicks, int damage, int split, float knockback,
 										 float drag, float velocityMultiplier, float gravityMultiplier,
-										 float soundPitch, boolean sticky, ItemStack dropStack,
+										 float soundPitch, boolean sticky, Optional<Holder<Item>> dropItem, Optional<Integer> dropCount,
 										 PotatoProjectileRenderMode renderMode,
 										 Optional<PotatoProjectileEntityHitAction> preEntityHit,
 										 Optional<PotatoProjectileEntityHitAction> onEntityHit,
@@ -45,10 +44,12 @@ public record PotatoCannonProjectileType(HolderSet<Item> items, int reloadTicks,
 		Codec.FLOAT.optionalFieldOf("gravity_multiplier", 1f).forGetter(PotatoCannonProjectileType::gravityMultiplier),
 		Codec.FLOAT.optionalFieldOf("sound_pitch", 1f).forGetter(PotatoCannonProjectileType::soundPitch),
 		Codec.BOOL.optionalFieldOf("sticky", false).forGetter(PotatoCannonProjectileType::sticky),
-		// mc26.3: 不能用 ItemStack.CODEC —— 它内部走 Item.CODEC_WITH_BOUND_COMPONENTS，
-		// 会校验「物品组件已绑定」，而本注册表在 datapack 加载期解析，那时组件必然还没绑定，
-		// 于是 create:suspicious_stew 的 drop_stack 解析失败 → 整个注册表加载失败 → 世界进不去。
-		LenientItemStackCodec.OPTIONAL_CODEC.optionalFieldOf("drop_stack", ItemStack.EMPTY).forGetter(PotatoCannonProjectileType::dropStack),
+		// mc26.3: 这里存 Holder<Item> + 数量，而不是 ItemStack。
+		// 本注册表在 datapack 加载期解析，而 26.3 的物品组件那时尚未绑定
+		// （ItemStack 的任何构造器都会调 Holder#components()，未绑定即 NPE）。
+		// 掉落只发生在运行时，用 Holder<Item> + count 足够，语义不变。
+		RegistryCodecs.holder(Registries.ITEM).optionalFieldOf("drop_item").forGetter(PotatoCannonProjectileType::dropItem),
+		Codec.INT.optionalFieldOf("drop_count").forGetter(PotatoCannonProjectileType::dropCount),
 		PotatoProjectileRenderMode.CODEC.optionalFieldOf("render_mode", Billboard.INSTANCE).forGetter(PotatoCannonProjectileType::renderMode),
 		PotatoProjectileEntityHitAction.CODEC.optionalFieldOf("pre_entity_hit").forGetter(p -> p.preEntityHit),
 		PotatoProjectileEntityHitAction.CODEC.optionalFieldOf("on_entity_hit").forGetter(p -> p.onEntityHit),
@@ -76,9 +77,11 @@ public record PotatoCannonProjectileType(HolderSet<Item> items, int reloadTicks,
 	}
 
 	// Copy the stack so it's not mutated and lost
-	@Override
+	/** 命中后掉落的物品栈；未配置掉落时为空栈。仅在运行时（组件已绑定）调用。 */
 	public ItemStack dropStack() {
-		return dropStack.copy();
+		if (dropItem.isEmpty() || dropCount.isEmpty() || dropCount.get() <= 0)
+			return ItemStack.EMPTY;
+		return new ItemStack(dropItem.get(), dropCount.get());
 	}
 
 	public static class Builder {
@@ -92,7 +95,8 @@ public record PotatoCannonProjectileType(HolderSet<Item> items, int reloadTicks,
 		private float gravityMultiplier = 1f;
 		private float soundPitch = 1f;
 		private boolean sticky = false;
-		private ItemStack dropStack = ItemStack.EMPTY;
+		private Holder<Item> dropItem;
+		private Integer dropCount = null;
 		private PotatoProjectileRenderMode renderMode = Billboard.INSTANCE;
 		private PotatoProjectileEntityHitAction preEntityHit = null;
 		private PotatoProjectileEntityHitAction onEntityHit = null;
@@ -144,7 +148,19 @@ public record PotatoCannonProjectileType(HolderSet<Item> items, int reloadTicks,
 		}
 
 		public Builder dropStack(ItemStack stack) {
-			this.dropStack = stack;
+			if (stack == null || stack.isEmpty()) {
+				this.dropItem = null;
+				this.dropCount = null;
+			} else {
+				this.dropItem = stack.getItem().builtInRegistryHolder();
+				this.dropCount = stack.getCount();
+			}
+			return this;
+		}
+
+		public Builder dropStack(Holder<Item> item, int count) {
+			this.dropItem = item;
+			this.dropCount = count;
 			return this;
 		}
 
@@ -201,7 +217,8 @@ public record PotatoCannonProjectileType(HolderSet<Item> items, int reloadTicks,
 				gravityMultiplier,
 				soundPitch,
 				sticky,
-				dropStack,
+				Optional.ofNullable(dropItem),
+				Optional.ofNullable(dropCount),
 				renderMode,
 				Optional.ofNullable(preEntityHit),
 				Optional.ofNullable(onEntityHit),

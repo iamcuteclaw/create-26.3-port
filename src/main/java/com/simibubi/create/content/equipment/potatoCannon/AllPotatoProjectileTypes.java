@@ -280,12 +280,10 @@ public class AllPotatoProjectileTypes {
 			.knockback(0.2f)
 			.velocity(0.8f)
 			.renderTowardMotion(140, 1)
-			// mc26.3: getDefaultInstance() cannot run during data generation (no bound components).
-			// Unlike the recipe call sites this one cannot simply be skipped - the projectile type
-			// has to be registered - so it temporarily carries an empty stack.
-			// TODO(mc26.3): change PotatoCannonProjectileType#dropStack to hold an Item (or a
-			// Holder<Item>) instead of an ItemStack, so the drop survives the round trip.
-			.dropStack(ItemStack.EMPTY)
+			// mc26.3: dropStack 不能在数据生成期构造 ItemStack（那时物品组件还没绑定，
+			// 任何 ItemStack 构造器都会 NPE）。PotatoCannonProjectileType 现已改为持有
+			// Holder<Item> + 数量，所以这里直接给物品和数量即可。
+			.dropStack(Items.BOWL.builtInRegistryHolder(), 1)
 			.onEntityHit(SuspiciousStew.INSTANCE)
 			.addItems(Items.SUSPICIOUS_STEW)
 			.build());
