@@ -17,6 +17,7 @@ import java.util.function.Function;
 
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLVideo;
 
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.Window;
@@ -1115,8 +1116,12 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 			&& pMouseY < getTopPos() + windowHeight - 82) {
 			scrollHandleActive = true;
 			if (minecraft.isWindowActive())
-				GLFW.glfwSetInputMode(minecraft.getWindow()
-					.handle(), 208897, GLFW.GLFW_CURSOR_HIDDEN);
+				// mc26.3: GLFW was replaced by SDL; org.lwjgl.glfw.GLFW is not on the
+				// runtime classpath. SDL_SetWindowMouseGrab is the SDL equivalent of
+				// glfwSetInputMode(handle, GLFW_CURSOR, GLFW_CURSOR_HIDDEN) - this is the
+				// same call vanilla's Window#updateWindowMouseGrab makes.
+				SDLVideo.SDL_SetWindowMouseGrab(minecraft.getWindow()
+					.handle(), true);
 			return true;
 		}
 
@@ -1234,8 +1239,8 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && scrollHandleActive) {
 			scrollHandleActive = false;
 			if (minecraft.isWindowActive())
-				GLFW.glfwSetInputMode(minecraft.getWindow()
-					.handle(), 208897, GLFW.GLFW_CURSOR_NORMAL);
+				SDLVideo.SDL_SetWindowMouseGrab(minecraft.getWindow()
+					.handle(), false);
 		}
 		return super.mouseReleased(event);
 	}
@@ -1350,9 +1355,13 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 		itemScroll.chase(Mth.clamp(target, 0, getMaxScroll()), 0.8, Chaser.EXP);
 
 		if (minecraft.isWindowActive()) {
-			double forceX = (barX + 2) / scaleX;
-			double forceY = Mth.clamp(event.y(), minY, maxY) / scaleY;
-			GLFW.glfwSetCursorPos(window.handle(), forceX, forceY);
+			// mc26.3: GLFW was replaced by SDL, so this goes through
+			// SDL_SetWindowPosition now. Same reasoning as the original: dividing by
+			// scaleX/scaleY converts GUI units to screen pixels, and SDL wants the
+			// offset relative to the window's own top-left corner on the desktop.
+			int forceX = (int) ((barX + 2) / scaleX);
+			int forceY = (int) (Mth.clamp(event.y(), minY, maxY) / scaleY);
+			SDLVideo.SDL_SetWindowPosition(window.handle(), window.getX() + forceX, window.getY() + forceY);
 		}
 
 		return true;

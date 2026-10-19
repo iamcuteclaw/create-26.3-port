@@ -4,7 +4,7 @@ import com.simibubi.create.foundation.render.GlStates;
 import java.util.function.Consumer;
 
 import org.jetbrains.annotations.NotNull;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLVideo;
 
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -84,10 +84,19 @@ public class ValueSettingsScreen extends CreateSimiScreen {
 	}
 
 	private void setCursor(Vec2 coordinateOfValue) {
-		double guiScale = minecraft.getWindow()
-			.getGuiScale();
-		GLFW.glfwSetCursorPos(minecraft.getWindow()
-			.handle(), coordinateOfValue.x * guiScale, coordinateOfValue.y * guiScale);
+		Window window = minecraft.getWindow();
+		// mc26.3: GLFW no longer exists - the game moved to SDL, and
+		// org.lwjgl.glfw.GLFW is not on the runtime classpath, so calling into it threw
+		// NoClassDefFoundError as soon as a value-settings screen opened (e.g. right-clicking
+		// a stressometer with two power inputs). SDL_SetWindowPosition is the equivalent.
+		//
+		// SDL_SetWindowPosition takes a window-relative offset, while coordinateOfValue is in
+		// GUI units, so it has to be scaled by the GUI scale AND offset by the window's own
+		// position on the desktop.
+		int guiScale = window.getGuiScale();
+		int x = window.getX() + (int) (coordinateOfValue.x * guiScale);
+		int y = window.getY() + (int) (coordinateOfValue.y * guiScale);
+		SDLVideo.SDL_SetWindowPosition(window.handle(), x, y);
 	}
 
 	public ValueSettings getClosestCoordinate(int mouseX, int mouseY) {
