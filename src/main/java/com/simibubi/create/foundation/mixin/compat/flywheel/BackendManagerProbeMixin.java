@@ -48,11 +48,42 @@ public class BackendManagerProbeMixin {
 			List<Object> list = (List<Object>) m.invoke(null);
 			StringBuilder sb = new StringBuilder();
 			for (Object b : list) {
-				sb.append("\n    - ").append(nameOf(b)).append(" isSupported=").append(isSupported(b));
+				sb.append("\n    - ").append(nameOf(b))
+					.append(" registryId=").append(registryId(b))
+					.append(" isSupported=").append(isSupported(b));
 			}
 			LOGGER.info("[FlywheelCompat] registered backends by priority:{}{}", sb, "");
 		} catch (Throwable t) {
 			LOGGER.info("[FlywheelCompat] probe failed: {}", t.toString());
+		}
+	}
+
+	/** 返回点：直接看每次 chooseBackend 最终把 backend 设成了谁。 */
+	@Inject(method = "chooseBackend", at = @At("RETURN"))
+	private static void create$probeChosen(CallbackInfo ci) {
+		try {
+			Class<?> bm = Class.forName("dev.engine_room.flywheel.impl.BackendManagerImpl");
+			Object chosen = bm.getDeclaredField("backend").get(null);
+			Object off = bm.getDeclaredField("OFF_BACKEND").get(null);
+			LOGGER.info("[FlywheelCompat] chosen={} registryId={} isOff={} offField={}",
+				nameOf(chosen), registryId(chosen), chosen != null && chosen == off, nameOf(off));
+		} catch (Throwable t) {
+			LOGGER.info("[FlywheelCompat] probe-return failed: {}", t.toString());
+		}
+	}
+
+	/** 从 Flywheel 的 Backend.REGISTRY 取真实 id —— 这才是游戏里显示的名字。 */
+	private static Object registryId(Object backend) {
+		if (backend == null)
+			return "n/a";
+		try {
+			Class<?> reg = Class.forName("dev.engine_room.flywheel.api.backend.Backend");
+			Object registry = reg.getField("REGISTRY").get(null);
+			java.lang.reflect.Method getId = registry.getClass().getMethod("getId", reg);
+			getId.setAccessible(true);
+			return getId.invoke(registry, backend);
+		} catch (Throwable t) {
+			return "n/a(" + t.getClass().getSimpleName() + ")";
 		}
 	}
 
