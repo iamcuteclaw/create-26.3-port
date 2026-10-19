@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import com.simibubi.create.foundation.render.LightHelper;
 
+import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 public class HarvesterRenderer extends SafeBlockEntityRenderer<HarvesterBlockEntity> {
 
 	private static final Vec3 PIVOT = new Vec3(0, 6, 9);
@@ -35,6 +36,8 @@ public class HarvesterRenderer extends SafeBlockEntityRenderer<HarvesterBlockEnt
 	@Override
 	protected void renderSafe(HarvesterBlockEntity be, float partialTicks, PoseStack ms, DeferredBufferSource buffer,
 		int light, int overlay) {
+		if (VisualizationManager.supportsVisualization(be.getLevel())) return;
+
 		BlockState blockState = be.getBlockState();
 		CreateBuffer superBuffer = CreateBuffers.partial(AllPartialModels.HARVESTER_BLADE, blockState);
 		transform(be.getLevel(), blockState.getValue(HarvesterBlock.FACING), superBuffer, be.getAnimatedSpeed(), PIVOT);

@@ -35,6 +35,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import com.simibubi.create.foundation.render.LightHelper;
 
+import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 public class ContraptionControlsRenderer extends SmartBlockEntityRenderer<ContraptionControlsBlockEntity> {
 	public ContraptionControlsRenderer(Context context) {
 		super(context);
@@ -43,6 +44,8 @@ public class ContraptionControlsRenderer extends SmartBlockEntityRenderer<Contra
 	@Override
 	protected void renderSafe(ContraptionControlsBlockEntity blockEntity, float pt, PoseStack ms,
 							  DeferredBufferSource buffer, int light, int overlay) {
+		if (VisualizationManager.supportsVisualization(blockEntity.getLevel())) return;
+
 		BlockState blockState = blockEntity.getBlockState();
 		Direction facing = blockState.getValue(ContraptionControlsBlock.FACING)
 			.getOpposite();

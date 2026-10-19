@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import com.simibubi.create.foundation.render.LightHelper;
 
+import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 public class RollerRenderer extends SmartBlockEntityRenderer<RollerBlockEntity> {
 
 	public RollerRenderer(Context context) {
@@ -35,6 +36,8 @@ public class RollerRenderer extends SmartBlockEntityRenderer<RollerBlockEntity> 
 	@Override
 	protected void renderSafe(RollerBlockEntity be, float partialTicks, PoseStack ms, DeferredBufferSource buffer,
 		int light, int overlay) {
+		if (VisualizationManager.supportsVisualization(be.getLevel())) return;
+
 		super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
 
 		BlockState blockState = be.getBlockState();

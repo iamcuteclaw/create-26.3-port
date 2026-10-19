@@ -18,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 
+import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 public class CuckooClockRenderer extends KineticBlockEntityRenderer<CuckooClockBlockEntity> {
 
 	public CuckooClockRenderer(BlockEntityRendererProvider.Context context) {
@@ -27,6 +28,8 @@ public class CuckooClockRenderer extends KineticBlockEntityRenderer<CuckooClockB
 	@Override
 	protected void renderSafe(CuckooClockBlockEntity be, float partialTicks, PoseStack ms, DeferredBufferSource buffer,
 		int light, int overlay) {
+		if (VisualizationManager.supportsVisualization(be.getLevel())) return;
+
 		super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
 		if (!(be instanceof CuckooClockBlockEntity))
 			return;

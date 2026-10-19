@@ -21,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
+import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 public class ElevatorPulleyRenderer extends KineticBlockEntityRenderer<ElevatorPulleyBlockEntity> {
 
 	public ElevatorPulleyRenderer(BlockEntityRendererProvider.Context context) {
@@ -30,6 +31,8 @@ public class ElevatorPulleyRenderer extends KineticBlockEntityRenderer<ElevatorP
 	@Override
 	protected void renderSafe(ElevatorPulleyBlockEntity be, float partialTicks, PoseStack ms, DeferredBufferSource buffer,
 		int light, int overlay) {
+		if (VisualizationManager.supportsVisualization(be.getLevel())) return;
+
 		super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
 
 		float offset = PulleyRenderer.getBlockEntityOffset(partialTicks, be);
