@@ -4,7 +4,7 @@
 	"texture_size": [32, 32],
 	"textures": {
 		"1": "create:item/potato_cannon",
-		"particle": "create:block/copper_casing"
+		"particle": "create:item/copper_casing"
 	},
 	"elements": [
 		{
