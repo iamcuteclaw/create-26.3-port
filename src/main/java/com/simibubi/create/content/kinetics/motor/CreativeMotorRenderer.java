@@ -16,19 +16,20 @@ public class CreativeMotorRenderer extends KineticBlockEntityRenderer<CreativeMo
 
 	@Override
 	protected CreateBuffer getRotatedModel(CreativeMotorBlockEntity be, BlockState state) {
-		// SHAFT_HALF 补的是本体轴缺失的中段：模型元素 from[6,6,8] to[10,10,16]，
-		// 即 x6~10 / y6~10 / z8~16 —— 一根 4×4 方柱从方块中心（z=8）向 **+Z 伸出**，
-		// 只覆盖后半截。本体 block.json 的四根角柱（x2~4、x12~14）留出的正是这个中段。
+		// SHAFT_HALF 是 PartialModel，blockstate 的 x/y 旋转对它不生效（那只作用于
+		// 方块本体模型），必须手动 rotateToFace。
 		//
-		// 所以模型的「自身朝向」是 +Z（朝南），而 blockstate 的 facing 语义是
-		// 「轴指向的方向」—— 两者差一个反向。rotateToFace 内部用
-		// Direction.toYRot()，对 facing=south 会得到 180°，把 +Z 转成 -Z（朝北），
-		// 于是马达朝南时轴却朝北、朝北时朝南 —— 正是用户看到的「朝向反了」。
+		// 模型几何（shaft_half.json）：from[6,6,8] to[10,10,16]，轴沿 +Z 从中心向南伸出
+		// —— 默认朝向 = south。
+		// rotateToFace 用 AngleHelper.horizontalAngle(facing)：south=0 / west=-90 /
+		// north=180 / east=90。用 JOML rotateY 语义验证：+Z 模型转 θ 后指向
+		// (sinθ, 0, cosθ) —— south→(0,0,1)南 / west→(-1,0,0)西 / north→(0,0,-1)北 /
+		// east→(1,0,0)东，与 facing 一一对应，**不需要 getOpposite**。
+		// （此前传 getOpposite 导致轴全部指向反方向。）
 		//
-		// 参考 BearingRenderer#getRotatedModel 用的是 facing.getOpposite()，
-		// 因为它用的也是同一根 SHAFT_HALF。
+		// 注意必须传 facing 而不是省略：partial() 对 PartialModel 不做任何朝向变换。
 		return CreateBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state,
-			state.getValue(CreativeMotorBlock.FACING).getOpposite());
+			state.getValue(CreativeMotorBlock.FACING));
 	}
 
 }
