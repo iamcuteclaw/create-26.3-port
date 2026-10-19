@@ -36,11 +36,18 @@ public abstract class SimpleBackendMixin {
 	@Inject(method = "isSupported", at = @At("HEAD"), cancellable = true)
 	private void create$disableInstancingOnVulkan(CallbackInfoReturnable<Boolean> cir) {
 		boolean gl = isUsingOpenGl();
-		// 排查辅助：把实际设备后端名打出来，确认判定依据对不对
-		// （此前无法判断 "OFF" 是配置导致还是这里的判定导致）。
-		org.slf4j.LoggerFactory.getLogger("CreateFlywheelCompat").info(
-			"[FlywheelCompat] SimpleBackend.isSupported: deviceBackend={} isOpenGl={} forceOnVulkan={}",
-			deviceBackendName(), gl, FORCE_ON_VULKAN);
+		// 排查辅助：Flywheel 的 supported 判定是三个条件的与
+		//   GlCompat.SUPPORTS_INSTANCING && InstancingPrograms.allLoaded() && !shaderPackInUse
+		// 逐个打出来，确认到底哪个为 false。
+		try {
+			org.slf4j.LoggerFactory.getLogger("CreateFlywheelCompat").info(
+				"[FlywheelCompat] deviceBackend={} isOpenGl={} force={} | SUPPORTS_INSTANCING={} allLoaded={} shaderPack={}",
+				deviceBackendName(), gl, FORCE_ON_VULKAN,
+				dev.engine_room.flywheel.backend.gl.GlCompat.SUPPORTS_INSTANCING,
+				dev.engine_room.flywheel.backend.compile.InstancingPrograms.allLoaded(),
+				dev.engine_room.flywheel.lib.util.ShadersModHelper.isShaderPackInUse());
+		} catch (Throwable ignored) {
+		}
 		if (!FORCE_ON_VULKAN && !gl) {
 			cir.setReturnValue(false);
 		}
