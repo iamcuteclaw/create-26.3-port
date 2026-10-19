@@ -5,9 +5,9 @@
     "minecraft:flint",
     "minecraft:calcite",
     {
-      "type": "neoforge:single",
-      "amount": 100,
-      "fluid": "minecraft:lava"
+      "type": "neoforge:simple",
+      "ingredient": "minecraft:lava",
+      "amount": 100
     }
   ],
   "results": [

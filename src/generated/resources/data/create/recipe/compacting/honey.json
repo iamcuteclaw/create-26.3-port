@@ -2,9 +2,9 @@
   "type": "create:compacting",
   "ingredients": [
     {
-      "type": "neoforge:tag",
-      "amount": 1000,
-      "tag": "c:honey"
+      "type": "neoforge:simple",
+      "ingredient": "#c:honey",
+      "amount": 1000
     }
   ],
   "results": [
