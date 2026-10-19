@@ -6,13 +6,10 @@
   "effects": {
     "minecraft:ammo_use": [
       {
-        "effect": {
-          "type": "minecraft:set",
-          "value": {
-            "type": "minecraft:linear",
-            "base": 0.0,
-            "per_level_above_first": 33.333332
-          }
+        "type": "minecraft:multiply",
+        "value": {
+          "base": 1.3333334,
+          "per_level_above_first": 0.33333337
         },
         "requirements": {
           "condition": "minecraft:match_tool",

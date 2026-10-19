@@ -4,49 +4,56 @@
   "knockback": 0.4,
   "on_entity_hit": {
     "type": "create:food_effects",
-    "food_property": {
-      "effects": [
+    "recoverable": false,
+    "consumable": {
+      "on_consume_effects": [
         {
-          "effect": {
-            "amplifier": 1,
-            "duration": 1200,
-            "id": "minecraft:poison",
-            "neoforge:cures": [
-              "milk",
-              "protected_by_totem",
-              "honey"
-            ],
-            "show_icon": true
-          }
+          "type": "minecraft:apply_effects",
+          "effects": [
+            {
+              "amplifier": 1,
+              "duration": 1200,
+              "id": "minecraft:poison",
+              "neoforge:cures": [
+                "milk",
+                "protected_by_totem",
+                "honey"
+              ],
+              "show_icon": true
+            }
+          ]
         },
         {
-          "effect": {
-            "amplifier": 2,
-            "duration": 300,
-            "id": "minecraft:hunger",
-            "neoforge:cures": [
-              "milk",
-              "protected_by_totem"
-            ],
-            "show_icon": true
-          }
+          "type": "minecraft:apply_effects",
+          "effects": [
+            {
+              "amplifier": 2,
+              "duration": 300,
+              "id": "minecraft:hunger",
+              "neoforge:cures": [
+                "milk",
+                "protected_by_totem"
+              ],
+              "show_icon": true
+            }
+          ]
         },
         {
-          "effect": {
-            "duration": 300,
-            "id": "minecraft:nausea",
-            "neoforge:cures": [
-              "milk",
-              "protected_by_totem"
-            ],
-            "show_icon": true
-          }
+          "type": "minecraft:apply_effects",
+          "effects": [
+            {
+              "duration": 300,
+              "id": "minecraft:nausea",
+              "neoforge:cures": [
+                "milk",
+                "protected_by_totem"
+              ],
+              "show_icon": true
+            }
+          ]
         }
-      ],
-      "nutrition": 1,
-      "saturation": 0.2
-    },
-    "recoverable": false
+      ]
+    }
   },
   "render_mode": {
     "type": "create:toward_motion",
