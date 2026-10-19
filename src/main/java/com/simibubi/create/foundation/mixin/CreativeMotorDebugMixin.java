@@ -37,9 +37,13 @@ public class CreativeMotorDebugMixin {
 
 	private static final java.util.Set<String> printed = new java.util.HashSet<>();
 
+	// 目标签名（javap 核对）：
+	// static CreateBuffer standardKineticRotationTransform(CreateBuffer, KineticBlockEntity, int)
+	// 注意第一个参数是 CreateBuffer，第二个才是 KineticBlockEntity —— 写反会导致
+	// InvalidInjectionException: Invalid descriptor。
 	@Inject(method = "standardKineticRotationTransform", at = @At("HEAD"))
-	private static void createDebug$logTransform(KineticBlockEntity be,
-													com.simibubi.create.foundation.render.CreateBuffer buffer,
+	private static void createDebug$logTransform(com.simibubi.create.foundation.render.CreateBuffer buffer,
+													KineticBlockEntity be,
 													int light, CallbackInfo ci) {
 		if (!(be instanceof CreativeMotorBlockEntity))
 			return;
