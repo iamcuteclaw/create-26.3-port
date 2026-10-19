@@ -86,6 +86,9 @@ public class CreateBuffers {
 		transforms.rotateDegrees(Axis.YP, AngleHelper.horizontalAngle(facing));
 		transforms.rotateDegrees(Axis.XP, AngleHelper.verticalAngle(facing) + extraVertical);
 		transforms.translate(-0.5, -0.5, -0.5);
+		// 标记：此后该 buffer 的几何已在自身坐标系里被旋转过，
+		// 后续动画旋转要用模型空间轴（+Z），见 CreateBuffer#isFaceRotated。
+		buffer.markFaceRotated();
 		return buffer;
 	}
 

@@ -117,7 +117,18 @@ public static CreateBuffer standardKineticRotationTransform(CreateBuffer buffer,
 	public static CreateBuffer kineticRotationTransform(CreateBuffer buffer, KineticBlockEntity be, Axis axis,
 													   float angle, int light, Direction rotationDirection) {
 		buffer.light(light);
-		buffer.rotateCentered(angle, rotationDirection);
+		// mc26.3：变换叠加顺序是 getRotatedModel(rotateToFace) → 本方法的旋转动画，
+		// 而 PoseStack 是**后乘**，所以总变换为 T = R_face · R_spin ——
+		// 旋转动画作用在 **模型空间**（即 R_face 之前的坐标系）。
+		//
+		// 若 buffer 已被 rotateToFace 转过（partialFacing 系列），模型轴的朝向由 R_face 提供，
+		// 模型在自身坐标系里的轴恒为 +Z（SOUTH）—— 动画就必须绕 +Z 转。
+		// 传世界空间的 rotationDirection 只在 facing 恰好是 Z 轴（south/north）时才碰巧正确，
+		// east/west/up/down 会绕错轴（表现为「都变成绕 Z 轴转」）。
+		//
+		// 未被 rotateToFace 的 buffer（如 blockstate 烘焙的普通方块模型），
+		// buffer 空间 == 世界空间，此时绕世界方向旋转才是对的。
+		buffer.rotateCentered(angle, buffer.isFaceRotated() ? Direction.SOUTH : rotationDirection);
 
 		if (KineticDebugger.isActive()) {
 			rainbowMode = true;

@@ -28,6 +28,24 @@ import net.minecraft.world.phys.Vec3;
 public class CreateBuffer implements SuperByteBuffer {
 	private final SuperByteBuffer delegate;
 
+	/**
+	 * 该 buffer 的几何是否被 {@code rotateToFace} 转过（即 {@code partialFacing} 系列）。
+	 * <p>
+	 * 意义：转过之后，模型在 buffer 自身坐标系里的「自身轴」仍是 {@code +Z}（朝南），
+	 * 朝向由那次旋转提供。此时后续的旋转动画必须绕 <b>模型空间</b> 的 +Z 转，
+	 * 而不是绕世界空间的 facing —— 详见
+	 * {@link com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer#kineticRotationTransform}。
+	 */
+	private boolean faceRotated;
+
+	public boolean isFaceRotated() {
+		return faceRotated;
+	}
+
+	public void markFaceRotated() {
+		this.faceRotated = true;
+	}
+
 	public CreateBuffer(SuperByteBuffer delegate) {
 		this.delegate = delegate;
 	}
