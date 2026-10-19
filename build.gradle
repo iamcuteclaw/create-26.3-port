@@ -55,9 +55,6 @@ neoForge {
     runs {
         configureEach {
             systemProperty("forge.logging.markers", "REGISTRIES")
-            // 临时：绕过 SimpleBackendMixin 的禁用，以便用 /flywheel debug 排查
-            // 「instancing 打开后构件全部不可见」的根因。定位完删掉这两行。
-            systemProperty("create.flywheel.forceOn", "true")
             jvmArgument("-XX:+IgnoreUnrecognizedVMOptions")
             jvmArgument("-XX:+AllowEnhancedClassRedefinition")
             //jvmArgument("-XX:-OmitStackTraceInFastThrow") // uncomment when you get exceptions with null messages etc
