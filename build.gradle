@@ -55,6 +55,9 @@ neoForge {
     runs {
         configureEach {
             systemProperty("forge.logging.markers", "REGISTRIES")
+            // 排查用：instancing 会在进世界时禁用（见 SimpleBackendMixin），
+            // 这里临时绕过，才能观察 Visual 是否被创建。定位完删除。
+            systemProperty("create.flywheel.forceOn", "true")
             jvmArgument("-XX:+IgnoreUnrecognizedVMOptions")
             jvmArgument("-XX:+AllowEnhancedClassRedefinition")
             //jvmArgument("-XX:-OmitStackTraceInFastThrow") // uncomment when you get exceptions with null messages etc

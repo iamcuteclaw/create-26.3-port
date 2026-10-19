@@ -64,9 +64,18 @@ public class VisualRegistryProbe {
 			registered, failed, createdCount, createFailed);
 	}
 
-	/** 客户端初始化结束时打印汇总（比逐条日志更好定位）。 */
+	/** 客户端初始化结束时汇总（此时还看不到世界内的 Visual，计数必然为 0）。 */
 	@net.neoforged.bus.api.SubscribeEvent
 	public static void onClientSetup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) {
+		summary();
+	}
+
+	/**
+	 * 进入世界后再汇总一次 —— Visual 是进世界后才创建的，
+	 * 只看clientSetup 那次的 created 计数会误判。
+	 */
+	@net.neoforged.bus.api.SubscribeEvent
+	public static void onLevelLoad(net.neoforged.neoforge.event.level.LevelEvent.Load e) {
 		summary();
 	}
 
