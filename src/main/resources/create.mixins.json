@@ -6,6 +6,7 @@
     "plugin": "com.simibubi.create.foundation.mixin.CreateMixinPlugin",
     "compatibilityLevel": "JAVA_21",
     "mixins": [
+        "CreativeMotorDebugMixin",
         "BeehiveBlockMixin",
         "BlockItemMixin",
         "BlockMixin",
@@ -46,7 +47,6 @@
         "datafixer.V1460Mixin"
     ],
     "client": [
-        "client.CreativeMotorRenderDebugMixin",
         "accessor.BabyModelTransformAccessor",
         "accessor.EntityRenderDispatcherAccessor",
         "accessor.GuiAccessor",
