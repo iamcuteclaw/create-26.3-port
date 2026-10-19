@@ -6,10 +6,12 @@
   "effects": {
     "minecraft:ammo_use": [
       {
-        "type": "minecraft:multiply",
-        "value": {
-          "base": 1.3333334,
-          "per_level_above_first": 0.33333337
+        "effect": {
+          "type": "minecraft:multiply",
+          "value": {
+            "base": 1.3333334,
+            "per_level_above_first": 0.33333337
+          }
         },
         "requirements": {
           "condition": "minecraft:match_tool",
