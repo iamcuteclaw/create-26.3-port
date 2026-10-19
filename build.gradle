@@ -70,6 +70,11 @@ neoForge {
 
         client {
             client()
+            // TEMP(autonomous-test): auto-enter the at_test world so the render dispatcher can be verified headlessly
+            if (project.hasProperty("quickPlayWorld")) {
+                programArguments.add("--quickPlaySingleplayer")
+                programArguments.add(project.property("quickPlayWorld").toString())
+            }
         }
 
         server {

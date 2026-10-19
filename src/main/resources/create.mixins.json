@@ -61,6 +61,8 @@
         "client.HeavyBootsOnPlayerMixin",
         "client.HumanoidModelMixin",
         "compat.flywheel.FlwProgramsReloaderMixin",
+        "compat.flywheel.LevelRendererFlywheelMixin",
+        "compat.flywheel.LevelUniformsMixin",
         "compat.flywheel.SimpleBackendMixin",
         "client.ModelGroupCollectorMixin"
     ],

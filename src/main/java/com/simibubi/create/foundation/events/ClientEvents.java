@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.Create;
 import com.simibubi.create.CreateClient;
+import com.simibubi.create.compat.flywheel.FlywheelReloadBridge;
 import com.simibubi.create.content.contraptions.ContraptionHandler;
 import com.simibubi.create.content.contraptions.actors.seat.ContraptionPlayerPassengerRotation;
 import com.simibubi.create.content.contraptions.actors.trainControls.ControlsHandler;
@@ -132,6 +133,9 @@ public class ClientEvents {
 
 	@SubscribeEvent
 	public static void onTickPost(ClientTickEvent.Post event) {
+		// 必须在 onTick 的 isGameActive 早退之前跑：主菜单阶段也需要完成一次后端选择，
+		// 否则进世界时 Flywheel 仍是 flywheel:off（详见 FlywheelReloadBridge 的说明）。
+		FlywheelReloadBridge.onClientTick();
 		onTick(false);
 	}
 
