@@ -33,6 +33,17 @@ public class CreateBuffers {
 	private static final SuperByteBufferCache.Compartment<PartialModelState> PARTIAL_MODEL =
 		new SuperByteBufferCache.Compartment<>();
 
+	/**
+	 * 供客户端初始化时向 {@link SuperByteBufferCache} 注册。
+	 * <p>
+	 * 26.3 的 {@code get} 遇到未注册的 compartment 会直接抛
+	 * {@code IllegalArgumentException: Trying to access Buffer Cache for not registered Compartment}，
+	 * 所以必须在任何渲染发生前注册。
+	 */
+	public static SuperByteBufferCache.Compartment<PartialModelState> partialModelCompartment() {
+		return PARTIAL_MODEL;
+	}
+
 	public static CreateBuffer partial(PartialModel model, BlockState referenceState) {
 		return blockStateModel(model.get(), referenceState);
 	}
@@ -69,6 +80,6 @@ public class CreateBuffers {
 	}
 
 	/** partial model 烘焙缓存的联合 key：模型 + 参考方块状态。 */
-	private record PartialModelState(BlockStateModel model, BlockState state) {}
+	public record PartialModelState(BlockStateModel model, BlockState state) {}
 
 }
