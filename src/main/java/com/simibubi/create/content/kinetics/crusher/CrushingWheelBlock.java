@@ -39,6 +39,10 @@ public class CrushingWheelBlock extends RotatedPillarKineticBlock implements IBE
 
 	@Override
 	public RenderShape getRenderShape(BlockState state) {
+		// mc26.3: 整块都是旋转体，旋转表现由 BER/Visual 渲染，
+		// 静态模型必须让位，否则「运动化 + 方块化」双重渲染。
+		if (com.simibubi.create.foundation.render.StaticModelSuppressor.shouldSuppress())
+			return RenderShape.INVISIBLE;
 		return RenderShape.MODEL;
 	}
 
