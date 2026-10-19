@@ -13,6 +13,7 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
@@ -65,10 +66,14 @@ public class BlockCuttingCategory extends CreateRecipeCategory<CondensedBlockCut
 		List<ItemStack> outputs = new ArrayList<>();
 
 		public CondensedBlockCuttingRecipe(Ingredient ingredient) {
-			super(new Recipe.CommonInfo(true), ingredient, ItemStackTemplate.fromStack(ItemStack.EMPTY));
+			// 26.3: ItemStackTemplate 拒绝空物品（"Item must be non-empty"）。这个伪配方只在
+			// JEI 展示 inputs/outputs 列表，result 字段从不被读取，放一个合法占位即可。
+			super(new Recipe.CommonInfo(true), ingredient, new ItemStackTemplate(Items.STONE));
 		}
 
 		public void addOutput(ItemStack stack) {
+			if (stack == null || stack.isEmpty())
+				return;
 			outputs.add(stack);
 		}
 
