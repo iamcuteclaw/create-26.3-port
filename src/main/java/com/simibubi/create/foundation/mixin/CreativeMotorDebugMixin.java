@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
@@ -44,7 +45,8 @@ public class CreativeMotorDebugMixin {
 	@Inject(method = "standardKineticRotationTransform", at = @At("HEAD"))
 	private static void createDebug$logTransform(com.simibubi.create.foundation.render.CreateBuffer buffer,
 													KineticBlockEntity be,
-													int light, CallbackInfo ci) {
+													int light,
+													CallbackInfoReturnable<com.simibubi.create.foundation.render.CreateBuffer> cir) {
 		if (!(be instanceof CreativeMotorBlockEntity))
 			return;
 
