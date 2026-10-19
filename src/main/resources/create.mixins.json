@@ -10,6 +10,7 @@
         "BlockItemMixin",
         "BlockMixin",
         "BuiltInRegistriesMixin",
+        "CreativeMotorDebugMixin",
         "EnchantedCountIncreaseFunctionMixin",
         "EntityMixin",
         "LavaSwimmingMixin",
