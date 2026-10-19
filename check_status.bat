@@ -43,7 +43,20 @@ findstr /S /C:"\"recipe\":" src\generated\resources\data\create\advancement\*.js
 if errorlevel 1 (echo     [OK] advancement uses recipes (plural)) else (echo     [!] singular recipe present)
 
 echo.
-echo [5] Errors in latest.log
+echo [5] Orphan worldgen JSON (1.21.1 leftovers - mc26.3 registers via bootstrap)
+if exist "src\generated\resources\data\create\worldgen\placed_feature\*.json" (
+  echo     [!] placed_feature JSON exists - should be code-registered only
+) else (
+  echo     [OK] no placed_feature JSON
+)
+if exist "src\generated\resources\data\create\neoforge\biome_modifier\*.json" (
+  echo     [!] biome_modifier JSON exists - should be code-registered only
+) else (
+  echo     [OK] no biome_modifier JSON
+)
+
+echo.
+echo [6] Errors in latest.log
 if exist "run\logs\latest.log" (
   findstr /C:"Unbound values" /C:"Failed to parse" run\logs\latest.log > tmp_err.txt
   if exist tmp_err.txt (
