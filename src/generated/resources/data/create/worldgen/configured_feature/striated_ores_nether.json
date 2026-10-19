@@ -16,12 +16,7 @@
               }
             },
             {
-              "state": {
-                "Name": "minecraft:deepslate",
-                "Properties": {
-                  "axis": "y"
-                }
-              },
+              "state": "minecraft:deepslate",
               "target": {
                 "predicate_type": "minecraft:tag_match",
                 "tag": "minecraft:deepslate_ore_replaceables"
@@ -69,12 +64,7 @@
         "targets": [
           [
             {
-              "state": {
-                "Name": "minecraft:basalt",
-                "Properties": {
-                  "axis": "y"
-                }
-              },
+              "state": "minecraft:basalt",
               "target": {
                 "predicate_type": "minecraft:tag_match",
                 "tag": "minecraft:base_stone_nether"
@@ -108,12 +98,7 @@
               }
             },
             {
-              "state": {
-                "Name": "minecraft:deepslate",
-                "Properties": {
-                  "axis": "y"
-                }
-              },
+              "state": "minecraft:deepslate",
               "target": {
                 "predicate_type": "minecraft:tag_match",
                 "tag": "minecraft:deepslate_ore_replaceables"
@@ -186,12 +171,7 @@
         "targets": [
           [
             {
-              "state": {
-                "Name": "minecraft:basalt",
-                "Properties": {
-                  "axis": "y"
-                }
-              },
+              "state": "minecraft:basalt",
               "target": {
                 "predicate_type": "minecraft:tag_match",
                 "tag": "minecraft:base_stone_nether"
