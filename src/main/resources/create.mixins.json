@@ -60,6 +60,7 @@
         "client.GameRendererMixin",
         "client.HeavyBootsOnPlayerMixin",
         "client.HumanoidModelMixin",
+        "compat.flywheel.FlwProgramsReloaderMixin",
         "compat.flywheel.SimpleBackendMixin"
     ],
     "injectors": {
