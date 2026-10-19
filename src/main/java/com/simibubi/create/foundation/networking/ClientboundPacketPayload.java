@@ -2,7 +2,6 @@ package com.simibubi.create.foundation.networking;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * A payload sent from server to client. The client side handler is bound in
@@ -11,6 +10,5 @@ import net.neoforged.api.distmarker.OnlyIn;
  */
 public interface ClientboundPacketPayload extends PacketPayload {
 
-	@OnlyIn(Dist.CLIENT)
 	void handle(LocalPlayer player);
 }

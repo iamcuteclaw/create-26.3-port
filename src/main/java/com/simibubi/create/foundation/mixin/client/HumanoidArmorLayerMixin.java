@@ -18,6 +18,31 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
+/**
+ * mc26.3: unregistered in create.mixins.json.
+ *
+ * <p>{@code HumanoidArmorLayer#renderArmorPiece} was rewritten for the render-state pipeline. The
+ * signature this mixin targets is gone in three separate ways:
+ * <ul>
+ * <li>{@code DeferredBufferSource} → {@code SubmitNodeCollector}</li>
+ * <li>{@code LivingEntity entity} + {@code HumanoidModel model} + five floats → a single
+ * {@code HumanoidRenderState} (the entity is no longer reachable from this method at all)</li>
+ * <li>{@code ItemStack} stopped being a local and became a direct parameter</li>
+ * </ul>
+ *
+ * <p>More importantly the injection anchor disappeared: 26.3 resolves armor through the
+ * {@code EQUIPPABLE} component and hands everything to
+ * {@code EquipmentLayerRenderer#renderLayers}. There is no {@code ItemStack#getItem()} call left to
+ * hang a per-item override on.
+ *
+ * <p>The single implementor of {@link CustomRenderedArmorItem} -
+ * {@code LayeredArmorItem#renderArmorPiece} - is already an empty method body (see its TODO), so
+ * keeping this hook alive would buy nothing while risking a hard load failure.
+ *
+ * <p>TODO(mc26.3): reimplement layered armor rendering against the 26.3 render-state pipeline
+ * (CustomRenderedArmorItem / LayeredArmorItem), or drop the feature outright. Kept in the source
+ * tree, unregistered, so the intent is not lost.
+ */
 @Mixin(HumanoidArmorLayer.class)
 public class HumanoidArmorLayerMixin {
 	@Inject(

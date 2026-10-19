@@ -15,7 +15,7 @@ public class CTSpriteShifter {
 		if (ENTRY_CACHE.containsKey(key))
 			return ENTRY_CACHE.get(key);
 
-		CTSpriteShiftEntry entry = new CTSpriteShiftEntry(type);
+		CTSpriteShiftEntry entry = new CTSpriteShiftEntry(type, blockTexture, connectedTexture);
 		if (PlatformHelper.INSTANCE.getEnv().isClient())
 			entry.set(blockTexture, connectedTexture);
 		ENTRY_CACHE.put(key, entry);

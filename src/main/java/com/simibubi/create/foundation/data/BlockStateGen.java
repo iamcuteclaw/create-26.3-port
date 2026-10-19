@@ -178,37 +178,82 @@ public class BlockStateGen {
 			return;
 		}
 
-		StateBuilder states = new StateBuilder(definition, properties, skipped);
+		// Dispatch only over the properties that actually vary. The ignored ones stay at their
+		// default in the selector (`*`), which is what the old forAllStatesExcept produced - and it
+		// matters because PropertyDispatch only has arities up to 5, so counting the ignored ones
+		// would push a 6-property block (a door with WATERLOGGED) over the limit for no reason.
+		List<Property<?>> active = new ArrayList<>(properties);
+		active.removeAll(skipped);
+
+		if (active.isEmpty()) {
+			simple(prov, block, modelFunc.apply(definition.any()));
+			return;
+		}
+
+		StateBuilder states = new StateBuilder(definition, active);
+
 		PropertyDispatch dispatch;
-		switch (properties.size()) {
-			case 1 -> dispatch = PropertyDispatch.initial(properties.get(0))
-				.generate(v1 -> modelFunc.apply(states.of(v1)));
-			case 2 -> dispatch = PropertyDispatch.initial(properties.get(0), properties.get(1))
-				.generate((v1, v2) -> modelFunc.apply(states.of(v1, v2)));
-			case 3 -> dispatch = PropertyDispatch.initial(properties.get(0), properties.get(1), properties.get(2))
-				.generate((v1, v2, v3) -> modelFunc.apply(states.of(v1, v2, v3)));
-			case 4 -> dispatch = PropertyDispatch
-				.initial(properties.get(0), properties.get(1), properties.get(2), properties.get(3))
-				.generate((v1, v2, v3, v4) -> modelFunc.apply(states.of(v1, v2, v3, v4)));
-			case 5 -> dispatch = PropertyDispatch
-				.initial(properties.get(0), properties.get(1), properties.get(2), properties.get(3), properties.get(4))
-				.generate((v1, v2, v3, v4, v5) -> modelFunc.apply(states.of(v1, v2, v3, v4, v5)));
+		switch (active.size()) {
+			case 1 -> dispatch = select1(active.get(0), states, modelFunc);
+			case 2 -> dispatch = select2(active.get(0), active.get(1), states, modelFunc);
+			case 3 -> dispatch = select3(active.get(0), active.get(1), active.get(2), states, modelFunc);
+			case 4 -> dispatch = select4(active.get(0), active.get(1), active.get(2), active.get(3), states, modelFunc);
+			case 5 -> dispatch = select5(active.get(0), active.get(1), active.get(2), active.get(3),
+				active.get(4), states, modelFunc);
 			default -> throw new IllegalStateException(
-				"Block " + block + " has too many properties (" + properties.size() + ") for variant dispatch");
+				"Block " + block + " has too many varying properties (" + active.size() + ") for variant dispatch");
 		}
 		prov.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with((PropertyDispatch<MultiVariant>) dispatch));
 	}
 
 	@SuppressWarnings({ "rawtypes", "unchecked" })
-	private record StateBuilder(StateDefinition<Block, BlockState> definition, List<Property<?>> properties,
-		Set<Property<?>> skipped) {
+	private static PropertyDispatch<MultiVariant> select1(Property<?> p0, StateBuilder states,
+		Function<BlockState, MultiVariant> modelFunc) {
+		return PropertyDispatch.initial((Property) p0)
+			.generate((v0) -> modelFunc.apply(states.of(v0)));
+	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	private static PropertyDispatch<MultiVariant> select2(Property<?> p0, Property<?> p1, StateBuilder states,
+		Function<BlockState, MultiVariant> modelFunc) {
+		return PropertyDispatch.initial((Property) p0, (Property) p1)
+			.generate((v0, v1) -> modelFunc.apply(states.of(v0, v1)));
+	}
+
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	private static PropertyDispatch<MultiVariant> select3(Property<?> p0, Property<?> p1, Property<?> p2,
+		StateBuilder states, Function<BlockState, MultiVariant> modelFunc) {
+		return PropertyDispatch.initial((Property) p0, (Property) p1, (Property) p2)
+			.generate((v0, v1, v2) -> modelFunc.apply(states.of(v0, v1, v2)));
+	}
+
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	private static PropertyDispatch<MultiVariant> select4(Property<?> p0, Property<?> p1, Property<?> p2,
+		Property<?> p3, StateBuilder states, Function<BlockState, MultiVariant> modelFunc) {
+		return PropertyDispatch.initial((Property) p0, (Property) p1, (Property) p2, (Property) p3)
+			.generate((v0, v1, v2, v3) -> modelFunc.apply(states.of(v0, v1, v2, v3)));
+	}
+
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	private static PropertyDispatch<MultiVariant> select5(Property<?> p0, Property<?> p1, Property<?> p2,
+		Property<?> p3, Property<?> p4, StateBuilder states, Function<BlockState, MultiVariant> modelFunc) {
+		return PropertyDispatch.initial((Property) p0, (Property) p1, (Property) p2, (Property) p3, (Property) p4)
+			.generate((v0, v1, v2, v3, v4) -> modelFunc.apply(states.of(v0, v1, v2, v3, v4)));
+	}
+
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	private record StateBuilder(StateDefinition<Block, BlockState> definition, List<Property<?>> active) {
+
+		/**
+		 * Builds the state for one dispatch combination. {@code values} lines up with the active
+		 * property list, so any property the dispatch does not cover keeps the state default - which
+		 * is exactly what the selector's {@code *} means for the model lookup.
+		 */
 		BlockState of(Object... values) {
 			BlockState state = definition.any();
-			for (int i = 0; i < properties.size(); i++) {
-				Property property = properties.get(i);
-				Object value = skipped.contains(property) ? state.getValue(property) : values[i];
-				state = state.setValue(property, (Comparable) value);
+			for (int i = 0; i < active.size(); i++) {
+				Property property = active.get(i);
+				state = state.setValue(property, (Comparable) values[i]);
 			}
 			return state;
 		}
@@ -761,9 +806,13 @@ public class BlockStateGen {
 		Direction negative = Direction.get(AxisDirection.NEGATIVE, axis);
 
 		Identifier location = p.modLoc(modelName);
+		// 26.3: ModelTemplate#create only emits entries for slots in `requiredSlots` (plus the
+		// mapping's forced slots), resolving each one through the supplied TextureMapping and
+		// throwing "Can't find texture for slot #0" when it is absent. The core_*.json parents
+		// already bind "0" to create:block/pipes_connected themselves, so declaring the slot here
+		// would only duplicate the requirement - drop it and let the parent resolve #0.
 		var template = net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplateBuilder.builder()
 			.parent(parent)
-			.requiredTextureSlot(slot)
 			.element(element -> {
 				element.from(4, 4, 4)
 					.to(12, 12, 12)

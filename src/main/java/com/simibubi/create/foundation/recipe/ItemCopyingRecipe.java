@@ -18,9 +18,15 @@ import net.minecraft.world.level.Level;
 
 public class ItemCopyingRecipe extends CustomRecipe {
 
-	public static final MapCodec<ItemCopyingRecipe> MAP_CODEC = MapCodec.unit(ItemCopyingRecipe::new);
+	// mc26.3: MAP_CODEC and STREAM_CODEC must share the same singleton instance (mirrors vanilla
+	// RepairItemRecipe). StreamCodec.unit validates the encoded value by identity, so a separate
+	// instance from JSON deserialization would crash the neoforge:recipe_content sync packet with
+	// "Can't encode 'X', expected 'Y'".
+	public static final ItemCopyingRecipe INSTANCE = new ItemCopyingRecipe();
+
+	public static final MapCodec<ItemCopyingRecipe> MAP_CODEC = MapCodec.unit(INSTANCE);
 	public static final StreamCodec<RegistryFriendlyByteBuf, ItemCopyingRecipe> STREAM_CODEC =
-		StreamCodec.unit(new ItemCopyingRecipe());
+		StreamCodec.unit(INSTANCE);
 	public static final RecipeSerializer<ItemCopyingRecipe> SERIALIZER = new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
 
 	public interface SupportsItemCopying {

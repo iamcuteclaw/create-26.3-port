@@ -1,4 +1,4 @@
-package com.simibubi.create.foundation.mixin.client;
+package com.simibubi.create.foundation.render;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;

@@ -23,7 +23,6 @@ import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 public class ValueSettingsClient implements GuiLayer {
-	private Minecraft mc;
 
 	public int interactHeldTicks = -1;
 	public BlockPos interactHeldPos = null;
@@ -35,8 +34,13 @@ public class ValueSettingsClient implements GuiLayer {
 	public int hoverTicks;
 	public int hoverWarmup;
 
-	public ValueSettingsClient() {
-		mc = Minecraft.getInstance();
+	/**
+	 * 26.3: GUI layers are instantiated during Minecraft construction, when
+	 * {@link Minecraft#getInstance()} still returns null. Never cache the instance; resolve it
+	 * lazily at each use site (all uses happen during gameplay, long after startup).
+	 */
+	private static Minecraft mc() {
+		return Minecraft.getInstance();
 	}
 
 	public void cancelIfWarmupAlreadyStarted(PlayerInteractEvent.RightClickBlock event) {
@@ -67,26 +71,26 @@ public class ValueSettingsClient implements GuiLayer {
 			hoverTicks--;
 		if (interactHeldTicks == -1)
 			return;
-		Player player = mc.player;
+		Player player = mc().player;
 
 		if (!ValueSettingsInputHandler.canInteract(player) || AllBlocks.CLIPBOARD.isIn(player.getMainHandItem())) {
 			cancelInteraction();
 			return;
 		}
-		HitResult hitResult = mc.hitResult;
+		HitResult hitResult = mc().hitResult;
 		if (!(hitResult instanceof BlockHitResult blockHitResult) || !blockHitResult.getBlockPos()
 			.equals(interactHeldPos)) {
 			cancelInteraction();
 			return;
 		}
-		BlockEntityBehaviour behaviour = BlockEntityBehaviour.get(mc.level, interactHeldPos, interactHeldBehaviour);
+		BlockEntityBehaviour behaviour = BlockEntityBehaviour.get(mc().level, interactHeldPos, interactHeldBehaviour);
 		if (!(behaviour instanceof ValueSettingsBehaviour valueSettingBehaviour)
 			|| valueSettingBehaviour.bypassesInput(player.getMainHandItem())
 			|| !valueSettingBehaviour.testHit(blockHitResult.getLocation())) {
 			cancelInteraction();
 			return;
 		}
-		if (!mc.options.keyUse.isDown()) {
+		if (!mc().options.keyUse.isDown()) {
 			ClientNetworkHelper.INSTANCE.sendToServer(new ValueSettingsPacket(interactHeldPos, 0, 0, interactHeldHand, blockHitResult,
 					interactHeldFace, false, valueSettingBehaviour.netId()));
 			valueSettingBehaviour.onShortInteract(player, interactHeldHand, interactHeldFace, blockHitResult);
@@ -104,7 +108,8 @@ public class ValueSettingsClient implements GuiLayer {
 	}
 
 	public void showHoverTip(List<MutableComponent> tip) {
-		if (mc.gui.screen() != null)
+		Minecraft mc = mc();
+		if (mc == null || mc.gui == null || mc.gui.screen() != null)
 			return;
 		if (hoverWarmup < 6) {
 			hoverWarmup += 2;

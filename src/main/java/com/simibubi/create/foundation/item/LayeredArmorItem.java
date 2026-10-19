@@ -15,10 +15,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public interface LayeredArmorItem extends CustomRenderedArmorItem {
-	@OnlyIn(Dist.CLIENT)
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	@Override
 	default void renderArmorPiece(HumanoidArmorLayer<?, ?, ?> layer, PoseStack poseStack,
@@ -31,6 +29,11 @@ public interface LayeredArmorItem extends CustomRenderedArmorItem {
 		// Armor is now drawn entirely through the EQUIPPABLE component, so layered armor pieces render with
 		// the vanilla armor pipeline instead of a custom layered model.
 		// Reimplement against the 26.3 render-state pipeline, or remove the feature.
+		//
+		// The call site is gone too: HumanoidArmorLayerMixin (which invoked this) is unregistered as well,
+		// because 26.3's renderArmorPiece( PoseStack, SubmitNodeCollector, ItemStack, EquipmentSlot, int,
+		// HumanoidRenderState ) neither has the entity/model this signature wants nor any
+		// ItemStack#getItem() call left to hook.
 	}
 
 	// from HumanoidArmorLayer.renderModel

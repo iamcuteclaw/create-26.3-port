@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.events;
 
+import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
 import com.simibubi.create.foundation.render.GlStates;
 import java.util.function.Supplier;
 
@@ -109,7 +110,9 @@ import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
+import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
@@ -265,6 +268,13 @@ public class ClientEvents {
 
 		if (CameraAngleAnimationService.isPitchAnimating())
 			event.setPitch(CameraAngleAnimationService.getPitch(partialTicks));
+	}
+
+	@SubscribeEvent(priority = EventPriority.HIGHEST)
+	public static void onRecipesReceived(RecipesReceivedEvent event) {
+		// HIGHEST priority: JEI (and anything else reading CreateRecipeAccess.client()) starts
+		// building from this same event, so the synced recipes must be installed first.
+		CreateRecipeAccess.onClientRecipesReceived(event.getRecipeMap());
 	}
 
 	@SubscribeEvent

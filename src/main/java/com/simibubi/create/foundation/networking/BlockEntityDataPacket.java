@@ -6,7 +6,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * A server to client version of {@link BlockEntityConfigurationPacket}
@@ -19,7 +18,6 @@ public abstract class BlockEntityDataPacket<BE extends SyncedBlockEntity> implem
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void handle(LocalPlayer player) {
 		BlockEntity blockEntity = player.level().getBlockEntity(pos);
 

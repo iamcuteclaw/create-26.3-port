@@ -25,8 +25,8 @@ public class PlayerSkyhookRenderer {
 		hangingPlayers.addAll(uuids);
 	}
 
-	public static void beforeSetupAnim(Player player, HumanoidModel<?> model) {
-		if (hangingPlayers.contains(player.getUUID()))
+	public static void beforeSetupAnim(boolean hanging, HumanoidModel<?> model) {
+		if (hanging)
 			return;
 
 		model.head.resetPose();
@@ -38,10 +38,27 @@ public class PlayerSkyhookRenderer {
 		model.rightLeg.resetPose();
 	}
 
-	public static void afterSetupAnim(Player player, HumanoidModel<?> model) {
-		if (hangingPlayers.contains(player.getUUID()))
-			setHangingPose(player.getMainArm() == HumanoidArm.LEFT ^
-				!AllItemTags.CHAIN_RIDEABLE.matches(player.getMainHandItem()), model);
+	public static void afterSetupAnim(boolean hanging, boolean isLeftArmMain, HumanoidModel<?> model) {
+		if (hanging)
+			setHangingPose(isLeftArmMain, model);
+	}
+
+	/**
+	 * mc26.3: {@code HumanoidModel#setupAnim} now takes a {@code RenderState} instead of the entity,
+	 * so the "is this player hanging from a chain" test has to run earlier - while the entity is still
+	 * available - and travel to the model through the render state (see
+	 * {@code AvatarRenderStateMixin#create$setSkyhookHanging}).
+	 */
+	public static boolean isHanging(Player player) {
+		return hangingPlayers.contains(player.getUUID());
+	}
+
+	/**
+	 * @return {@code true} if the hanging arm should be the left one.
+	 */
+	public static boolean isLeftArmMain(Player player) {
+		return player.getMainArm() == HumanoidArm.LEFT
+			^ !AllItemTags.CHAIN_RIDEABLE.matches(player.getMainHandItem());
 	}
 
 	private static void setHangingPose(boolean isLeftArmMain, HumanoidModel<?> model) {

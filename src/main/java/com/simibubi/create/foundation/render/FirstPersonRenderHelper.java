@@ -16,7 +16,6 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * 26.3 首人称渲染适配层。<br>
@@ -28,7 +27,6 @@ import net.neoforged.api.distmarker.OnlyIn;
  *     {@code AvatarRenderState} 从 {@code EntityRenderDispatcher} 取，不能再按实体取。</li>
  * </ul>
  */
-@OnlyIn(Dist.CLIENT)
 public class FirstPersonRenderHelper {
 
 	private FirstPersonRenderHelper() {}
