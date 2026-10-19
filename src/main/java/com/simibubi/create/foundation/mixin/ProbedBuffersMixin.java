@@ -43,7 +43,7 @@ public class ProbedBuffersMixin {
 												 Direction facing,
 												 CallbackInfoReturnable<CreateBuffer> cir) {
 		CreateBuffer r = cir.getReturnValue();
-		LOGGER.info("[ChainProbe] P0 partialFacing facing={} -> buffer@{} quat={}",
+		LOGGER.info("[ChainProbe] P0 partialFacing facing={} -> buffer@{} matrixZ={}",
 			facing, System.identityHashCode(r), quatOf(r));
 	}
 
@@ -58,7 +58,7 @@ public class ProbedBuffersMixin {
 		String key = String.valueOf(referenceState);
 		if (!PRINTED.add("partial:" + key))
 			return;
-		LOGGER.info("[ChainProbe] P1 partial state={} -> buffer@{} quatBefore={}",
+		LOGGER.info("[ChainProbe] P1 partial state={} -> buffer@{} matrixZ={}",
 			key, System.identityHashCode(r), quatOf(r));
 	}
 
@@ -66,31 +66,27 @@ public class ProbedBuffersMixin {
 	@Inject(method = "rotateToFace", at = @At("RETURN"))
 	private static void chainProbe$rotateToFace(CreateBuffer buffer, Direction facing, float extraVertical,
 											   CallbackInfoReturnable<CreateBuffer> cir) {
-		LOGGER.info("[ChainProbe] P3 rotateToFace facing={} extra={} -> buffer@{} quatAfter={}",
+		LOGGER.info("[ChainProbe] P3 rotateToFace facing={} extra={} -> buffer@{} matrixZ={}",
 			facing, extraVertical, System.identityHashCode(buffer), quatOf(cir.getReturnValue()));
 	}
 
 	private static String quatOf(CreateBuffer b) {
-		// 26.3 的 PoseStack 不暴露 last()；PoseStack.Pose.pose() 存在，
-		// 直接反射调用它拿 Matrix4f，再看列向量（即模型三个局部轴在世界里的指向）。
+		// 26.3 的 PoseStack 不暴露 last()。
+		// PoseStack.Pose.pose() 存在（javap 已核对），拿 Matrix4f 后读它的列向量。
+		// Matrix4f 的 m00..m33 是 **package-private**，必须用 getDeclaredField，
+		// 用 getField 会抛 NoSuchFieldException（踩过一次）。
+		// 局部 Z 轴 (0,0,1) 变换后的世界方向 = (m13, m23, m33)。
 		try {
-			java.lang.reflect.Field f = com.mojang.blaze3d.vertex.PoseStack.class.getDeclaredField("poses");
-			f.setAccessible(true);
-			java.util.List<?> list = (java.util.List<?>) f.get(b.getTransforms());
+			java.lang.reflect.Field pf = com.mojang.blaze3d.vertex.PoseStack.class.getDeclaredField("poses");
+			pf.setAccessible(true);
+			java.util.List<?> list = (java.util.List<?>) pf.get(b.getTransforms());
 			Object top = list.get(list.size() - 1);
 			java.lang.reflect.Method poseM = top.getClass().getMethod("pose");
 			Object m4 = poseM.invoke(top);
-			// Matrix4f 的列向量：m30/m31/m32 是平移，列向量在 m10..m13/m20..m23/m30..m33
-			java.lang.reflect.Field f10 = m4.getClass().getField("m10");
-			java.lang.reflect.Field f20 = m4.getClass().getField("m20");
-			java.lang.reflect.Field f21 = m4.getClass().getField("m21");
-			java.lang.reflect.Field f22 = m4.getClass().getField("m22");
-			f10.setAccessible(true); f20.setAccessible(true);
-			f21.setAccessible(true); f22.setAccessible(true);
-			// 局部 Z 轴（0,0,1）在世界里的方向 = (m13, m23, m33)
-			java.lang.reflect.Field f13 = m4.getClass().getField("m13");
-			java.lang.reflect.Field f23 = m4.getClass().getField("m23");
-			java.lang.reflect.Field f33 = m4.getClass().getField("m33");
+
+			java.lang.reflect.Field f13 = m4.getClass().getDeclaredField("m13");
+			java.lang.reflect.Field f23 = m4.getClass().getDeclaredField("m23");
+			java.lang.reflect.Field f33 = m4.getClass().getDeclaredField("m33");
 			f13.setAccessible(true); f23.setAccessible(true); f33.setAccessible(true);
 			return String.format("Zaxis=(%.2f,%.2f,%.2f)",
 				f13.getFloat(m4), f23.getFloat(m4), f33.getFloat(m4));
