@@ -5,54 +5,59 @@ import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
+import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 临时调试用：打印 CreativeMotor 的 getRotationAxis 实际返回。
+ * 临时调试用：在实际的旋转渲染入口打印轴向。
  *
- * 三版失败记录：
- * <ul>
- *   <li>v1 getStateForPlacement —— Mixing 成功但零输出</li>
- *   <li>v2 KineticBlockEntityRenderer#renderSafe —— Mixing 成功但零输出
- *       （马达由 Flywheel Visual 渲染，不走 BER）</li>
- *   <li>v3 getRotationAxis + System.out —— Mixing 成功但零输出</li>
- * </ul>
+ * 已确认（v4 抓到 5 万条日志）：
+ * blockstate 完全正确 —— facing 有 up/west/north/down/east/south 六种且分布正常，
+ * getRotationAxis 也返回对应的 y/x/z。所以问题在渲染层。
  *
- * v4 改动：
- * <ul>
- *   <li>改用 slf4j Logger（Create 自己的日志系统），System.out 可能被吞</li>
- *   <li>加 @Inject 到 HEAD + RETURN 两处，能区分「方法没被调」还是「注入没生效」</li>
- *   <li>同时注入 DirectionalKineticBlock#getPreferredFacing（父类，判定入口）</li>
- * </ul>
+ * 挂在 standardKineticRotationTransform（KineticBlockEntityRenderer 的静态方法），
+ * 它是所有动力部件渲染旋转的共同入口：
+ *   读 be.getBlockState().getBlock().getRotationAxis(...)
+ *   -> kineticRotationTransform(buffer, be, axis, angle, light)
+ *   -> buffer.rotateCentered(angle, Direction.get(POSITIVE, axis))
+ *
+ * 只打印马达，且去重（按 facing 只打一次），避免刷屏。
  *
  * 输出前缀 [CreateDebug]，排查完连同 create.mixins.json 注册项一并删除。
  */
-@Mixin(CreativeMotorBlock.class)
+@Mixin(KineticBlockEntityRenderer.class)
 public class CreativeMotorDebugMixin {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger("CreateDebug");
 
-	private static boolean printed = false;
+	private static final java.util.Set<String> printed = new java.util.HashSet<>();
 
-	@Inject(method = "getRotationAxis", at = @At("HEAD"))
-	private void createDebug$axisHead(BlockState state, CallbackInfoReturnable<net.minecraft.core.Direction.Axis> cir) {
-		LOGGER.info("[CreateDebug] >>> getRotationAxis CALLED state={}", state);
-	}
+	@Inject(method = "standardKineticRotationTransform", at = @At("HEAD"))
+	private static void createDebug$logTransform(KineticBlockEntity be,
+													com.simibubi.create.foundation.render.CreateBuffer buffer,
+													int light, CallbackInfo ci) {
+		if (!(be instanceof CreativeMotorBlockEntity))
+			return;
 
-	@Inject(method = "getRotationAxis", at = @At("RETURN"))
-	private void createDebug$axisReturn(BlockState state, CallbackInfoReturnable<net.minecraft.core.Direction.Axis> cir) {
+		BlockState state = be.getBlockState();
+		net.minecraft.core.Direction.Axis axis =
+			((com.simibubi.create.content.kinetics.base.IRotate) state.getBlock()).getRotationAxis(state);
+
 		String facing = "?";
 		for (var prop : state.getProperties()) {
 			if ("facing".equals(prop.getName()))
 				facing = String.valueOf(state.getValue(prop));
 		}
-		if (!printed) {
-			printed = true;
-			LOGGER.info("[CreateDebug] ROTATION AXIS facing={} => {}", facing, cir.getReturnValue());
-		}
+
+		if (printed.add(facing))
+			LOGGER.info("[CreateDebug] ROT facing={} axis={} -> rotateDirection={} pos={}",
+				facing, axis,
+				net.minecraft.core.Direction.get(net.minecraft.core.Direction.AxisDirection.POSITIVE, axis),
+				be.getBlockPos());
 	}
 }
