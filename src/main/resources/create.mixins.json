@@ -55,12 +55,12 @@
         "client.BlockDestructionProgressMixin",
         "client.AvatarRenderStateMixin",
         "client.AvatarRendererMixin",
-        "client.BlockRenderShapeMixin",
         "client.CameraMixin",
         "client.EntityContraptionInteractionMixin",
         "client.GameRendererMixin",
         "client.HeavyBootsOnPlayerMixin",
         "client.HumanoidModelMixin",
+        "client.ModelGroupCollectorMixin",
         "compat.flywheel.FlwProgramsReloaderMixin",
         "compat.flywheel.SimpleBackendMixin"
     ],
