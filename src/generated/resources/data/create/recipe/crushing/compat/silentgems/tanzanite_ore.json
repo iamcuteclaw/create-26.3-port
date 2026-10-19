@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "silentgems:tanzanite_ore"
-    }
+    "silentgems:tanzanite_ore"
   ],
   "processing_time": 350,
   "results": [

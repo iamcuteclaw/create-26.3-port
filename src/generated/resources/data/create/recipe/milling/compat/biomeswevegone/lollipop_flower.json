@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:lollipop_flower"
-    }
+    "biomeswevegone:lollipop_flower"
   ],
   "processing_time": 50,
   "results": [

@@ -7,9 +7,7 @@
   ],
   "type": "create:pressing",
   "ingredients": [
-    {
-      "item": "betterendforge:pink_moss"
-    }
+    "betterendforge:pink_moss"
   ],
   "results": [
     {

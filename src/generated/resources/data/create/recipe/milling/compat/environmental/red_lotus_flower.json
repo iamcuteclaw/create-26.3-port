@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "environmental:red_lotus_flower"
-    }
+    "environmental:red_lotus_flower"
   ],
   "processing_time": 50,
   "results": [

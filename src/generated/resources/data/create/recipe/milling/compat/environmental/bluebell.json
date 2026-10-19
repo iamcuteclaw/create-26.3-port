@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "environmental:bluebell"
-    }
+    "environmental:bluebell"
   ],
   "processing_time": 50,
   "results": [

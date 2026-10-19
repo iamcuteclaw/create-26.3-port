@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "environmental:bird_of_paradise"
-    }
+    "environmental:bird_of_paradise"
   ],
   "processing_time": 50,
   "results": [

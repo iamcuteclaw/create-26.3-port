@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "regions_unexplored:felicia_daisy"
-    }
+    "regions_unexplored:felicia_daisy"
   ],
   "processing_time": 50,
   "results": [

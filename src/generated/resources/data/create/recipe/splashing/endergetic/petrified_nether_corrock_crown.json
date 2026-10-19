@@ -7,9 +7,7 @@
   ],
   "type": "create:splashing",
   "ingredients": [
-    {
-      "item": "endergetic:nether_corrock_crown"
-    }
+    "endergetic:nether_corrock_crown"
   ],
   "results": [
     {

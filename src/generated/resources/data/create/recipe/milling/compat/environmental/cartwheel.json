@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "environmental:cartwheel"
-    }
+    "environmental:cartwheel"
   ],
   "processing_time": 50,
   "results": [

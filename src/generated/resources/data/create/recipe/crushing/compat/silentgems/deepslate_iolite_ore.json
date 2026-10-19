@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "silentgems:deepslate_iolite_ore"
-    }
+    "silentgems:deepslate_iolite_ore"
   ],
   "processing_time": 350,
   "results": [

@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "simplefarming:oat"
-    }
+    "simplefarming:oat"
   ],
   "processing_time": 150,
   "results": [

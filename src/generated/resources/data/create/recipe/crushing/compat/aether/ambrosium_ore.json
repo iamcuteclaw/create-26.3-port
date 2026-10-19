@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "aether:ambrosium_ore"
-    }
+    "aether:ambrosium_ore"
   ],
   "processing_time": 150,
   "results": [

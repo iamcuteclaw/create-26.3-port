@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomesoplenty:wildflower"
-    }
+    "biomesoplenty:wildflower"
   ],
   "processing_time": 50,
   "results": [

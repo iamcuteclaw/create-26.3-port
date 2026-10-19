@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "regions_unexplored:blue_lupine"
-    }
+    "regions_unexplored:blue_lupine"
   ],
   "processing_time": 50,
   "results": [

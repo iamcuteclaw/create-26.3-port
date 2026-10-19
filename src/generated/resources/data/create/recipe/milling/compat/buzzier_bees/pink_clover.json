@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "buzzier_bees:pink_clover"
-    }
+    "buzzier_bees:pink_clover"
   ],
   "processing_time": 50,
   "results": [

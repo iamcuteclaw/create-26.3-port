@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:yellow_tulip"
-    }
+    "biomeswevegone:yellow_tulip"
   ],
   "processing_time": 50,
   "results": [

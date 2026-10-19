@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "elementaryores:ore_lapis_nether"
-    }
+    "elementaryores:ore_lapis_nether"
   ],
   "processing_time": 350,
   "results": [

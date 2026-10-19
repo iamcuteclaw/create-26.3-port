@@ -7,9 +7,7 @@
   ],
   "type": "create:pressing",
   "ingredients": [
-    {
-      "item": "aether:aether_dirt"
-    }
+    "aether:aether_dirt"
   ],
   "results": [
     {

@@ -7,9 +7,7 @@
   ],
   "type": "create:pressing",
   "ingredients": [
-    {
-      "item": "atmospheric:crustose"
-    }
+    "atmospheric:crustose"
   ],
   "results": [
     {

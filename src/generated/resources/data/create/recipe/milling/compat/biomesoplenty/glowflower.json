@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomesoplenty:glowflower"
-    }
+    "biomesoplenty:glowflower"
   ],
   "processing_time": 50,
   "results": [

@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:black_rose"
-    }
+    "biomeswevegone:black_rose"
   ],
   "processing_time": 50,
   "results": [

@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:delphinium"
-    }
+    "biomeswevegone:delphinium"
   ],
   "processing_time": 50,
   "results": [

@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "buzzier_bees:buttercup"
-    }
+    "buzzier_bees:buttercup"
   ],
   "processing_time": 50,
   "results": [

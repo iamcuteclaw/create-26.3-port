@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomesoplenty:orange_cosmos"
-    }
+    "biomesoplenty:orange_cosmos"
   ],
   "processing_time": 50,
   "results": [

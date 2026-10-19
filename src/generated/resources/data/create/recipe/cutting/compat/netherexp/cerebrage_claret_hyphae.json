@@ -7,9 +7,7 @@
   ],
   "type": "create:cutting",
   "ingredients": [
-    {
-      "item": "netherexp:cerebrage_claret_hyphae"
-    }
+    "netherexp:cerebrage_claret_hyphae"
   ],
   "processing_time": 50,
   "results": [

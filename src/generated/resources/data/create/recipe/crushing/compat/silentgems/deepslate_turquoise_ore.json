@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "silentgems:deepslate_turquoise_ore"
-    }
+    "silentgems:deepslate_turquoise_ore"
   ],
   "processing_time": 350,
   "results": [

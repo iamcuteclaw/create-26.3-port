@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "elementaryores:ore_copper_end"
-    }
+    "elementaryores:ore_copper_end"
   ],
   "processing_time": 350,
   "results": [

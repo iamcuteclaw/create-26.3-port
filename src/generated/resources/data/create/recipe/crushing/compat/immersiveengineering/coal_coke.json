@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "immersiveengineering:coal_coke"
-    }
+    "immersiveengineering:coal_coke"
   ],
   "processing_time": 200,
   "results": [

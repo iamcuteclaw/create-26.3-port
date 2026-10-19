@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "silentgems:white_diamond_ore"
-    }
+    "silentgems:white_diamond_ore"
   ],
   "processing_time": 350,
   "results": [

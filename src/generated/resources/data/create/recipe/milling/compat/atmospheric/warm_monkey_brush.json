@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "atmospheric:warm_monkey_brush"
-    }
+    "atmospheric:warm_monkey_brush"
   ],
   "processing_time": 50,
   "results": [

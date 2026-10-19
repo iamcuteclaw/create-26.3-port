@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomesoplenty:tall_lavender"
-    }
+    "biomesoplenty:tall_lavender"
   ],
   "processing_time": 50,
   "results": [

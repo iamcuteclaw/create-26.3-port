@@ -7,9 +7,7 @@
   ],
   "type": "create:cutting",
   "ingredients": [
-    {
-      "item": "atmospheric:crustose_log"
-    }
+    "atmospheric:crustose_log"
   ],
   "processing_time": 50,
   "results": [

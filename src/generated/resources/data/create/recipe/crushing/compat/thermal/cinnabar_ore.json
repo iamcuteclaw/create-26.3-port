@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "thermal:cinnabar_ore"
-    }
+    "thermal:cinnabar_ore"
   ],
   "processing_time": 350,
   "results": [

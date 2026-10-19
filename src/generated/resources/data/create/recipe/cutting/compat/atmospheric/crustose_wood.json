@@ -7,9 +7,7 @@
   ],
   "type": "create:cutting",
   "ingredients": [
-    {
-      "item": "atmospheric:crustose_wood"
-    }
+    "atmospheric:crustose_wood"
   ],
   "processing_time": 50,
   "results": [

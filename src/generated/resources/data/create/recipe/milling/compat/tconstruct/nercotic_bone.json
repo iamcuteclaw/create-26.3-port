@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "tconstruct:necrotic_bone"
-    }
+    "tconstruct:necrotic_bone"
   ],
   "processing_time": 100,
   "results": [

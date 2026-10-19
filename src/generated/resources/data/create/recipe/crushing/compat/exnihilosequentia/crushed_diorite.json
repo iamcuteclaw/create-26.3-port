@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "exnihilosequentia:crushed_diorite"
-    }
+    "exnihilosequentia:crushed_diorite"
   ],
   "processing_time": 100,
   "results": [

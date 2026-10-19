@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "environmental:pink_hibiscus"
-    }
+    "environmental:pink_hibiscus"
   ],
   "processing_time": 50,
   "results": [

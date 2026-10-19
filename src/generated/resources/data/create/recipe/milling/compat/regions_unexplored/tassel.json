@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "regions_unexplored:tassel"
-    }
+    "regions_unexplored:tassel"
   ],
   "processing_time": 50,
   "results": [

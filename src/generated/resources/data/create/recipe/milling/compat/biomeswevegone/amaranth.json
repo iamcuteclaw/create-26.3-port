@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:amaranth"
-    }
+    "biomeswevegone:amaranth"
   ],
   "processing_time": 50,
   "results": [

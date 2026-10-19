@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "elementaryores:ore_emerald_nether"
-    }
+    "elementaryores:ore_emerald_nether"
   ],
   "processing_time": 350,
   "results": [

@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:winter_rose"
-    }
+    "biomeswevegone:winter_rose"
   ],
   "processing_time": 50,
   "results": [

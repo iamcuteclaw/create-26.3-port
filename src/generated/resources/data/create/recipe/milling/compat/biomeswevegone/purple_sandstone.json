@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:purple_sandstone"
-    }
+    "biomeswevegone:purple_sandstone"
   ],
   "processing_time": 150,
   "results": [

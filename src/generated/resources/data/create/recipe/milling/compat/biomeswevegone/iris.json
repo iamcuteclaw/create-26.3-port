@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:iris"
-    }
+    "biomeswevegone:iris"
   ],
   "processing_time": 50,
   "results": [

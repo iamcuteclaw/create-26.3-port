@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "silentgems:nether_rose_quartz_ore"
-    }
+    "silentgems:nether_rose_quartz_ore"
   ],
   "processing_time": 350,
   "results": [

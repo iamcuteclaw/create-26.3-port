@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:pink_daffodil"
-    }
+    "biomeswevegone:pink_daffodil"
   ],
   "processing_time": 50,
   "results": [

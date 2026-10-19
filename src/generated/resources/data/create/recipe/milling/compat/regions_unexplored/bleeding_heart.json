@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "regions_unexplored:bleeding_heart"
-    }
+    "regions_unexplored:bleeding_heart"
   ],
   "processing_time": 50,
   "results": [

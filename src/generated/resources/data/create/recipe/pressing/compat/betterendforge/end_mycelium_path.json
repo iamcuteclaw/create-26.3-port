@@ -7,9 +7,7 @@
   ],
   "type": "create:pressing",
   "ingredients": [
-    {
-      "item": "betterendforge:end_mycelium"
-    }
+    "betterendforge:end_mycelium"
   ],
   "results": [
     {

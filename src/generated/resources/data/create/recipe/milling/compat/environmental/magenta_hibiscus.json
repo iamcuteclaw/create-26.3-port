@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "environmental:magenta_hibiscus"
-    }
+    "environmental:magenta_hibiscus"
   ],
   "processing_time": 50,
   "results": [

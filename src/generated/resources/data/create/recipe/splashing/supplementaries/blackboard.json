@@ -7,9 +7,7 @@
   ],
   "type": "create:splashing",
   "ingredients": [
-    {
-      "item": "supplementaries:blackboard"
-    }
+    "supplementaries:blackboard"
   ],
   "results": [
     {

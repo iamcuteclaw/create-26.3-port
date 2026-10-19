@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "elementaryores:ore_redstone_end"
-    }
+    "elementaryores:ore_redstone_end"
   ],
   "processing_time": 350,
   "results": [

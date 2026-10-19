@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomesoplenty:black_sandstone"
-    }
+    "biomesoplenty:black_sandstone"
   ],
   "processing_time": 150,
   "results": [

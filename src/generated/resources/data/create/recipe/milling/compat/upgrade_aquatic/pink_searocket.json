@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "upgrade_aquatic:pink_searocket"
-    }
+    "upgrade_aquatic:pink_searocket"
   ],
   "processing_time": 50,
   "results": [

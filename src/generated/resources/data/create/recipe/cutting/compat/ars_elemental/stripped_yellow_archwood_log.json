@@ -7,9 +7,7 @@
   ],
   "type": "create:cutting",
   "ingredients": [
-    {
-      "item": "ars_elemental:stripped_yellow_archwood_log"
-    }
+    "ars_elemental:stripped_yellow_archwood_log"
   ],
   "processing_time": 50,
   "results": [

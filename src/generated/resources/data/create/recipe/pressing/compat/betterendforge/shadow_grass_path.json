@@ -7,9 +7,7 @@
   ],
   "type": "create:pressing",
   "ingredients": [
-    {
-      "item": "betterendforge:shadow_grass"
-    }
+    "betterendforge:shadow_grass"
   ],
   "results": [
     {

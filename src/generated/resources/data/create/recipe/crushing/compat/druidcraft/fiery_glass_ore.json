@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "druidcraft:fiery_glass_ore"
-    }
+    "druidcraft:fiery_glass_ore"
   ],
   "processing_time": 300,
   "results": [

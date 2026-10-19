@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:california_poppy"
-    }
+    "biomeswevegone:california_poppy"
   ],
   "processing_time": 50,
   "results": [

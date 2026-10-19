@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "aether:zanite_ore"
-    }
+    "aether:zanite_ore"
   ],
   "processing_time": 350,
   "results": [

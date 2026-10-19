@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "druidcraft:moonstone_ore"
-    }
+    "druidcraft:moonstone_ore"
   ],
   "processing_time": 300,
   "results": [

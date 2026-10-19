@@ -7,9 +7,7 @@
   ],
   "type": "create:cutting",
   "ingredients": [
-    {
-      "item": "endergetic:glowing_poise_wood"
-    }
+    "endergetic:glowing_poise_wood"
   ],
   "processing_time": 50,
   "results": [

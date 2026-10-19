@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:tall_pink_allium"
-    }
+    "biomeswevegone:tall_pink_allium"
   ],
   "processing_time": 50,
   "results": [

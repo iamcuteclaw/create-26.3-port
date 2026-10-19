@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:peach_leather_flower"
-    }
+    "biomeswevegone:peach_leather_flower"
   ],
   "processing_time": 50,
   "results": [

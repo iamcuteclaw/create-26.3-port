@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "minecraft:andesite"
-    }
+    "minecraft:andesite"
   ],
   "processing_time": 350,
   "results": [

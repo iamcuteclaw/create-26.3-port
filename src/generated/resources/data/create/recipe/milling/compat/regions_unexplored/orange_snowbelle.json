@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "regions_unexplored:orange_snowbelle"
-    }
+    "regions_unexplored:orange_snowbelle"
   ],
   "processing_time": 50,
   "results": [

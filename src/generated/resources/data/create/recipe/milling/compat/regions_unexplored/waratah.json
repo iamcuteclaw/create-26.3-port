@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "regions_unexplored:waratah"
-    }
+    "regions_unexplored:waratah"
   ],
   "processing_time": 50,
   "results": [

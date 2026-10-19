@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:fairy_slipper"
-    }
+    "biomeswevegone:fairy_slipper"
   ],
   "processing_time": 50,
   "results": [

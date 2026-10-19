@@ -7,9 +7,7 @@
   ],
   "type": "create:cutting",
   "ingredients": [
-    {
-      "item": "regions_unexplored:brimwood_log_magma"
-    }
+    "regions_unexplored:brimwood_log_magma"
   ],
   "processing_time": 50,
   "results": [

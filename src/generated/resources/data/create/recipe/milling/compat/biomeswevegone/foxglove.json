@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:foxglove"
-    }
+    "biomeswevegone:foxglove"
   ],
   "processing_time": 50,
   "results": [

@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "environmental:tasselflower"
-    }
+    "environmental:tasselflower"
   ],
   "processing_time": 50,
   "results": [

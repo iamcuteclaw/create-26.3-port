@@ -7,9 +7,7 @@
   ],
   "type": "create:cutting",
   "ingredients": [
-    {
-      "item": "regions_unexplored:silver_birch_log"
-    }
+    "regions_unexplored:silver_birch_log"
   ],
   "processing_time": 50,
   "results": [

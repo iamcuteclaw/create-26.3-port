@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:white_allium_flower_bush"
-    }
+    "biomeswevegone:white_allium_flower_bush"
   ],
   "processing_time": 50,
   "results": [

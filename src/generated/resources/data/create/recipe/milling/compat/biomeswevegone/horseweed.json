@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:horseweed"
-    }
+    "biomeswevegone:horseweed"
   ],
   "processing_time": 50,
   "results": [

@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "regions_unexplored:hibiscus"
-    }
+    "regions_unexplored:hibiscus"
   ],
   "processing_time": 50,
   "results": [

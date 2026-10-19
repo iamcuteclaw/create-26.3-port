@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "regions_unexplored:aster"
-    }
+    "regions_unexplored:aster"
   ],
   "processing_time": 50,
   "results": [

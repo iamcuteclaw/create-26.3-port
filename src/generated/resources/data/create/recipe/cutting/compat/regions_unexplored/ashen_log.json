@@ -7,9 +7,7 @@
   ],
   "type": "create:cutting",
   "ingredients": [
-    {
-      "item": "regions_unexplored:ashen_log"
-    }
+    "regions_unexplored:ashen_log"
   ],
   "processing_time": 50,
   "results": [

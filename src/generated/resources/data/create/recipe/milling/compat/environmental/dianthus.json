@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "environmental:dianthus"
-    }
+    "environmental:dianthus"
   ],
   "processing_time": 50,
   "results": [

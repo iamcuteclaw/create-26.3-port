@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:winter_cyclamen"
-    }
+    "biomeswevegone:winter_cyclamen"
   ],
   "processing_time": 50,
   "results": [

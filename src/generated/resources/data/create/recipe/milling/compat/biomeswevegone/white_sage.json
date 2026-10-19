@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:white_sage"
-    }
+    "biomeswevegone:white_sage"
   ],
   "processing_time": 50,
   "results": [

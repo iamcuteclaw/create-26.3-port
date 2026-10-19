@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:protea_flower"
-    }
+    "biomeswevegone:protea_flower"
   ],
   "processing_time": 50,
   "results": [

@@ -7,9 +7,7 @@
   ],
   "type": "create:cutting",
   "ingredients": [
-    {
-      "item": "endergetic:glowing_poise_stem"
-    }
+    "endergetic:glowing_poise_stem"
   ],
   "processing_time": 50,
   "results": [

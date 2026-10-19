@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "biomesoplenty:rose_quartz_cluster"
-    }
+    "biomesoplenty:rose_quartz_cluster"
   ],
   "processing_time": 150,
   "results": [

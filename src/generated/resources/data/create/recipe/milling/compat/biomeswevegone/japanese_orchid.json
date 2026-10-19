@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:japanese_orchid"
-    }
+    "biomeswevegone:japanese_orchid"
   ],
   "processing_time": 50,
   "results": [

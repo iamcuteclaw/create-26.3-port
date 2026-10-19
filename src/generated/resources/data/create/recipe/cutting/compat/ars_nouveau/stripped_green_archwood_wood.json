@@ -7,9 +7,7 @@
   ],
   "type": "create:cutting",
   "ingredients": [
-    {
-      "item": "ars_nouveau:stripped_green_archwood_wood"
-    }
+    "ars_nouveau:stripped_green_archwood_wood"
   ],
   "processing_time": 50,
   "results": [

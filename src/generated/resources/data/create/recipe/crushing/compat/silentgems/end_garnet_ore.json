@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "silentgems:end_garnet_ore"
-    }
+    "silentgems:end_garnet_ore"
   ],
   "processing_time": 350,
   "results": [

@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:incan_lily"
-    }
+    "biomeswevegone:incan_lily"
   ],
   "processing_time": 50,
   "results": [

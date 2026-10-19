@@ -7,9 +7,7 @@
   ],
   "type": "create:pressing",
   "ingredients": [
-    {
-      "item": "biomeswevegone:sandy_dirt"
-    }
+    "biomeswevegone:sandy_dirt"
   ],
   "results": [
     {

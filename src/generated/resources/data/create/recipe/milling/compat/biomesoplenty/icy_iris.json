@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomesoplenty:icy_iris"
-    }
+    "biomesoplenty:icy_iris"
   ],
   "processing_time": 50,
   "results": [

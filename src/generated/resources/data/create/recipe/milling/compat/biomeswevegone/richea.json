@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:richea"
-    }
+    "biomeswevegone:richea"
   ],
   "processing_time": 50,
   "results": [

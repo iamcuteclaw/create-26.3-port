@@ -7,9 +7,7 @@
   ],
   "type": "create:crushing",
   "ingredients": [
-    {
-      "item": "minecraft:granite"
-    }
+    "minecraft:granite"
   ],
   "processing_time": 350,
   "results": [

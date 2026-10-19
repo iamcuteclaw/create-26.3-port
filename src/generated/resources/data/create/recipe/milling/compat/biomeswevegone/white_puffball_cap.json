@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:white_puffball_cap"
-    }
+    "biomeswevegone:white_puffball_cap"
   ],
   "processing_time": 150,
   "results": [

@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomesoplenty:pink_daffodil"
-    }
+    "biomesoplenty:pink_daffodil"
   ],
   "processing_time": 50,
   "results": [

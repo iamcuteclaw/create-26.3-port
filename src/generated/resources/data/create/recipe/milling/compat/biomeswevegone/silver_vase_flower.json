@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:silver_vase_flower"
-    }
+    "biomeswevegone:silver_vase_flower"
   ],
   "processing_time": 50,
   "results": [

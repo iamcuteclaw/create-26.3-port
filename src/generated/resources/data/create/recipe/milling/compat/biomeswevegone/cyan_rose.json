@@ -7,9 +7,7 @@
   ],
   "type": "create:milling",
   "ingredients": [
-    {
-      "item": "biomeswevegone:cyan_rose"
-    }
+    "biomeswevegone:cyan_rose"
   ],
   "processing_time": 50,
   "results": [
