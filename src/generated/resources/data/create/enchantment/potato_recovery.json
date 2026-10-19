@@ -7,17 +7,17 @@
     "minecraft:ammo_use": [
       {
         "effect": {
-          "type": "minecraft:multiply",
-          "factor": {
+          "type": "minecraft:add",
+          "value": {
             "type": "minecraft:linear",
             "base": 0.0,
             "per_level_above_first": 0.33333334
           }
         },
         "requirements": {
-          "condition": "minecraft:match_tool",
+          "type": "minecraft:match_tool",
           "predicate": {
-            "items": []
+            "items": "create:potato_cannon"
           }
         }
       }
