@@ -45,10 +45,12 @@ public class KineticBufferProbeMixin {
 	// 标准渲染变换链的最后一环：kineticRotationTransform(buffer, be, axis, angle, light, dir)
 	@Inject(method = "kineticRotationTransform(Lcom/simibubi/create/foundation/render/CreateBuffer;"
 		+ "Lcom/simibubi/create/content/kinetics/base/KineticBlockEntity;"
-		+ "Lnet/minecraft/core/Direction$Axis;FILnet/minecraft/core/Direction;)V", at = @At("HEAD"))
+		+ "Lnet/minecraft/core/Direction$Axis;FILnet/minecraft/core/Direction;)Lcom/simibubi/create/foundation/render/CreateBuffer;", at = @At("HEAD"))
 	private static void kineticProbe$transformDirection(
 			CreateBuffer buffer, KineticBlockEntity be, Direction.Axis axis,
-			float angle, int light, Direction rotationDirection, CallbackInfo ci) {
+			float angle, int light, Direction rotationDirection,
+			org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<
+				com.simibubi.create.foundation.render.CreateBuffer> cir) {
 		if (!(be instanceof CreativeMotorBlockEntity))
 			return;
 		RenderProbe.once("P7-transformDir", be.getBlockPos().toShortString(),
