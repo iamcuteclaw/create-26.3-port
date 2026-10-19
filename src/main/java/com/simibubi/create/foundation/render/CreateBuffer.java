@@ -218,44 +218,9 @@ public class CreateBuffer implements SuperByteBuffer {
 
 	// ==== 渲染状态：直接委托 ====
 
-	/**
-	 * mc26.3 修复：blockstate 的朝向变换（blockstate json 里的 x/y 旋转）在调用方给的
-	 * {@code ms} 上，而 catnip 的 {@code ShadeSeparatingSuperByteBuffer#renderInto} 第一步是
-	 * {@code ms.last().pose().set(modelMat)} —— 它用模型矩阵**整个覆盖**掉 ms 的矩阵，
-	 * 于是 blockstate 的旋转被丢弃，所有部件渲染出来的朝向都不对（马达、齿轮、皮带…全部）。
-	 *
-	 * <p>catnip 内部的合并顺序是 {@code 结果 = modelMat × buffer.transforms}，
-	 * 也就是 ms 的矩阵被当作「起点」参与乘法。既然它会被 set 覆盖，
-	 * 那就先把 ms 的矩阵乘进 buffer 的变换，再把 buffer 的变换**降级为相对量**，
-	 * 最后把 ms 重置为单位阵 —— 这样 {@code 单位阵 × buffer.transforms} 就等于
-	 * 原本 ms 上的完整变换。
-	 *
-	 * <p>注意：buffer 来自 {@code SuperByteBufferCache}、是共享实例，
-	 * 所以这里**绝不能**就地改它的 transforms（会污染其他调用方）；
-	 * 只能在本次调用期间用完即还原。
-	 */
 	@Override
 	public void renderInto(PoseStack ms, VertexConsumer consumer) {
-		PoseStack.Pose pose = ms.last();
-		Matrix4f outer = new Matrix4f(pose.pose());
-		Matrix3f outerNormal = new Matrix3f(pose.normal());
-
-		// 把外层变换烘进 buffer 自身的 transforms（临时）
-		PoseStack.Pose self = transforms().last();
-		Matrix4f selfPose = new Matrix4f(self.pose());
-		Matrix3f selfNormal = new Matrix3f(self.normal());
-		self.pose().set(outer).mul(selfPose);
-		self.normal().set(outerNormal).mul(selfNormal);
-
-		// 把 ms 重置为单位阵，让 catnip 的 set(modelMat) 不再丢掉外层变换
-		pose.pose().identity();
-		pose.normal().identity();
-
 		delegate.renderInto(ms, consumer);
-
-		// 还原 buffer 的 transforms，避免污染共享缓存
-		self.pose().set(selfPose);
-		self.normal().set(selfNormal);
 	}
 
 	/**
