@@ -9,8 +9,9 @@
         "effect": {
           "type": "minecraft:multiply",
           "factor": {
-            "base": 1.3333334,
-            "per_level_above_first": 0.33333337
+            "type": "minecraft:linear",
+            "base": 0.0,
+            "per_level_above_first": 0.33333334
           }
         },
         "requirements": {
