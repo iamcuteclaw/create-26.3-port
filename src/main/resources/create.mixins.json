@@ -53,12 +53,14 @@
         "accessor.MouseHandlerAccessor",
         "accessor.TimerAccessor",
         "client.BlockDestructionProgressMixin",
+        "client.AvatarRenderStateMixin",
+        "client.AvatarRendererMixin",
         "client.CameraMixin",
         "client.EntityContraptionInteractionMixin",
         "client.GameRendererMixin",
         "client.HeavyBootsOnPlayerMixin",
-        "client.HumanoidArmorLayerMixin",
-        "client.HumanoidModelMixin"
+        "client.HumanoidModelMixin",
+        "compat.flywheel.SimpleBackendMixin"
     ],
     "injectors": {
         "defaultRequire": 1
