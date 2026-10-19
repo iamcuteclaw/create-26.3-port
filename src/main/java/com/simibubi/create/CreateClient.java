@@ -94,9 +94,6 @@ public class CreateClient {
 	}
 
 	private static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-		event.registerItem(IClientItemExtensions.of(AllItems.POTATO_CANNON.get()), AllItems.POTATO_CANNON.get());
-		event.registerItem(IClientItemExtensions.of(AllItems.WORLDSHAPER.get()), AllItems.WORLDSHAPER.get());
-
 		// mc26.3: Item#initializeClient(Consumer<IClientItemExtensions>) was removed, so the per-item
 		// hook never runs. Each custom-rendered item now exposes registerCustomRenderer(), which feeds
 		// CustomRenderedItems; the extensions are registered from that map.
