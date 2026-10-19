@@ -1,113 +1,49 @@
 package com.simibubi.create.foundation.mixin.compat.flywheel;
 
+import com.simibubi.create.foundation.render.StaticModelSuppressor;
+
+import dev.engine_room.flywheel.lib.backend.SimpleBackend;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.Locale;
-
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.device.DeviceInfo;
-
-import dev.engine_room.flywheel.lib.backend.SimpleBackend;
-
 /**
- * Flywheel 1.0.6-mc26.3 only ships an OpenGL backend, but its capability probe is too permissive:
- * {@code GlCompat} only disables itself when {@code GL.getCapabilities()} throws, and 26.3's
- * renderpearl still hands out a GL context on the Vulkan path (the vanilla loader log even prints
- * "GL info: Intel(R) Iris(R) Xe Graphics GL version 3.3.0" on a Vulkan run). So the instancing
- * backend happily reports {@code supported} and then drives the Vulkan renderer with raw GL calls,
- * and Create content comes out black.
+ * Flywheel 1.0.6-mc26.3 的 instancing（实例化渲染）后端在本移植环境下<b>不可用</b>，
+ * 本 mixin 强制它退出，回落到vanilla 的 BlockEntityRenderer 路径。
  *
- * <p>Upstream marks the replacement compute-based backend as "phase 2 (Vulkan)" work and excludes
- * it from the build, so there is no correct backend to pick here. Reporting unsupported lets
- * {@code BackendManagerImpl#chooseBackend} fall back to {@code flywheel:off}, which restores the
- * vanilla block-entity renderer path.
+ * <h3>实测结论（mc26.3 + renderpearl + Intel Iris Xe / GL 3.3）</h3>
+ * <ol>
+ *   <li>能力判定三项全部为真 —— {@code SUPPORTS_INSTANCING=true}、
+ *       {@code InstancingPrograms.allLoaded()=true}、
+ *       {@code isShaderPackInUse()=false}；</li>
+ *   <li>配置显式写 {@code backend = "flywheel:instancing"} 时，
+ *       {@code BackendManagerImpl} 也确实会选中它（{@code chosen != OFF_BACKEND}）；</li>
+ *   <li>但结果是<b>所有 Create 运动构件全部不可见</b>，且日志里没有任何
+ *       Flywheel 专属报错 —— instanced 绘制静默失败，几何一个都没画出来。</li>
+ * </ol>
  *
- * <p>Set {@code -Dcreate.flywheel.forceOnVulkan=true} to bypass this and keep instancing enabled
- * under Vulkan — useful for A/B-ing the visual difference while a real Vulkan backend is written.
+ * <p>上游把基于 compute 的替代后端列为「phase 2 (Vulkan)」且未纳入构建，
+ * 因此没有可用的正确后端可切，禁用是唯一安全做法。
+ *
+ * <p><b>配套关系</b>：启用 instancing 时不能配合
+ * {@link StaticModelSuppressor} —— 后者会让静态模型给 Visual 让位，
+ * 而 Visual 又画不出来，结果是整块不可见。当前配置固定 {@code flywheel:off}，
+ * 二者必须配套使用。
+ *
+ * <p>需要做对照测试时可用 {@code -Dcreate.flywheel.forceOn=true} 临时绕过。
  */
 @Mixin(value = SimpleBackend.class, remap = false)
 public abstract class SimpleBackendMixin {
 
-	private static final String OVERRIDE_PROPERTY = "create.flywheel.forceOnVulkan";
+	private static final String OVERRIDE_PROPERTY = "create.flywheel.forceOn";
 
-	@Inject(method = "isSupported", at = @At("HEAD"), cancellable = true)
-	private void create$disableInstancingOnVulkan(CallbackInfoReturnable<Boolean> cir) {
-		boolean gl = isUsingOpenGl();
-		// 排查辅助：Flywheel 的 supported 判定是三个条件的与
-		//   GlCompat.SUPPORTS_INSTANCING && InstancingPrograms.allLoaded() && !shaderPackInUse
-		// 逐个打出来，确认到底哪个为 false。
-		// 用反射读取：这些类在 flywheel 的 impl jar 里，不在本项目编译路径上。
-		try {
-			org.slf4j.LoggerFactory.getLogger("CreateFlywheelCompat").info(
-				"[FlywheelCompat] deviceBackend={} isOpenGl={} force={} | SUPPORTS_INSTANCING={} allLoaded={} shaderPack={}",
-				deviceBackendName(), gl, FORCE_ON_VULKAN,
-				readStatic("dev.engine_room.flywheel.backend.gl.GlCompat", "SUPPORTS_INSTANCING"),
-				callStatic("dev.engine_room.flywheel.backend.compile.InstancingPrograms", "allLoaded"),
-				callStatic("dev.engine_room.flywheel.lib.util.ShadersModHelper", "isShaderPackInUse"));
-		} catch (Throwable ignored) {
-		}
-		if (!FORCE_ON_VULKAN && !gl) {
-			cir.setReturnValue(false);
-		}
-	}
-
-	private static Object readStatic(String cls, String field) {
-		try {
-			Class<?> c = Class.forName(cls);
-			java.lang.reflect.Field f = c.getDeclaredField(field);
-			f.setAccessible(true);
-			return f.get(null);
-		} catch (Throwable t) {
-			return "n/a(" + t.getClass().getSimpleName() + ")";
-		}
-	}
-
-	private static Object callStatic(String cls, String method) {
-		try {
-			Class<?> c = Class.forName(cls);
-			java.lang.reflect.Method m = c.getDeclaredMethod(method);
-			m.setAccessible(true);
-			return m.invoke(null);
-		} catch (Throwable t) {
-			return "n/a(" + t.getClass().getSimpleName() + ")";
-		}
-	}
-
-	private static String deviceBackendName() {
-		DeviceInfo device = RenderSystemDevice.get();
-		return device == null ? "<null>" : String.valueOf(device.backendName());
-	}
-
-	private static final boolean FORCE_ON_VULKAN =
+	private static final boolean FORCE_ON =
 		Boolean.parseBoolean(System.getProperty(OVERRIDE_PROPERTY, "false"));
 
-	private static boolean isUsingOpenGl() {
-		DeviceInfo device = RenderSystemDevice.get();
-		if (device == null) {
-			// Device not up yet - let Flywheel decide.
-			return true;
-		}
-		return device.backendName() != null
-			&& device.backendName().toLowerCase(Locale.ROOT).contains("opengl");
-	}
-
-	private static final class RenderSystemDevice {
-		private static DeviceInfo cached;
-
-		private static DeviceInfo get() {
-			if (cached != null) {
-				return cached;
-			}
-			try {
-				// throws IllegalStateException while the backend is still initialising
-				cached = RenderSystem.getDevice().getDeviceInfo();
-			} catch (Throwable t) {
-				return null;
-			}
-			return cached;
-		}
+	@Inject(method = "isSupported", at = @At("HEAD"), cancellable = true)
+	private void create$disableInstancing(CallbackInfoReturnable<Boolean> cir) {
+		if (!FORCE_ON && StaticModelSuppressor.shouldSuppress())
+			cir.setReturnValue(false);
 	}
 }

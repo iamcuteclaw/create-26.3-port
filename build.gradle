@@ -55,10 +55,6 @@ neoForge {
     runs {
         configureEach {
             systemProperty("forge.logging.markers", "REGISTRIES")
-            // 临时：绕过 SimpleBackendMixin 对非 OpenGL 后端的禁用，
-            // 用于验证当前 GPU/驱动下 Flywheel 的 instanced 路径能否正常渲染
-            //（不黑屏）。验证完删掉这行即可回到 BER 兜底路径。
-            systemProperty("create.flywheel.forceOnVulkan", "true")
             jvmArgument("-XX:+IgnoreUnrecognizedVMOptions")
             jvmArgument("-XX:+AllowEnhancedClassRedefinition")
             //jvmArgument("-XX:-OmitStackTraceInFastThrow") // uncomment when you get exceptions with null messages etc
