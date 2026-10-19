@@ -1,6 +1,3 @@
 {
-  "parent": "create:block/diodes/pulse_timer",
-  "textures": {
-    "top": "create:block/diodes/pulse_timer/item"
-  }
+  "parent": "create:block/diodes/pulse_timer"
 }
