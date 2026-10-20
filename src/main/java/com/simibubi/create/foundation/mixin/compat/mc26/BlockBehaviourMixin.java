@@ -39,6 +39,8 @@ public abstract class BlockBehaviourMixin {
 										   CollisionContext context);
 
 	/** 按类缓存判定，避免每次调用都做字符串比较。 */
+	private static final java.util.Set<Class<?>> LOGGED_CLASSES = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
 	private static final ClassValue<Boolean> IS_CREATE_BLOCK = new ClassValue<>() {
 		@Override
 		protected Boolean computeValue(Class<?> type) {
@@ -53,6 +55,13 @@ public abstract class BlockBehaviourMixin {
 		if (!IS_CREATE_BLOCK.get(state.getBlock()
 			.getClass()))
 			return;
-		cir.setReturnValue(getShape(state, level, pos, CollisionContext.empty()));
+		VoxelShape shape = getShape(state, level, pos, CollisionContext.empty());
+		// TEMP 诊断：每个方块类只打一次，确认 mixin 是否真的在跑、返回的形状是否为空
+		if (LOGGED_CLASSES.add(state.getBlock()
+			.getClass())) {
+			com.simibubi.create.Create.LOGGER.info("[vulkan-fix] interaction shape for {}: {}",
+				state.getBlock(), shape.isEmpty() ? "EMPTY" : shape.toAabbs());
+		}
+		cir.setReturnValue(shape);
 	}
 }

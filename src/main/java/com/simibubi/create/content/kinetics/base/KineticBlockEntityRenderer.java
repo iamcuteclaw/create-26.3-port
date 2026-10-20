@@ -97,14 +97,16 @@ public static CreateBuffer standardKineticRotationTransform(CreateBuffer buffer,
 	 * mc26.3: {@link Axis} 与 {@link Direction} 是分离的，{@code getRotationAxis} 只给出轴、不含朝向。
 	 * 旋转的**方向**必须从方块状态的 {@code facing} 属性取，否则 west/north 会被当成 east/south
 	 * （Y 轴取反看不出问题，所以只有水平轴暴露）。
-	 * 优先用状态里的 facing；没有该属性时才退回轴的正方向。
+	 * 旋转动画始终绕**轴的正方向**。
+	 *
+	 * <p>上游 1.21.1 就是这样（没有这个方法，直接用 Direction.get(POSITIVE, axis)）。
+	 * 端口曾在 6acccc4ea 改成「优先用方块的 facing」，但 facing 可能是负方向
+	 * （DOWN/WEST），会让整个旋转轴反过来 → 手柄转向与实际旋转相反。
+	 *
+	 * <p>动画要表达的是「方块在转」，所以轴 = 方块的旋转轴（正方向），
+	 * 与网络的转向基准一致；**模型自身的朝向由 partialFacing 负责，不该影响动画轴**。
 	 */
 	private static Direction getRotationDirection(BlockState state, Axis axis) {
-		if (state.hasProperty(BlockStateProperties.FACING)) {
-			Direction facing = state.getValue(BlockStateProperties.FACING);
-			if (facing.getAxis() == axis)
-				return facing;
-		}
 		return Direction.get(AxisDirection.POSITIVE, axis);
 	}
 

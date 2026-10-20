@@ -52,6 +52,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.ticks.TickPriority;
 import net.minecraft.world.level.redstone.Orientation;
@@ -334,6 +335,19 @@ public class FluidPipeBlock extends PipeBlock implements SimpleWaterloggedBlock,
 	@Override
 	public boolean supportsExternalFaceHiding(BlockState state) {
 		return false;
+	}
+
+	/**
+	 * mc26.3：{@code getInteractionShape}（选中/交互框）是新 API，<b>默认返回空形状</b>，
+	 * 而 26.3 的 {@link net.minecraft.world.level.block.PipeBlock} 只重写了 {@code getShape}。
+	 * 于是铜管道「有碰撞体积、却没有高亮框、无法被选中/挖掘，
+	 * 甚至能透过管道与后面的方块交互」。
+	 *
+	 * <p>这里显式把交互框定为轮廓形状（1.21.1 的行为：选中框就是 getShape）。
+	 */
+	@Override
+	protected VoxelShape getInteractionShape(BlockState state, BlockGetter level, BlockPos pos) {
+		return getShape(state, level, pos, CollisionContext.empty());
 	}
 
 	@Override
