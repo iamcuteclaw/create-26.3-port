@@ -10,11 +10,6 @@ import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.fog.environment.FogEnvironment;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 
 import org.joml.Vector3f;
@@ -67,12 +62,14 @@ public final class FluidModelRegistration {
 		return 0xffffffff;
 	}
 
+	/**
+	 * mc26.3: NeoForge now auto-builds a default {@link FluidModel} for every fluid from its
+	 * {@link IClientFluidTypeExtensions} (still/flowing textures), so explicitly registering a model
+	 * here collides ("Duplicate FluidModel registration"). Tinting is handled by the
+	 * {@link AllFluids.TintedFluidType} client extensions, see {@link #getTintColor(FluidStack)}.
+	 */
 	@SubscribeEvent
 	public static void registerFluidModels(RegisterFluidModelsEvent event) {
-		register(event, "potion", AllFluids.POTION.get().getSource(), AllFluids.POTION.get().getFlowing(), 0xffffffff);
-		register(event, "honey", AllFluids.HONEY.get().getSource(), AllFluids.HONEY.get().getFlowing(), 0x00ffffff);
-		register(event, "chocolate", AllFluids.CHOCOLATE.get().getSource(), AllFluids.CHOCOLATE.get().getFlowing(),
-			0x00ffffff);
 	}
 
 	@SubscribeEvent
@@ -99,37 +96,11 @@ public final class FluidModelRegistration {
 			@Override
 			public void modifyFogRender(Camera camera, FogEnvironment environment, float renderDistance,
 				float partialTick, FogData fogData) {
-				float modifier = tintedFluidType.getFogDistanceModifier();
-				if (modifier != 1f) {
-					// TODO(mc26.3): Fog distances are now driven by FogData.
-				}
+			float modifier = tintedFluidType.getFogDistanceModifier();
+			if (modifier != 1f) {
+				// TODO(mc26.3): Fog distances are now driven by FogData.
 			}
-		};
-	}
-
-	private static void register(RegisterFluidModelsEvent event, String name, Fluid source, Fluid flowing, int tint) {
-		Identifier still = Create.asResource("fluid/" + name + "_still");
-		Identifier flow = Create.asResource("fluid/" + name + "_flow");
-		FluidModel.Unbaked model = new FluidModel.Unbaked(new Material(still), new Material(flow), null,
-			new ConstantFluidTint(tint));
-		event.register(model, source, flowing);
-	}
-
-	private record ConstantFluidTint(int tint) implements FluidTintSource {
-		@Override
-		public int color(FluidState state) {
-			return tint;
 		}
-
-		@Override
-		public int color(BlockState state) {
-			return tint;
-		}
-
-		@Override
-		public int colorInWorld(FluidState fluidState, BlockState blockState,
-			net.minecraft.client.renderer.block.BlockAndTintGetter level, BlockPos pos) {
-			return tint;
-		}
+	};
 	}
 }

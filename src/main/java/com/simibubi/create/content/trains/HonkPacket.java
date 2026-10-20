@@ -21,7 +21,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public abstract class HonkPacket implements CustomPacketPayload {
 	protected final UUID trainId;
@@ -52,7 +51,6 @@ public abstract class HonkPacket implements CustomPacketPayload {
 		}
 
 		@Override
-		@OnlyIn(Dist.CLIENT)
 		public void handle(LocalPlayer player) {
 			Train train = Create.RAILWAYS.sided(null).trains.get(trainId);
 			if (train == null)

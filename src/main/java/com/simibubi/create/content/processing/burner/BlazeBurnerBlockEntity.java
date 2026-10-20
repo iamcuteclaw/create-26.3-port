@@ -54,7 +54,6 @@ import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableIn
 import net.neoforged.neoforge.common.loot.NeoForgeLootContextParams;
 
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class BlazeBurnerBlockEntity extends SmartBlockEntity {
 
@@ -150,13 +149,11 @@ public class BlazeBurnerBlockEntity extends SmartBlockEntity {
 		return null;
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	private boolean shouldTickAnimation() {
 		// Offload the animation tick to the visual when flywheel in enabled
 		return !VisualizationManager.supportsVisualization(level);
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	void tickAnimation() {
 		boolean active = getHeatLevelFromBlock().isAtLeast(HeatLevel.FADING) && isValidBlockAbove();
 

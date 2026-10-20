@@ -46,7 +46,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class SchematicItem extends Item {
 
@@ -71,7 +70,6 @@ public class SchematicItem extends Item {
 	}
 
 	@Override
-	@OnlyIn(value = Dist.CLIENT)
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipConsumer, TooltipFlag flagIn) {
 		List<Component> lines = new ArrayList<>();
 
@@ -164,7 +162,6 @@ public class SchematicItem extends Item {
 		return true;
 	}
 
-	@OnlyIn(value = Dist.CLIENT)
 	protected void displayBlueprintScreen() {
 		ScreenOpener.open(new SchematicEditScreen());
 	}

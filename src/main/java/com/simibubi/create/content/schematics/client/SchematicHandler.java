@@ -68,10 +68,21 @@ public class SchematicHandler implements GuiLayer {
 	private final SchematicHotbarSlotOverlay overlay;
 	private ToolSelectionScreen selectionScreen;
 
+	/**
+	 * mc26.3: the tool selection screen can only be built once Minecraft.getInstance() exists,
+	 * which is not the case during CreateClient's static initialisation.
+	 */
+	private void ensureSelectionScreen() {
+		if (selectionScreen == null)
+			selectionScreen = new ToolSelectionScreen(ImmutableList.of(ToolType.DEPLOY), this::equip);
+	}
+
 	public SchematicHandler() {
 		overlay = new SchematicHotbarSlotOverlay();
 		currentTool = ToolType.DEPLOY;
-		selectionScreen = new ToolSelectionScreen(ImmutableList.of(ToolType.DEPLOY), this::equip);
+		// mc26.3: Screen's constructor now reads Minecraft.getInstance().font, which is still null
+		// while CreateClient's static initialiser runs - so the selection screen is built lazily
+		// on first use instead (see ensureSelectionScreen).
 		transformation = new SchematicTransformation();
 	}
 
@@ -114,6 +125,7 @@ public class SchematicHandler implements GuiLayer {
 		if (syncCooldown == 1)
 			sync();
 
+		ensureSelectionScreen();
 		selectionScreen.update();
 		currentTool.getTool()
 			.updateSelection();
@@ -262,6 +274,7 @@ public class SchematicHandler implements GuiLayer {
 			this.overlay.renderOn(guiGraphics, activeHotbarSlot);
 		currentTool.getTool()
 			.renderOverlay(mc.gui, guiGraphics, deltaTracker.getGameTimeDeltaPartialTick(false), guiGraphics.guiWidth(), guiGraphics.guiHeight());
+		ensureSelectionScreen();
 		selectionScreen.renderPassive(guiGraphics, deltaTracker.getGameTimeDeltaPartialTick(false));
 	}
 
@@ -290,6 +303,7 @@ public class SchematicHandler implements GuiLayer {
 		if (!AllKeys.TOOL_MENU.doesModifierAndCodeMatch(key))
 			return;
 
+		ensureSelectionScreen();
 		if (pressed && !selectionScreen.focused)
 			selectionScreen.focused = true;
 		if (!pressed && selectionScreen.focused) {

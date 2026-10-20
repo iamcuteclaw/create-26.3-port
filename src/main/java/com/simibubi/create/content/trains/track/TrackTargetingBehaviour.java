@@ -51,7 +51,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.core.UUIDUtil;
 import com.simibubi.create.foundation.render.LightHelper;
 
@@ -316,7 +315,6 @@ public class TrackTargetingBehaviour<T extends TrackEdgePoint> extends BlockEnti
 		STATION, SIGNAL, DUAL_SIGNAL, OBSERVER;
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static void render(LevelAccessor level, BlockPos pos, AxisDirection direction,
 							  BezierTrackPointLocation bezier, PoseStack ms, DeferredBufferSource buffer, int light, int overlay,
 							  RenderedTrackOverlayType type, float scale) {

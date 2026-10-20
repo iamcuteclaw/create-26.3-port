@@ -31,7 +31,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import com.simibubi.create.foundation.render.LightHelper;
 
 public class StabilizedBearingMovementBehaviour implements MovementBehaviour {
@@ -47,7 +46,6 @@ public class StabilizedBearingMovementBehaviour implements MovementBehaviour {
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld,
 									ContraptionMatrices matrices, DeferredBufferSource buffer) {
 		if (VisualizationManager.supportsVisualization(context.world))

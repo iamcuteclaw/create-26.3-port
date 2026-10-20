@@ -10,7 +10,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public record GlueEffectPacket(BlockPos pos, Direction direction, boolean fullBlock) implements ClientboundPacketPayload {
 	public static final StreamCodec<ByteBuf, GlueEffectPacket> STREAM_CODEC = StreamCodec.composite(
@@ -21,7 +20,6 @@ public record GlueEffectPacket(BlockPos pos, Direction direction, boolean fullBl
 	);
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void handle(LocalPlayer player) {
 		if (!player.blockPosition().closerThan(pos, 100))
 			return;

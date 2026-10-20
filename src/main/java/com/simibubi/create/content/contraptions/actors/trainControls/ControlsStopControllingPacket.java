@@ -7,7 +7,6 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.codec.StreamCodec;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public enum ControlsStopControllingPacket implements ClientboundPacketPayload {
 	INSTANCE;
@@ -15,7 +14,6 @@ public enum ControlsStopControllingPacket implements ClientboundPacketPayload {
 	public static final StreamCodec<ByteBuf, ControlsStopControllingPacket> STREAM_CODEC = StreamCodec.unit(INSTANCE);
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void handle(LocalPlayer player) {
 		ControlsHandler.stopControlling();
 	}

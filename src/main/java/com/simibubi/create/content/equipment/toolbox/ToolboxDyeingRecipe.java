@@ -16,9 +16,13 @@ import net.neoforged.neoforge.common.Tags;
 
 public class ToolboxDyeingRecipe extends CustomRecipe {
 
-	public static final MapCodec<ToolboxDyeingRecipe> MAP_CODEC = MapCodec.unit(ToolboxDyeingRecipe::new);
+	// mc26.3: MAP_CODEC and STREAM_CODEC must share the same singleton instance (mirrors vanilla
+	// RepairItemRecipe), otherwise StreamCodec.unit's identity check crashes the recipe sync packet.
+	public static final ToolboxDyeingRecipe INSTANCE = new ToolboxDyeingRecipe();
+
+	public static final MapCodec<ToolboxDyeingRecipe> MAP_CODEC = MapCodec.unit(INSTANCE);
 	public static final StreamCodec<RegistryFriendlyByteBuf, ToolboxDyeingRecipe> STREAM_CODEC =
-		StreamCodec.unit(new ToolboxDyeingRecipe());
+		StreamCodec.unit(INSTANCE);
 	public static final RecipeSerializer<ToolboxDyeingRecipe> SERIALIZER = new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
 
 	@Override

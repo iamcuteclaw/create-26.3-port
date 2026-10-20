@@ -6,9 +6,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
-@OnlyIn(Dist.CLIENT)
 public class SuperGlueRenderer extends SafeEntityRenderer<SuperGlueEntity> {
 
 	public SuperGlueRenderer(EntityRendererProvider.Context context) {

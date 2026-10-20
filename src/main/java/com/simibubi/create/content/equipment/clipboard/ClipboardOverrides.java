@@ -19,7 +19,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.util.StringRepresentable;
 
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class ClipboardOverrides {
 
@@ -46,7 +45,6 @@ public class ClipboardOverrides {
 	 * mc26.3: {@code ItemProperties.register} is gone - item models are resolved entirely from the
 	 * item model definitions produced by data generation, so there is nothing left to register here.
 	 */
-	@OnlyIn(Dist.CLIENT)
 	public static void registerModelOverridesClient(ClipboardBlockItem item) {}
 
 	/**
@@ -55,6 +53,12 @@ public class ClipboardOverrides {
 	 * {@code ItemModelGenerators}, which has no predicate-based overrides, so the three clipboard
 	 * textures are emitted as plain flat item models and the item falls back to the empty one.
 	 *
+	 * <p>Only one model per item may be emitted: an item model definition is keyed by the item id, and
+	 * 26.3's {@code ModelProvider.SimpleModelCollector} rejects a second write to the same location
+	 * outright ("Duplicate model definition"). The clipboard therefore resolves to the empty
+	 * texture; the written/editing textures are still shipped under
+	 * {@code assets/create/models/item/} for a future select-driven model.
+	 *
 	 * <p>TODO(mc26.3): reconcile this with {@link #registerModelOverridesClient} once a select-based
 	 * item model can be driven by the CLIPBOARD_CONTENT data component.
 	 */
@@ -62,11 +66,6 @@ public class ClipboardOverrides {
 		Item item = c.get();
 		p.generateFlatItem(item, ModelTemplates.FLAT_ITEM,
 			p.modItemTexture(typeFile(ClipboardType.EMPTY)));
-		for (ClipboardType type : ClipboardType.values()) {
-			if (type == ClipboardType.EMPTY)
-				continue;
-			p.generateFlatItem(item, ModelTemplates.FLAT_ITEM, p.modItemTexture(typeFile(type)));
-		}
 	}
 
 	private static String typeFile(ClipboardType type) {

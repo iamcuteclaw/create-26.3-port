@@ -54,7 +54,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.InputEvent;
 
 public class TrainRelocator {
@@ -73,7 +72,6 @@ public class TrainRelocator {
 		return relocatingTrain != null;
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static void onClicked(InputEvent.InteractionKeyMappingTriggered event) {
 		if (relocatingTrain == null)
 			return;
@@ -107,7 +105,6 @@ public class TrainRelocator {
 	}
 
 	@Nullable
-	@OnlyIn(Dist.CLIENT)
 	public static Boolean relocateClient(Train relocating, boolean simulate) {
 		Minecraft mc = Minecraft.getInstance();
 		HitResult hitResult = mc.hitResult;
@@ -270,7 +267,6 @@ public class TrainRelocator {
 		return true;
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static void visualise(Train train, int i, Vec3 v1, Vec3 v2, boolean valid) {
 		Outliner.getInstance().showLine(Pair.of(train, i), v1.add(0, -.825f, 0), v2.add(0, -.825f, 0))
 			.colored(valid ? 0x95CD41 : 0xEA5C2B)
@@ -278,7 +274,6 @@ public class TrainRelocator {
 			.lineWidth(i % 2 == 1 ? 1 / 6f : 1 / 4f);
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static void clientTick() {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
@@ -355,7 +350,6 @@ public class TrainRelocator {
 		}
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static boolean carriageWrenched(Vec3 vec3, CarriageContraptionEntity entity) {
 		Train train = getTrainFromEntity(entity);
 		if (train == null)
@@ -366,7 +360,6 @@ public class TrainRelocator {
 		return true;
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static boolean addToTooltip(List<Component> tooltip, boolean shiftKeyDown) {
 		Train train = getTrainFromEntity(hoveredEntity.get());
 		if (train != null && train.derailed) {
@@ -376,7 +369,6 @@ public class TrainRelocator {
 		return false;
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	private static Train getRelocating(LevelAccessor level) {
 		return relocatingTrain == null ? null : Create.RAILWAYS.sided(level).trains.get(relocatingTrain);
 	}

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jetbrains.annotations.Nullable;
 
 import com.simibubi.create.AllItems;
 import com.simibubi.create.infrastructure.config.AllConfigs;
@@ -30,13 +31,26 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 
 public class OpenCreateMenuButton extends Button {
 
+	// mc26.3: ItemStack#<init> calls Holder#components(), which throws "Components not bound yet"
+	// until the item registry has been populated with its default components. The title screen is
+	// rendered before that happens, so the icon is built lazily and only once - and skipped entirely
+	// while components are still unbound.
+	@Nullable
+	private static ItemStack icon;
+
 	public OpenCreateMenuButton(int x, int y) {
 		super(x, y, 20, 20, CommonComponents.EMPTY, OpenCreateMenuButton::click, DEFAULT_NARRATION);
 	}
 
 	@Override
 	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		ItemStack icon = AllItems.GOGGLES.asStack();
+		if (icon == null) {
+			if (!AllItems.GOGGLES.asItem()
+				.builtInRegistryHolder()
+				.areComponentsBound())
+				return;
+			icon = AllItems.GOGGLES.asStack();
+		}
 		graphics.item(icon, getX() + 2, getY() + 2);
 	}
 

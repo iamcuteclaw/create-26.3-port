@@ -104,7 +104,28 @@ public class Create {
 	public static final ServerLagger LAGGER = new ServerLagger();
 
 	public Create(IEventBus eventBus, ModContainer modContainer) {
-		onCtor(eventBus, modContainer);
+		try {
+			onCtor(eventBus, modContainer);
+		} catch (Throwable t) {
+			// NeoForge runs mod construction on a worker pool and reports only
+			// "ExceptionInInitializerError: null" without the cause, which makes this impossible to
+			// diagnose. Dump the full chain before rethrowing.
+			// Both sinks: the logger normally lands in run/logs/latest.log, but the log buffer is
+			// never flushed when the crash screen takes over, so also write straight to stderr.
+			System.err.println("### CREATE CONSTRUCTION FAILED: " + t);
+			t.printStackTrace(System.err);
+			System.err.flush();
+			LOGGER.error("### CREATE CONSTRUCTION FAILED - full cause chain:", t);
+			Throwable c = t.getCause();
+			while (c != null) {
+				System.err.println("### CAUSED BY: " + c);
+				c.printStackTrace(System.err);
+				System.err.flush();
+				LOGGER.error("### CAUSED BY: {}", c, c);
+				c = c.getCause();
+			}
+			throw t;
+		}
 	}
 
 	public static void onCtor(IEventBus modEventBus, ModContainer modContainer) {

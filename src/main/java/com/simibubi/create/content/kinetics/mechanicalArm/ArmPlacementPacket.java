@@ -18,7 +18,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public record ArmPlacementPacket(ListTag tag, BlockPos pos) implements ServerboundPacketPayload {
 	public static final StreamCodec<FriendlyByteBuf, ArmPlacementPacket> STREAM_CODEC = StreamCodec.composite(
@@ -63,7 +62,6 @@ public record ArmPlacementPacket(ListTag tag, BlockPos pos) implements Serverbou
 		}
 
 		@Override
-		@OnlyIn(Dist.CLIENT)
 		public void handle(LocalPlayer player) {
 			ArmInteractionPointHandler.flushSettings(pos);
 		}

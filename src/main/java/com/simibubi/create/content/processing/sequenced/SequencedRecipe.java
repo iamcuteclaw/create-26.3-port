@@ -45,8 +45,11 @@ public class SequencedRecipe<T extends ProcessingRecipe<?, ?>> {
 
 	void initFromSequencedAssembly(SequencedAssemblyRecipe parent, boolean isFirst) {
 		if (getAsAssemblyRecipe().supportsAssembly()) {
-			Ingredient transit = Ingredient.of(parent.getTransitionalItem()
-			.getItem());
+			// mc26.3: this runs during recipe JSON deserialization, before the item
+			// holders' data components are bound - building a full ItemStack here
+			// throws "Components not bound yet". Only the Item is needed for the
+			// Ingredient, so read it directly.
+			Ingredient transit = Ingredient.of(parent.getTransitionalItemAsItem());
 			RecipeCompat.ingredients(wrapped)
 					.set(0, isFirst ? CompoundIngredient.of(transit, parent.getIngredient()) : transit);
 		}

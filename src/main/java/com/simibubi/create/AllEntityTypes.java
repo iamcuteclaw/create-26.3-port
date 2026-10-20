@@ -102,6 +102,11 @@ public class AllEntityTypes {
 			.properties(b -> {
 				if (immuneToFire)
 					b.fireImmune();
+				// 26.3: an entity type with no loot table entry fails registry validation
+				// ("Missing loottable ... for create:<id>"). None of Create's entities drop through
+				// the entity loot table - contraptions explode into item entities and the rest are
+				// pure effects - so opt out of it wholesale.
+				b.noLootTable();
 			})
 			.renderer(renderer);
 	}

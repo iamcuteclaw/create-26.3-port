@@ -34,7 +34,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import com.simibubi.create.foundation.transfer.IItemHandlerModifiable;
 
 public class FetchPackagesInstruction extends TextScheduleInstruction {
@@ -82,7 +81,6 @@ public class FetchPackagesInstruction extends TextScheduleInstruction {
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	protected void modifyEditBox(EditBox box) {
 		// mc26.3: EditBox#setFilter 没了，改成 setResponder——非法输入直接把上一次合法的值写回去
 		// （与 ModularGuiLineBuilder#addIntegerTextInput 同一套路）
