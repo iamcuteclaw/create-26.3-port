@@ -183,9 +183,16 @@ public class SawRenderer extends SafeBlockEntityRenderer<SawBlockEntity> {
 		BlockState state = be.getBlockState();
 		if (state.getValue(FACING)
 			.getAxis()
-			.isHorizontal())
-			return CreateBuffers.partial(AllPartialModels.SHAFT_HALF,
-				state.rotate(be.getLevel(), be.getBlockPos(), Rotation.CLOCKWISE_180));
+			.isHorizontal()) {
+			// 水平锯的连接杆（轴）指向 FACING 的反方向（见 SawBlock#hasShaftTowards）。
+			//
+			// mc26.3：PartialModel **不吃 blockstate 的 x/y 旋转**，
+			// 所以上游那种「把 state 旋转 180° 再烘焙」的手法在这里失效 ——
+			// 模型会保持默认朝向（+Z）⇒ 表现为「连接杆锁定 Z+」。
+			// 改用 partialFacing 显式把 SHAFT_HALF（伸出方向 +Z）摆到轴方向。
+			return CreateBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state,
+				state.getValue(FACING).getOpposite());
+		}
 		return CreateBuffers.wrap(CachedBuffers.block(KineticBlockEntityRenderer.KINETIC_BLOCK, getRenderedBlockState(be)));
 	}
 
