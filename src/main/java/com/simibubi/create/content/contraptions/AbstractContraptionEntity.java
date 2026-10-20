@@ -86,9 +86,16 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 
 	private static final EntityDataAccessor<Boolean> STALLED =
 		SynchedEntityData.defineId(AbstractContraptionEntity.class, EntityDataSerializers.BOOLEAN);
-	private static final EntityDataAccessor<Optional<UUID>> CONTROLLED_BY =
-		SynchedEntityData.defineId(AbstractContraptionEntity.class, net.minecraft.network.syncher.EntityDataSerializer.forValueType(
-			net.minecraft.core.UUIDUtil.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs::optional)));
+	// mc26.3：SynchedEntityData.Builder#define 会校验 serializer **必须已注册**
+	// （EntityDataSerializers.getSerializedId(serializer) >= 0），否则抛
+	//   IllegalArgumentException: Unregistered serializer ... for 9!
+	// —— 用 EntityDataSerializer.forValueType(...) 造出来的匿名 serializer 从未注册，
+	// 于是「风车物理化」时创建 contraption 实体直接崩。
+	//
+	// 26.3 要求 mod 的自定义 serializer 注册到 NeoForgeRegistries.ENTITY_DATA_SERIALIZERS；
+	// 这里改用**原版现成的 STRING 序列化器**存 UUID 字符串，公开 API 保持不变。
+	private static final EntityDataAccessor<String> CONTROLLED_BY =
+		SynchedEntityData.defineId(AbstractContraptionEntity.class, EntityDataSerializers.STRING);
 
 	public final Map<Entity, MutableInt> collidingEntities;
 
@@ -269,11 +276,18 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 	}
 
 	public Optional<UUID> getControllingPlayer() {
-		return entityData.get(CONTROLLED_BY);
+		String raw = entityData.get(CONTROLLED_BY);
+		if (raw.isEmpty())
+			return Optional.empty();
+		try {
+			return Optional.of(UUID.fromString(raw));
+		} catch (IllegalArgumentException e) {
+			return Optional.empty();
+		}
 	}
 
 	public void setControllingPlayer(@Nullable UUID playerId) {
-		entityData.set(CONTROLLED_BY, Optional.ofNullable(playerId));
+		entityData.set(CONTROLLED_BY, playerId == null ? "" : playerId.toString());
 	}
 
 	public boolean startControlling(BlockPos controlsLocalPos, Player player) {
@@ -607,7 +621,7 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		builder.define(STALLED, false);
-		builder.define(CONTROLLED_BY, Optional.empty());
+		builder.define(CONTROLLED_BY, "");
 	}
 
 	@Override
