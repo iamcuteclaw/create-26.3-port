@@ -9,9 +9,16 @@ import org.slf4j.LoggerFactory;
  */
 public class KineticConflictDebug {
 
-	// TEMP：诊断开关，默认关闭（用 -Dcreate.debug.kineticConflict=true 打开）。
-	public static final boolean enabled = Boolean.parseBoolean(
+	// TEMP：诊断开关，默认开启（诊断完改回 false）。
+	public static final boolean enabled = !Boolean.parseBoolean(
 		System.getProperty("create.debug.kineticConflict", "false"));
+
+	private static final java.util.Set<String> LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+	/** 每类方块只打一次，避免刷屏。 */
+	public static boolean logOnce(String tag, Object key) {
+		return LOGGED.add(tag + ":" + key);
+	}
 
 	private static final Logger LOG = LoggerFactory.getLogger("Create/KineticConflict");
 

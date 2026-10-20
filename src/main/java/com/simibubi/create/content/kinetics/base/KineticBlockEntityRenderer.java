@@ -132,6 +132,13 @@ public static CreateBuffer standardKineticRotationTransform(CreateBuffer buffer,
 		// 未被 rotateToFace 的 buffer（blockstate 烘焙的普通方块模型），
 		// buffer 空间 == 世界空间，此时绕世界方向旋转才是对的。
 		Direction modelAxis = buffer.getModelAxis();
+		// TEMP 诊断（#3 旋转轴）：每类方块打一次，看清楚是哪一层给出了错误的轴
+		if (com.simibubi.create.content.kinetics.KineticConflictDebug.logOnce("ber-axis",
+			be.getBlockState().getBlock())) {
+			com.simibubi.create.content.kinetics.KineticConflictDebug.log("ber-axis", "block="
+				+ be.getBlockState().getBlock() + " stateAxis=" + axis + " modelAxis=" + modelAxis
+				+ " rotationDirection=" + rotationDirection + " angle=" + angle);
+		}
 		buffer.rotateCentered(angle, modelAxis != null ? modelAxis : rotationDirection);
 
 		if (KineticDebugger.isActive()) {
