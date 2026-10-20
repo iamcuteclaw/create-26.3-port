@@ -9,8 +9,8 @@ import org.slf4j.LoggerFactory;
  */
 public class KineticConflictDebug {
 
-	// TEMP：默认开启（避免命令行传参踩坑），诊断完记得改回 false。
-	public static final boolean enabled = !Boolean.parseBoolean(
+	// TEMP：诊断开关，默认关闭（用 -Dcreate.debug.kineticConflict=true 打开）。
+	public static final boolean enabled = Boolean.parseBoolean(
 		System.getProperty("create.debug.kineticConflict", "false"));
 
 	private static final Logger LOG = LoggerFactory.getLogger("Create/KineticConflict");
