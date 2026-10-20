@@ -76,6 +76,10 @@ public final class VulkanProbe {
 
 	private static RenderPipeline pipeline;
 
+	/** 按颜色格式准备的管线变体；绘制时按 pass 附件的真实格式挑选。 */
+	private static final java.util.Map<com.mojang.renderpearl.api.GpuFormat, RenderPipeline> variants =
+		new java.util.LinkedHashMap<>();
+
 	/** 在 pass 之外写好的 DynamicTransforms 切片，pass 内只做绑定。 */
 	private static com.mojang.renderpearl.api.buffers.GpuBufferSlice pendingTransforms;
 
@@ -99,65 +103,31 @@ public final class VulkanProbe {
 			.addAttribute("Color", GpuFormat.RGBA32_FLOAT)
 			.build();
 
-		// 关键：必须基于 vanilla 的 snippet 构建，它带上了 Projection / DynamicTransforms
-		// 等默认 UBO 的 bind group layout。否则编译期会报
-		// ShaderCompileException: Unable to find shader defined uniform (Projection)。
-		pipeline = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-			.withLocation(PIPELINE_ID)
-			.withVertexShader(Create.asResource("core/vulkan_probe"))
-			.withFragmentShader(Create.asResource("core/vulkan_probe"))
-			.withVertexBinding(0, format)
-			.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-			// 不要覆盖颜色附件格式：snippet 里的才与主渲染目标一致。
-			// 之前硬编码 RGBA8_UNORM，管线能编译但 draw 不产生任何像素。
-			// 反向 Z：近处深度大，所以「更近」用 >=\u3000比较
-			// TEMP(M1 排障)：先无条件通过且不写深度，用来区分「没画出来」和「深度不对」
-			.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
-			.withCull(false)
-			.build();
-
-		// 用 optional：即使这条探针管线编译失败，也不要拖垮整个着色器重载（那会导致黑屏）。
-		Create.LOGGER.info("[vulkan] probe vertex format: size={} stepRate={}", format.getVertexSize(),
-			format.getStepRate());
-		Create.LOGGER.info("[vulkan] our color target states: {}",
-			pipeline.getColorTargetStates()
-				.size());
-		dumpVanillaColorTargets();
-		event.registerOptionalPipeline(pipeline);
-		Create.LOGGER.info("[vulkan] registered probe render pipeline {}", PIPELINE_ID);
-	}
-
-	/** 把 vanilla 各管线的颜色目标状态（数量 + 格式）打出来，供挑选。 */
-	private static void dumpVanillaColorTargets() {
-		try {
-			java.util.Map<net.minecraft.resources.Identifier,
-				com.mojang.renderpearl.api.pipeline.RenderPipeline> map =
-					com.simibubi.create.foundation.mixin.compat.vulkan.RenderPipelinesAccessor.create$pipelinesByLocation();
-			if (map == null) {
-				Create.LOGGER.info("[vulkan] vanilla pipeline registry is null");
-				return;
-			}
-			java.util.Map<String, String> seen = new java.util.LinkedHashMap<>();
-			for (java.util.Map.Entry<net.minecraft.resources.Identifier,
-				com.mojang.renderpearl.api.pipeline.RenderPipeline> e : map.entrySet()) {
-				java.util.List<com.mojang.renderpearl.api.pipeline.ColorTargetState> states =
-					e.getValue().getColorTargetStates();
-				StringBuilder sb = new StringBuilder();
-				for (com.mojang.renderpearl.api.pipeline.ColorTargetState s : states)
-					sb.append(s.format())
-						.append('/')
-						.append(s.writeMask())
-						.append(' ');
-				String sig = states.size() + " -> " + sb;
-				seen.putIfAbsent(sig, e.getKey()
-					.toString());
-			}
-			Create.LOGGER.info("[vulkan] vanilla color target signatures ({} distinct):", seen.size());
-			for (java.util.Map.Entry<String, String> e : seen.entrySet())
-				Create.LOGGER.info("[vulkan]   {}   e.g. {}", e.getKey(), e.getValue());
-		} catch (Throwable t) {
-			Create.LOGGER.info("[vulkan] failed to dump vanilla color targets: {}", t.toString());
+		// 关键：颜色目标格式必须与 pass 的颜色附件**完全一致**（Vulkan 硬性要求）。
+		// 主渲染目标的格式取决于 HDR/OIT 配置，运行期才能确定，
+		// 所以这里为每种可能格式各注册一条管线，绘制时按附件的真实格式挑。
+		for (GpuFormat colorFormat : new GpuFormat[] { GpuFormat.RGBA8_UNORM, GpuFormat.RGBA16_FLOAT,
+			GpuFormat.RGBA32_FLOAT }) {
+			RenderPipeline variant = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+				.withLocation(Create.asResource("vulkan_probe_" + colorFormat.name()
+					.toLowerCase(java.util.Locale.ROOT)))
+				.withVertexShader(Create.asResource("core/vulkan_probe"))
+				.withFragmentShader(Create.asResource("core/vulkan_probe"))
+				.withVertexBinding(0, format)
+				.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+				.withColorTargetState(new ColorTargetState(Optional.empty(), colorFormat,
+					ColorTargetState.WRITE_ALL))
+				// TEMP(M1 排障)：无条件通过且不写深度，用来区分「没画出来」和「深度不对」
+				.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
+				.withCull(false)
+				.build();
+			variants.put(colorFormat, variant);
+			event.registerOptionalPipeline(variant);
 		}
+
+		pipeline = variants.get(GpuFormat.RGBA8_UNORM);
+		Create.LOGGER.info("[vulkan] registered {} probe pipeline variants: {}", variants.size(),
+			variants.keySet());
 	}
 
 	// ------------------------------------------------------------------
@@ -236,25 +206,46 @@ public final class VulkanProbe {
 		// renderpearl 在 setPipeline 时校验「管线颜色目标数 == pass 颜色附件数」，
 		// 不匹配会直接抛 IllegalStateException（进而让游戏崩溃）。
 		// 这里先比对，不匹配就跳过绘制，把数据打印出来再说。
+		// 从 pass 的颜色附件里读出真实格式，按格式挑对应的管线变体。
+		com.mojang.renderpearl.api.GpuFormat passFormat = null;
 		int attachmentCount = -1;
 		try {
-			attachmentCount = ((com.simibubi.create.foundation.mixin.compat.vulkan.FrontendRenderPassAccessor) pass)
-				.create$colorAttachments()
-				.size();
+			java.util.List<com.mojang.renderpearl.api.commands.RenderPassDescriptor.Attachment<java.util.Optional<org.joml.Vector4fc>>> attachments =
+				((com.simibubi.create.foundation.mixin.compat.vulkan.FrontendRenderPassAccessor) pass)
+					.create$colorAttachments();
+			attachmentCount = attachments.size();
+			if (attachmentCount > 0 && attachments.get(0)
+				.textureView() != null && attachments.get(0)
+					.textureView()
+					.texture() != null)
+				passFormat = attachments.get(0)
+					.textureView()
+					.texture()
+					.getFormat();
 		} catch (Throwable t) {
 			attachmentCount = -1;
 		}
-		int ourCount = pipeline.getColorTargetStates()
-			.size();
-		if (attachmentCount != ourCount) {
+
+		RenderPipeline chosen = passFormat == null ? null : variants.get(passFormat);
+		if (chosen == null) {
 			if (!loggedMismatch) {
 				loggedMismatch = true;
 				Create.LOGGER.info(
-					"[vulkan] MISMATCH: pass color attachments={} but our pipeline declares={} -> skipping draw",
-					attachmentCount, ourCount);
+					"[vulkan] no pipeline variant for pass format {} (attachments={}, known={}) -> skipping draw",
+					passFormat, attachmentCount, variants.keySet());
 			}
 			return;
 		}
+
+		CompiledRenderPipeline compiledChosen = RenderSystem.getCompiledPipelineNullable(chosen);
+		if (compiledChosen == null) {
+			if (!loggedOnce) {
+				loggedOnce = true;
+				Create.LOGGER.info("[vulkan] chosen variant is not compiled yet - skipping draw");
+			}
+			return;
+		}
+		compiled = compiledChosen;
 
 		pass.setPipeline(compiled);
 		// snippet 的 bind group layout 里包含 DynamicTransforms（ModelViewMat/ModelOffset/TextureMat
