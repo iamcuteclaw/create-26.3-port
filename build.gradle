@@ -188,6 +188,12 @@ dependencies {
     localRuntimeOnly("top.theillusivec4.curios:curios-neoforge:$curios_version")
 
     compileOnly("maven.modrinth:sodium:mc$minecraft_version-$sodium_version-neoforge")
+    // 开发环境运行时也装上 Sodium（否则跑的是原版 chunk 渲染，帧率不代表真实表现）。
+    // 默认关闭，用 -PwithSodium 打开：Sodium 会接管区块渲染，可能改变 Flywheel 的挂钩点，
+    // 排查渲染问题时需要单独隔离这个变量。
+    if (project.hasProperty("withSodium")) {
+        localRuntimeOnly("maven.modrinth:sodium:mc$minecraft_version-$sodium_version-neoforge")
+    }
 
     // mc26.3: the game moved from LWJGL/GLFW to SDL (com.mojang.blaze3d.platform.Window now
     // takes SDL_Event and calls SDL_SetWindowMouseGrab), and ModDev no longer puts LWJGL on the

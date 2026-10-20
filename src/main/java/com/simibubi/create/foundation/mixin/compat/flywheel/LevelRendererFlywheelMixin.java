@@ -1,8 +1,5 @@
 package com.simibubi.create.foundation.mixin.compat.flywheel;
 
-import java.util.SortedSet;
-import java.util.TreeSet;
-
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,67 +10,53 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.simibubi.create.Create;
+import com.simibubi.create.compat.flywheel.FlywheelDrawScope;
 import com.simibubi.create.compat.flywheel.FlywheelRenderContext;
 
 import dev.engine_room.flywheel.api.backend.Backend;
 import dev.engine_room.flywheel.api.backend.BackendManager;
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderBuffers;
-import net.minecraft.client.renderer.state.level.BlockBreakingRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
-import net.minecraft.server.level.BlockDestructionProgress;
 
 /**
- * 重新接上 Flywheel 的渲染调度链。
+ * 重新接上 Flywheel 的渲染调度链，并把实例化绘制放进 26.3 的 FrameGraph 里。
  *
- * <h3>问题</h3>
- * Flywheel 1.0.6-mc26.3 里 {@code dev.engine_room.flywheel.impl.mixin.LevelRendererMixin}
- * 存在并且已经为 26.3 重写过（注入 {@code LevelRenderer#render} 与 {@code submitFeatures}），
- * 但它<b>没有注册在任何一个 mixin json 里</b>（{@code flywheel.impl.mixins.json} 的 client
- * 列表里只有 {@code visualmanage.*} 三项 + 若干无关项）。
- *
- * <p>原因是该 mixin 用 {@code @Shadow} 引用了两个 26.3 已经<b>删除</b>的字段：
- * <ul>
- *   <li>{@code LevelRenderer#level}（{@code ClientLevel}）</li>
- *   <li>{@code LevelRenderer#destructionProgress}（{@code Long2ObjectMap<SortedSet<BlockDestructionProgress>>}）</li>
- * </ul>
- * {@code javap -p net.minecraft.client.renderer.LevelRenderer} 共 42 个字段，两者均不存在。
- * 注册它必然触发 {@code MixinApplyError}，所以被摘掉了 —— 但摘掉之后
- * <b>{@code VisualizationManager#renderDispatcher()} 就再没有任何调用者</b>。
- *
- * <h3>后果（正是我们观测到的现象）</h3>
+ * <h3>背景：两个上游断点</h3>
  * <ol>
- *   <li>{@code VisualizationManagerImpl#beginFrame} 永不执行 → {@code frameFlag} 永不举起
- *       → {@code framePlan} 永不执行 → <b>方块实体的 Visual 一个都不会被创建</b>
- *       （{@code created=0}），因为 {@code queueAdd} 进去的队列只在 framePlan 里被消费；</li>
- *   <li>{@code engine.render(ctx)} 永不执行 → 即使创建出来也画不出来。</li>
+ *   <li>Flywheel 1.0.6-mc26.3 的 {@code LevelRendererMixin} 没有注册进任何 mixin json
+ *       （它 {@code @Shadow} 了 26.3 已删除的 {@code level} / {@code destructionProgress}
+ *       字段）→ {@code renderDispatcher()} 无人调用 → {@code beginFrame} 不执行 →
+ *       方块实体的 Visual 永远不会被创建。</li>
+ *   <li>它的 {@code MinecraftMixin} 从 {@code Minecraft#lambda$new$4} post
+ *       {@code EndClientResourceReloadEvent}，26.3 里该 lambda 已变成 {@code lambda$new$5}
+ *       → 事件永不触发 → {@code chooseBackend()} 从未执行，后端一直停在 {@code flywheel:off}。</li>
  * </ol>
- * 这与「69/69 Visualizer 注册成功、后端也选中了 instancing，但 {@code /flywheel debug}
- * 显示 0 个 visual、所有运动构件消失」完全吻合。
+ * 两者分别由 {@code FlywheelReloadBridge} 和本类补上。
  *
- * <h3>本 mixin 做什么</h3>
- * 用 26.3 里实际存在的数据源复刻上游那三处调度调用，不依赖任何已删除的字段：
+ * <h3>绘制位置：只能用 pass 内部</h3>
+ * 26.3 的 {@code LevelRenderer#render} 里，{@code submitFeatures}（字节码偏移 78）只负责
+ * <b>收集</b>提交节点，真正的 GPU 绘制发生在 {@code FrameGraphBuilder.execute}
+ * （偏移 794）所执行的 pass 中。实测踩过的位置：
  * <table>
- *   <tr><th>上游调用</th><th>本 mixin 的挂点</th><th>数据来源</th></tr>
- *   <tr><td>{@code onStartLevelRender}</td><td>{@code LevelRenderer#render} HEAD</td>
- *       <td>{@code Minecraft#level} + {@code @Shadow levelRenderState}</td></tr>
- *   <tr><td>{@code afterSubmitEntities}</td><td>{@code submitBlockEntities} HEAD</td><td>同上</td></tr>
- *   <tr><td>{@code beforeSubmitCrumbling}</td><td>{@code submitBlockDestroyAnimation} HEAD</td>
- *       <td>用 {@code LevelRenderState#blockBreakingRenderStates} 现场合成</td></tr>
+ *   <tr><th>位置</th><th>结果</th></tr>
+ *   <tr><td>{@code submitBlockEntities} HEAD</td><td>帧图还没执行，画完被覆盖 → 全不可见</td></tr>
+ *   <tr><td>{@code render} RETURN</td><td>此时绑定的是 <b>0 号帧缓冲且 {@code depthBits=0}</b>
+ *       （无深度附件）→ 没有任何遮挡效果</td></tr>
+ *   <tr><td>{@code executeSolid} RETURN（本类采用）</td><td>pass 内部，FBO 带正确深度；
+ *       但<b>pass 内不能上传纹理 / 分配 GPU 缓冲</b>，所以需要 pass 外的预热</td></tr>
  * </table>
  *
- * <p>26.3 把方块破坏动画的进度从 {@code LevelRenderer#destructionProgress} 迁到了
- * {@code LevelRenderState#blockBreakingRenderStates}（{@code BlockPos} + {@code progress} 的 record），
- * 所以这里按上游的 {@code Long2ObjectMap<SortedSet<BlockDestructionProgress>>} 形状现场重建。
- *
- * <h3>注意</h3>
- * 一旦上游 Flywheel 修复了自己的 json 并注册了它自己的 {@code LevelRendererMixin}，
- * 本 mixin 必须移除，否则一帧会调度两次（{@code beginFrame} 被调两次 → frameFlag 语义错乱）。
+ * <p>因此每帧做两遍绘制：
+ * <ol>
+ *   <li>{@code render} HEAD —— 先在 pass 外画一遍「预热」，把材质纹理与网格缓冲都建好，
+ *       结果会被随后的 pass 覆盖掉，属于纯副作用；</li>
+ *   <li>{@code executeSolid} RETURN —— 真正绘制，此时纹理会命中缓存不再上传，
+ *       且 {@link FlywheelDrawScope} 让 Flywheel 不重建 FBO、直接画在游戏绑好的带深度目标上。</li>
+ * </ol>
  */
 @Mixin(value = LevelRenderer.class, priority = 1001) // 与上游一致：排在 Sodium 之后
 public abstract class LevelRendererFlywheelMixin {
@@ -97,11 +80,11 @@ public abstract class LevelRendererFlywheelMixin {
 	private void create$onStartLevelRender(CallbackInfo ci) {
 		create$renderContext = null;
 
-		Minecraft minecraft = Minecraft.getInstance();
-		ClientLevel level = minecraft.level;
+		ClientLevel level = Minecraft.getInstance().level;
 		if (level == null)
 			return;
 
+		@Nullable
 		VisualizationManager manager = VisualizationManager.get(level);
 		if (manager == null)
 			return;
@@ -117,6 +100,37 @@ public abstract class LevelRendererFlywheelMixin {
 		}
 
 		manager.renderDispatcher().onStartLevelRender(context);
+
+		// 预热：pass 内不能上传纹理 / 分配 GPU 缓冲，先在 pass 外跑一遍把缓存建起来。
+		// 这一遍的绘制结果会被随后的 pass 覆盖，只是副作用。
+		FlywheelDrawScope.setInsideFrameGraphPass(false);
+		manager.renderDispatcher().afterSubmitEntities(context);
+	}
+
+	@Inject(method = "executeSolid", at = @At("RETURN"))
+	private void create$afterSolidGeometry(CallbackInfo ci) {
+		FlywheelRenderContext context = create$renderContext;
+		if (context == null)
+			return;
+
+		@Nullable
+		VisualizationManager manager = VisualizationManager.get(context.level());
+		if (manager == null)
+			return;
+
+		// 此刻在主 pass 内部：FBO 带正确深度、视口与 GL 状态都是游戏刚设置好的。
+		// 让 Flywheel 不要自己重建 FBO（它会把深度附件丢掉），直接画在当前目标上。
+		FlywheelDrawScope.setInsideFrameGraphPass(true);
+		try {
+			create$probePassFramebuffer(context);
+			manager.renderDispatcher().afterSubmitEntities(context);
+			if (create$probeFrames % 120 == 0) {
+				Create.LOGGER.info("[flywheel-probe] after draw: glError={}",
+					org.lwjgl.opengl.GL11.glGetError());
+			}
+		} finally {
+			FlywheelDrawScope.setInsideFrameGraphPass(false);
+		}
 	}
 
 	@Inject(method = "render", at = @At("RETURN"))
@@ -124,50 +138,45 @@ public abstract class LevelRendererFlywheelMixin {
 		create$renderContext = null;
 	}
 
-	@Inject(method = "submitBlockEntities", at = @At("HEAD"))
-	private void create$afterSubmitEntities(CallbackInfo ci) {
-		FlywheelRenderContext context = create$renderContext;
-		if (context == null)
-			return;
-
-		VisualizationManager manager = VisualizationManager.get(context.level());
-		if (manager == null)
-			return;
-
-		manager.renderDispatcher().afterSubmitEntities(context);
-	}
-
-	@Inject(method = "submitBlockDestroyAnimation", at = @At("HEAD"))
-	private void create$beforeSubmitCrumbling(CallbackInfo ci) {
-		FlywheelRenderContext context = create$renderContext;
-		if (context == null)
-			return;
-
-		VisualizationManager manager = VisualizationManager.get(context.level());
-		if (manager == null)
-			return;
-
-		manager.renderDispatcher().beforeSubmitCrumbling(context, create$buildDestructionProgress());
-	}
+	@Unique
+	private static int create$probeFrames;
 
 	/**
-	 * 26.3 用 {@code LevelRenderState#blockBreakingRenderStates} 取代了
-	 * {@code LevelRenderer#destructionProgress}，这里按上游要的形状现场还原。
+	 * TEMP PROBE：在<b>真正绘制的那一刻</b>读帧缓冲状态。
+	 * 准星对着天空时，{@code centerDepth} 直接揭示深度约定：
+	 * {@code ~1.0} = 标准 Z（远=1），{@code ~0.0} = 反向 Z（远=0）。
 	 */
 	@Unique
-	private Long2ObjectMap<SortedSet<BlockDestructionProgress>> create$buildDestructionProgress() {
-		if (levelRenderState.blockBreakingRenderStates.isEmpty())
-			return new Long2ObjectOpenHashMap<>();
+	private static void create$probePassFramebuffer(FlywheelRenderContext context) {
+		if (create$probeFrames++ % 120 != 0)
+			return;
 
-		Long2ObjectMap<SortedSet<BlockDestructionProgress>> progress = new Long2ObjectOpenHashMap<>();
-		for (BlockBreakingRenderState state : levelRenderState.blockBreakingRenderStates) {
-			BlockDestructionProgress entry = new BlockDestructionProgress(0, state.blockPos());
-			entry.setProgress(state.progress());
+		Minecraft minecraft = Minecraft.getInstance();
+		int width = minecraft.getWindow()
+			.getWidth();
+		int height = minecraft.getWindow()
+			.getHeight();
 
-			SortedSet<BlockDestructionProgress> set = new TreeSet<>();
-			set.add(entry);
-			progress.put(state.blockPos().asLong(), set);
-		}
-		return progress;
+		java.nio.FloatBuffer depth = org.lwjgl.BufferUtils.createFloatBuffer(1);
+		org.lwjgl.opengl.GL11.glReadPixels(width / 2, height / 2, 1, 1,
+			org.lwjgl.opengl.GL11.GL_DEPTH_COMPONENT, org.lwjgl.opengl.GL11.GL_FLOAT, depth);
+
+		int fboStatus = org.lwjgl.opengl.GL30.glCheckFramebufferStatus(org.lwjgl.opengl.GL30.GL_FRAMEBUFFER);
+		int[] attach = new int[1];
+		org.lwjgl.opengl.GL30.glGetFramebufferAttachmentParameteriv(org.lwjgl.opengl.GL30.GL_FRAMEBUFFER,
+			org.lwjgl.opengl.GL30.GL_DEPTH_ATTACHMENT,
+			org.lwjgl.opengl.GL30.GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE, attach);
+		int depthAttachType = attach[0];
+
+		// 投影矩阵 m22 的符号揭示深度约定：标准 Z 为负(~-1.0002)，反向 Z 为正(~+1.0000)
+		float m22 = context.projection().m22();
+		float m32 = context.projection().m32();
+
+		Create.LOGGER.info(
+			"[flywheel-probe] inPass: fbo={} fboStatus={} depthAttachType={} depthFunc={} centerDepth={} projM22={} projM32={}",
+			org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL30.GL_FRAMEBUFFER_BINDING),
+			fboStatus, depthAttachType,
+			org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL11.GL_DEPTH_FUNC),
+			depth.get(0), m22, m32);
 	}
 }
