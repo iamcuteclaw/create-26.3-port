@@ -79,6 +79,8 @@ public class CreateClient {
 		modEventBus.addListener(AllParticleTypes::registerFactories);
 		// 26.3: custom arm poses moved from PlayerRendererMixin to IClientItemExtensions
 		modEventBus.addListener(CreateClient::registerClientExtensions);
+		// Vulkan 路线 D：Create 自建的 renderpearl 管线（仅 Vulkan 下生效）
+		modEventBus.addListener(com.simibubi.create.compat.vulkan.VulkanProbe::registerPipelines);
 
 		AllInstanceTypes.init();
 

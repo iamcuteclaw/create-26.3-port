@@ -87,7 +87,22 @@ public final class FlywheelReloadBridge {
 		initialReloadSeen = true;
 
 		attempts++;
-		if (BackendManager.isBackendOn() || attempts >= MAX_ATTEMPTS)
+		// 非 OpenGL（Vulkan）下 FL instancing 永远不可能支持（Flywheel 只有 GL 后端），
+		// 再重试只会每 tick 刷一条 "backend fell back ... to 'flywheel:off'" 的 warn，
+		// 所以一次就够。OpenGL 下才需要重试，等它的着色器编译完。
+		if (BackendManager.isBackendOn() || attempts >= MAX_ATTEMPTS || !isOpenGlDevice())
 			PENDING.set(false);
+	}
+
+	private static boolean isOpenGlDevice() {
+		try {
+			String name = com.mojang.blaze3d.systems.RenderSystem.getDevice()
+				.getDeviceInfo()
+				.backendName();
+			return name != null && name.toLowerCase(java.util.Locale.ROOT)
+				.contains("opengl");
+		} catch (Throwable t) {
+			return true; // 判定不出来时按 OpenGL 处理，保持原有重试行为
+		}
 	}
 }

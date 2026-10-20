@@ -9,8 +9,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.mojang.renderpearl.api.commands.RenderPass;
+
 import com.simibubi.create.Create;
 import com.simibubi.create.compat.flywheel.FlywheelDrawScope;
+import com.simibubi.create.compat.vulkan.VulkanProbe;
 import com.simibubi.create.compat.flywheel.FlywheelRenderContext;
 
 import dev.engine_room.flywheel.api.backend.Backend;
@@ -19,6 +22,8 @@ import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 
@@ -76,22 +81,31 @@ public abstract class LevelRendererFlywheelMixin {
 	@Unique
 	private static boolean create$dispatchLogged;
 
+	@Unique
+	@Nullable
+	private RenderPass create$renderPass;
+
 	@Inject(method = "render", at = @At("HEAD"))
 	private void create$onStartLevelRender(CallbackInfo ci) {
 		create$renderContext = null;
+		create$renderPass = null;
 
 		ClientLevel level = Minecraft.getInstance().level;
 		if (level == null)
 			return;
 
+		// 先建 context：Vulkan 下 Flywheel manager 为 null，但探针仍需要模型矩阵。
+		FlywheelRenderContext context = FlywheelRenderContext.create(
+			(LevelRenderer) (Object) this, level, renderBuffers, levelRenderState);
+		create$renderContext = context;
+
+		// Vulkan 路线 D：顶点上传必须在 pass 之外完成
+		VulkanProbe.prepareFrame();
+
 		@Nullable
 		VisualizationManager manager = VisualizationManager.get(level);
 		if (manager == null)
 			return;
-
-		FlywheelRenderContext context = FlywheelRenderContext.create(
-			(LevelRenderer) (Object) this, level, renderBuffers, levelRenderState);
-		create$renderContext = context;
 
 		if (!create$dispatchLogged) {
 			create$dispatchLogged = true;
@@ -107,8 +121,19 @@ public abstract class LevelRendererFlywheelMixin {
 		manager.renderDispatcher().afterSubmitEntities(context);
 	}
 
+	@Inject(method = "executeSolid", at = @At("HEAD"))
+	private void create$captureRenderPass(ChunkSectionsToRender sections,
+										  FeatureRenderDispatcher.PreparedFrame frame,
+										  RenderPass pass, CallbackInfo ci) {
+		create$renderPass = pass;
+	}
+
 	@Inject(method = "executeSolid", at = @At("RETURN"))
 	private void create$afterSolidGeometry(CallbackInfo ci) {
+		// Vulkan 探针：在主 pass 内、固体几何之后画（M1 验证用）
+		if (create$renderPass != null && create$renderContext != null)
+			VulkanProbe.draw(create$renderPass, create$renderContext.modelView());
+
 		FlywheelRenderContext context = create$renderContext;
 		if (context == null)
 			return;
