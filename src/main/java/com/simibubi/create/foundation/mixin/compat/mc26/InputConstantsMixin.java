@@ -31,11 +31,29 @@ import net.minecraft.client.MouseHandler;
 @Mixin(InputConstants.class)
 public class InputConstantsMixin {
 
+	/** 释放鼠标（打开界面）时：按钮按住就别瞬移光标。 */
 	@Redirect(method = "releaseMouse", at = @At(value = "INVOKE", target = "Lorg/lwjgl/sdl/SDLMouse;SDL_WarpMouseInWindow(JFF)V"))
 	private static void create$skipWarpWhileMouseButtonHeld(long window, float x, float y) {
-		MouseHandler mouse = Minecraft.getInstance().mouseHandler;
-		if (mouse.isLeftPressed() || mouse.isMiddlePressed() || mouse.isRightPressed())
+		if (mouseButtonHeld())
 			return;
 		SDLMouse.SDL_WarpMouseInWindow(window, x, y);
+	}
+
+	/**
+	 * 重新抓取鼠标（关闭界面）时同样别瞬移光标。
+	 *
+	 * <p>径向菜单是「右键按住打开、松开关闭」，关闭时按钮往往还处于按下状态，
+	 * 此时的 warp 同样会被系统当成拖动窗口。
+	 */
+	@Redirect(method = "grabMouse", at = @At(value = "INVOKE", target = "Lorg/lwjgl/sdl/SDLMouse;SDL_WarpMouseInWindow(JFF)V"))
+	private static void create$skipWarpWhileMouseButtonHeldOnGrab(long window, float x, float y) {
+		if (mouseButtonHeld())
+			return;
+		SDLMouse.SDL_WarpMouseInWindow(window, x, y);
+	}
+
+	private static boolean mouseButtonHeld() {
+		MouseHandler mouse = Minecraft.getInstance().mouseHandler;
+		return mouse.isLeftPressed() || mouse.isMiddlePressed() || mouse.isRightPressed();
 	}
 }
