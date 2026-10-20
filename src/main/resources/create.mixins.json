@@ -70,7 +70,8 @@
         "client.ModelGroupCollectorMixin",
         "compat.vulkan.FrontendRenderPassAccessor",
         "compat.vulkan.RenderPipelinesAccessor",
-        "compat.vulkan.KineticBlockEntityRendererMixin"
+        "compat.vulkan.KineticBlockEntityRendererMixin",
+        "compat.mc26.InputConstantsMixin"
     ],
     "injectors": {
         "defaultRequire": 1
