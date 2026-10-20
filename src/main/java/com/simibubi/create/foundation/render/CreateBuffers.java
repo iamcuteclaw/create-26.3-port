@@ -107,8 +107,14 @@ public class CreateBuffers {
 		transforms.rotateDegrees(Axis.YP, AngleHelper.horizontalAngle(facing));
 		transforms.rotateDegrees(Axis.XP, AngleHelper.verticalAngle(facing) + extraVertical);
 		transforms.translate(-0.5, -0.5, -0.5);
-		// 记录模型自身轴：此后旋转动画要绕它（模型空间）转，见 CreateBuffer#getModelAxis。
-		buffer.setModelAxis(modelAxis);
+		// 记录模型自身轴：此后旋转动画要绕它（**模型空间**）转，见 CreateBuffer#getModelAxis。
+		//
+		// 关键：这里记录的是「模型自身轴被 rotateToFace 摆正后**在世界中的方向**」，
+		// 也就是 **facing 本身**（rotateToFace 把模型自身轴摆到了 facing）。
+		// 之前写死成 SOUTH(+Z) / UP(+Y) —— 那是**摆正之前**的模型局部轴，
+		// 于是所有用 partialFacing 的方块都绕 +Z 转：
+		//   X+2Z+ / Y+2Z+ / Y-2Z- / X-2Z+ 全错，只有 Z 轴方块碰巧对。
+		buffer.setModelAxis(facing);
 		return buffer;
 	}
 

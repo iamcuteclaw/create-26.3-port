@@ -62,6 +62,9 @@ public class FluidPipeBlock extends PipeBlock implements SimpleWaterloggedBlock,
 
 	private static final VoxelShape OCCLUSION_BOX = Block.box(4, 4, 4, 12, 12, 12);
 
+	/** Create 管道本体的轮廓/碰撞形状（4..12 的方管）。 */
+	private static final VoxelShape PIPE_SHAPE = Block.box(4, 4, 4, 12, 12, 12);
+
 	public FluidPipeBlock(Properties properties) {
 		super(4 / 16f, properties);
 		this.registerDefaultState(super.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false));
@@ -348,6 +351,19 @@ public class FluidPipeBlock extends PipeBlock implements SimpleWaterloggedBlock,
 	@Override
 	protected VoxelShape getInteractionShape(BlockState state, BlockGetter level, BlockPos pos) {
 		return getShape(state, level, pos, CollisionContext.empty());
+	}
+
+	/**
+	 * mc26.3：原版 {@link net.minecraft.world.level.block.PipeBlock} 的形状是按
+	 * NORTH/EAST/... 方向布尔属性生成的，而 Create 的管道用的是自己的连接系统、
+	 * <b>不维护这些属性</b> → 形状退化成一个中心小盒子（高亮框缩在方块内部、交互点极小）。
+	 *
+	 * <p>这里直接给出 Create 管道本体的形状（4..12 的方管，与管道模型一致）。
+	 */
+	@Override
+	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
+								  CollisionContext context) {
+		return PIPE_SHAPE;
 	}
 
 	@Override
