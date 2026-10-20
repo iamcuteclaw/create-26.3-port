@@ -43,7 +43,8 @@
         "accessor.UseOnContextAccessor",
         "datafixer.BlockPosFormatAndRenamesFixMixin",
         "datafixer.ItemStackComponentizationFixMixin",
-        "datafixer.V1460Mixin"
+        "datafixer.V1460Mixin",
+        "compat.mc26.BlockBehaviourMixin"
     ],
     "client": [
         "accessor.BabyModelTransformAccessor",
@@ -68,7 +69,8 @@
         "compat.flywheel.SimpleBackendMixin",
         "client.ModelGroupCollectorMixin",
         "compat.vulkan.FrontendRenderPassAccessor",
-        "compat.vulkan.RenderPipelinesAccessor"
+        "compat.vulkan.RenderPipelinesAccessor",
+        "compat.vulkan.KineticBlockEntityRendererMixin"
     ],
     "injectors": {
         "defaultRequire": 1
