@@ -116,6 +116,20 @@ public abstract class GeneratingKineticBlockEntity extends KineticBlockEntity {
 	}
 
 	public void applyNewSpeed(float prevSpeed, float speed) {
+		// 冲突检测（#4/#7）：符号翻转时，若网络中仍有部件在按旧方向运行，
+		// 说明双方在抢同一个网络 —— 应当**破坏自己**（构件掉落），
+		// 而不是强行把整个网络的方向改掉。
+		//
+		// 为什么不能只依赖 RotationPropagator 的 incompatible 判定：
+		// 那条路径发生在 detachKinetics() 之后，网络失去源时邻居速度被清零，
+		// incompatible 的前置条件 speedOfNeighbour != 0 就不成立了 → 永远判不出冲突。
+		if (prevSpeed != 0 && speed != 0 && Math.signum(prevSpeed) != Math.signum(speed)
+			&& com.simibubi.create.content.kinetics.RotationPropagator.hasNeighbourRotatingSameWay(this,
+				prevSpeed)) {
+			if (level != null && !level.isClientSide())
+				level.destroyBlock(worldPosition, true);
+			return;
+		}
 		// TEMP(诊断 #4/#7)：这里本该在「方向冲突」时 destroyBlock 让构件掉落
 		if (com.simibubi.create.content.kinetics.KineticConflictDebug.enabled
 			&& prevSpeed != 0 && speed != 0 && Math.signum(prevSpeed) != Math.signum(speed)) {

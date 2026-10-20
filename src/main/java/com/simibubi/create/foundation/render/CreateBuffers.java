@@ -74,7 +74,17 @@ public class CreateBuffers {
 
 	public static CreateBuffer partialFacing(PartialModel model, BlockState referenceState, Direction facing) {
 		// 模型自身轴沿 +Z（如 shaft_half：几何 from[6,6,8] to[10,10,16]）
-		return rotateToFace(partial(model, referenceState), facing, 0, Direction.SOUTH);
+		CreateBuffer buffer = rotateToFace(partial(model, referenceState), facing, 0, Direction.SOUTH);
+		// 上游 1.21.1 用的是 catnip 的 CachedBuffers.partialFacing(partial, state)，
+		// 它**只做朝向、不记录模型自身轴**。于是 KineticBlockEntityRenderer#kineticRotationTransform
+		// 里的旋转动画会绕「世界轴正方向」转（= 与实际旋转同向）。
+		//
+		// 我们端口的 rotateToFace 会顺手 setModelAxis(SOUTH)，而这类模型是被摆到
+		// facing.getOpposite() 的（手摇曲柄手柄就是），于是动画绕的是 **-facing** 方向
+		// → **渲染方向与实际旋转相反**（手摇曲柄转反）。
+		// 这里清掉模型轴，恢复上游语义。
+		buffer.setModelAxis(null);
+		return buffer;
 	}
 
 	public static CreateBuffer partialFacingVertical(PartialModel model, BlockState referenceState, Direction facing) {

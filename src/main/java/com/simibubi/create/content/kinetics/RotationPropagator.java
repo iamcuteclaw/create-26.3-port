@@ -437,6 +437,27 @@ public class RotationPropagator {
 			|| from.isCustomConnection(to, stateFrom, stateTo);
 	}
 
+	/**
+	 * 找出「与我相连、且仍在按参考速度同向旋转」的部件。
+	 *
+	 * <p>用于冲突检测：符号翻转时若存在这样的部件，说明双方在抢同一个网络，
+	 * 此时应当<b>破坏自己</b>（构件掉落），而不是强行把整个网络的方向改掉。
+	 *
+	 * <p>为什么不能只靠 {@code propagateNewSource} 里的 incompatible 判定：
+	 * 那条路径先经过 {@code detachKinetics()}，网络失去源时邻居速度会被清零，
+	 * 于是 {@code speedOfNeighbour != 0} 这个前置条件不成立 → 冲突判不出来。
+	 */
+	public static boolean hasNeighbourRotatingSameWay(KineticBlockEntity be, float referenceSpeed) {
+		if (referenceSpeed == 0)
+			return false;
+		for (KineticBlockEntity neighbour : getConnectedNeighbours(be)) {
+			float speed = neighbour.getTheoreticalSpeed();
+			if (speed != 0 && Math.signum(speed) == Math.signum(referenceSpeed))
+				return true;
+		}
+		return false;
+	}
+
 	private static List<KineticBlockEntity> getConnectedNeighbours(KineticBlockEntity be) {
 		List<KineticBlockEntity> neighbours = new LinkedList<>();
 		for (BlockPos neighbourPos : getPotentialNeighbourLocations(be)) {
