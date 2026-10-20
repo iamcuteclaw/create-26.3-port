@@ -87,9 +87,16 @@ public final class VulkanProbe {
 
 	private static final int RING = 2;
 
-	/** M3b：扫描半径（方块）与实例上限。 */
-	private static final int SCAN_RADIUS = 6;
-	private static final int MAX_INSTANCES = 64;
+	/** 单帧最多提交的实例数。 */
+	private static final int MAX_INSTANCES = 512;
+
+	/** 本帧由 Vulkan 路径接管的方块实体位置（BER 要给它们让位）。 */
+	private static final java.util.Set<BlockPos> handledPositions = new java.util.HashSet<>();
+
+	/** BER 查询：这个方块实体是不是已经被 Vulkan 路径接管了。 */
+	public static boolean handles(BlockEntity be) {
+		return !handledPositions.isEmpty() && handledPositions.contains(be.getBlockPos());
+	}
 
 	/** 每帧顶点数据：立方体 12 个三角形 = 36 顶点。 */
 	private static final int VERTEX_COUNT = 36;
@@ -154,11 +161,17 @@ public final class VulkanProbe {
 				.withFragmentShader(Create.asResource("core/vulkan_instance"))
 				.withVertexBinding(0, meshFormat)
 				.withVertexBinding(1, instanceFormat)
+				// 追加（不是替换）一个 combined image sampler，用来绑方块图集
+				.withBindGroupLayout(com.mojang.renderpearl.api.pipeline.BindGroupLayout.builder()
+					.withUniform("DiffuseTexture", com.mojang.renderpearl.api.pipeline.UniformType.COMBINED_IMAGE_SAMPLER)
+					.build())
 				.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
 				.withColorTargetState(new ColorTargetState(Optional.empty(), colorFormat,
 					ColorTargetState.WRITE_ALL))
-				// 26.3 用反向 Z（近=1 远=0），所以比较是 GEQUAL 且需要写深度
-				.withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true))
+				// 26.3 用反向 Z（近=1 远=0）→ 比较是 GEQUAL。
+				// **不写深度**：写深度会让上一帧残留的深度把这一帧的齿轮挡住，
+				// 表现为「停下后动效不清除 / 贴图对不上」。我们之间互不遮挡，不需要写。
+				.withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
 				.withCull(false)
 				.build();
 			variants.put(colorFormat, variant);
@@ -239,62 +252,66 @@ public final class VulkanProbe {
 		float time = AnimationTickHolder.getRenderTime();
 
 		net.minecraft.client.renderer.culling.Frustum frustum = context.cameraRenderState().cullFrustum;
+		handledPositions.clear();
 
-		BlockPos origin = minecraft.player.blockPosition();
+		// Plan D+ 第 2 步：数据源从「玩家周围固定半径的方块扫描」换成
+		// **引擎每帧算好的 blockEntityRenderStates**（LevelRenderState）。
+		// 好处：
+		//   - 覆盖整个已渲染视野，不受固定半径限制（大工厂几千个方块实体都能画到）
+		//   - 引擎已经做过了 section 级视锥剔除，我们不用再自己筛
 		int count = 0;
 		ByteBuffer inst = MemoryUtil.memAlloc(MAX_INSTANCES * 7 * Float.BYTES);
 		inst.order(java.nio.ByteOrder.nativeOrder());
-		for (int dx = -SCAN_RADIUS; dx <= SCAN_RADIUS && count < MAX_INSTANCES; dx++) {
-			for (int dy = -SCAN_RADIUS / 2; dy <= SCAN_RADIUS / 2 && count < MAX_INSTANCES; dy++) {
-				for (int dz = -SCAN_RADIUS; dz <= SCAN_RADIUS && count < MAX_INSTANCES; dz++) {
-					BlockPos p = origin.offset(dx, dy, dz);
-					BlockState state = minecraft.level.getBlockState(p);
-					if (!AllBlocks.COGWHEEL.has(state))
-						continue;
-					// Plan D+：视锥剔除 —— 看不见的方块连实例数据都不用算、不用上传。
-					// 这是 Flywheel 有、我们原来没有的关键能力（Plan B 的主要性能来源之一）。
-					if (frustum != null && !frustum.isVisible(new net.minecraft.world.phys.AABB(p)))
-						continue;
-					BlockEntity be = minecraft.level.getBlockEntity(p);
-					if (!(be instanceof KineticBlockEntity kbe))
-						continue;
-					float speed = kbe.getSpeed();
-					if (speed == 0)
-						continue;
-					Direction.Axis axis = state.getValue(BlockStateProperties.AXIS);
+		for (net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState renderState :
+			context.levelRenderState().blockEntityRenderStates) {
+			if (count >= MAX_INSTANCES)
+				break;
+			BlockPos p = renderState.blockPos;
+			BlockEntity be = minecraft.level.getBlockEntity(p);
+			if (!(be instanceof KineticBlockEntity kbe))
+				continue;
+			BlockState state = kbe.getBlockState();
+			if (!AllBlocks.COGWHEEL.has(state))
+				continue;
+			// 兜底剔除（正常情况下引擎已经剔过了）
+			if (frustum != null && !frustum.isVisible(new net.minecraft.world.phys.AABB(p)))
+				continue;
+			float speed = kbe.getSpeed();
+			if (speed == 0)
+				continue;
+			Direction.Axis axis = state.getValue(BlockStateProperties.AXIS);
 
-					float offset = KineticBlockEntityVisual.rotationOffset(state, axis, p)
-						+ kbe.getRotationAngleOffset(axis);
-					float angle = ((time * speed * 3f / 10 + offset) % 360) / 180 * (float) Math.PI;
+			float offset = KineticBlockEntityVisual.rotationOffset(state, axis, p)
+				+ kbe.getRotationAngleOffset(axis);
+			float angle = ((time * speed * 3f / 10 + offset) % 360) / 180 * (float) Math.PI;
 
-					// 位置：方块中心，转成相机相对坐标
-					inst.putFloat((float) (p.getX() + 0.5 - camPos.x));
-					inst.putFloat((float) (p.getY() + 0.5 - camPos.y));
-					inst.putFloat((float) (p.getZ() + 0.5 - camPos.z));
+			// 位置：方块中心，转成相机相对坐标
+			inst.putFloat((float) (p.getX() + 0.5 - camPos.x));
+			inst.putFloat((float) (p.getY() + 0.5 - camPos.y));
+			inst.putFloat((float) (p.getZ() + 0.5 - camPos.z));
 
-					// 朝向：模型默认躺在 XZ 平面（轴 = Y），其它轴要先摆正；
-					// 绕世界轴的旋转量就是实际转速。
-					org.joml.Quaternionf base = new org.joml.Quaternionf();
-					if (axis == Direction.Axis.X)
-						base.rotateZ(-(float) (Math.PI / 2));
-					else if (axis == Direction.Axis.Z)
-						base.rotateX((float) (Math.PI / 2));
-					org.joml.Quaternionf spin = new org.joml.Quaternionf();
-					if (axis == Direction.Axis.X)
-						spin.rotateZ(angle);
-					else if (axis == Direction.Axis.Z)
-						spin.rotateX(angle);
-					else
-						spin.rotateY(angle);
-					// total = spin * base：先摆正模型，再绕世界轴旋转
-					org.joml.Quaternionf total = spin.mul(base);
-					inst.putFloat(total.x());
-					inst.putFloat(total.y());
-					inst.putFloat(total.z());
-					inst.putFloat(total.w());
-					count++;
-				}
-			}
+			// 旋转：**照抄 Create 小齿轮的实际做法**
+			// (KineticBlockEntityRenderer#standardKineticRotationTransform)：
+			//   模型 = 按方块状态烘焙的普通方块模型（blockstate 的轴向旋转已在里面）
+			//   旋转 = 绕**世界轴**（Direction.get(POSITIVE, axis)），
+			//         rotateCentered(angle, dir) = T(0.5)·rotateAxis(angle, dir)·T(-0.5)
+			// 我们顶点已减去 0.5（枢轴就是方块中心），所以只需要绕世界轴转。
+			//
+			// 之前错误：模型用 partial（不含 blockstate 旋转）+ 额外套 R_face + 绕模型自身轴
+			//           → X/Z 轴的齿轮歪 90°、转向相反。
+			org.joml.Quaternionf total = new org.joml.Quaternionf();
+			if (axis == Direction.Axis.X)
+				total.rotateX(angle);
+			else if (axis == Direction.Axis.Z)
+				total.rotateZ(angle);
+			else
+				total.rotateY(angle);
+			inst.putFloat(total.x());
+			inst.putFloat(total.y());
+			inst.putFloat(total.z());
+			inst.putFloat(total.w());
+			handledPositions.add(p.immutable());
+			count++;
 		}
 		inst.flip();
 		if (count == 0) {
@@ -355,12 +372,15 @@ public final class VulkanProbe {
 			return null;
 
 		try {
-			PartialModel partial = AllPartialModels.SHAFTLESS_COGWHEEL;
-			Model model = Models.partial(partial);
+			// 用「按方块状态烘焙的方块模型」：和 Create 的 CachedBuffers.block(state) 同源，
+			// blockstate 的轴向旋转（x/y rotation）已经在几何里了。
+			// 之前用 partial 模型（无状态）→ X/Z 轴的齿轮模型没摆正。
+			BlockState state = AllBlocks.COGWHEEL.getDefaultState();
+			Model model = Models.block(state);
 			if (model.meshes()
 				.isEmpty()) {
 				bakeFailed = true;
-				Create.LOGGER.warn("[vulkan] model has no meshes: {}", partial.modelId());
+				Create.LOGGER.warn("[vulkan] model has no meshes: {}", state);
 				return null;
 			}
 
@@ -393,8 +413,7 @@ public final class VulkanProbe {
 			cachedMesh.max = new float[] { maxX, maxY, maxZ };
 			Create.LOGGER.info(
 				"[vulkan] baked {} -> {} vertices, {} indices, bounds min=({},{},{}) max=({},{},{})",
-				partial.modelId(), cachedMesh.vertexCount, cachedMesh.indexCount, minX, minY, minZ, maxX, maxY,
-				maxZ);
+				state, cachedMesh.vertexCount, cachedMesh.indexCount, minX, minY, minZ, maxX, maxY, maxZ);
 			return cachedMesh;
 		} catch (Throwable t) {
 			bakeFailed = true;
@@ -487,6 +506,14 @@ public final class VulkanProbe {
 			indexBuffer = RenderSystem.getDevice()
 				.createBuffer(() -> "create-vulkan-probe-index", GpuBuffer.USAGE_INDEX, mesh.indices);
 		}
+
+		// 绑定方块图集（vanilla 把所有命名空间的 textures/block/*.png 拼进这张图集）
+		net.minecraft.client.renderer.texture.AbstractTexture atlas =
+			Minecraft.getInstance()
+				.getTextureManager()
+				.getTexture(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS);
+		if (atlas != null)
+			pass.setUniform("DiffuseTexture", atlas.getTextureView(), atlas.getSampler());
 
 		// slot 0 = 网格（每顶点），slot 1 = 实例（每实例）
 		pass.setVertexBuffer(0, meshBuffer.slice());

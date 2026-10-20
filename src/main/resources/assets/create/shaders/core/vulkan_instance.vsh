@@ -14,7 +14,8 @@ layout(location = 2) in vec2 UV0;
 layout(location = 3) in vec3 InstancePos;
 layout(location = 4) in vec4 InstanceQuat;
 
-layout(location = 0) out vec3 vColor;
+layout(location = 0) out vec2 vUV;
+layout(location = 1) out vec3 vNormal;
 
 // 四元数旋转向量（q = (x, y, z, w)）
 vec3 rotateByQuat(vec3 v, vec4 q) {
@@ -27,5 +28,6 @@ void main() {
     vec3 world = local + InstancePos;
 
     gl_Position = ProjMat * ModelViewMat * vec4(world + ModelOffset, 1.0);
-    vColor = vec3(1.0, 0.45, 0.05);
+    vUV = UV0;
+    vNormal = rotateByQuat(Normal, InstanceQuat);
 }
