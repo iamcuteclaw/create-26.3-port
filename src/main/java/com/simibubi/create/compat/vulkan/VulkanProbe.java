@@ -58,6 +58,15 @@ public final class VulkanProbe {
 
 	public static final Identifier PIPELINE_ID = Create.asResource("vulkan_probe");
 
+	/**
+	 * 总开关。M1 在 Intel Iris Xe（驱动 1.3.240）上会触发<b>原生崩溃</b>：
+	 * JVM 以 NTSTATUS 0xFFFFFFFF 退出，没有 Java 异常、没有 crash-report，
+	 * 时间点正好是第一次 draw 之后。疑似管线颜色附件格式与真实主目标不匹配，
+	 * 无校验层时属未定义行为。
+	 * 因此默认关闭，等在有校验层/更稳驱动的机器（N 卡）上继续 M1。
+	 */
+	private static final boolean ENABLED = false;
+
 	private static final int RING = 2;
 
 	/** 每帧顶点数据：立方体 12 个三角形 = 36 顶点。 */
@@ -114,6 +123,9 @@ public final class VulkanProbe {
 	// ------------------------------------------------------------------
 
 	public static void prepareFrame() {
+		if (!ENABLED)
+			return;
+
 		if (!loggedBackend) {
 			loggedBackend = true;
 			String name = backendName();
@@ -152,7 +164,7 @@ public final class VulkanProbe {
 	// ------------------------------------------------------------------
 
 	public static void draw(RenderPass pass, org.joml.Matrix4fc modelView) {
-		if (!isVulkanActive())
+		if (!ENABLED || !isVulkanActive())
 			return;
 
 		GpuBuffer buffer = ring[ringIndex];
