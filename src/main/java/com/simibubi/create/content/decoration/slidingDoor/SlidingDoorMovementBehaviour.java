@@ -1,6 +1,5 @@
 package com.simibubi.create.content.decoration.slidingDoor;
 
-import com.simibubi.create.foundation.utility.DirectionHelper;
 import java.lang.ref.WeakReference;
 
 import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
@@ -202,7 +201,7 @@ public class SlidingDoorMovementBehaviour implements MovementBehaviour {
 
 		Vec3 directionVec = Vec3.atLowerCornerOf(originalFacing.getUnitVec3i());
 		directionVec = context.rotation.apply(directionVec);
-		return DirectionHelper.getNearest(directionVec.x, directionVec.y, directionVec.z);
+		return Direction.getApproximateNearest(directionVec.x, directionVec.y, directionVec.z);
 	}
 
 }

@@ -1,6 +1,5 @@
 package com.simibubi.create.foundation.utility;
 
-import com.simibubi.create.foundation.utility.DirectionHelper;
 import java.util.function.Predicate;
 
 import net.minecraft.core.BlockPos;
@@ -57,7 +56,7 @@ public class RaycastHelper {
 		MutableBlockPos currentPos = new BlockPos(x, y, z).mutable();
 
 		if (predicate.test(currentPos))
-			return new PredicateTraceResult(currentPos.immutable(), DirectionHelper.getNearest(dx - x, dy - y, dz - z));
+			return new PredicateTraceResult(currentPos.immutable(), Direction.getApproximateNearest(dx - x, dy - y, dz - z));
 
 		int remainingDistance = 200;
 
