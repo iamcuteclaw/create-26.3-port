@@ -98,7 +98,12 @@ public final class VulkanProbe {
 	// ------------------------------------------------------------------
 
 	public static void registerPipelines(RegisterRenderPipelinesEvent event) {
-		VertexFormat format = VertexFormat.builder(1)
+		// stepRate 语义（Vulkan 后端 VulkanRenderPipeline 的字节码为准）：
+		//   stepRate > 0  -> VK_VERTEX_INPUT_RATE_INSTANCE，divisor = stepRate（每实例数据）
+		//   stepRate == 0 -> VK_VERTEX_INPUT_RATE_VERTEX（每顶点数据）
+		// 每顶点属性必须用 builder(0)；写成 builder(1) 会让所有顶点读同一个实例，
+		// 几何体塌成一个点 —— 表现为「draw 下发了、也不崩，但一个像素都没有」。
+		VertexFormat format = VertexFormat.builder(0)
 			.addAttribute("Position", GpuFormat.RGB32_FLOAT)
 			.addAttribute("Color", GpuFormat.RGBA32_FLOAT)
 			.build();
