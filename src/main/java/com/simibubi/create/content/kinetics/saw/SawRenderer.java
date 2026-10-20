@@ -84,7 +84,13 @@ public class SawRenderer extends SafeBlockEntityRenderer<SawBlockEntity> {
 				rotate = true;
 		}
 
-		CreateBuffer superBuffer = CreateBuffers.partial(partial, blockState);
+		// 刀片模型自身沿 +Z 伸出（blade_horizontal/vertical 的几何都是 z=11→18/19），
+		// 必须转到方块的 FACING 方向。上游用的是 CachedBuffers.partialFacing(partial, state)，
+		// 移植时换成了普通的 partial(...) —— **丢了这一步朝向变换**，
+		// 于是刀片永远朝 +Z（正好是 hasShaftTowards 说的「动力输入那侧」），
+		// 表现为「锯片始终和动力输入处重合」。
+		CreateBuffer superBuffer = CreateBuffers.partialFacing(partial, blockState,
+			blockState.getValue(SawBlock.FACING));
 		if (rotate) {
 			superBuffer.rotateCentered(AngleHelper.rad(90), Direction.UP);
 		}
