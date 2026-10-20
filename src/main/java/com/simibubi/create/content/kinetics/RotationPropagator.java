@@ -232,6 +232,17 @@ public class RotationPropagator {
 			boolean incompatible =
 				Math.signum(newSpeed) != Math.signum(speedOfNeighbour) && (newSpeed != 0 && speedOfNeighbour != 0);
 
+			// TEMP(诊断 #4/#7)：旋转方向冲突时应该 destroyBlock 让构件掉落，
+			// 实际却「强行改掉整个结构的旋转方向」。这里打印传播时的速度/符号/连接判定。
+			if (KineticConflictDebug.enabled) {
+				KineticConflictDebug.log("propagate", "at=" + pos + " cur=" + currentTE.getBlockPos()
+					+ " curSpeed=" + speedOfCurrent + " nbr=" + neighbourTE.getBlockPos()
+					+ " nbrSpeed=" + speedOfNeighbour + " newSpeed=" + newSpeed
+					+ " oppositeSpeed=" + oppositeSpeed + " incompatible=" + incompatible
+					+ " curHasSource=" + currentTE.hasSource() + " nbrHasSource=" + neighbourTE.hasSource()
+					+ " sameNetwork=" + (currentTE.hasNetwork() && currentTE.network.equals(neighbourTE.network)));
+			}
+
 			boolean tooFast = Math.abs(newSpeed) > AllConfigs.server().kinetics.maxRotationSpeed.get()
 				|| Math.abs(oppositeSpeed) > AllConfigs.server().kinetics.maxRotationSpeed.get();
 			// Check for both the new speed and the opposite speed, just in case
