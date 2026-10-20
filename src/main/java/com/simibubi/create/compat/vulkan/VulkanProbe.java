@@ -77,6 +77,9 @@ public final class VulkanProbe {
 
 	private static final int RING = 2;
 
+	/** 同时渲染的实例数（M3：一次 draw 画 N 个齿轮）。 */
+	private static final int INSTANCE_COUNT = 5;
+
 	/** 每帧顶点数据：立方体 12 个三角形 = 36 顶点。 */
 	private static final int VERTEX_COUNT = 36;
 	private static final int FLOATS_PER_VERTEX = 7; // xyz + rgba
@@ -92,6 +95,11 @@ public final class VulkanProbe {
 
 	private static final GpuBuffer[] ring = new GpuBuffer[RING];
 	private static int ringIndex;
+
+	/** 网格缓冲：静态，只上传一次。 */
+	private static GpuBuffer meshBuffer;
+	/** 本帧的实例数量。 */
+	private static int instanceCount;
 
 	private static boolean loggedOnce;
 	private static boolean loggedMismatch;
@@ -110,9 +118,17 @@ public final class VulkanProbe {
 		//   stepRate == 0 -> VK_VERTEX_INPUT_RATE_VERTEX（每顶点数据）
 		// 每顶点属性必须用 builder(0)；写成 builder(1) 会让所有顶点读同一个实例，
 		// 几何体塌成一个点 —— 表现为「draw 下发了、也不崩，但一个像素都没有」。
-		VertexFormat format = VertexFormat.builder(0)
+		// slot 0：每顶点（stepRate = 0）
+		VertexFormat meshFormat = VertexFormat.builder(0)
 			.addAttribute("Position", GpuFormat.RGB32_FLOAT)
-			.addAttribute("Color", GpuFormat.RGBA32_FLOAT)
+			.addAttribute("Normal", GpuFormat.RGB32_FLOAT)
+			.addAttribute("UV0", GpuFormat.RG32_FLOAT)
+			.build();
+
+		// slot 1：每实例（stepRate = 1 -> divisor 1）
+		VertexFormat instanceFormat = VertexFormat.builder(1)
+			.addAttribute("InstancePos", GpuFormat.RGB32_FLOAT)
+			.addAttribute("InstanceQuat", GpuFormat.RGBA32_FLOAT)
 			.build();
 
 		// 关键：颜色目标格式必须与 pass 的颜色附件**完全一致**（Vulkan 硬性要求）。
@@ -123,9 +139,10 @@ public final class VulkanProbe {
 			RenderPipeline variant = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
 				.withLocation(Create.asResource("vulkan_probe_" + colorFormat.name()
 					.toLowerCase(java.util.Locale.ROOT)))
-				.withVertexShader(Create.asResource("core/vulkan_probe"))
-				.withFragmentShader(Create.asResource("core/vulkan_probe"))
-				.withVertexBinding(0, format)
+				.withVertexShader(Create.asResource("core/vulkan_instance"))
+				.withFragmentShader(Create.asResource("core/vulkan_instance"))
+				.withVertexBinding(0, meshFormat)
+				.withVertexBinding(1, instanceFormat)
 				.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
 				.withColorTargetState(new ColorTargetState(Optional.empty(), colorFormat,
 					ColorTargetState.WRITE_ALL))
@@ -164,20 +181,10 @@ public final class VulkanProbe {
 		if (minecraft.player == null || minecraft.level == null)
 			return;
 
-		Vec3 eye = minecraft.player.getEyePosition();
-		Vec3 look = minecraft.player.getLookAngle();
-		Vec3 target = eye.add(look.scale(2.0));
-
 		// 关键：ModelViewMat 是 cameraState.viewRotationMatrix —— **只旋转、不含平移**，
 		// 也就是说顶点必须是「相机相对坐标」（Flywheel 自己的实例数据也是这么做的）。
-		// 之前传绝对世界坐标，模型会被丢到 ~|世界原点| 格外，
-		// 表现为「在虚空里、太远看不到」（M1 的方块其实也远，只是和脚下的平台同在一条视线上，
-		// 看起来像站在台子上）。
-		Vec3 camPos = context.cameraRenderState().pos;
-		Vector3fc center = new Vector3f(
-			(float) (target.x - camPos.x),
-			(float) (target.y - camPos.y),
-			(float) (target.z - camPos.z));
+		// 之前传绝对世界坐标，模型会被丢到 ~|世界原点| 格外。
+		Vec3 look = minecraft.player.getLookAngle();
 
 		// 关键：DynamicTransforms 必须在 pass 之外写好。
 		// writeTransform 是 CPU->GPU 的内存写入（等同资源上传），
@@ -185,50 +192,68 @@ public final class VulkanProbe {
 		pendingTransforms = RenderSystem.getDynamicUniforms()
 			.writeTransform(new org.joml.Matrix4f(context.modelView()));
 
-		// M2a：用 Flywheel 的 CPU 烘焙管线把 Create 的 PartialModel 变成顶点数据。
+		// M3：网格是静态的（只上传一次），每帧只更新实例数据。
 		BakedMesh mesh = bakedMesh();
 		if (mesh == null)
 			return;
 
-		// 顶点可能是 vanilla 的 0..16 单位，先按包围盒自动换算成「一个方块」
-		float maxAbs = Math.max(Math.max(Math.abs(mesh.min[0]), Math.abs(mesh.min[1])),
-			Math.max(Math.abs(mesh.min[2]), Math.max(Math.max(Math.abs(mesh.max[0]), Math.abs(mesh.max[1])),
-				Math.abs(mesh.max[2]))));
-		if (maxAbs > 2.0f && mesh.scale == 1.0f) {
-			mesh.scale = 1.0f / 16.0f;
-			Create.LOGGER.info("[vulkan] vertex space looks like 0..16, applying scale 1/16");
+		if (meshBuffer == null) {
+			ByteBuffer data = MemoryUtil.memAlloc(mesh.vertexCount * 8 * Float.BYTES);
+			data.order(java.nio.ByteOrder.nativeOrder());
+			float[] pos = mesh.positions;
+			float[] nrm = mesh.normals;
+			float[] uv = mesh.uvs;
+			for (int i = 0; i < mesh.vertexCount; i++) {
+				// 顶点减去 0.5，让模型绕自身中心旋转
+				data.putFloat(pos[i * 3] - 0.5f);
+				data.putFloat(pos[i * 3 + 1] - 0.5f);
+				data.putFloat(pos[i * 3 + 2] - 0.5f);
+				data.putFloat(nrm[i * 3]);
+				data.putFloat(nrm[i * 3 + 1]);
+				data.putFloat(nrm[i * 3 + 2]);
+				data.putFloat(uv[i * 2]);
+				data.putFloat(uv[i * 2 + 1]);
+			}
+			data.flip();
+			meshBuffer = RenderSystem.getDevice()
+				.createBuffer(() -> "create-vulkan-mesh", GpuBuffer.USAGE_VERTEX, data);
+			MemoryUtil.memFree(data);
+			Create.LOGGER.info("[vulkan] mesh buffer uploaded: {} vertices", mesh.vertexCount);
 		}
 
-		// 模型是「方块空间」的，平移到目标位置并居中
-		float ox = center.x() - 0.5f;
-		float oy = center.y() - 0.5f;
-		float oz = center.z() - 0.5f;
-		float sc = mesh.scale;
+		// 实例数据：位置（相机相对）+ 四元数
+		Vec3 right = new Vec3(-look.z, 0, look.x);
+		if (right.lengthSqr() > 1.0E-6F)
+			right = right.normalize();
 
-		int vertexCount = mesh.vertexCount;
-		ByteBuffer data = MemoryUtil.memAlloc(vertexCount * FLOATS_PER_VERTEX * Float.BYTES);
-		data.order(java.nio.ByteOrder.nativeOrder());
-		float[] pos = mesh.positions;
-		for (int i = 0; i < vertexCount; i++) {
-			data.putFloat(pos[i * 3] * sc + ox);
-			data.putFloat(pos[i * 3 + 1] * sc + oy);
-			data.putFloat(pos[i * 3 + 2] * sc + oz);
-			// M2a 先用纯色（M2b 再接纹理图集）
-			data.putFloat(1.0f);
-			data.putFloat(0.45f);
-			data.putFloat(0.05f);
-			data.putFloat(1.0f);
+		int count = INSTANCE_COUNT;
+		float time = (System.currentTimeMillis() % 60000L) / 1000.0F;
+		ByteBuffer inst = MemoryUtil.memAlloc(count * 7 * Float.BYTES);
+		inst.order(java.nio.ByteOrder.nativeOrder());
+		for (int i = 0; i < count; i++) {
+			float lateral = (i - (count - 1) / 2.0F) * 1.4F;
+			float dist = 3.0F;
+			inst.putFloat((float) (right.x * lateral + look.x * dist));
+			inst.putFloat((float) (look.y * dist));
+			inst.putFloat((float) (right.z * lateral + look.z * dist));
+			// 绕 Y 轴的四元数 (x, y, z, w)
+			float angle = time * (0.6F + i * 0.25F);
+			inst.putFloat(0.0F);
+			inst.putFloat((float) Math.sin(angle / 2));
+			inst.putFloat(0.0F);
+			inst.putFloat((float) Math.cos(angle / 2));
 		}
-		data.flip();
+		inst.flip();
 
 		try {
 			GpuBuffer buffer = RenderSystem.getDevice()
-				.createBuffer(() -> "create-vulkan-probe", GpuBuffer.USAGE_VERTEX, data);
+				.createBuffer(() -> "create-vulkan-instances", GpuBuffer.USAGE_VERTEX, inst);
 			int previous = ringIndex;
 			ring[previous] = closeAndReplace(buffer, ring[previous]);
 			ringIndex = (ringIndex + 1) % RING;
+			instanceCount = count;
 		} finally {
-			MemoryUtil.memFree(data);
+			MemoryUtil.memFree(inst);
 		}
 	}
 
@@ -239,6 +264,8 @@ public final class VulkanProbe {
 	/** 烘焙结果：顶点坐标（方块空间）+ 索引缓冲。 */
 	private static class BakedMesh {
 		final float[] positions;
+		final float[] normals;
+		final float[] uvs;
 		final int vertexCount;
 		final ByteBuffer indices;
 		final int indexCount;
@@ -247,8 +274,11 @@ public final class VulkanProbe {
 		/** 顶点坐标的缩放：若烘焙出来是 vanilla 的 0..16 单位，需要 /16 才是一个方块。 */
 		float scale = 1.0f;
 
-		BakedMesh(float[] positions, int vertexCount, ByteBuffer indices, int indexCount) {
+		BakedMesh(float[] positions, float[] normals, float[] uvs, int vertexCount, ByteBuffer indices,
+				   int indexCount) {
 			this.positions = positions;
+			this.normals = normals;
+			this.uvs = uvs;
 			this.vertexCount = vertexCount;
 			this.indices = indices;
 			this.indexCount = indexCount;
@@ -286,7 +316,8 @@ public final class VulkanProbe {
 			ByteBuffer indices = MemoryUtil.memAlloc(mesh.indexCount() * Integer.BYTES);
 			sequence.fill(MemoryUtil.memAddress(indices), mesh.indexCount());
 
-			cachedMesh = new BakedMesh(list.positions(), mesh.vertexCount(), indices, mesh.indexCount());
+			cachedMesh = new BakedMesh(list.positions(), list.normals(), list.uvs(), mesh.vertexCount(), indices,
+				mesh.indexCount());
 
 			// 诊断：顶点的坐标空间到底是 0..1 还是 vanilla 的 0..16
 			float minX = Float.MAX_VALUE, minY = Float.MAX_VALUE, minZ = Float.MAX_VALUE;
@@ -390,17 +421,19 @@ public final class VulkanProbe {
 		if (pendingTransforms != null)
 			pass.setUniform("DynamicTransforms", pendingTransforms);
 
-		pass.setVertexBuffer(0, buffer.slice());
-
 		BakedMesh mesh = bakedMesh();
-		if (mesh == null)
+		if (mesh == null || meshBuffer == null || instanceCount <= 0)
 			return;
 		if (indexBuffer == null) {
 			indexBuffer = RenderSystem.getDevice()
 				.createBuffer(() -> "create-vulkan-probe-index", GpuBuffer.USAGE_INDEX, mesh.indices);
 		}
+
+		// slot 0 = 网格（每顶点），slot 1 = 实例（每实例）
+		pass.setVertexBuffer(0, meshBuffer.slice());
+		pass.setVertexBuffer(1, buffer.slice());
 		pass.setIndexBuffer(indexBuffer, com.mojang.renderpearl.api.pipeline.IndexType.INT);
-		pass.drawIndexed(mesh.indexCount, 1, 0, 0, 0);
+		pass.drawIndexed(mesh.indexCount, instanceCount, 0, 0, 0);
 	}
 
 	// ------------------------------------------------------------------
