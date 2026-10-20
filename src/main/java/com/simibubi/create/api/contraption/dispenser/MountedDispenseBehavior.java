@@ -1,5 +1,6 @@
 package com.simibubi.create.api.contraption.dispenser;
 
+import com.simibubi.create.foundation.utility.DirectionHelper;
 import com.simibubi.create.api.registry.SimpleRegistry;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.impl.contraption.dispenser.DispenserBehaviorConverter;
@@ -49,7 +50,7 @@ public interface MountedDispenseBehavior {
 	}
 
 	static Direction getClosestFacingDirection(Vec3 facing) {
-		return Direction.getApproximateNearest(facing.x, facing.y, facing.z);
+		return DirectionHelper.getNearest(facing.x, facing.y, facing.z);
 	}
 
 	/**

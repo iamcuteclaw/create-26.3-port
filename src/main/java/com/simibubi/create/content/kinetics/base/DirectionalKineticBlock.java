@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.base;
 
+import com.simibubi.create.foundation.utility.DirectionHelper;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.createmod.catnip.api.data.Iterate;
 import net.minecraft.core.Direction;

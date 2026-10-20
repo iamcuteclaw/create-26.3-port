@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.simpleRelays.encased;
 
+import com.simibubi.create.foundation.utility.DirectionHelper;
 import java.util.function.Supplier;
 
 import com.simibubi.create.AllBlockEntityTypes;
@@ -69,7 +70,7 @@ public class EncasedCogwheelBlock extends RotatedPillarKineticBlock
 	@Override
 	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
 		// mc26.3: getCloneItemStack no longer receives a HitResult, approximate the clicked face from the player instead
-		Direction face = Direction.getApproximateNearest(player.getX() - (pos.getX() + .5),
+		Direction face = DirectionHelper.getNearest(player.getX() - (pos.getX() + .5),
 			player.getY() - (pos.getY() + .5),
 			player.getZ() - (pos.getZ() + .5));
 		if (face.getAxis() != getRotationAxis(state))

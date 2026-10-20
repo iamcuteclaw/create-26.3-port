@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics;
 
+import com.simibubi.create.foundation.utility.DirectionHelper;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS;
 
 import java.util.LinkedList;
@@ -52,7 +53,7 @@ public class RotationPropagator {
 
 		final BlockPos diff = to.getBlockPos()
 			.subtract(from.getBlockPos());
-		final Direction direction = Direction.getApproximateNearest(diff.getX(), diff.getY(), diff.getZ());
+		final Direction direction = DirectionHelper.getNearest(diff.getX(), diff.getY(), diff.getZ());
 		final Level world = from.getLevel();
 
 		boolean alignedAxes = true;

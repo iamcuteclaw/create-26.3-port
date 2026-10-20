@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.gearbox;
 
+import com.simibubi.create.foundation.utility.DirectionHelper;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -65,7 +66,7 @@ public class GearboxVisual extends KineticBlockEntityVisual<GearboxBlockEntity> 
 	protected void updateSourceFacing() {
 		if (blockEntity.hasSource()) {
 			BlockPos source = blockEntity.source.subtract(pos);
-			sourceFacing = Direction.getApproximateNearest(source.getX(), source.getY(), source.getZ());
+			sourceFacing = DirectionHelper.getNearest(source.getX(), source.getY(), source.getZ());
 		} else {
 			sourceFacing = null;
 		}

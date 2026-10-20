@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.base;
 
+import com.simibubi.create.foundation.utility.DirectionHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -13,7 +14,7 @@ public class DirectionalShaftHalvesBlockEntity extends KineticBlockEntity {
 
 	public Direction getSourceFacing() {
 		BlockPos localSource = source.subtract(getBlockPos());
-		return Direction.getApproximateNearest(localSource.getX(), localSource.getY(), localSource.getZ());
+		return DirectionHelper.getNearest(localSource.getX(), localSource.getY(), localSource.getZ());
 	}
 
 }
