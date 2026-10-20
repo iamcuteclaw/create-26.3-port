@@ -187,10 +187,14 @@ public class RadialWrenchMenu extends CreateSimiScreen {
 		int x = this.width / 2;
 		int y = this.height / 2;
 
-		PoseStack ms = new PoseStack();
+		// 26.3：GUI 的变换栈是 2D 的 org.joml.Matrix3x2fStack（不再是 3D PoseStack），
+		// 而且必须作用在 **graphics 自己的 pose** 上。
+		// 之前这里 new 了一个独立的 PoseStack —— 变换从未生效，
+		// 于是整个径向菜单画在 (0,0)，也就是「鼠标中心点变成游戏窗口左上角」。
+		org.joml.Matrix3x2fStack ms = graphics.pose();
 
-		ms.pushPose();
-		ms.translate(x, y, 0);
+		ms.pushMatrix();
+		ms.translate(x, y);
 
 		GlStates.enableBlend();
 		GlStates.defaultBlendFunc();
@@ -230,7 +234,7 @@ public class RadialWrenchMenu extends CreateSimiScreen {
 		graphics.centeredText(font, "Changing:", 0, -3, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
 		graphics.centeredText(font, propertyLabel, 0, 7, UIRenderHelper.COLOR_TEXT.getFirst().getRGB());
 
-		ms.popPose();
+		ms.popMatrix();
 
 	}
 
