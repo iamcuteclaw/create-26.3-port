@@ -238,6 +238,10 @@ public class RotationPropagator {
 				|| (newSpeed != 0 && speedOfCurrent != 0
 					&& Math.signum(newSpeed) != Math.signum(speedOfCurrent)))) {
 				KineticConflictDebug.log("propagate", "at=" + pos + " cur=" + currentTE.getBlockPos()
+					+ " curClass=" + currentTE.getClass()
+						.getSimpleName()
+					+ " nbrClass=" + neighbourTE.getClass()
+						.getSimpleName()
 					+ " curSpeed=" + speedOfCurrent + " nbr=" + neighbourTE.getBlockPos()
 					+ " nbrSpeed=" + speedOfNeighbour + " newSpeed=" + newSpeed
 					+ " oppositeSpeed=" + oppositeSpeed + " incompatible=" + incompatible
@@ -257,7 +261,15 @@ public class RotationPropagator {
 
 			// Opposite directions
 			if (incompatible) {
-				world.destroyBlock(pos, true);
+				// TEMP(诊断 #4/#7)：destroyBlock 明明调用了却没生效？记录返回值与该位置的方块
+				net.minecraft.world.level.block.state.BlockState st = world.getBlockState(pos);
+				boolean destroyed = world.destroyBlock(pos, true);
+				KineticConflictDebug.log("destroyBlock", "pos=" + pos + " block=" + st.getBlock()
+					+ " isAir=" + st.isAir() + " result=" + destroyed
+					+ " curClass=" + currentTE.getClass()
+						.getSimpleName()
+					+ " nbrClass=" + neighbourTE.getClass()
+						.getSimpleName());
 				return;
 
 				// Same direction: overpower the slower speed

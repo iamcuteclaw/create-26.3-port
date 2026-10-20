@@ -120,7 +120,8 @@ public abstract class GeneratingKineticBlockEntity extends KineticBlockEntity {
 		if (com.simibubi.create.content.kinetics.KineticConflictDebug.enabled
 			&& prevSpeed != 0 && speed != 0 && Math.signum(prevSpeed) != Math.signum(speed)) {
 			com.simibubi.create.content.kinetics.KineticConflictDebug.log("applyNewSpeed",
-				"at=" + worldPosition + " prevSpeed=" + prevSpeed + " newSpeed=" + speed
+				"at=" + worldPosition + " class=" + getClass()
+					.getSimpleName() + " prevSpeed=" + prevSpeed + " newSpeed=" + speed
 					+ " hasSource=" + hasSource() + " source=" + source
 					+ " signChanged=" + (Math.signum(prevSpeed) != Math.signum(speed)));
 		}
