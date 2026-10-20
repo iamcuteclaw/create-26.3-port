@@ -234,7 +234,10 @@ public class RotationPropagator {
 
 			// TEMP(诊断 #4/#7)：旋转方向冲突时应该 destroyBlock 让构件掉落，
 			// 实际却「强行改掉整个结构的旋转方向」。这里打印传播时的速度/符号/连接判定。
-			if (KineticConflictDebug.enabled && (incompatible
+			// TEMP(诊断 #4/#7)：「正转接反转」时曲柄的传播从未触发冲突判定，
+			// 所以曲柄相关的传播一律打印（含 newSpeed/oppositeSpeed/邻居数）。
+			boolean isCrank = currentTE instanceof com.simibubi.create.content.kinetics.crank.HandCrankBlockEntity;
+			if (KineticConflictDebug.enabled && (isCrank || incompatible
 				|| (newSpeed != 0 && speedOfCurrent != 0
 					&& Math.signum(newSpeed) != Math.signum(speedOfCurrent)))) {
 				KineticConflictDebug.log("propagate", "at=" + pos + " cur=" + currentTE.getBlockPos()
@@ -246,7 +249,9 @@ public class RotationPropagator {
 					+ " nbrSpeed=" + speedOfNeighbour + " newSpeed=" + newSpeed
 					+ " oppositeSpeed=" + oppositeSpeed + " incompatible=" + incompatible
 					+ " curHasSource=" + currentTE.hasSource() + " nbrHasSource=" + neighbourTE.hasSource()
-					+ " sameNetwork=" + (currentTE.hasNetwork() && currentTE.network.equals(neighbourTE.network)));
+					+ " sameNetwork=" + (currentTE.hasNetwork() && currentTE.network.equals(neighbourTE.network))
+					+ " nbrCount=" + getConnectedNeighbours(currentTE).size()
+					+ " hasNetwork=" + currentTE.hasNetwork());
 			}
 
 			boolean tooFast = Math.abs(newSpeed) > AllConfigs.server().kinetics.maxRotationSpeed.get()
