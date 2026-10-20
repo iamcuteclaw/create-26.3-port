@@ -234,7 +234,9 @@ public class RotationPropagator {
 
 			// TEMP(诊断 #4/#7)：旋转方向冲突时应该 destroyBlock 让构件掉落，
 			// 实际却「强行改掉整个结构的旋转方向」。这里打印传播时的速度/符号/连接判定。
-			if (KineticConflictDebug.enabled) {
+			if (KineticConflictDebug.enabled && (incompatible
+				|| (newSpeed != 0 && speedOfCurrent != 0
+					&& Math.signum(newSpeed) != Math.signum(speedOfCurrent)))) {
 				KineticConflictDebug.log("propagate", "at=" + pos + " cur=" + currentTE.getBlockPos()
 					+ " curSpeed=" + speedOfCurrent + " nbr=" + neighbourTE.getBlockPos()
 					+ " nbrSpeed=" + speedOfNeighbour + " newSpeed=" + newSpeed

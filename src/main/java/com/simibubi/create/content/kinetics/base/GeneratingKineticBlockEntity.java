@@ -117,7 +117,8 @@ public abstract class GeneratingKineticBlockEntity extends KineticBlockEntity {
 
 	public void applyNewSpeed(float prevSpeed, float speed) {
 		// TEMP(诊断 #4/#7)：这里本该在「方向冲突」时 destroyBlock 让构件掉落
-		if (com.simibubi.create.content.kinetics.KineticConflictDebug.enabled) {
+		if (com.simibubi.create.content.kinetics.KineticConflictDebug.enabled
+			&& prevSpeed != 0 && speed != 0 && Math.signum(prevSpeed) != Math.signum(speed)) {
 			com.simibubi.create.content.kinetics.KineticConflictDebug.log("applyNewSpeed",
 				"at=" + worldPosition + " prevSpeed=" + prevSpeed + " newSpeed=" + speed
 					+ " hasSource=" + hasSource() + " source=" + source

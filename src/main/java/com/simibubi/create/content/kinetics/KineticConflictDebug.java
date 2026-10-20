@@ -9,12 +9,19 @@ import org.slf4j.LoggerFactory;
  */
 public class KineticConflictDebug {
 
-	public static final boolean enabled =
-		Boolean.parseBoolean(System.getProperty("create.debug.kineticConflict", "false"));
+	// TEMP：默认开启（避免命令行传参踩坑），诊断完记得改回 false。
+	public static final boolean enabled = !Boolean.parseBoolean(
+		System.getProperty("create.debug.kineticConflict", "false"));
 
 	private static final Logger LOG = LoggerFactory.getLogger("Create/KineticConflict");
 
+	private static boolean bannerPrinted;
+
 	public static void log(String tag, String msg) {
+		if (!bannerPrinted) {
+			bannerPrinted = true;
+			LOG.info("[kinetic-conflict-debug] 诊断日志已开启（只打印关键时刻）");
+		}
 		LOG.info("[{}] {}", tag, msg);
 	}
 }
