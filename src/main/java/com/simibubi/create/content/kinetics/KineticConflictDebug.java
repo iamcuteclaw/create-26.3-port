@@ -9,8 +9,9 @@ import org.slf4j.LoggerFactory;
  */
 public class KineticConflictDebug {
 
-	// TEMP：诊断开关，默认开启（诊断完改回 false）。
-	public static final boolean enabled = !Boolean.parseBoolean(
+	// TEMP：诊断开关，**默认关闭**（避免污染正常日志）。
+	// 需要时用 JVM 参数打开：-Dcreate.debug.kineticConflict=true
+	public static final boolean enabled = Boolean.parseBoolean(
 		System.getProperty("create.debug.kineticConflict", "false"));
 
 	private static final java.util.Set<String> LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
