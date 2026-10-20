@@ -66,7 +66,9 @@
         "compat.flywheel.LevelRendererFlywheelMixin",
         "compat.flywheel.LevelUniformsMixin",
         "compat.flywheel.SimpleBackendMixin",
-        "client.ModelGroupCollectorMixin"
+        "client.ModelGroupCollectorMixin",
+        "compat.vulkan.FrontendRenderPassAccessor",
+        "compat.vulkan.RenderPipelinesAccessor"
     ],
     "injectors": {
         "defaultRequire": 1

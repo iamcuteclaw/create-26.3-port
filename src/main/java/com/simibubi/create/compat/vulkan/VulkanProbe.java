@@ -83,6 +83,7 @@ public final class VulkanProbe {
 	private static int ringIndex;
 
 	private static boolean loggedOnce;
+	private static boolean loggedMismatch;
 	private static boolean loggedBackend;
 
 	private VulkanProbe() {
@@ -118,8 +119,45 @@ public final class VulkanProbe {
 		// 用 optional：即使这条探针管线编译失败，也不要拖垮整个着色器重载（那会导致黑屏）。
 		Create.LOGGER.info("[vulkan] probe vertex format: size={} stepRate={}", format.getVertexSize(),
 			format.getStepRate());
+		Create.LOGGER.info("[vulkan] our color target states: {}",
+			pipeline.getColorTargetStates()
+				.size());
+		dumpVanillaColorTargets();
 		event.registerOptionalPipeline(pipeline);
 		Create.LOGGER.info("[vulkan] registered probe render pipeline {}", PIPELINE_ID);
+	}
+
+	/** 把 vanilla 各管线的颜色目标状态（数量 + 格式）打出来，供挑选。 */
+	private static void dumpVanillaColorTargets() {
+		try {
+			java.util.Map<net.minecraft.resources.Identifier,
+				com.mojang.renderpearl.api.pipeline.RenderPipeline> map =
+					com.simibubi.create.foundation.mixin.compat.vulkan.RenderPipelinesAccessor.create$pipelinesByLocation();
+			if (map == null) {
+				Create.LOGGER.info("[vulkan] vanilla pipeline registry is null");
+				return;
+			}
+			java.util.Map<String, String> seen = new java.util.LinkedHashMap<>();
+			for (java.util.Map.Entry<net.minecraft.resources.Identifier,
+				com.mojang.renderpearl.api.pipeline.RenderPipeline> e : map.entrySet()) {
+				java.util.List<com.mojang.renderpearl.api.pipeline.ColorTargetState> states =
+					e.getValue().getColorTargetStates();
+				StringBuilder sb = new StringBuilder();
+				for (com.mojang.renderpearl.api.pipeline.ColorTargetState s : states)
+					sb.append(s.format())
+						.append('/')
+						.append(s.writeMask())
+						.append(' ');
+				String sig = states.size() + " -> " + sb;
+				seen.putIfAbsent(sig, e.getKey()
+					.toString());
+			}
+			Create.LOGGER.info("[vulkan] vanilla color target signatures ({} distinct):", seen.size());
+			for (java.util.Map.Entry<String, String> e : seen.entrySet())
+				Create.LOGGER.info("[vulkan]   {}   e.g. {}", e.getKey(), e.getValue());
+		} catch (Throwable t) {
+			Create.LOGGER.info("[vulkan] failed to dump vanilla color targets: {}", t.toString());
+		}
 	}
 
 	// ------------------------------------------------------------------
@@ -193,6 +231,29 @@ public final class VulkanProbe {
 		if (!loggedOnce) {
 			loggedOnce = true;
 			Create.LOGGER.info("[vulkan] probe pipeline compiled, drawing {} vertices", VERTEX_COUNT);
+		}
+
+		// renderpearl 在 setPipeline 时校验「管线颜色目标数 == pass 颜色附件数」，
+		// 不匹配会直接抛 IllegalStateException（进而让游戏崩溃）。
+		// 这里先比对，不匹配就跳过绘制，把数据打印出来再说。
+		int attachmentCount = -1;
+		try {
+			attachmentCount = ((com.simibubi.create.foundation.mixin.compat.vulkan.FrontendRenderPassAccessor) pass)
+				.create$colorAttachments()
+				.size();
+		} catch (Throwable t) {
+			attachmentCount = -1;
+		}
+		int ourCount = pipeline.getColorTargetStates()
+			.size();
+		if (attachmentCount != ourCount) {
+			if (!loggedMismatch) {
+				loggedMismatch = true;
+				Create.LOGGER.info(
+					"[vulkan] MISMATCH: pass color attachments={} but our pipeline declares={} -> skipping draw",
+					attachmentCount, ourCount);
+			}
+			return;
 		}
 
 		pass.setPipeline(compiled);
