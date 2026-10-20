@@ -39,9 +39,9 @@ public class EncasedFanRenderer extends KineticBlockEntityRenderer<EncasedFanBlo
 		int lightInFront = LightHelper.getLightColor(be.getLevel(), be.getBlockPos().relative(direction));
 
 		CreateBuffer shaftHalf =
-				CreateBuffers.partialFacing(AllPartialModels.SHAFT_HALF, be.getBlockState(), direction.getOpposite());
+				CreateBuffers.partialFacing(AllPartialModels.SHAFT_HALF, be.getBlockState(), direction);
 		CreateBuffer fanInner =
-				CreateBuffers.partialFacing(AllPartialModels.ENCASED_FAN_INNER, be.getBlockState(), direction.getOpposite());
+				CreateBuffers.partialFacing(AllPartialModels.ENCASED_FAN_INNER, be.getBlockState(), direction);
 
 		float time = AnimationTickHolder.getRenderTime();
 		float speed = be.getSpeed() * 5;
