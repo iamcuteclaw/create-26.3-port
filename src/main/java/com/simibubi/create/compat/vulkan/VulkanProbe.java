@@ -22,7 +22,10 @@ import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllPartialModels;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntityVisual;
 import com.simibubi.create.Create;
 import com.simibubi.create.compat.flywheel.FlywheelRenderContext;
 
@@ -32,10 +35,17 @@ import dev.engine_room.flywheel.api.model.Model;
 import dev.engine_room.flywheel.lib.model.Models;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 
+import net.createmod.catnip.api.client.animation.AnimationTickHolder;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -77,8 +87,9 @@ public final class VulkanProbe {
 
 	private static final int RING = 2;
 
-	/** 同时渲染的实例数（M3：一次 draw 画 N 个齿轮）。 */
-	private static final int INSTANCE_COUNT = 5;
+	/** M3b：扫描半径（方块）与实例上限。 */
+	private static final int SCAN_RADIUS = 6;
+	private static final int MAX_INSTANCES = 64;
 
 	/** 每帧顶点数据：立方体 12 个三角形 = 36 顶点。 */
 	private static final int VERTEX_COUNT = 36;
@@ -221,29 +232,77 @@ public final class VulkanProbe {
 			Create.LOGGER.info("[vulkan] mesh buffer uploaded: {} vertices", mesh.vertexCount);
 		}
 
-		// 实例数据：位置（相机相对）+ 四元数
-		Vec3 right = new Vec3(-look.z, 0, look.x);
-		if (right.lengthSqr() > 1.0E-6F)
-			right = right.normalize();
+		// M3b：扫描玩家附近的**真实**齿轮，用 Create 自己的角度算法驱动。
+		// 角度公式与 KineticBlockEntityRenderer#getAngleForBe 完全一致，
+		// 所以画出来的转速/朝向和原版 BER 渲染分毫不差。
+		Vec3 camPos = context.cameraRenderState().pos;
+		float time = AnimationTickHolder.getRenderTime();
 
-		int count = INSTANCE_COUNT;
-		float time = (System.currentTimeMillis() % 60000L) / 1000.0F;
-		ByteBuffer inst = MemoryUtil.memAlloc(count * 7 * Float.BYTES);
+		net.minecraft.client.renderer.culling.Frustum frustum = context.cameraRenderState().cullFrustum;
+
+		BlockPos origin = minecraft.player.blockPosition();
+		int count = 0;
+		ByteBuffer inst = MemoryUtil.memAlloc(MAX_INSTANCES * 7 * Float.BYTES);
 		inst.order(java.nio.ByteOrder.nativeOrder());
-		for (int i = 0; i < count; i++) {
-			float lateral = (i - (count - 1) / 2.0F) * 1.4F;
-			float dist = 3.0F;
-			inst.putFloat((float) (right.x * lateral + look.x * dist));
-			inst.putFloat((float) (look.y * dist));
-			inst.putFloat((float) (right.z * lateral + look.z * dist));
-			// 绕 Y 轴的四元数 (x, y, z, w)
-			float angle = time * (0.6F + i * 0.25F);
-			inst.putFloat(0.0F);
-			inst.putFloat((float) Math.sin(angle / 2));
-			inst.putFloat(0.0F);
-			inst.putFloat((float) Math.cos(angle / 2));
+		for (int dx = -SCAN_RADIUS; dx <= SCAN_RADIUS && count < MAX_INSTANCES; dx++) {
+			for (int dy = -SCAN_RADIUS / 2; dy <= SCAN_RADIUS / 2 && count < MAX_INSTANCES; dy++) {
+				for (int dz = -SCAN_RADIUS; dz <= SCAN_RADIUS && count < MAX_INSTANCES; dz++) {
+					BlockPos p = origin.offset(dx, dy, dz);
+					BlockState state = minecraft.level.getBlockState(p);
+					if (!AllBlocks.COGWHEEL.has(state))
+						continue;
+					// Plan D+：视锥剔除 —— 看不见的方块连实例数据都不用算、不用上传。
+					// 这是 Flywheel 有、我们原来没有的关键能力（Plan B 的主要性能来源之一）。
+					if (frustum != null && !frustum.isVisible(new net.minecraft.world.phys.AABB(p)))
+						continue;
+					BlockEntity be = minecraft.level.getBlockEntity(p);
+					if (!(be instanceof KineticBlockEntity kbe))
+						continue;
+					float speed = kbe.getSpeed();
+					if (speed == 0)
+						continue;
+					Direction.Axis axis = state.getValue(BlockStateProperties.AXIS);
+
+					float offset = KineticBlockEntityVisual.rotationOffset(state, axis, p)
+						+ kbe.getRotationAngleOffset(axis);
+					float angle = ((time * speed * 3f / 10 + offset) % 360) / 180 * (float) Math.PI;
+
+					// 位置：方块中心，转成相机相对坐标
+					inst.putFloat((float) (p.getX() + 0.5 - camPos.x));
+					inst.putFloat((float) (p.getY() + 0.5 - camPos.y));
+					inst.putFloat((float) (p.getZ() + 0.5 - camPos.z));
+
+					// 朝向：模型默认躺在 XZ 平面（轴 = Y），其它轴要先摆正；
+					// 绕世界轴的旋转量就是实际转速。
+					org.joml.Quaternionf base = new org.joml.Quaternionf();
+					if (axis == Direction.Axis.X)
+						base.rotateZ(-(float) (Math.PI / 2));
+					else if (axis == Direction.Axis.Z)
+						base.rotateX((float) (Math.PI / 2));
+					org.joml.Quaternionf spin = new org.joml.Quaternionf();
+					if (axis == Direction.Axis.X)
+						spin.rotateZ(angle);
+					else if (axis == Direction.Axis.Z)
+						spin.rotateX(angle);
+					else
+						spin.rotateY(angle);
+					// total = spin * base：先摆正模型，再绕世界轴旋转
+					org.joml.Quaternionf total = spin.mul(base);
+					inst.putFloat(total.x());
+					inst.putFloat(total.y());
+					inst.putFloat(total.z());
+					inst.putFloat(total.w());
+					count++;
+				}
+			}
 		}
 		inst.flip();
+		if (count == 0) {
+			MemoryUtil.memFree(inst);
+			Create.LOGGER.info("[vulkan] no spinning cogwheels found near player");
+			return;
+		}
+		Create.LOGGER.info("[vulkan] found {} spinning cogwheels", count);
 
 		try {
 			GpuBuffer buffer = RenderSystem.getDevice()
@@ -296,7 +355,7 @@ public final class VulkanProbe {
 			return null;
 
 		try {
-			PartialModel partial = AllPartialModels.COGWHEEL;
+			PartialModel partial = AllPartialModels.SHAFTLESS_COGWHEEL;
 			Model model = Models.partial(partial);
 			if (model.meshes()
 				.isEmpty()) {
