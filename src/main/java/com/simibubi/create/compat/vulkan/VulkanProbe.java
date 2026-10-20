@@ -23,6 +23,7 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.simibubi.create.Create;
+import com.simibubi.create.compat.flywheel.FlywheelRenderContext;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -65,7 +66,7 @@ public final class VulkanProbe {
 	 * 无校验层时属未定义行为。
 	 * 因此默认关闭，等在有校验层/更稳驱动的机器（N 卡）上继续 M1。
 	 */
-	private static final boolean ENABLED = false;
+	private static final boolean ENABLED = true;
 
 	private static final int RING = 2;
 
@@ -74,6 +75,9 @@ public final class VulkanProbe {
 	private static final int FLOATS_PER_VERTEX = 7; // xyz + rgba
 
 	private static RenderPipeline pipeline;
+
+	/** 在 pass 之外写好的 DynamicTransforms 切片，pass 内只做绑定。 */
+	private static com.mojang.renderpearl.api.buffers.GpuBufferSlice pendingTransforms;
 
 	private static final GpuBuffer[] ring = new GpuBuffer[RING];
 	private static int ringIndex;
@@ -122,7 +126,7 @@ public final class VulkanProbe {
 	// 每帧：pass 之外准备顶点
 	// ------------------------------------------------------------------
 
-	public static void prepareFrame() {
+	public static void prepareFrame(FlywheelRenderContext context) {
 		if (!ENABLED)
 			return;
 
@@ -147,6 +151,12 @@ public final class VulkanProbe {
 			(float) (eye.y + look.y * 10),
 			(float) (eye.z + look.z * 10));
 
+		// 关键：DynamicTransforms 必须在 pass 之外写好。
+		// writeTransform 是 CPU->GPU 的内存写入（等同资源上传），
+		// 在 RenderPass 打开期间做会出问题（之前 Uploading texture 崩溃就是同一类原因）。
+		pendingTransforms = RenderSystem.getDynamicUniforms()
+			.writeTransform(new org.joml.Matrix4f(context.modelView()));
+
 		ByteBuffer data = buildCube(center, 10.0f);
 		try {
 			GpuBuffer buffer = RenderSystem.getDevice()
@@ -163,7 +173,7 @@ public final class VulkanProbe {
 	// pass 之内：只做绘制
 	// ------------------------------------------------------------------
 
-	public static void draw(RenderPass pass, org.joml.Matrix4fc modelView) {
+	public static void draw(RenderPass pass) {
 		if (!ENABLED || !isVulkanActive())
 			return;
 
@@ -188,12 +198,9 @@ public final class VulkanProbe {
 		pass.setPipeline(compiled);
 		// snippet 的 bind group layout 里包含 DynamicTransforms（ModelViewMat/ModelOffset/TextureMat
 		// 都在这个 UBO 里），而 RenderSystem.bindDefaultUniforms 只绑 Projection/Fog/Globals，
-		// 所以必须每次 draw 自己写一份，否则抛
-		// IllegalStateException: Missing uniform DynamicTransforms (should be UNIFORM_BUFFER)。
-		com.mojang.renderpearl.api.buffers.GpuBufferSlice transforms =
-			RenderSystem.getDynamicUniforms()
-				.writeTransform(new org.joml.Matrix4f(modelView));
-		pass.setUniform("DynamicTransforms", transforms);
+		// 所以必须自己绑。切片已在 prepareFrame（pass 外）写入。
+		if (pendingTransforms != null)
+			pass.setUniform("DynamicTransforms", pendingTransforms);
 
 		pass.setVertexBuffer(0, buffer.slice());
 		pass.draw(VERTEX_COUNT, 1, 0, 0);

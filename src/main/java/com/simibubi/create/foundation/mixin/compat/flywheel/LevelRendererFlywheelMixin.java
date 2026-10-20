@@ -100,7 +100,7 @@ public abstract class LevelRendererFlywheelMixin {
 		create$renderContext = context;
 
 		// Vulkan 路线 D：顶点上传必须在 pass 之外完成
-		VulkanProbe.prepareFrame();
+		VulkanProbe.prepareFrame(context);
 
 		@Nullable
 		VisualizationManager manager = VisualizationManager.get(level);
@@ -132,7 +132,7 @@ public abstract class LevelRendererFlywheelMixin {
 	private void create$afterSolidGeometry(CallbackInfo ci) {
 		// Vulkan 探针：在主 pass 内、固体几何之后画（M1 验证用）
 		if (create$renderPass != null && create$renderContext != null)
-			VulkanProbe.draw(create$renderPass, create$renderContext.modelView());
+			VulkanProbe.draw(create$renderPass);
 
 		FlywheelRenderContext context = create$renderContext;
 		if (context == null)
