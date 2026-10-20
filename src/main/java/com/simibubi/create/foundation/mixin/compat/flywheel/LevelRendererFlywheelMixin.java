@@ -122,12 +122,7 @@ public abstract class LevelRendererFlywheelMixin {
 		// 让 Flywheel 不要自己重建 FBO（它会把深度附件丢掉），直接画在当前目标上。
 		FlywheelDrawScope.setInsideFrameGraphPass(true);
 		try {
-			create$probePassFramebuffer(context);
 			manager.renderDispatcher().afterSubmitEntities(context);
-			if (create$probeFrames % 120 == 0) {
-				Create.LOGGER.info("[flywheel-probe] after draw: glError={}",
-					org.lwjgl.opengl.GL11.glGetError());
-			}
 		} finally {
 			FlywheelDrawScope.setInsideFrameGraphPass(false);
 		}
@@ -138,45 +133,4 @@ public abstract class LevelRendererFlywheelMixin {
 		create$renderContext = null;
 	}
 
-	@Unique
-	private static int create$probeFrames;
-
-	/**
-	 * TEMP PROBE：在<b>真正绘制的那一刻</b>读帧缓冲状态。
-	 * 准星对着天空时，{@code centerDepth} 直接揭示深度约定：
-	 * {@code ~1.0} = 标准 Z（远=1），{@code ~0.0} = 反向 Z（远=0）。
-	 */
-	@Unique
-	private static void create$probePassFramebuffer(FlywheelRenderContext context) {
-		if (create$probeFrames++ % 120 != 0)
-			return;
-
-		Minecraft minecraft = Minecraft.getInstance();
-		int width = minecraft.getWindow()
-			.getWidth();
-		int height = minecraft.getWindow()
-			.getHeight();
-
-		java.nio.FloatBuffer depth = org.lwjgl.BufferUtils.createFloatBuffer(1);
-		org.lwjgl.opengl.GL11.glReadPixels(width / 2, height / 2, 1, 1,
-			org.lwjgl.opengl.GL11.GL_DEPTH_COMPONENT, org.lwjgl.opengl.GL11.GL_FLOAT, depth);
-
-		int fboStatus = org.lwjgl.opengl.GL30.glCheckFramebufferStatus(org.lwjgl.opengl.GL30.GL_FRAMEBUFFER);
-		int[] attach = new int[1];
-		org.lwjgl.opengl.GL30.glGetFramebufferAttachmentParameteriv(org.lwjgl.opengl.GL30.GL_FRAMEBUFFER,
-			org.lwjgl.opengl.GL30.GL_DEPTH_ATTACHMENT,
-			org.lwjgl.opengl.GL30.GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE, attach);
-		int depthAttachType = attach[0];
-
-		// 投影矩阵 m22 的符号揭示深度约定：标准 Z 为负(~-1.0002)，反向 Z 为正(~+1.0000)
-		float m22 = context.projection().m22();
-		float m32 = context.projection().m32();
-
-		Create.LOGGER.info(
-			"[flywheel-probe] inPass: fbo={} fboStatus={} depthAttachType={} depthFunc={} centerDepth={} projM22={} projM32={}",
-			org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL30.GL_FRAMEBUFFER_BINDING),
-			fboStatus, depthAttachType,
-			org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL11.GL_DEPTH_FUNC),
-			depth.get(0), m22, m32);
-	}
 }

@@ -63,7 +63,6 @@
         "compat.flywheel.FlwProgramsReloaderMixin",
         "compat.flywheel.FlywheelDepthTestMixin",
         "compat.flywheel.FlywheelTextureBinderMixin",
-        "compat.flywheel.InstancedDrawManagerProbeMixin",
         "compat.flywheel.LevelRendererFlywheelMixin",
         "compat.flywheel.LevelUniformsMixin",
         "compat.flywheel.SimpleBackendMixin",

@@ -192,7 +192,7 @@ dependencies {
     // 默认关闭，用 -PwithSodium 打开：Sodium 会接管区块渲染，可能改变 Flywheel 的挂钩点，
     // 排查渲染问题时需要单独隔离这个变量。
     if (project.hasProperty("withSodium")) {
-        localRuntimeOnly("maven.modrinth:sodium:mc$minecraft_version-$sodium_version-neoforge")
+        localRuntimeOnly("maven.modrinth:sodium:mc$minecraft_version-$sodium_runtime_version-neoforge")
     }
 
     // mc26.3: the game moved from LWJGL/GLFW to SDL (com.mojang.blaze3d.platform.Window now
