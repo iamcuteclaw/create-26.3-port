@@ -28,6 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CrushingWheelBlock extends RotatedPillarKineticBlock implements IBE<CrushingWheelBlockEntity> {
 
+
 	public CrushingWheelBlock(Properties properties) {
 		super(properties);
 	}
@@ -129,8 +130,9 @@ public class CrushingWheelBlock extends RotatedPillarKineticBlock implements IBE
 				.setValue(CrushingWheelControllerBlock.FACING, controllerNewDirection));
 		}
 
-		AllBlocks.CRUSHING_WHEEL_CONTROLLER.get()
+AllBlocks.CRUSHING_WHEEL_CONTROLLER.get()
 			.updateSpeed(world.getBlockState(controllerPos), world, controllerPos);
+
 
 	}
 

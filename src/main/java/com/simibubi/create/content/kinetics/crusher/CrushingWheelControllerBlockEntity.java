@@ -110,6 +110,22 @@ public class CrushingWheelControllerBlockEntity extends SmartBlockEntity impleme
 				processingEntity = search.get(0);
 		}
 
+		// 26.3：原版不再对这种方块调用 Block#entityInside（实测 0 次），
+		// 而"开始研磨"原本完全依赖 entityInside -> checkEntityForProcessing -> startCrushing。
+		// 这里加一个自扫描兜底：条件与 entityInside 完全一致（VALID + crushingspeed != 0），
+		// 只是把"谁在里面"的判定改成自己查实体。
+		if (!level.isClientSide() && !isOccupied() && crushingspeed != 0 && level.getGameTime() % 2 == 0) {
+			// 整块（与 vanilla 的 Shapes.block() 语义一致），不要 deflate：
+			// 缩小成中心小块会让被漏斗碰撞卡在上面的物品永远进不来。
+			AABB inside = new AABB(worldPosition);
+			for (Entity candidate : level.getEntities((Entity) null, inside, e -> !e.isSpectator())) {
+				((CrushingWheelControllerBlock) getBlockState().getBlock())
+					.checkEntityForProcessing(level, worldPosition, candidate);
+				if (isOccupied())
+					break;
+			}
+		}
+
 		if (!isOccupied())
 			return;
 		if (crushingspeed == 0)

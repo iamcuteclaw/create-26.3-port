@@ -46,6 +46,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CrushingWheelControllerBlock extends DirectionalBlock implements IBE<CrushingWheelControllerBlockEntity> {
 
+
 	public CrushingWheelControllerBlock(Properties p_i48440_1_) {
 		super(p_i48440_1_);
 	}
