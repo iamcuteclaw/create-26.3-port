@@ -122,8 +122,8 @@ public final class VulkanProbe {
 				.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
 				.withColorTargetState(new ColorTargetState(Optional.empty(), colorFormat,
 					ColorTargetState.WRITE_ALL))
-				// TEMP(M1 排障)：无条件通过且不写深度，用来区分「没画出来」和「深度不对」
-				.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
+				// 26.3 用反向 Z（近=1 远=0），所以比较是 GEQUAL 且需要写深度
+				.withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true))
 				.withCull(false)
 				.build();
 			variants.put(colorFormat, variant);
@@ -160,9 +160,9 @@ public final class VulkanProbe {
 		Vec3 eye = minecraft.player.getEyePosition();
 		Vec3 look = minecraft.player.getLookAngle();
 		Vector3fc center = new Vector3f(
-			(float) (eye.x + look.x * 10),
-			(float) (eye.y + look.y * 10),
-			(float) (eye.z + look.z * 10));
+			(float) (eye.x + look.x * 4),
+			(float) (eye.y + look.y * 4),
+			(float) (eye.z + look.z * 4));
 
 		// 关键：DynamicTransforms 必须在 pass 之外写好。
 		// writeTransform 是 CPU->GPU 的内存写入（等同资源上传），
@@ -170,7 +170,7 @@ public final class VulkanProbe {
 		pendingTransforms = RenderSystem.getDynamicUniforms()
 			.writeTransform(new org.joml.Matrix4f(context.modelView()));
 
-		ByteBuffer data = buildCube(center, 10.0f);
+		ByteBuffer data = buildCube(center, 0.5f);
 		try {
 			GpuBuffer buffer = RenderSystem.getDevice()
 				.createBuffer(() -> "create-vulkan-probe", GpuBuffer.USAGE_VERTEX, data);
