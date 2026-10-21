@@ -35,6 +35,13 @@ public class GogglesHeadRenderer implements SpecialModelRenderer<BlockStateModel
 
 	public static final GogglesHeadRenderer INSTANCE = new GogglesHeadRenderer();
 
+	/** 水平微调（正值向右）。 */
+	private static final float RIGHT = -0.1f;
+	/** 垂直微调（正值向上）。 */
+	private static final float DOWN = -0.5f;
+	/** 前后微调（正值向前）。 */
+	private static final float BACK = -0.4f;
+
 	private GogglesHeadRenderer() {}
 
 	@Override
@@ -45,6 +52,13 @@ public class GogglesHeadRenderer implements SpecialModelRenderer<BlockStateModel
 		DeferredBufferSource buffer = new DeferredBufferSource();
 		PartialItemModelRenderer renderer = PartialItemModelRenderer.of(ItemStack.EMPTY, ItemDisplayContext.HEAD,
 			poseStack, buffer, overlayCoords, null);
+
+		// 头部槽位里，vanilla 把物品放在**头顶上方**，而护目镜要贴在**脸上**。
+		// 模型（models/block/goggles.json）的镜框在 x 4..12 / y 6..9 / z 3..4，
+		// 绑带是 z 4..12 的大盒子（绕头一圈）—— 也就是它本身就以"正面贴脸"为前提。
+		// 这里把整体挪到脸的位置：往下、往后、往右。
+		// 头部的轴向：+X 右 / +Y 上 / +Z 朝前（玩家默认面向 +Z）。
+		poseStack.translate(RIGHT, DOWN, BACK);
 		renderer.render(model, lightCoords);
 		buffer.submit(collector, poseStack);
 	}
