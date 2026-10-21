@@ -267,18 +267,8 @@ public class ValueSettingsScreen extends CreateSimiScreen {
 			AllGuiTextures.VALUE_SETTINGS_CURSOR);
 		AllGuiTextures.VALUE_SETTINGS_CURSOR_RIGHT.render(graphics, cursorX + cursorWidth, cursorY);
 
-		if (!create$loggedCursor) {
-			create$loggedCursor = true;
-			com.simibubi.create.Create.LOGGER.info(
-				"[value-settings] cursor text='{}' width={} at=({},{}) panel=({},{}) size={}x{} ticks={} fadeW={} fattest={} mouse=({},{}) closest=({},{})",
-				cursorText.getString(), font.width(cursorText), cursorX, cursorY, leftPos, topPos,
-				width, height, ticksOpen, fadeInWidth, fattestLabel, mouseX, mouseY, closest.row(),
-				closest.value());
-		}
 		graphics.text(font, cursorText, cursorX + 2, cursorY + 3, 0x442000, false);
 	}
-
-	private static boolean create$loggedCursor;
 
 	protected void renderBrassFrame(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
 		AllGuiTextures.BRASS_FRAME_TL.render(graphics, x, y);
