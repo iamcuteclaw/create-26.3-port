@@ -54,8 +54,13 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
 		// 26.3: 必须在 BE 还在时拆分多块结构（affectNeighborsAfterRemoval 时 getBlockEntity 已是 null）
 		super.preRemoveSideEffects(pos, state);
-		if (level != null && !level.isClientSide())
-			ConnectivityHandler.splitMulti(this);
+		if (level == null || level.isClientSide())
+			return;
+		// 26.3 的移除分支不会更新 BlockEntity 缓存的 blockState，此时 getBlockState() 仍是旧的储罐状态。
+		// 不同步的话 removeController(true) 里的 `if (isTank(state)) setBlock(...)` 会把刚挖掉的方块放回去，
+		// 表现为"挖掘回弹 / 多块外形错乱"。先刷新成当前（空气）状态。
+		refreshBlockState();
+		ConnectivityHandler.splitMulti(this);
 	}
 
 	protected IFluidHandler fluidCapability;

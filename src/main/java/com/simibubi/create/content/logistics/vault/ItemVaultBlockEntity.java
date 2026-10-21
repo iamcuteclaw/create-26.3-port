@@ -52,6 +52,8 @@ public class ItemVaultBlockEntity extends SmartBlockEntity implements IMultiBloc
 		super.preRemoveSideEffects(pos, state);
 		if (level == null || level.isClientSide())
 			return;
+		// 同 FluidTank：移除分支不更新 BE 缓存的 blockState，removeController 会把方块放回去（挖掘回弹）
+		refreshBlockState();
 		ItemHelper.dropContents(level, pos, inventory);
 		ConnectivityHandler.splitMulti(this);
 	}
