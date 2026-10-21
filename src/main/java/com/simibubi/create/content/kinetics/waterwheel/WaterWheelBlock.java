@@ -82,11 +82,22 @@ public class WaterWheelBlock extends DirectionalKineticBlock implements IBE<Wate
 		withBlockEntityDo(pLevel, pPos, WaterWheelBlockEntity::determineAndApplyFlowScore);
 	}
 
+	/**
+	 * 小水车**不能**隐藏静态模型。
+	 *
+	 * <p>它的外观是两半拼起来的：
+	 * <ul>
+	 *   <li>静态：<code>water_wheel/block.json</code>（外壳 + <b>轮毂</b>，5 个方块元素）</li>
+	 *   <li>旋转：<code>water_wheel.obj</code>（桨叶，由 {@code WaterWheelRenderer} 画）</li>
+	 * </ul>
+	 * 上游 {@code WaterWheelBlock} 根本没有覆写 {@code getRenderShape}（默认 MODEL），
+	 * 只有<b>大水车</b>是无条件 {@code ENTITYBLOCK_ANIMATED}（整块都是旋转体）。
+	 *
+	 * <p>端口之前照搬了大水车的做法，用 {@code StaticModelSuppressor} 把它也关掉
+	 * ⇒ 轮毂/外壳消失，只剩 OBJ 的桨叶和传动杆。
+	 */
 	@Override
 	public RenderShape getRenderShape(BlockState state) {
-		// mc26.3: flywheel:off 时 BER 兜底渲染整个旋转体，静态模型必须让位
-		if (com.simibubi.create.foundation.render.StaticModelSuppressor.shouldSuppress())
-			return RenderShape.INVISIBLE;
 		return RenderShape.MODEL;
 	}
 

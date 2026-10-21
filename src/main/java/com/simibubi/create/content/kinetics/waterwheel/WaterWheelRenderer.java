@@ -62,6 +62,21 @@ public class WaterWheelRenderer<T extends WaterWheelBlockEntity> extends Kinetic
 		return new WaterWheelRenderer<>(context, true);
 	}
 
+	/** 一次性诊断：确认小水车走的是 BER 还是 Flywheel visual（影响"走路晃动不跟随"的排查）。 */
+	private static boolean create$loggedPath;
+
+	@Override
+	protected void renderSafe(T be, float partialTicks, PoseStack ms,
+							  com.simibubi.create.foundation.render.DeferredBufferSource buffer, int light,
+							  int overlay) {
+		if (!large && !create$loggedPath) {
+			create$loggedPath = true;
+			com.simibubi.create.Create.LOGGER.info("[waterwheel] small wheel BER renderSafe, visuals={}",
+				dev.engine_room.flywheel.api.visualization.VisualizationManager.supportsVisualization(be.getLevel()));
+		}
+		super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
+	}
+
 	@Override
 	protected CreateBuffer getRotatedModel(T be, BlockState state) {
 		ModelKey key = new ModelKey(large, state, be.material);
