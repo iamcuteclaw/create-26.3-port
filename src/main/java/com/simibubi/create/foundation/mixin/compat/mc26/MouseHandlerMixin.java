@@ -88,6 +88,9 @@ public class MouseHandlerMixin {
 				Minecraft.getInstance().gui.screen(), window.getWidth(), window.getHeight());
 			return;
 		}
+		// 诊断：没被跳过时才走这里 —— 说明按键状态没记到（那窗口被拖就是这条路径造成的）
+		com.simibubi.create.Create.LOGGER.info("[mouse] CALL SDL release at {},{} (mask=0) screen={}",
+			x, y, Minecraft.getInstance().gui.screen());
 		InputConstants.releaseMouse(window, x, y);
 	}
 
