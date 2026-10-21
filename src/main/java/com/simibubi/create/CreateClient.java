@@ -80,6 +80,12 @@ public class CreateClient {
 		// 这里在 mod 构造期就把它补进 catnip 的注册表。
 		com.simibubi.create.compat.ponder.PonderPipRendererFix.registerEarly();
 
+		// 26.3: Minecraft 不再通用地调用 Screen#tick()，PonderUI 因此永远不会 tick
+		// ⇒ 场景时间不推进、元素 fade 恒为 0 ⇒ 几何全黑（看上去就是思索界面空白）。
+		// 这里在客户端 tick 时代为驱动 Ponder 自己的界面。
+		neoEventBus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Pre event) ->
+			com.simibubi.create.compat.ponder.PonderScreenTickDriver.tickActiveScreen());
+
 		modEventBus.addListener(CreateClient::clientInit);
 		// 26.3: catnip/ponder 的 ConfigValue 无法自行初始化（trySet 会 assertInitialized），
 		// 且它们的配置在 FMLClientSetupEvent 才注册，ModConfigEvent.Loading 不会再触发。
