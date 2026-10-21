@@ -15,6 +15,7 @@
         "LavaSwimmingMixin",
         "MapItemSavedDataMixin",
         "MobMixin",
+        "NbtUtilsMixin",
         "PlayerMixin",
         "ProjectileUtilMixin",
         "SmithingMenuMixin",
