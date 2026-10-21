@@ -37,21 +37,6 @@ public class WindowPositionGuard {
 	private static int lockY;
 	private static int framesLeft;
 
-	/**
-	 * 全屏时安装的命中测试回调：**整窗都返回普通客户区**。
-	 *
-	 * <p>系统的「点击窗口任意处就拖动整个窗口」来自 WM_NCHITTEST 被判定为非客户区。
-	 * 让 SDL 对任何位置都回答 {@code SDL_HITTEST_NORMAL}（= HTCLIENT），
-	 * 系统就不会再把这次点击当成抓标题栏 —— 从源头掐掉那一下窗口位移。
-	 *
-	 * <p>只在 {@code options.fullscreen()} 为真时安装：窗口模式下必须保留默认行为，
-	 * 否则标题栏拖不动、边框也拖不动（无法调整窗口大小）。
-	 */
-	private static final org.lwjgl.sdl.SDL_HitTest HIT_TEST =
-		org.lwjgl.sdl.SDL_HitTest.create((win, area, data) -> org.lwjgl.sdl.SDLVideo.SDL_HITTEST_NORMAL);
-
-	/** null = 尚未同步过；用于只在状态变化时调用 SDL。 */
-	private static Boolean hitTestInstalled;
 
 	/** 记下当前窗口位置；随后 {@link #onClientTick()} 会在几帧内把它按住。 */
 	public static void snapshot(Window window) {
@@ -73,10 +58,6 @@ public class WindowPositionGuard {
 	 * 「闪一下桌面」。放在帧首检查，位移与复位发生在同一帧渲染之前，肉眼看不到。
 	 */
 	public static void onRenderFrame() {
-		Minecraft mc = Minecraft.getInstance();
-		if (mc == null || mc.getWindow() == null)
-			return;
-		syncHitTest(mc);
 		if (framesLeft <= 0)
 			return;
 		framesLeft--;
@@ -92,30 +73,16 @@ public class WindowPositionGuard {
 		if (pos[0] == lockX && pos[1] == lockY)
 			return;
 		// 被挪走了：复位，并记下位移量（用于确认诊断）
+		//
+		// 关键：**SDL3 的窗口操作是异步的** —— `SDL_SetWindowPosition` 只是把操作
+		// 排进队列，要等后续事件泵才真正生效。所以之前复位永远晚 1~2 帧，
+		// 合成器已经把"窗口被挪走"那一瞬画出来了 = 仍然闪。
+		// `SDL_SyncWindow` 会强制把队列里的窗口操作立刻完成，复位因此落在本帧渲染之前。
 		SDLVideo.SDL_SetWindowPosition(window.handle(), lockX, lockY);
+		SDLVideo.SDL_SyncWindow(window.handle());
 		Create.LOGGER.info("[mouse] window moved by {},{} → restored to {},{}", pos[0] - lockX,
 			pos[1] - lockY, lockX, lockY);
 		framesLeft = 1;
-	}
-
-	/** 全屏时把整窗标成普通客户区（阻断系统的「拖动窗口」判定）。 */
-	private static void syncHitTest(Minecraft mc) {
-		boolean want;
-		try {
-			want = mc.options != null && Boolean.TRUE.equals(mc.options.fullscreen()
-				.get());
-		} catch (Throwable t) {
-			return;
-		}
-		if (hitTestInstalled != null && hitTestInstalled == want)
-			return;
-		try {
-			org.lwjgl.sdl.SDLVideo.SDL_SetWindowHitTest(mc.getWindow()
-				.handle(), want ? HIT_TEST : null, 0L);
-			hitTestInstalled = want;
-			Create.LOGGER.info("[mouse] window hit-test {}", want ? "on (entire window = client area)" : "off");
-		} catch (Throwable ignored) {
-		}
 	}
 
 	private static int[] readPosition(Window window) {
