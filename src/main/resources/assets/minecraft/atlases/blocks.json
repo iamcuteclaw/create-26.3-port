@@ -93,10 +93,6 @@
         "diamond_darker": "minecraft:trims/color_palettes/diamond_darker",
         "netherite_darker": "minecraft:trims/color_palettes/netherite_darker"
       }
-    },
-    {
-      "type": "single",
-      "resource": "create:item/wrench"
     }
   ]
 }
