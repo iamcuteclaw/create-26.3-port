@@ -17,6 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * 思索（Ponder）与 catnip 的 picture-in-picture 渲染器注册兜底 + 场景渲染诊断。
@@ -121,6 +122,7 @@ public final class PonderPipRendererFix {
 				return;
 			Object world = scene.getWorld();
 			Create.LOGGER.info("[ponder] 虚拟世界 {}", describeWorld(world));
+			Create.LOGGER.info("[ponder] 场景时间 {}", describeSceneTime(scene));
 			try {
 				Field field = PonderScene.class.getDeclaredField("elements");
 				field.setAccessible(true);
@@ -160,6 +162,16 @@ public final class PonderPipRendererFix {
 		 * 反射读 SchematicLevel 的 blocks / anchor / bounds，并把方块表的键样例打出来，
 		 * 好和 Selection 的坐标样例对比 —— 若两者差一个固定偏移，就是坐标系没对齐。
 		 */
+		/**
+		 * 打印场景是否在推进（currentTime / totalTime）。
+		 * 若时间不动 ⇒ 元素 fade 一直为 0 ⇒ renderLayer 里 light=0 ⇒ 几何全黑，
+		 * 看上去就是"画面空白"，但其实是画了的。
+		 */
+		private static String describeSceneTime(PonderScene scene) {
+			return "currentTime=" + safeGet(scene, "currentTime", String::valueOf)
+				+ " totalTime=" + safeGet(scene, "totalTime", String::valueOf);
+		}
+
 		private static String describeWorld(Object world) {
 			if (world == null)
 				return "无world";
@@ -182,6 +194,15 @@ public final class PonderPipRendererFix {
 				}
 			}
 			return sb.toString();
+		}
+
+		/** Selection 迭代出来的可能是 MutableBlockPos（未必是 BlockPos 子类），统一转成不可变 BlockPos。 */
+		private static BlockPos toBlockPos(Object entry) {
+			if (entry instanceof BlockPos pos)
+				return pos;
+			if (entry instanceof net.minecraft.core.Vec3i vec3i)
+				return new BlockPos(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+			return null;
 		}
 
 		private static Object rawGet(Object target, String name) {
@@ -222,17 +243,24 @@ public final class PonderPipRendererFix {
 
 				net.minecraft.world.level.BlockGetter getter =
 					world instanceof net.minecraft.world.level.BlockGetter bg ? bg : null;
+				StringBuilder samples = new StringBuilder();
 
 				int total = 0;
 				int nonAir = 0;
 				for (Object entry : iterable) {
 					if (++total > 20000)
 						break;
-					if (getter == null || !(entry instanceof BlockPos pos))
+					BlockPos pos = toBlockPos(entry);
+					if (getter == null || pos == null)
 						continue;
-					if (!getter.getBlockState(pos)
-						.isAir())
+					BlockState state = getter.getBlockState(pos);
+					if (!state.isAir())
 						nonAir++;
+					if (samples.length() < 90)
+						samples.append(pos)
+							.append('=')
+							.append(state.getBlock())
+							.append(' ');
 				}
 				StringBuilder sb = new StringBuilder("位置=" + total + ",非空气=" + nonAir + ",坐标样例=");
 				int shown = 0;
@@ -242,6 +270,8 @@ public final class PonderPipRendererFix {
 					sb.append(entry)
 						.append(' ');
 				}
+				sb.append(" 查询结果=")
+					.append(getter == null ? "getter=null!" : samples);
 				return sb.toString();
 			} catch (NoSuchFieldException e) {
 				return "-";
