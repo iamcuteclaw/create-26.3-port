@@ -102,8 +102,8 @@ public class DeferredBufferSource {
 	/// 下一个 `addVertex` 才把当前顶点落盘。因此这里维护一个 pending 顶点，`addVertex` 时 flush。
 	/// 同时按位记录真正被调用过的属性，回放时只写这些——线条管线没有 UV/overlay，多写会抛异常。
 	public static final class Recorder implements VertexConsumer {
-		// 每个顶点：x y z | r g b a | u v | u1 v1 | u2 v2 | u3 v3 | nx ny nz | flags
-		private static final int STRIDE = 19;
+		// 每个顶点：x y z | r g b a | u v | u1 v1 | u2 v2 | u3 v3 | nx ny nz | lineWidth | flags
+		private static final int STRIDE = 20;
 		private static final int F_COLOR = 1;
 		private static final int F_UV = 2;
 		private static final int F_UV1 = 4;
