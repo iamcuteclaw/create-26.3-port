@@ -48,8 +48,33 @@ public class RenderTypes {
 
 	private static final RenderType ADDITIVE = createAdditive();
 
-	private static final Function<Identifier, RenderType> CHAIN = Util.memoize(location -> blockType(
-		RenderPipelines.CUTOUT_BLOCK, "chain_conveyor_chain", false, true));
+	/**
+	 * 链传动的链条。
+	 *
+	 * <p>它用的是**独立贴图**（{@code textures/block/iron_chain.png}），不在方块图集里，
+	 * 所以不能用 {@link #blockType}（那个把 Sampler0 绑到方块图集，并**忽略**传入的
+	 * location）—— 否则等于拿图集去采样一张不在图集里的图，结果只剩几条线。
+	 *
+	 * <p>用实体管线 + 独立贴图，等价于 1.21.1 的
+	 * {@code RenderType.entityCutoutNoCull(location)} 那一套。
+	 */
+	private static final Function<Identifier, RenderType> CHAIN = Util.memoize(RenderTypes::createChain);
+
+	private static RenderType createChain(Identifier texture) {
+		RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(RenderPipelines.ENTITY_CUTOUT)
+			.withTexture(BLOCK_ATLAS_SAMPLER, texture, () -> RenderSystem.getSamplerCache()
+				.getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR,
+					FilterMode.NEAREST, true))
+			.useLightmap()
+			.useOverlay();
+		return RenderType.create(
+			Create.asResource("chain_conveyor_chain_" + texture.getNamespace() + "_"
+				+ texture.getPath()
+					.replace('/', '_')
+					.replace(".png", ""))
+				.toString(),
+			setup.createRenderSetup());
+	}
 
 	public static final BiFunction<Identifier, Boolean, RenderType> TRAIN_MAP = Util.memoize(RenderTypes::getTrainMap);
 
