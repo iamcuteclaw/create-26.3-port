@@ -53,6 +53,7 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.ticks.TickPriority;
 import net.minecraft.world.level.redstone.Orientation;
@@ -62,8 +63,39 @@ public class FluidPipeBlock extends PipeBlock implements SimpleWaterloggedBlock,
 
 	private static final VoxelShape OCCLUSION_BOX = Block.box(4, 4, 4, 12, 12, 12);
 
-	/** Create 管道本体的轮廓/碰撞形状（4..12 的方管）。 */
-	private static final VoxelShape PIPE_SHAPE = Block.box(4, 4, 4, 12, 12, 12);
+	/** 管道中心方管（4..12）。 */
+	private static final VoxelShape PIPE_CORE = Block.box(4, 4, 4, 12, 12, 12);
+
+	/**
+	 * 六个方向各占一位，索引「中心方管 + 已连接方向的臂」的组合形状（共 64 种）。
+	 * 直管（两端相连）得到的就是沿轴 8×8、贯穿整格的形状，与玻璃管道的
+	 * {@code AllShapes.EIGHT_VOXEL_POLE} 一致。
+	 */
+	private static final VoxelShape[] PIPE_SHAPES = createPipeShapes();
+
+	private static VoxelShape[] createPipeShapes() {
+		VoxelShape[] shapes = new VoxelShape[1 << 6];
+		for (int mask = 0; mask < shapes.length; mask++) {
+			VoxelShape shape = PIPE_CORE;
+			for (Direction d : Iterate.directions)
+				if ((mask & (1 << d.ordinal())) != 0)
+					shape = Shapes.or(shape, armShape(d));
+			shapes[mask] = shape;
+		}
+		return shapes;
+	}
+
+	/** 某个连接方向的臂：断面 4..12，一直延伸到方块边界。 */
+	private static VoxelShape armShape(Direction side) {
+		return switch (side) {
+			case DOWN -> Block.box(4, 0, 4, 12, 4, 12);
+			case UP -> Block.box(4, 12, 4, 12, 16, 12);
+			case NORTH -> Block.box(4, 4, 0, 12, 12, 4);
+			case SOUTH -> Block.box(4, 4, 12, 12, 12, 16);
+			case WEST -> Block.box(0, 4, 4, 4, 12, 12);
+			case EAST -> Block.box(12, 4, 4, 16, 12, 12);
+		};
+	}
 
 	public FluidPipeBlock(Properties properties) {
 		super(4 / 16f, properties);
@@ -354,20 +386,26 @@ public class FluidPipeBlock extends PipeBlock implements SimpleWaterloggedBlock,
 	}
 
 	/**
-	 * mc26.3：原版 {@link net.minecraft.world.level.block.PipeBlock} 的形状是按
-	 * NORTH/EAST/... 方向布尔属性生成的（中间 4..12 的方管 + 各连接方向延伸到方块边界的臂），
-	 * 而 Create 一直正确维护着这些属性（见 {@code updateBlockState}），
-	 * 1.21.1 的 {@code FluidPipeBlock} 同样<b>没有覆写 getShape</b>、直接用原版结果。
+	 * 铜管道的轮廓/碰撞/交互形状：中间 4..12 的方管 + 每个连接方向延伸出去的臂。
 	 *
-	 * <p>移植时曾怀疑"形状退化成一个中心小盒子"而把这里写死成 4..12 的方管，
-	 * 结果铜管道的选中框比玻璃管道（走 {@link AxisPipeBlock}，整块形状）小一圈、
-	 * 交互区域也只有中间 8×8×8。这里改回委托原版，只有真的退化时才兜底用方管。
+	 * <p>1.21.1 里 {@code FluidPipeBlock} 没有覆写 {@code getShape}，用的是原版
+	 * {@link net.minecraft.world.level.block.PipeBlock} 按 NORTH/EAST/... 六个属性算出的形状。
+	 * 26.3 的原版同样这么做，但它的构造参数 {@code apothem} 单位变了
+	 * （{@code makeShapes} 里直接 {@code Block.cube(apothem)}，不再 ×16），
+	 * 我们照搬上游传的 {@code 4 / 16f} 只有 0.25 像素 ⇒ 形状缩成一个点：
+	 * <b>高亮框消失、射线打不到、无法破坏</b>。
+	 *
+	 * <p>为了不再依赖这个参数的单位，这里直接按 1.21.1 的语义自建形状
+	 * （Create 的这六个属性一直由 {@code updateBlockState} 正确维护）。
 	 */
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 								  CollisionContext context) {
-		VoxelShape shape = super.getShape(state, level, pos, context);
-		return shape.isEmpty() ? PIPE_SHAPE : shape;
+		int mask = 0;
+		for (Direction d : Iterate.directions)
+			if (state.getValue(PROPERTY_BY_DIRECTION.get(d)))
+				mask |= 1 << d.ordinal();
+		return PIPE_SHAPES[mask];
 	}
 
 	@Override
