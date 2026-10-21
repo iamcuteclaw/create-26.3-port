@@ -94,19 +94,19 @@ public static CreateBuffer standardKineticRotationTransform(CreateBuffer buffer,
 	}
 
 	/**
-	 * mc26.3: {@link Axis} 与 {@link Direction} 是分离的，{@code getRotationAxis} 只给出轴、不含朝向。
-	 * 旋转的**方向**必须从方块状态的 {@code facing} 属性取，否则 west/north 会被当成 east/south
-	 * （Y 轴取反看不出问题，所以只有水平轴暴露）。
+	 * 旋转动画在**世界空间**里的旋转轴：<b>永远是该轴的正方向</b>。
 	 *
-	 * <p>这正是 6acccc4e 修的东西 —— 曾经在某次改动里被改成「永远用轴的正方向」，
-	 * 那会把 west/north 的部件反向转（表现为「绕 a 轴变成绕 b 轴」）。
+	 * <p>这是整个动力学系统的不变式 —— 速度的正负是**全局**含义
+	 * （正速度 = 绕该轴正方向转），所以同一个网络里朝东的轴和朝西的轴
+	 * 必须朝同一个绝对方向转。上游 1.21.1 就是
+	 * {@code rotateCentered(angle, Direction.get(AxisDirection.POSITIVE, axis))}。
+	 *
+	 * <p>⚠️ <b>不能</b>改用方块的 {@code facing}：facing 只描述"方块朝哪边"，
+	 * 它与"往哪边转"无关（朝西的轴和朝东的轴是同一条轴，必须同向）。
+	 * 端口曾在 6acccc4e 改成取 facing，那会让所有 facing 为负方向
+	 * （WEST / NORTH / DOWN）的部件反向转 —— 表现为「一部分东西旋向不一致」。
 	 */
 	private static Direction getRotationDirection(BlockState state, Axis axis) {
-		if (state.hasProperty(BlockStateProperties.FACING)) {
-			Direction facing = state.getValue(BlockStateProperties.FACING);
-			if (facing.getAxis() == axis)
-				return facing;
-		}
 		return Direction.get(AxisDirection.POSITIVE, axis);
 	}
 
@@ -136,15 +136,15 @@ public static CreateBuffer standardKineticRotationTransform(CreateBuffer buffer,
 		// buffer 空间 == 世界空间，此时绕世界方向旋转才是对的。
 		Direction modelAxis = buffer.getModelAxis();
 		if (modelAxis != null) {
-			// rotateToFace 把这根模型轴摆到了 buffer.getModelAxisWorld() 方向。
-			// 若网络规定的旋转方向正好是它的**反面**，绕 modelAxis 转就等价于绕
-			// -rotationDirection 转 ⇒ 渲染旋向与实际相反。
+			// 不变式：**世界里的旋转轴必须是该轴的正方向**（见 getRotationDirection）。
 			//
-			// 典型例子：手摇曲柄用 facing.getOpposite() 摆正模型（手柄握把在模型 -Z 侧），
-			// 模型 +Z 因此指向 -facing，而网络（以及曲柄自己的轴）以 +facing 为正转方向
-			// ⇒ 手柄看起来在反着转。这里把模型轴取反即可对齐。
+			// rotateToFace 把模型自身轴摆到了 modelAxisWorld（可能正好是负方向：
+			// 例如手摇曲柄用 facing.getOpposite() 摆正模型、朝西的轴用 facing=WEST 摆正），
+			// 此时绕 modelAxis 转等价于绕 **-POSITIVE** 转 ⇒ 旋向与其它部件相反。
+			// 把模型轴取反即可，等价于在世界里绕 +axis 转。
 			Direction world = buffer.getModelAxisWorld();
-			if (world != null && world == rotationDirection.getOpposite())
+			Direction positive = Direction.get(AxisDirection.POSITIVE, axis);
+			if (world != null && world.getOpposite() == positive)
 				modelAxis = modelAxis.getOpposite();
 		}
 		buffer.rotateCentered(angle, modelAxis != null ? modelAxis : rotationDirection);
