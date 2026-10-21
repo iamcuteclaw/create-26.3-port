@@ -62,10 +62,11 @@ public class GogglesHeadRenderer implements SpecialModelRenderer<BlockStateModel
 		// ⚠️ 不要加 Y 轴旋转：镜片面本来就是朝前的（模型以"正面贴脸"为前提），
 		// 之前看到的"偏向一边"只是**水平位置**没对准，不是朝向问题。
 		// 加了 90° 旋转反而让镜片面朝向玩家的右侧。
-		if (ROTATE_Y != 0f)
-			poseStack.rotateDegrees(Axis.YP, ROTATE_Y);
+		GogglesTuning.poll();
+		if (GogglesTuning.rotateY() != 0f)
+			poseStack.rotateDegrees(Axis.YP, GogglesTuning.rotateY());
 		// 把整体挪到脸的位置：向上、向后、向右。
-		poseStack.translate(OFFSET_X, OFFSET_Y, OFFSET_Z);
+		poseStack.translate(GogglesTuning.x(), GogglesTuning.y(), GogglesTuning.z());
 		renderer.render(model, lightCoords);
 		buffer.submit(collector, poseStack);
 	}
