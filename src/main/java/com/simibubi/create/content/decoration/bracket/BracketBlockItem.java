@@ -33,6 +33,10 @@ public class BracketBlockItem extends BlockItem {
 
 		BracketedBlockEntityBehaviour behaviour = BlockEntityBehaviour.get(world, pos, BracketedBlockEntityBehaviour.TYPE);
 
+		// TEMP 诊断：定位 26.3 下支架为什么放不下去
+		com.simibubi.create.Create.LOGGER.info("[bracket] useOn pos={} state={} behaviour={} client={}",
+			pos, state.getBlock(), behaviour != null, world.isClientSide());
+
 		if (behaviour == null)
 			return InteractionResult.FAIL;
 		if (!behaviour.canHaveBracket())
@@ -44,6 +48,8 @@ public class BracketBlockItem extends BlockItem {
 		if (!suitableBracket.isPresent() && player != null)
 			suitableBracket =
 				bracketBlock.getSuitableBracket(state, Direction.orderedByNearest(player)[0].getOpposite());
+		com.simibubi.create.Create.LOGGER.info("[bracket] suitable={} (face={})", suitableBracket.isPresent(),
+			context.getClickedFace());
 		if (!suitableBracket.isPresent())
 			return InteractionResult.SUCCESS;
 
