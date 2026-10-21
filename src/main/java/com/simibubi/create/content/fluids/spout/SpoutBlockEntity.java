@@ -119,11 +119,6 @@ public class SpoutBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 	@Override
 	public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
 		tank = SmartFluidTankBehaviour.single(this, 1000);
-		// TEMP 诊断：罐内一旦变化就打一行，用来确认流体到底有没有进到注液器
-		tank.whenFluidUpdates(() -> com.simibubi.create.Create.LOGGER
-			.info("[spout] ({}) 罐内变化 -> {}", (getLevel() != null && getLevel().isClientSide()) ? "client" : "server",
-				tank.getPrimaryTank()
-					.getRenderedFluid()));
 		behaviours.add(tank);
 
 		beltProcessing = new BeltProcessingBehaviour(this).whenItemEnters(this::onItemReceived)

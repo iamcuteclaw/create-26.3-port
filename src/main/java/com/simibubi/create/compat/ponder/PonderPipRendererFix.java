@@ -6,22 +6,16 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.function.Supplier;
 
-import org.joml.Matrix4f;
-
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.Create;
 
 import net.createmod.catnip.api.client.platform.ModClientHooksHelper;
-import net.createmod.catnip.api.client.render.PonderRenderTypes;
-import net.createmod.catnip.api.client.render.RenderHelper;
 import net.createmod.ponder.api.client.scene.PonderScene;
 import net.createmod.ponder.impl.client.gui.PonderSceneRenderState;
 import net.createmod.ponder.impl.client.gui.PonderSceneRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.rendertype.RenderType;
 
 /**
  * 思索（Ponder）与 catnip 的 picture-in-picture 渲染器注册兜底 + 场景渲染诊断。
@@ -93,24 +87,17 @@ public final class PonderPipRendererFix {
 	}
 
 	/**
-	 * 探针 + 对照色块。
+	 * 探针：只读地把场景内容打成一行日志，不绘制任何东西。
 	 *
-	 * <p>已用日志确认：{@code renderToTexture} 会被框架调用、PiP 纹理是
+	 * <p>已用日志/截图确认：{@code renderToTexture} 会被框架调用、PiP 纹理是
 	 * {@code (x1-x0)*guiScale} 物理像素、投影 {@code setupOrtho(-1000, 1000, w, h, invertY)}，
-	 * 场景的 z 落在可见范围内 —— 即不是注册/变换问题，而是场景自己的几何没画出来。
+	 * 场景 z 落在可见范围内；而且用 {@code PonderRenderTypes.gui()} 提交的几何<b>确实能画出来</b>
+	 * —— 即注册/变换/提交流程都没问题，缺的是场景自己的几何。
 	 *
-	 * <p>所以这里画两块对照：
-	 * <ul>
-	 *   <li><b>左上红块</b>：{@code PonderRenderTypes.gui()}（与 ponder 底座同类型）——
-	 *       已验证可见，说明 PiP 提交流程本身是通的；</li>
-	 *   <li><b>右下绿块</b>：{@code RenderHelper.convertLayerToType(ChunkSectionLayer.SOLID)}
-	 *       （与场景方块同类型）—— 若绿块不可见，说明<b>区块渲染类型在 PiP 里画不出来</b>，
-	 *       那就是场景空白的原因。</li>
-	 * </ul>
+	 * <p>所以这里只统计一次：有多少元素、多少可见、每个 WorldSection 里有多少方块
+	 * （`Selection` 为空说明 schematic 没加载 —— 那种情况下 `renderLayer` 会静默 return）。
 	 */
 	private static final class TracingRenderer extends PonderSceneRenderer {
-
-		private static final boolean DEBUG_QUADS = true;
 
 		private static int logged;
 
@@ -125,41 +112,6 @@ public final class PonderPipRendererFix {
 			}
 
 			super.renderToTexture(state, poseStack, collector);
-
-			if (DEBUG_QUADS)
-				debugQuads(state, poseStack, collector);
-		}
-
-		/** 画出两块对照色块。 */
-		private static void debugQuads(PonderSceneRenderState state, PoseStack poseStack,
-									   SubmitNodeCollector collector) {
-			int guiScale = Math.max(1, state.window().guiScale);
-			float halfW = state.width() * guiScale / 2f;
-			float halfH = state.height() * guiScale / 2f;
-			float fullW = state.width() * guiScale;
-			float fullH = state.height() * guiScale;
-
-			quad(poseStack, collector, PonderRenderTypes.gui(), 0, 0, halfW, halfH, 0xFFFF0000);
-			quad(poseStack, collector, RenderHelper.convertLayerToType(ChunkSectionLayer.SOLID), halfW, halfH,
-				fullW, fullH, 0xFF00FF00);
-		}
-
-		private static void quad(PoseStack poseStack, SubmitNodeCollector collector, RenderType type,
-								 float x0, float y0, float x1, float y1, int color) {
-			poseStack.pushPose();
-			poseStack.setIdentity();
-			collector.submitCustomGeometry(poseStack, type, (pose, consumer) -> {
-				Matrix4f matrix = pose.pose();
-				consumer.addVertex(matrix, x0, y0, 0)
-					.setColor(color);
-				consumer.addVertex(matrix, x0, y1, 0)
-					.setColor(color);
-				consumer.addVertex(matrix, x1, y1, 0)
-					.setColor(color);
-				consumer.addVertex(matrix, x1, y0, 0)
-					.setColor(color);
-			});
-			poseStack.popPose();
 		}
 
 		/** 打印场景里有多少元素、其中多少是可见的（全反射，只读）。 */
@@ -175,25 +127,54 @@ public final class PonderPipRendererFix {
 					return;
 				}
 				int visible = 0;
-				StringBuilder names = new StringBuilder();
+				StringBuilder detail = new StringBuilder();
 				for (Object element : elements) {
-					if (names.length() < 200)
-						names.append(element.getClass()
-							.getSimpleName())
-							.append(' ');
+					boolean isVisible = true;
 					try {
-						Object result = element.getClass()
+						isVisible = Boolean.TRUE.equals(element.getClass()
 							.getMethod("isVisible")
-							.invoke(element);
-						if (Boolean.TRUE.equals(result))
-							visible++;
+							.invoke(element));
 					} catch (Throwable ignored) {
+					}
+					if (isVisible)
 						visible++;
+					if (detail.length() < 400) {
+						detail.append(element.getClass()
+							.getSimpleName())
+							.append(isVisible ? "(可见" : "(隐藏")
+							.append(",方块=")
+							.append(countSectionBlocks(element))
+							.append(") ");
 					}
 				}
-				Create.LOGGER.info("[ponder] 场景元素 total={} visible={} [{}]", elements.size(), visible, names);
+				Create.LOGGER.info("[ponder] 场景元素 total={} visible={} {}", elements.size(), visible, detail);
 			} catch (Throwable t) {
 				Create.LOGGER.warn("[ponder] 读取场景元素失败: {}", t.toString());
+			}
+		}
+
+		/** 反射读 WorldSectionElementImpl#section（Selection 是 Iterable&lt;BlockPos&gt;）并数个数。 */
+		private static String countSectionBlocks(Object element) {
+			try {
+				Field field = element.getClass()
+					.getDeclaredField("section");
+				field.setAccessible(true);
+				Object section = field.get(element);
+				if (section == null)
+					return "null";
+				if (!(section instanceof Iterable<?> iterable))
+					return "未实现Iterable";
+				int count = 0;
+				for (Object ignored : iterable) {
+					if (++count > 100000)
+						break;
+				}
+				return String.valueOf(count);
+			} catch (NoSuchFieldException e) {
+				return "-";
+			} catch (Throwable t) {
+				return "err:" + t.getClass()
+					.getSimpleName();
 			}
 		}
 	}
