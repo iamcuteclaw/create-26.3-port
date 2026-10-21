@@ -171,8 +171,23 @@ public abstract class SmartBlockEntity extends CachedRenderBBBlockEntity
 	public void remove() {}
 
 	/**
-	 * Block destroyed or replaced. Requires Block to call IBE::onRemove
+	 * Block destroyed or replaced.
+	 *
+	 * <p>26.3 删掉了 {@code BlockBehaviour#onRemove}，换成 {@code affectNeighborsAfterRemoval}，而后者在
+	 * {@code LevelChunk#setBlockState} 里是在 {@code removeBlockEntity} <b>之后</b> 才调用的——那时
+	 * {@code level.getBlockEntity(pos)} 已经是 null，所以 {@code IBE#onRemove} 里的
+	 * {@code sbe.destroy()} 永远不执行（传动链/传送带/机械臂等的对称清理全部失效）。
+	 * 这里改用 {@code preRemoveSideEffects}：它在 BE 被移除<b>之前</b> 调用，语义与 1.21.1 的
+	 * {@code onRemove -> IBE::onRemove} 一致。
 	 */
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		// destroy() 会掉落物品/改其它 BE 的状态，只在服务端跑；客户端视觉清理走 invalidate()
+		if (level != null && !level.isClientSide())
+			destroy();
+	}
+
 	public void destroy() {
 		forEachBehaviour(BlockEntityBehaviour::destroy);
 	}

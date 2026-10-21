@@ -50,6 +50,14 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 
 	private static final int MAX_SIZE = 3;
 
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		// 26.3: 必须在 BE 还在时拆分多块结构（affectNeighborsAfterRemoval 时 getBlockEntity 已是 null）
+		super.preRemoveSideEffects(pos, state);
+		if (level != null && !level.isClientSide())
+			ConnectivityHandler.splitMulti(this);
+	}
+
 	protected IFluidHandler fluidCapability;
 	protected boolean forceFluidLevelUpdate;
 	protected FluidTank tankInventory;

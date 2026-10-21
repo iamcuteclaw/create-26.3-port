@@ -13,6 +13,7 @@ import com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.inventory.VersionedInventoryWrapper;
+import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.foundation.mixin.accessor.ItemStackHandlerAccessor;
 import com.simibubi.create.foundation.utility.SameSizeCombinedInvWrapper;
 import com.simibubi.create.infrastructure.config.AllConfigs;
@@ -44,6 +45,16 @@ import com.simibubi.create.foundation.transfer.IItemHandler;
 public class ItemVaultBlockEntity extends SmartBlockEntity implements IMultiBlockEntityContainer.Inventory, Clearable {
 	protected ICapabilityProvider<IItemHandler> itemCapability = null;
 	protected InventoryIdentifier invId;
+
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		// 26.3: 必须在 BE 还在时掉落内容并拆分多块（affectNeighborsAfterRemoval 时 getBlockEntity 已是 null）
+		super.preRemoveSideEffects(pos, state);
+		if (level == null || level.isClientSide())
+			return;
+		ItemHelper.dropContents(level, pos, inventory);
+		ConnectivityHandler.splitMulti(this);
+	}
 
 	protected ItemStackHandler inventory;
 	protected BlockPos controller;
