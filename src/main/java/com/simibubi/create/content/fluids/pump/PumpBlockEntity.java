@@ -69,6 +69,11 @@ public class PumpBlockEntity extends KineticBlockEntity {
 		if (level.isClientSide() && !isVirtual())
 			return;
 
+		// 泵口前放置/挖掉储罐等改动会让缓存的 PipeConnection#source 失效（它一旦确定就不会再重判，
+		// 见 PipeConnection#isSourceOutdated）。泵只有两个连接，每 tick 校验一次代价可以忽略；
+		// 这样不依赖 neighborChanged / scheduleTick 是否被正确派发也能自愈。
+		validateConnectionSources();
+
 		if (scheduleFlip) {
 			level.setBlockAndUpdate(worldPosition,
 				getBlockState().setValue(PumpBlock.FACING, getBlockState().getValue(PumpBlock.FACING)
@@ -96,6 +101,28 @@ public class PumpBlockEntity extends KineticBlockEntity {
 			return;
 
 		updatePressureChange();
+	}
+
+	/**
+	 * 泵口外的方块变化（放上 / 挖掉流体储罐等）会让已经缓存的连接源失效：{@code PipeConnection#source}
+	 * 一旦确定就不会再重新判定，于是泵会一直按"对着空气"或"对着储罐"的旧状态工作。
+	 * 这里检测到不一致就重置压力网络，让它下一 tick 重新 {@code determineSource}。
+	 */
+	private void validateConnectionSources() {
+		FluidTransportBehaviour behaviour = getBehaviour(FluidTransportBehaviour.TYPE);
+		if (behaviour == null || behaviour.interfaces == null)
+			return;
+
+		BlockState state = getBlockState();
+		for (Direction side : Iterate.directions) {
+			if (!behaviour.canHaveFlowToward(state, side))
+				continue;
+			PipeConnection connection = behaviour.getConnection(side);
+			if (connection == null || !connection.isSourceOutdated(level, worldPosition))
+				continue;
+			behaviour.wipePressure();
+			return;
+		}
 	}
 
 	public void updatePressureChange() {

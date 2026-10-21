@@ -186,6 +186,33 @@ public class PipeConnection {
 		return true;
 	}
 
+	/**
+	 * 26.3: {@link #source} 一旦确定就会一直沿用（只有 {@link #wipePressure()} 才会清空），
+	 * 而 {@code manageFlows}/{@code manageSource} 只在 source 为空时才调用 {@link #determineSource}。
+	 *
+	 * <p>于是"泵口前面本来是空气、后来放上储罐"或反之时，连接仍然指向旧的 open-end / 旧储罐，
+	 * 表现为：向空气输出的泵在放上储罐后依旧喷泄露粒子、且永远灌不进液体；
+	 * 向储罐输出的泵在挖掉储罐后依旧不泄露。
+	 *
+	 * <p>这里判断缓存下来的 source 类型是否还符合当前世界状态；返回 true 表示需要重新判定。
+	 * 判断口径刻意与 {@link #determineSource} 保持一致，避免每次 tick 反复 wipe。
+	 */
+	public boolean isSourceOutdated(Level world, BlockPos pos) {
+		if (!source.isPresent())
+			return false;
+
+		FlowSource current = source.get();
+		boolean openEnd = FluidPropagator.isOpenEnd(world, pos, side);
+		if (openEnd)
+			return !(current instanceof OpenEndedPipe);
+		if (current instanceof OpenEndedPipe)
+			return true;
+
+		boolean hasCapability =
+			FluidPropagator.hasFluidCapability(world, pos.relative(side), side.getOpposite());
+		return hasCapability != (current instanceof FlowSource.FluidHandler);
+	}
+
 	public void tickFlowProgress(Level world, BlockPos pos) {
 		if (!hasFlow())
 			return;

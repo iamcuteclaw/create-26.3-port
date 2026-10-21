@@ -81,6 +81,9 @@ public class CreateClient {
 		// 加载完成时补一次默认值，否则打开 Ponder 会崩（editingMode accessed too early）。
 		modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent event) ->
 			event.enqueueWork(com.simibubi.create.foundation.config.CatnipConfigDefaults::applyIfNeeded));
+		// 26.3: Ponder 键位若落地为"未绑定"，这里补回默认 W（并打一行日志便于排查）
+		modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent event) ->
+			event.enqueueWork(com.simibubi.create.foundation.config.PonderKeybindDefaults::applyIfNeeded));
 		modEventBus.addListener(AllParticleTypes::registerFactories);
 		// 26.3: custom arm poses moved from PlayerRendererMixin to IClientItemExtensions
 		modEventBus.addListener(CreateClient::registerClientExtensions);
