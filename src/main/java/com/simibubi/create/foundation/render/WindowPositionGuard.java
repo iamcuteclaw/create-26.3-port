@@ -30,12 +30,12 @@ import net.minecraft.client.Minecraft;
  */
 public class WindowPositionGuard {
 
-	/** 校验窗口位置的帧数（5 tick ≈ 250ms）。 */
-	private static final int TICKS = 5;
+	/** 校验窗口位置的帧数（10 帧 ≈ 160ms，足够覆盖系统那一下位移）。 */
+	private static final int FRAMES = 10;
 
 	private static int lockX;
 	private static int lockY;
-	private static int ticksLeft;
+	private static int framesLeft;
 
 	/** 记下当前窗口位置；随后 {@link #onClientTick()} 会在几帧内把它按住。 */
 	public static void snapshot(Window window) {
@@ -46,13 +46,20 @@ public class WindowPositionGuard {
 			return;
 		lockX = pos[0];
 		lockY = pos[1];
-		ticksLeft = TICKS;
+		framesLeft = FRAMES;
 	}
 
-	public static void onClientTick() {
-		if (ticksLeft <= 0)
+	/**
+	 * 每帧调用（{@code RenderFrameEvent.Pre}）。
+	 *
+	 * <p>必须**每帧**检查而不是每 tick：系统把窗口挪走是在输入处理阶段发生的，
+	 * 若拖到下一个 tick（最多 50ms）才复位，中间那几帧就会露出桌面 —— 也就是
+	 * 「闪一下桌面」。放在帧首检查，位移与复位发生在同一帧渲染之前，肉眼看不到。
+	 */
+	public static void onRenderFrame() {
+		if (framesLeft <= 0)
 			return;
-		ticksLeft--;
+		framesLeft--;
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft == null)
 			return;
@@ -68,7 +75,7 @@ public class WindowPositionGuard {
 		SDLVideo.SDL_SetWindowPosition(window.handle(), lockX, lockY);
 		Create.LOGGER.info("[mouse] window moved by {},{} → restored to {},{}", pos[0] - lockX,
 			pos[1] - lockY, lockX, lockY);
-		ticksLeft = 1;
+		framesLeft = 1;
 	}
 
 	private static int[] readPosition(Window window) {

@@ -127,12 +127,6 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 @EventBusSubscriber(Dist.CLIENT)
 public class ClientEvents {
 	@SubscribeEvent
-	public static void onWindowGuardTick(ClientTickEvent.Post event) {
-		// 无边框全屏下「按住右键开界面」会让系统把窗口挪走，这里在随后几帧内复位
-		com.simibubi.create.foundation.render.WindowPositionGuard.onClientTick();
-	}
-
-	@SubscribeEvent
 	public static void onTickPre(ClientTickEvent.Pre event) {
 		onTick(true);
 	}
@@ -305,6 +299,9 @@ public class ClientEvents {
 
 	@SubscribeEvent
 	public static void onRenderFrame(RenderFrameEvent.Pre event) {
+		// 无边框全屏下「按住右键开界面」会让系统把窗口挪到光标处，
+		// 放在帧首检查并复位：位移与复位都在本帧渲染之前完成，不会露出桌面。
+		com.simibubi.create.foundation.render.WindowPositionGuard.onRenderFrame();
 		if (!isGameActive())
 			return;
 		TurntableHandler.gameRenderFrame(event.getPartialTick());
