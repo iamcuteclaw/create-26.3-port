@@ -89,11 +89,21 @@ public class SawRenderer extends SafeBlockEntityRenderer<SawBlockEntity> {
 		// 移植时换成了普通的 partial(...) —— **丢了这一步朝向变换**，
 		// 于是刀片永远朝 +Z（正好是 hasShaftTowards 说的「动力输入那侧」），
 		// 表现为「锯片始终和动力输入处重合」。
-		CreateBuffer superBuffer = CreateBuffers.partialFacing(partial, blockState,
-			blockState.getValue(SawBlock.FACING));
+		//
+		// ⚠️ 顺序：上游 1.21.1 的 SuperByteBuffer 是**立即烘焙**（新变换乘在左边，
+		// 作用在方块空间），而我们的 transforms() 是 PoseStack **后乘**（新变换作用在
+		// 已有变换之后的模型空间）。两者顺序正好相反，所以这里必须**先**推 rotateCentered、
+		// **再**做 rotateToFace，合成为 R_extra·R_face 才等价于上游的「先摆正、再绕世界的
+		// 竖直轴转 90°」。
+		//
+		// 反了会怎样：朝下放的锯子（FACING=DOWN）刀片中心相对坐标 (0,0,6.5)，
+		//   上游 R90·R_face → 先转成 (0,-6.5,0)，再绕竖直轴转（不变）= 垂直挂在正下方 ✓
+		//   我们 R_face·R90 → 先在平面内转成 (6.5,0,0)，再摆正 = 横在方块右边 ✗
+		CreateBuffer superBuffer = CreateBuffers.partial(partial, blockState);
 		if (rotate) {
 			superBuffer.rotateCentered(AngleHelper.rad(90), Direction.UP);
 		}
+		CreateBuffers.rotateToFace(superBuffer, blockState.getValue(SawBlock.FACING), 0, Direction.SOUTH);
 		superBuffer.color(0xFFFFFF)
 			.light(light)
 			.renderInto(ms, buffer.getBuffer(RenderTypes.cutoutMipped()));
