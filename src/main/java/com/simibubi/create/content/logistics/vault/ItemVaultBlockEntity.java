@@ -48,13 +48,15 @@ public class ItemVaultBlockEntity extends SmartBlockEntity implements IMultiBloc
 
 	@Override
 	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-		// 26.3: 必须在 BE 还在时掉落内容并拆分多块（affectNeighborsAfterRemoval 时 getBlockEntity 已是 null）
+		// 26.3: 必须在 BE 还存在时拿到它（affectNeighborsAfterRemoval 时 getBlockEntity 已是 null）
 		super.preRemoveSideEffects(pos, state);
 		if (level == null || level.isClientSide())
 			return;
-		// 同 FluidTank：移除分支不更新 BE 缓存的 blockState，removeController 会把方块放回去（挖掘回弹）
-		refreshBlockState();
+		// 照 1.21.1 的顺序：掉落内容 -> 摘掉 BE -> splitMulti。
+		// 若先 splitMulti，会对已处于"被移除"位置的本 BE 调 removeController()，
+		// 它用旧 blockState 调 setBlock 导致方块回弹。
 		ItemHelper.dropContents(level, pos, inventory);
+		level.removeBlockEntity(pos);
 		ConnectivityHandler.splitMulti(this);
 	}
 
