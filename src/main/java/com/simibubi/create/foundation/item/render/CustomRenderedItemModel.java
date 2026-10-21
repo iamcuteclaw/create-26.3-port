@@ -36,6 +36,15 @@ public class CustomRenderedItemModel implements ItemModel {
 			return;
 		}
 
+		// GUI 界面（物品栏/创造模式/固定展示）里走**普通物品模型**：
+		// GUI 的渲染管线只认 GuiRenderState（sprite/text 批次），不接受
+		// submitCustomGeometry 提交的自定义几何 ⇒ 自绘物品在 GUI 里会是空图标。
+		if (displayContext == ItemDisplayContext.GUI || displayContext == ItemDisplayContext.FIXED
+			|| displayContext == ItemDisplayContext.GROUND || displayContext == ItemDisplayContext.ON_SHELF) {
+			originalModel.update(output, item, resolver, displayContext, level, owner, seed);
+			return;
+		}
+
 		// 原模型单独解析一份，稍后由 PartialItemModelRenderer 原样重放（保留 GUI/手持等变换）
 		ItemStackRenderState base = new ItemStackRenderState();
 		originalModel.update(base, item, resolver, displayContext, level, owner, seed);
