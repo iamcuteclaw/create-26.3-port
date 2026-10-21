@@ -299,11 +299,11 @@ public class ClientEvents {
 
 	@SubscribeEvent
 	public static void onRenderFrame(RenderFrameEvent.Pre event) {
-		// 无边框全屏下「按住右键开界面」会让系统把窗口挪到光标处 ——
-		// 已按要求禁用无边框全屏（只留 关 / 独占），这里每帧确保它不会被重新打开；
-		// 位置锁保留作兜底。
-		com.simibubi.create.foundation.render.WindowModeFix.enforce(net.minecraft.client.Minecraft
-			.getInstance());
+		// 无边框全屏已经恢复（真因是 ValueSettingsScreen 的 setCursor 用错了 SDL API，
+		// 已在 740158f69 修掉）。这里只做一次性还原：把当初被强制写成 true 的
+		// exclusiveFullscreen 改回 false，让显示模式选择回到原样。
+		com.simibubi.create.foundation.render.WindowModeFix.restoreBorderless(
+			net.minecraft.client.Minecraft.getInstance());
 		com.simibubi.create.foundation.render.WindowPositionGuard.onRenderFrame();
 		if (!isGameActive())
 			return;
