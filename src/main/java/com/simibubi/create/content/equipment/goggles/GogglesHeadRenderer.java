@@ -38,6 +38,8 @@ public class GogglesHeadRenderer implements SpecialModelRenderer<BlockStateModel
 	// 头部槽位的轴向（**实测**得出，与直觉相反）：
 	//   -X = 右    +Y = 上    +Z = 后
 	// 之前按 "+X 右 / +Z 前" 猜，结果上下、前后都反了。
+	/** 绕 Y 轴的额外旋转（度）：把镜片面从侧面转到正面。 */
+	private static final float ROTATE_Y = 90f;
 	private static final float OFFSET_X = -0.1f;   // 向右
 	private static final float OFFSET_Y = +0.5f;   // 向上
 	private static final float OFFSET_Z = +0.4f;   // 向后
@@ -56,7 +58,11 @@ public class GogglesHeadRenderer implements SpecialModelRenderer<BlockStateModel
 		// 头部槽位里，vanilla 把物品放在**头顶上方**，而护目镜要贴在**脸上**。
 		// 模型（models/block/goggles.json）的镜框在 x 4..12 / y 6..9 / z 3..4，
 		// 绑带是 z 4..12 的大盒子（绕头一圈）—— 也就是它本身就以"正面贴脸"为前提。
-		// 这里把整体挪到脸的位置：向上、向后、向右。
+		// 头部槽位的变换里带了 90° 的旋转，导致镜片面朝着**玩家的左侧**（截图里是
+		// 头右边伸出来的一条黄边），而不是正对前方。
+		// 这里在头部空间里再转 90°，把镜片面转到正面（头空间 +X → -Z）。
+		poseStack.rotateY(ROTATE_Y);
+		// 再把整体挪到脸的位置：向上、向后、向右。
 		poseStack.translate(OFFSET_X, OFFSET_Y, OFFSET_Z);
 		renderer.render(model, lightCoords);
 		buffer.submit(collector, poseStack);
