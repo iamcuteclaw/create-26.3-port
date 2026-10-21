@@ -93,9 +93,10 @@ public class CuckooClockRenderer extends KineticBlockEntityRenderer<CuckooClockB
 
 	@Override
 	protected CreateBuffer getRotatedModel(CuckooClockBlockEntity be, BlockState state) {
-		return CreateBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state, state
-				.getValue(CuckooClockBlock.HORIZONTAL_FACING)
-				.getOpposite());
+		// SHAFT_HALF 的伸出方向是 +Z，钟摆的轴指向 CuckooClockBlock#HORIZONTAL_FACING。
+		// （上游两参 partialFacing 隐含 state.getValue(FACING)，不能带 getOpposite。）
+		return CreateBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state,
+			state.getValue(CuckooClockBlock.HORIZONTAL_FACING));
 	}
 
 	private CreateBuffer rotateHand(CreateBuffer buffer, float angle, Direction facing) {
