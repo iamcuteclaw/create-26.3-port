@@ -355,15 +355,19 @@ public class FluidPipeBlock extends PipeBlock implements SimpleWaterloggedBlock,
 
 	/**
 	 * mc26.3：原版 {@link net.minecraft.world.level.block.PipeBlock} 的形状是按
-	 * NORTH/EAST/... 方向布尔属性生成的，而 Create 的管道用的是自己的连接系统、
-	 * <b>不维护这些属性</b> → 形状退化成一个中心小盒子（高亮框缩在方块内部、交互点极小）。
+	 * NORTH/EAST/... 方向布尔属性生成的（中间 4..12 的方管 + 各连接方向延伸到方块边界的臂），
+	 * 而 Create 一直正确维护着这些属性（见 {@code updateBlockState}），
+	 * 1.21.1 的 {@code FluidPipeBlock} 同样<b>没有覆写 getShape</b>、直接用原版结果。
 	 *
-	 * <p>这里直接给出 Create 管道本体的形状（4..12 的方管，与管道模型一致）。
+	 * <p>移植时曾怀疑"形状退化成一个中心小盒子"而把这里写死成 4..12 的方管，
+	 * 结果铜管道的选中框比玻璃管道（走 {@link AxisPipeBlock}，整块形状）小一圈、
+	 * 交互区域也只有中间 8×8×8。这里改回委托原版，只有真的退化时才兜底用方管。
 	 */
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 								  CollisionContext context) {
-		return PIPE_SHAPE;
+		VoxelShape shape = super.getShape(state, level, pos, context);
+		return shape.isEmpty() ? PIPE_SHAPE : shape;
 	}
 
 	@Override
