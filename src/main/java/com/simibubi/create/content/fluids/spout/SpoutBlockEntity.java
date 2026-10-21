@@ -71,7 +71,7 @@ public class SpoutBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 				(be, context) -> {
 					// TEMP 诊断：确认外部（管道/桶）从哪一面查询注液器的流体能力，
 					// 用来确认 `context != Direction.DOWN` 这个判断是否挡住了进液。
-					logQueryContext(context);
+					logQueryContext(be, context);
 					if (context != Direction.DOWN)
 						return FluidHandlerResourceView.of(be.tank.getCapability());
 					return null;
@@ -79,19 +79,34 @@ public class SpoutBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 		);
 	}
 
-	private static final java.util.Set<Direction> TEMP_LOGGED_CONTEXTS = java.util.EnumSet.noneOf(Direction.class);
-	private static boolean tempLoggedNullContext;
+	/** 客户端/服务端各记一份：客户端那份是渲染时问的，只有服务端那份才代表真正会传输的连接。 */
+	private static final java.util.Set<Direction> TEMP_LOGGED_CLIENT = java.util.EnumSet.noneOf(Direction.class);
+	private static final java.util.Set<Direction> TEMP_LOGGED_SERVER = java.util.EnumSet.noneOf(Direction.class);
+	private static boolean tempLoggedNullClient;
+	private static boolean tempLoggedNullServer;
 
-	private static void logQueryContext(Direction context) {
+	private static void logQueryContext(SpoutBlockEntity be, Direction context) {
+		boolean client = be.getLevel() != null && be.getLevel()
+			.isClientSide();
+		java.util.Set<Direction> logged = client ? TEMP_LOGGED_CLIENT : TEMP_LOGGED_SERVER;
+
+		String side = client ? "client" : "server";
 		if (context == null) {
-			if (tempLoggedNullContext)
+			if (client ? tempLoggedNullClient : tempLoggedNullServer)
 				return;
-			tempLoggedNullContext = true;
-			com.simibubi.create.Create.LOGGER.info("[spout] 能力被查询 context=null（不指定面）");
+			if (client)
+				tempLoggedNullClient = true;
+			else
+				tempLoggedNullServer = true;
+			com.simibubi.create.Create.LOGGER.info("[spout] ({}) 能力被查询 context=null（不指定面）", side);
 			return;
 		}
-		if (TEMP_LOGGED_CONTEXTS.add(context))
-			com.simibubi.create.Create.LOGGER.info("[spout] 能力被查询 context={}", context);
+		if (!logged.add(context))
+			return;
+
+		FluidStack contained = be.tank.getCapability()
+			.getFluidInTank(0);
+		com.simibubi.create.Create.LOGGER.info("[spout] ({}) 能力被查询 context={} 当前罐内={}", side, context, contained);
 	}
 
 	@Override
@@ -102,6 +117,11 @@ public class SpoutBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 	@Override
 	public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
 		tank = SmartFluidTankBehaviour.single(this, 1000);
+		// TEMP 诊断：罐内一旦变化就打一行，用来确认流体到底有没有进到注液器
+		tank.whenFluidUpdates(() -> com.simibubi.create.Create.LOGGER
+			.info("[spout] ({}) 罐内变化 -> {}", (getLevel() != null && getLevel().isClientSide()) ? "client" : "server",
+				tank.getPrimaryTank()
+					.getRenderedFluid()));
 		behaviours.add(tank);
 
 		beltProcessing = new BeltProcessingBehaviour(this).whenItemEnters(this::onItemReceived)
