@@ -66,10 +66,15 @@ public class PumpBlock extends DirectionalKineticBlock
 
 	@Override
 	public void neighborChanged(BlockState state, Level world, BlockPos pos, Block otherBlock, Orientation orientation, boolean movedByPiston) {
-		Direction d = FluidPropagator.validateNeighbourChange(state, world, pos, otherBlock);
-		if (d == null)
+		if (world.isClientSide())
 			return;
-		if (!isOpenAt(state, d))
+		// 26.3: neighborChanged 不再提供 neighborPos，validateNeighbourChange 只能靠"扫邻居方块类型"
+		// 反推方向，在"泵口放入/挖掉储罐"这类场景不可靠，导致 open-end 状态不重算：
+		//   - 原本向空气输出，放上储罐后仍喷泄露粒子；
+		//   - 原本向储罐输出，挖掉储罐后不泄露。
+		// 泵的数量很少，干脆邻居一变就重算一次压力网络（propagateChangedPipe 只发 client 数据，
+		// 不改方块状态，不会形成循环）。
+		if (otherBlock instanceof FluidPipeBlock || otherBlock instanceof PumpBlock)
 			return;
 		world.scheduleTick(pos, this, 1, TickPriority.HIGH);
 	}
