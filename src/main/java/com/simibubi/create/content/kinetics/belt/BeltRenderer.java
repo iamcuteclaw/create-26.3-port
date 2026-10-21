@@ -156,9 +156,19 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 				};
 
 				CreateBuffer superBuffer = CreateBuffers.partial(AllPartialModels.BELT_PULLEY, blockState);
+				// 顺序要点：**先做旋转动画，再套「摆正」变换**。
+				//
+				// 上游 1.21.1 的 SuperByteBuffer 是依序烘焙（新变换乘在左边）：
+				//     v' = R_spin · R_pre · v      → 旋转落在**方块空间**
+				// 我们的 transforms()/transform() 都是 PoseStack **后乘**：
+				//     M = R_pre · R_spin           → 旋转落在**模型空间**
+				// 而滑轮模型是躺着的、靠 R_pre 里的 rotateXDegrees(90) 立起来，
+				// 旋转一旦落在模型空间就会绕到模型自己的 Y 轴
+				// ⇒ 表现为「传动杆从绕 X 变成绕 Y」。
+				// 调换顺序后合成 R_spin · R_pre，与上游一致。
+				KineticBlockEntityRenderer.standardKineticRotationTransform(superBuffer, be, light);
 				superBuffer.transform(matrixStackSupplier.get());
-				KineticBlockEntityRenderer.standardKineticRotationTransform(superBuffer, be, light)
-					.renderInto(ms, vb);
+				superBuffer.renderInto(ms, vb);
 			}
 		}
 
