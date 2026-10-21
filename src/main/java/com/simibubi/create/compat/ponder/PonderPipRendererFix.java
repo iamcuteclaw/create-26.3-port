@@ -120,7 +120,7 @@ public final class PonderPipRendererFix {
 			if (scene == null)
 				return;
 			Object world = scene.getWorld();
-			Create.LOGGER.info("[ponder] 虚拟世界: 方块表大小={}", countStoredBlocks(world));
+			Create.LOGGER.info("[ponder] 虚拟世界 {}", describeWorld(world));
 			try {
 				Field field = PonderScene.class.getDeclaredField("elements");
 				field.setAccessible(true);
@@ -156,25 +156,51 @@ public final class PonderPipRendererFix {
 			}
 		}
 
-		/** 反射读 SchematicLevel#blocks（虚拟世界实际存放的方块表）的大小。 */
-		private static String countStoredBlocks(Object world) {
+		/**
+		 * 反射读 SchematicLevel 的 blocks / anchor / bounds，并把方块表的键样例打出来，
+		 * 好和 Selection 的坐标样例对比 —— 若两者差一个固定偏移，就是坐标系没对齐。
+		 */
+		private static String describeWorld(Object world) {
 			if (world == null)
 				return "无world";
-			for (Class<?> type = world.getClass(); type != null; type = type.getSuperclass()) {
-				try {
-					Field field = type.getDeclaredField("blocks");
-					field.setAccessible(true);
-					Object value = field.get(world);
-					if (value instanceof Map<?, ?> map)
-						return String.valueOf(map.size());
-					return "非Map";
-				} catch (NoSuchFieldException ignored) {
-				} catch (Throwable t) {
-					return "err:" + t.getClass()
-						.getSimpleName();
+			StringBuilder sb = new StringBuilder();
+			sb.append("方块表=")
+				.append(safeGet(world, "blocks", v -> v instanceof Map<?, ?> m ? String.valueOf(m.size()) : "非Map"));
+			sb.append(" anchor=")
+				.append(safeGet(world, "anchor", String::valueOf));
+			sb.append(" bounds=")
+				.append(safeGet(world, "bounds", String::valueOf));
+			Object blocks = rawGet(world, "blocks");
+			if (blocks instanceof Map<?, ?> map) {
+				sb.append(" 方块键样例=");
+				int i = 0;
+				for (Object key : map.keySet()) {
+					if (i++ >= 6)
+						break;
+					sb.append(key)
+						.append(' ');
 				}
 			}
-			return "没找到blocks字段";
+			return sb.toString();
+		}
+
+		private static Object rawGet(Object target, String name) {
+			for (Class<?> type = target.getClass(); type != null; type = type.getSuperclass()) {
+				try {
+					Field field = type.getDeclaredField(name);
+					field.setAccessible(true);
+					return field.get(target);
+				} catch (NoSuchFieldException ignored) {
+				} catch (Throwable t) {
+					return null;
+				}
+			}
+			return null;
+		}
+
+		private static String safeGet(Object target, String name, java.util.function.Function<Object, String> render) {
+			Object value = rawGet(target, name);
+			return value == null ? "无" : render.apply(value);
 		}
 
 		/**
@@ -208,7 +234,15 @@ public final class PonderPipRendererFix {
 						.isAir())
 						nonAir++;
 				}
-				return "位置=" + total + ",非空气=" + nonAir;
+				StringBuilder sb = new StringBuilder("位置=" + total + ",非空气=" + nonAir + ",坐标样例=");
+				int shown = 0;
+				for (Object entry : iterable) {
+					if (shown++ >= 6)
+						break;
+					sb.append(entry)
+						.append(' ');
+				}
+				return sb.toString();
 			} catch (NoSuchFieldException e) {
 				return "-";
 			} catch (Throwable t) {
