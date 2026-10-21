@@ -29,7 +29,13 @@ public class DrillRenderer extends KineticBlockEntityRenderer<DrillBlockEntity> 
 
 	@Override
 	protected CreateBuffer getRotatedModel(DrillBlockEntity be, BlockState state) {
-		return CreateBuffers.partial(AllPartialModels.DRILL_HEAD, state);
+		// 上游用的是 CachedBuffers.partialFacing(DRILL_HEAD, state)，
+		// 端口写成了 partial(...) —— **丢掉了朝向变换**，
+		// 而 mc26.3 的 PartialModel 又不吃 blockstate 的 x/y 旋转 ⇒ 钻头永远朝默认 +Z。
+		// DRILL_HEAD 的钻头尖在 +Z 端（geometry [5,5,9]→[11,11,12]），
+		// 钻头指向方块的 FACING（轴在 FACING.getOpposite() 侧，见 DrillBlock#hasShaftTowards）。
+		return CreateBuffers.partialFacing(AllPartialModels.DRILL_HEAD, state,
+			state.getValue(DrillBlock.FACING));
 	}
 
 	public static void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld,
