@@ -2,7 +2,6 @@ package com.simibubi.create.foundation.mixin.compat.mc26;
 
 import org.lwjgl.sdl.SDLMouse;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -44,10 +43,6 @@ public class MouseHandlerMixin {
 	@Unique
 	private static int create$pressedMask;
 
-	/** 仅用于诊断日志。 */
-	@Shadow
-	private boolean mouseGrabbed;
-
 	/**
 	 * 在事件分发**之前**记录按键状态。
 	 *
@@ -77,20 +72,6 @@ public class MouseHandlerMixin {
 		SDLMouse.SDL_SetWindowRelativeMouseMode(window2.handle(), false);
 	}
 
-	/** 诊断：releaseMouse 是否被调用、当时 mouseGrabbed 是什么。 */
-	@Inject(method = "releaseMouse", at = @At("HEAD"))
-	private void create$logRelease(CallbackInfo ci) {
-		com.simibubi.create.Create.LOGGER.info("[mouse] releaseMouse() called grabbed={} mask={} screen={}",
-			mouseGrabbed, create$pressedMask, Minecraft.getInstance().gui.screen());
-	}
-
-	/** 诊断：grabMouse 是否被调用、当时 mouseGrabbed 是什么。 */
-	@Inject(method = "grabMouse", at = @At("HEAD"))
-	private void create$logGrab(CallbackInfo ci) {
-		com.simibubi.create.Create.LOGGER.info("[mouse] grabMouse() called grabbed={} mask={} screen={}",
-			mouseGrabbed, create$pressedMask, Minecraft.getInstance().gui.screen());
-	}
-
 	/**
 	 * 打开界面时（{@code releaseMouse}）：按住键就什么都不做。
 	 *
@@ -103,15 +84,8 @@ public class MouseHandlerMixin {
 		if (create$pressedMask != 0) {
 			// 无边框全屏下，系统会在这个瞬间把窗口挪走一格 —— 记下位置，随后几帧按住它
 			com.simibubi.create.foundation.render.WindowPositionGuard.snapshot(window);
-			// 诊断：确认这条跳过分支真的走到了（若仍然拖窗，说明问题不在 SDL 光标上）
-			com.simibubi.create.Create.LOGGER.info(
-				"[mouse] skip SDL release (mask={}) screen={} window={}x{}", create$pressedMask,
-				Minecraft.getInstance().gui.screen(), window.getWidth(), window.getHeight());
 			return;
 		}
-		// 诊断：没被跳过时才走这里 —— 说明按键状态没记到（那窗口被拖就是这条路径造成的）
-		com.simibubi.create.Create.LOGGER.info("[mouse] CALL SDL release at {},{} (mask=0) screen={}",
-			x, y, Minecraft.getInstance().gui.screen());
 		InputConstants.releaseMouse(window, x, y);
 	}
 
