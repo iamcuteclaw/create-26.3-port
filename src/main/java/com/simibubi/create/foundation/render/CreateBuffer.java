@@ -50,6 +50,25 @@ public class CreateBuffer implements SuperByteBuffer {
 		this.modelAxis = modelAxis;
 	}
 
+	/**
+	 * {@link #getModelAxis()} 被 rotateToFace 摆到世界里的**哪个方向**。
+	 * 为 {@code null} 表示未知/没有转过。
+	 * <p>
+	 * 用途：网络规定的旋转方向（{@code rotationDirection}）若正好是它的反面，
+	 * 说明模型被转了 180°，此时绕 modelAxis 转等于绕 -rotationDirection 转，
+	 * 渲染旋向会与实际相反 —— 需要把模型轴取反。见
+	 * {@link com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer#kineticRotationTransform}。
+	 */
+	private net.minecraft.core.Direction modelAxisWorld;
+
+	public net.minecraft.core.Direction getModelAxisWorld() {
+		return modelAxisWorld;
+	}
+
+	public void setModelAxisWorld(net.minecraft.core.Direction modelAxisWorld) {
+		this.modelAxisWorld = modelAxisWorld;
+	}
+
 	public CreateBuffer(SuperByteBuffer delegate) {
 		this.delegate = delegate;
 	}

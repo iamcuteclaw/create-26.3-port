@@ -37,17 +37,7 @@ public abstract class KineticBlockEntityVisual<T extends KineticBlockEntity> ext
 	}
 
 	public static Axis rotationAxis(BlockState blockState) {
-		Axis axis = (blockState.getBlock() instanceof IRotate irotate) ? irotate.getRotationAxis(blockState) : Axis.Y;
-		// TEMP 诊断（#3 旋转轴）
-		if (com.simibubi.create.content.kinetics.KineticConflictDebug.logOnce("flywheel-axis",
-			blockState.getBlock())) {
-			com.simibubi.create.content.kinetics.KineticConflictDebug.log("flywheel-axis", "block="
-				+ blockState.getBlock() + " axis=" + axis + " facing="
-				+ (blockState.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING)
-					? blockState.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING)
-					: "-"));
-		}
-		return axis;
+		return (blockState.getBlock() instanceof IRotate irotate) ? irotate.getRotationAxis(blockState) : Axis.Y;
 	}
 
 	public static void applyOverstressEffect(KineticBlockEntity be, RotatingInstance... instances) {

@@ -232,28 +232,6 @@ public class RotationPropagator {
 			boolean incompatible =
 				Math.signum(newSpeed) != Math.signum(speedOfNeighbour) && (newSpeed != 0 && speedOfNeighbour != 0);
 
-			// TEMP(诊断 #4/#7)：旋转方向冲突时应该 destroyBlock 让构件掉落，
-			// 实际却「强行改掉整个结构的旋转方向」。这里打印传播时的速度/符号/连接判定。
-			// TEMP(诊断 #4/#7)：「正转接反转」时曲柄的传播从未触发冲突判定，
-			// 所以曲柄相关的传播一律打印（含 newSpeed/oppositeSpeed/邻居数）。
-			boolean isCrank = currentTE instanceof com.simibubi.create.content.kinetics.crank.HandCrankBlockEntity;
-			if (KineticConflictDebug.enabled && (isCrank || incompatible
-				|| (newSpeed != 0 && speedOfCurrent != 0
-					&& Math.signum(newSpeed) != Math.signum(speedOfCurrent)))) {
-				KineticConflictDebug.log("propagate", "at=" + pos + " cur=" + currentTE.getBlockPos()
-					+ " curClass=" + currentTE.getClass()
-						.getSimpleName()
-					+ " nbrClass=" + neighbourTE.getClass()
-						.getSimpleName()
-					+ " curSpeed=" + speedOfCurrent + " nbr=" + neighbourTE.getBlockPos()
-					+ " nbrSpeed=" + speedOfNeighbour + " newSpeed=" + newSpeed
-					+ " oppositeSpeed=" + oppositeSpeed + " incompatible=" + incompatible
-					+ " curHasSource=" + currentTE.hasSource() + " nbrHasSource=" + neighbourTE.hasSource()
-					+ " sameNetwork=" + (currentTE.hasNetwork() && currentTE.network.equals(neighbourTE.network))
-					+ " nbrCount=" + getConnectedNeighbours(currentTE).size()
-					+ " hasNetwork=" + currentTE.hasNetwork());
-			}
-
 			boolean tooFast = Math.abs(newSpeed) > AllConfigs.server().kinetics.maxRotationSpeed.get()
 				|| Math.abs(oppositeSpeed) > AllConfigs.server().kinetics.maxRotationSpeed.get();
 			// Check for both the new speed and the opposite speed, just in case
@@ -266,15 +244,7 @@ public class RotationPropagator {
 
 			// Opposite directions
 			if (incompatible) {
-				// TEMP(诊断 #4/#7)：destroyBlock 明明调用了却没生效？记录返回值与该位置的方块
-				net.minecraft.world.level.block.state.BlockState st = world.getBlockState(pos);
-				boolean destroyed = world.destroyBlock(pos, true);
-				KineticConflictDebug.log("destroyBlock", "pos=" + pos + " block=" + st.getBlock()
-					+ " isAir=" + st.isAir() + " result=" + destroyed
-					+ " curClass=" + currentTE.getClass()
-						.getSimpleName()
-					+ " nbrClass=" + neighbourTE.getClass()
-						.getSimpleName());
+				world.destroyBlock(pos, true);
 				return;
 
 				// Same direction: overpower the slower speed
@@ -438,21 +408,27 @@ public class RotationPropagator {
 	}
 
 	/**
-	 * 找出「与我相连、且仍在按参考速度同向旋转」的部件。
+	 * 这条动力学网络上是否还存在「除我之外的另一个动力源」。
 	 *
-	 * <p>用于冲突检测：符号翻转时若存在这样的部件，说明双方在抢同一个网络，
-	 * 此时应当<b>破坏自己</b>（构件掉落），而不是强行把整个网络的方向改掉。
+	 * <p>用于 {@code applyNewSpeed} 的方向冲突判定：只有<b>多个动力源抢同一个网络</b>时，
+	 * 反向接入的那一方才该被破坏（构件掉落）；而<b>唯一动力源改旋向是正常操作</b>，
+	 * 应当让整个结构跟着它一起转向，绝不能掉落。
 	 *
-	 * <p>为什么不能只靠 {@code propagateNewSource} 里的 incompatible 判定：
-	 * 那条路径先经过 {@code detachKinetics()}，网络失去源时邻居速度会被清零，
-	 * 于是 {@code speedOfNeighbour != 0} 这个前置条件不成立 → 冲突判不出来。
+	 * <p>判据必须是「对方自己会发电」（{@link KineticBlockEntity#isSource()} /
+	 * {@code getGeneratedSpeed() != 0}），<b>不能</b>用「邻居速度非 0」——
+	 * 被自己驱动的部件速度也是非 0，把它当成冲突来源，正是
+	 * 「唯一的曲柄一改旋向就把自己炸掉」的原因。
 	 */
-	public static boolean hasNeighbourRotatingSameWay(KineticBlockEntity be, float referenceSpeed) {
-		if (referenceSpeed == 0)
-			return false;
+	public static boolean hasOtherSourceOnNetwork(KineticBlockEntity be) {
+		if (be.hasNetwork()) {
+			for (KineticBlockEntity member : be.getOrCreateNetwork().members.keySet()) {
+				if (member != be && member.isSource())
+					return true;
+			}
+		}
+		// 兜底：网络还没建立/没包含邻居时，看直接相连的部件里有没有会自己发电的
 		for (KineticBlockEntity neighbour : getConnectedNeighbours(be)) {
-			float speed = neighbour.getTheoreticalSpeed();
-			if (speed != 0 && Math.signum(speed) == Math.signum(referenceSpeed))
+			if (neighbour.isSource())
 				return true;
 		}
 		return false;

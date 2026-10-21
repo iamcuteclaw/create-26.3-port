@@ -112,8 +112,11 @@ public static CreateBuffer standardKineticRotationTransform(CreateBuffer buffer,
 
 	public static CreateBuffer kineticRotationTransform(CreateBuffer buffer, KineticBlockEntity be, Axis axis,
 													   float angle, int light) {
+		// 默认方向必须与 standardKineticRotationTransform（blockstate 模型那条路）一致：
+		// 从方块状态的 facing 取，而不是永远取轴的正方向。
+		// 否则同一个方块的两部分（如手摇曲柄的轴 vs 手柄）会按相反的旋向转。
 		return kineticRotationTransform(buffer, be, axis, angle, light,
-				Direction.get(AxisDirection.POSITIVE, axis));
+				getRotationDirection(be.getBlockState(), axis));
 	}
 
 	public static CreateBuffer kineticRotationTransform(CreateBuffer buffer, KineticBlockEntity be, Axis axis,
@@ -132,12 +135,17 @@ public static CreateBuffer standardKineticRotationTransform(CreateBuffer buffer,
 		// 未被 rotateToFace 的 buffer（blockstate 烘焙的普通方块模型），
 		// buffer 空间 == 世界空间，此时绕世界方向旋转才是对的。
 		Direction modelAxis = buffer.getModelAxis();
-		// TEMP 诊断（#3 旋转轴）：每类方块打一次，看清楚是哪一层给出了错误的轴
-		if (com.simibubi.create.content.kinetics.KineticConflictDebug.logOnce("ber-axis",
-			be.getBlockState().getBlock())) {
-			com.simibubi.create.content.kinetics.KineticConflictDebug.log("ber-axis", "block="
-				+ be.getBlockState().getBlock() + " stateAxis=" + axis + " modelAxis=" + modelAxis
-				+ " rotationDirection=" + rotationDirection + " angle=" + angle);
+		if (modelAxis != null) {
+			// rotateToFace 把这根模型轴摆到了 buffer.getModelAxisWorld() 方向。
+			// 若网络规定的旋转方向正好是它的**反面**，绕 modelAxis 转就等价于绕
+			// -rotationDirection 转 ⇒ 渲染旋向与实际相反。
+			//
+			// 典型例子：手摇曲柄用 facing.getOpposite() 摆正模型（手柄握把在模型 -Z 侧），
+			// 模型 +Z 因此指向 -facing，而网络（以及曲柄自己的轴）以 +facing 为正转方向
+			// ⇒ 手柄看起来在反着转。这里把模型轴取反即可对齐。
+			Direction world = buffer.getModelAxisWorld();
+			if (world != null && world == rotationDirection.getOpposite())
+				modelAxis = modelAxis.getOpposite();
 		}
 		buffer.rotateCentered(angle, modelAxis != null ? modelAxis : rotationDirection);
 

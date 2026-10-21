@@ -116,6 +116,9 @@ public class CreateBuffers {
 		//   partialFacingVertical → 齿轮类，几何沿 +Y      ⇒ UP
 		// R_spin 作用在模型空间，用世界方向去转就会绕错轴。
 		buffer.setModelAxis(modelAxis);
+		// 记下这个模型轴被摆到了世界里的哪个方向（rotateToFace 就是把模型自身轴摆到 facing）。
+		// 旋转动画据此判断要不要取反，见 KineticBlockEntityRenderer#kineticRotationTransform。
+		buffer.setModelAxisWorld(facing);
 		return buffer;
 	}
 
