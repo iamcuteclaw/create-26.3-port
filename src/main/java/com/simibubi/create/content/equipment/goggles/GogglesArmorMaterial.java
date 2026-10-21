@@ -30,7 +30,10 @@ public class GogglesArmorMaterial {
 		/* durability */ 0,
 		Map.of(ArmorType.BOOTS, 0, ArmorType.LEGGINGS, 0, ArmorType.CHESTPLATE, 0, ArmorType.HELMET, 0,
 			ArmorType.BODY, 0),
-		/* enchantmentValue */ 0,
+		// 26.3 的 Item.Properties#humanoidArmor 会走 Enchantable，
+		// 而 Enchantable 强制要求附魔值 **为正**（0 会抛
+		// "Enchantment value must be positive, but was 0"）⇒ 这里用最小值 1。
+		/* enchantmentValue */ 1,
 		SoundEvents.ARMOR_EQUIP_LEATHER,
 		0.0F,
 		0.0F,
