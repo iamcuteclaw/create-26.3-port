@@ -46,24 +46,6 @@ public class AllArmorMaterials {
 		ItemTags.REPAIRS_LEATHER_ARMOR,
 		asset("cardboard"));
 
-	/**
-	 * 工程师护目镜。
-	 *
-	 * <p>上游 1.21.1 用的是老机制（{@code Equipable} + 直接把物品模型画在头盔槽），
-	 * 26.3 改成独立的装备资源（equipment json + 人形护甲层贴图），所以这里要显式给一份材质。
-	 * 护目镜不可损坏、无护甲值，护甲层贴图是
-	 * {@code assets/create/textures/entity/equipment/humanoid/goggles.png}（脸部区域）。
-	 */
-	public static final ArmorMaterial GOGGLES = new ArmorMaterial(
-		0,
-		defense(0, 0, 0, 0, 0),
-		0,
-		SoundEvents.ARMOR_EQUIP_LEATHER,
-		0.0F,
-		0.0F,
-		ItemTags.REPAIRS_LEATHER_ARMOR,
-		asset("goggles"));
-
 	public static final ArmorMaterial NETHERITE_DIVING = new ArmorMaterial(
 		37,
 		defense(3, 6, 8, 3, 19),

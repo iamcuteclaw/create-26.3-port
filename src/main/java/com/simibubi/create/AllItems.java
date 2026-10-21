@@ -32,6 +32,7 @@ import com.simibubi.create.content.equipment.armor.DivingHelmetItem;
 import com.simibubi.create.content.equipment.armor.TrimmableArmorModelGenerator;
 import com.simibubi.create.content.equipment.blueprint.BlueprintItem;
 import com.simibubi.create.content.equipment.extendoGrip.ExtendoGripItem;
+import com.simibubi.create.content.equipment.goggles.GogglesArmorMaterial;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import com.simibubi.create.content.equipment.goggles.GogglesModel;
 import com.simibubi.create.content.equipment.potatoCannon.PotatoCannonItem;
@@ -266,7 +267,7 @@ public class AllItems {
 		// 26.3：装备外观改由 ArmorMaterial + equipment 资源决定（见 AllArmorMaterials.GOGGLES），
 		// 否则会退回默认人形护甲层 —— 护目镜会变成一个贴在头顶的无贴图方块。
 		.properties(p -> p.stacksTo(1)
-			.humanoidArmor(AllArmorMaterials.GOGGLES, ArmorType.HELMET))
+			.humanoidArmor(GogglesArmorMaterial.GOGGLES, ArmorType.HELMET))
 		.onRegister(CreateRegistrate.itemModel(() -> GogglesModel::new))
 		.lang("Engineer's Goggles")
 		.register();
