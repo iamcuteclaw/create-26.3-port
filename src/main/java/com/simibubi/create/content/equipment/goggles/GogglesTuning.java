@@ -22,21 +22,24 @@ import net.neoforged.fml.loading.FMLPaths;
  * <p>与其猜常数，不如让用户实时调：改 {@code config/create-goggles-tune.properties}，
  * 1 秒内生效，不用重启游戏、不用重新编译。
  *
- * <p>文件格式（缺省用内置值）：
+ * <p>文件格式（缺省用内置值，即用户实测调好的那组）：
  * <pre>
- * scale   = 0.5    # 缩放（0.5 ⇒ 16px 模型缩成 8px = 头的大小）
- * offsetX = 0      # -X = 右
- * offsetY = 0      # +Y = 上
- * offsetZ = 0      # +Z = 后
+ * scale   = 1.65   # 缩放
+ * offsetX = 0.30   # 沿模型自身 +X 方向平移
+ * offsetY = 0.50   # 沿 +Y
+ * offsetZ = 0.35   # 沿 +Z
  * rotateY = 0      # 绕 Y 额外旋转（度）
  * </pre>
  */
 public class GogglesTuning {
 
-	public static final float DEFAULT_SCALE = 0.5f;
-	public static final float DEFAULT_X = 0f;
-	public static final float DEFAULT_Y = 0f;
-	public static final float DEFAULT_Z = 0f;
+	// 这组值是**用户实测调出来的**（26.3 头部槽位的物品变换与 1.21.1 差异很大，
+	// 没法靠推算，只能实测）。scale 1.65 ⇒ 26.3 的头部物品本身已经被缩小过，
+	// 我们要反向放大回「头的尺寸」。
+	public static final float DEFAULT_SCALE = 1.65f;
+	public static final float DEFAULT_X = 0.30f;
+	public static final float DEFAULT_Y = 0.50f;
+	public static final float DEFAULT_Z = 0.35f;
 	public static final float DEFAULT_ROTATE_Y = 0f;
 
 	private static final File FILE = new File(FMLPaths.CONFIGDIR.get().toString(), "create-goggles-tune.properties");
