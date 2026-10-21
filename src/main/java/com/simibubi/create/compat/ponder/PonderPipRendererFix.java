@@ -120,6 +120,7 @@ public final class PonderPipRendererFix {
 			if (scene == null)
 				return;
 			Object world = scene.getWorld();
+			Create.LOGGER.info("[ponder] 虚拟世界: 方块表大小={}", countStoredBlocks(world));
 			try {
 				Field field = PonderScene.class.getDeclaredField("elements");
 				field.setAccessible(true);
@@ -153,6 +154,27 @@ public final class PonderPipRendererFix {
 			} catch (Throwable t) {
 				Create.LOGGER.warn("[ponder] 读取场景元素失败: {}", t.toString());
 			}
+		}
+
+		/** 反射读 SchematicLevel#blocks（虚拟世界实际存放的方块表）的大小。 */
+		private static String countStoredBlocks(Object world) {
+			if (world == null)
+				return "无world";
+			for (Class<?> type = world.getClass(); type != null; type = type.getSuperclass()) {
+				try {
+					Field field = type.getDeclaredField("blocks");
+					field.setAccessible(true);
+					Object value = field.get(world);
+					if (value instanceof Map<?, ?> map)
+						return String.valueOf(map.size());
+					return "非Map";
+				} catch (NoSuchFieldException ignored) {
+				} catch (Throwable t) {
+					return "err:" + t.getClass()
+						.getSimpleName();
+				}
+			}
+			return "没找到blocks字段";
 		}
 
 		/**
