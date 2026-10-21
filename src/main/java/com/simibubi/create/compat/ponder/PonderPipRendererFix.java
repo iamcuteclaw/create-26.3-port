@@ -1,40 +1,58 @@
 package com.simibubi.create.compat.ponder;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.util.Map;
+import java.util.function.Supplier;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.Create;
 
 import net.createmod.catnip.api.client.platform.ModClientHooksHelper;
 import net.createmod.ponder.impl.client.gui.PonderSceneRenderState;
 import net.createmod.ponder.impl.client.gui.PonderSceneRenderer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 
 /**
- * 思索（Ponder）场景的 picture-in-picture 渲染器注册兜底。
+ * 思索（Ponder）与 catnip 的 picture-in-picture 渲染器注册兜底。
  *
- * <h3>症状</h3>
- * 打开思索界面后只有外框 GUI（左侧条目、底部按钮、进度条），场景本身——结构、文字、底座——
- * 完全没有，能直接看到背后的世界。
+ * <h3>背景</h3>
+ * 26.3 把 GUI 里的 3D 内容改成了 picture-in-picture：界面只把 *RenderState 塞进 {@code GuiRenderState}，
+ * 真正画到纹理上的是按 state 类注册的 {@code PictureInPictureRenderer}。
  *
- * <h3>原因</h3>
- * 26.3 把 GUI 里的 3D 内容（方块模型、方块实体、流体、Ponder 场景）改成了 picture-in-picture：
- * {@code PonderUI} 只是把 {@link PonderSceneRenderState} 塞进 {@code GuiRenderState}，
- * 真正画到纹理上的是按 state 类注册的 {@link PonderSceneRenderer}。
- *
- * <p>而 {@code GuiRenderer} 的渲染器列表是在 {@code GameRenderer} 构造时一次性取走的
- * （{@code ClientHooks.gatherPictureInPictureRenderers} → {@code RegisterPictureInPictureRenderersEvent}），
- * 该事件里注册的内容来自 catnip 的静态表 {@code NeoForgeClientHooksHelper.PIP_RENDERERS}。
- *
- * <p>Ponder 直到 {@code FMLClientSetupEvent}（{@code PonderClient#init}）才把自己的渲染器放进那张表，
- * 一旦晚于事件，{@code PIP_RENDERERS} 里虽然有了条目、却再也没有人把它交给 {@code GuiRenderer}，
- * 于是场景永远是空画布——正是当前症状（同类问题在本项目已出现三次：配置值、键位、这里）。
+ * <p>而 {@code GuiRenderer} 的渲染器池是在 <b>{@code GameRenderer} 构造时</b> 一次性取走的：
+ * <pre>
+ * GameRenderer.&lt;init&gt;
+ *   → ClientHooks.gatherPictureInPictureRenderers(...)
+ *       → RegisterPictureInPictureRenderersEvent
+ *           → 遍历 catnip 的静态表 NeoForgeClientHooksHelper.PIP_RENDERERS
+ * </pre>
+ * catnip 与 Ponder 都要到 {@code FMLClientSetupEvent} 才往那张表里放条目 —— 晚于该事件，
+ * 于是条目在表里、却没人再交给 {@code GuiRenderer}，相关 GUI 里的 3D 内容全部空白：
+ * <ul>
+ *   <li>{@code PonderSceneRenderState} → 思索界面只剩外框，场景（结构/文字/底座）全无；</li>
+ *   <li>{@code GuiBlockModelRenderState} / {@code GuiBlockEntityRenderState} /
+ *       {@code GuiFluidStateRenderState} → 任何用 catnip 在 GUI 里画方块/方块实体/流体的地方都是空白。</li>
+ * </ul>
+ * 这是本项目第四次踩「注册太晚」（{@code ConfigValue}、键位、PiP 场景、PiP 方块）。
  *
  * <h3>做法</h3>
- * 在 Create 的客户端 mod 构造期（比任何客户端 setup 事件都早）就把条目放进 catnip 的注册表。
- * 因为是 {@code Map#put}，Ponder 自己再放一次也无副作用，不会重复注册渲染器。
+ * 在 Create 的客户端 mod 构造期（比任何客户端 setup 事件都早）把这些条目放进 catnip 的注册表。
+ * {@code Map#put} 幂等，对方自己再放一次也无副作用。
  */
 public final class PonderPipRendererFix {
+
+	/** catnip 自带、但在 26.3 下同样注册太晚的三个 PiP 渲染器。 */
+	private static final String[][] CATNIP_PIP = {
+		{ "net.createmod.catnip.api.client.gui.render.pip.GuiBlockModelRenderState",
+			"net.createmod.catnip.impl.client.gui.element.pip.GuiBlockModelRenderer" },
+		{ "net.createmod.catnip.api.client.gui.render.pip.GuiBlockEntityRenderState",
+			"net.createmod.catnip.impl.client.gui.element.pip.GuiBlockEntityRenderer" },
+		{ "net.createmod.catnip.api.client.gui.render.pip.GuiFluidStateRenderState",
+			"net.createmod.catnip.impl.client.gui.element.pip.GuiFluidStateRenderer" },
+	};
 
 	private static boolean registered;
 
@@ -49,37 +67,68 @@ public final class PonderPipRendererFix {
 
 		try {
 			ModClientHooksHelper.INSTANCE
-				.registerPictureInPictureRenderer(PonderSceneRenderState.class, PonderSceneRenderer::new);
+				.registerPictureInPictureRenderer(PonderSceneRenderState.class, TracingRenderer::new);
 			Create.LOGGER.info("[ponder] 已在 mod 构造期注册思索场景 PiP 渲染器");
 		} catch (Throwable t) {
 			Create.LOGGER.error("[ponder] 注册思索场景 PiP 渲染器失败，思索界面将会是空白的", t);
 		}
+
+		for (String[] pair : CATNIP_PIP) {
+			try {
+				Class<?> stateClass = Class.forName(pair[0]);
+				ModClientHooksHelper.INSTANCE.registerPictureInPictureRenderer(stateClass, reflectiveFactory(pair[1]));
+			} catch (Throwable t) {
+				Create.LOGGER.warn("[ponder] 注册 catnip PiP 渲染器 {} 失败: {}", pair[1], t.toString());
+			}
+		}
+		Create.LOGGER.info("[ponder] 已在 mod 构造期注册 catnip 的 3 个 PiP 渲染器");
+	}
+
+	private static Supplier<PictureInPictureRenderer<?>> reflectiveFactory(String rendererClassName) {
+		return () -> {
+			try {
+				Class<?> rendererClass = Class.forName(rendererClassName);
+				Constructor<?> constructor = rendererClass.getDeclaredConstructor();
+				constructor.setAccessible(true);
+				return (PictureInPictureRenderer<?>) constructor.newInstance();
+			} catch (Throwable t) {
+				throw new IllegalStateException("无法创建 PiP 渲染器 " + rendererClassName, t);
+			}
+		};
 	}
 
 	/**
-	 * 打出 PiP 注册结果，用于确认渲染器是否真的进了 {@code GuiRenderer}
-	 * （只有进了那里，场景才会被画出来）。全部走反射，不影响任何行为。
+	 * 探针：确认 {@code renderToTexture} 是否真的被 PiP 框架调用，以及拿到的画布参数。
+	 * 只在前 3 次打印，不影响渲染。
 	 */
-	@SuppressWarnings("unchecked")
+	private static final class TracingRenderer extends PonderSceneRenderer {
+
+		private static int logged;
+
+		@Override
+		protected void renderToTexture(PonderSceneRenderState state, PoseStack poseStack,
+									   SubmitNodeCollector collector) {
+			if (logged < 3) {
+				logged++;
+				Create.LOGGER.info("[ponder] renderToTexture #{} canvas={}x{} guiScale={} slide={} pose={}",
+					logged, state.width(), state.height(), state.window().guiScale, (int) state.slide(),
+					poseStack.last()
+						.pose());
+			}
+			super.renderToTexture(state, poseStack, collector);
+		}
+	}
+
+	/** 打出 PiP 注册结果，用于确认渲染器是否真的进了 {@code GuiRenderer}。 */
 	public static void logState() {
 		try {
-			Object gameRenderer = Minecraft.getInstance()
-				.gameRenderer;
+			Object gameRenderer = Minecraft.getInstance().gameRenderer;
 			Object guiRenderer = readField(gameRenderer, "guiRenderer");
 			Object pools = readField(guiRenderer, "pictureInPictureRendererPools");
 			if (pools instanceof Map<?, ?> map)
 				Create.LOGGER.info("[ponder] GuiRenderer 已注册的 PiP 类型 = {}", map.keySet());
 		} catch (Throwable t) {
 			Create.LOGGER.warn("[ponder] 读取 GuiRenderer PiP 注册表失败: {}", t.toString());
-		}
-
-		try {
-			Class<?> helper = Class.forName("net.createmod.catnip.impl.neoforge.service.NeoForgeClientHooksHelper");
-			Object pending = readStatic(helper, "PIP_RENDERERS");
-			if (pending instanceof Map<?, ?> map)
-				Create.LOGGER.info("[ponder] catnip PIP_RENDERERS 待注册 = {}", map.keySet());
-		} catch (Throwable ignored) {
-			// 结构变化时静默跳过，这只是诊断
 		}
 	}
 
@@ -88,11 +137,5 @@ public final class PonderPipRendererFix {
 			.getDeclaredField(name);
 		field.setAccessible(true);
 		return field.get(target);
-	}
-
-	private static Object readStatic(Class<?> owner, String name) throws ReflectiveOperationException {
-		Field field = owner.getDeclaredField(name);
-		field.setAccessible(true);
-		return field.get(null);
 	}
 }

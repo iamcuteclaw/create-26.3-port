@@ -69,11 +69,29 @@ public class SpoutBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 				Capabilities.Fluid.BLOCK,
 				AllBlockEntityTypes.SPOUT.get(),
 				(be, context) -> {
+					// TEMP 诊断：确认外部（管道/桶）从哪一面查询注液器的流体能力，
+					// 用来确认 `context != Direction.DOWN` 这个判断是否挡住了进液。
+					logQueryContext(context);
 					if (context != Direction.DOWN)
 						return FluidHandlerResourceView.of(be.tank.getCapability());
 					return null;
 				}
 		);
+	}
+
+	private static final java.util.Set<Direction> TEMP_LOGGED_CONTEXTS = java.util.EnumSet.noneOf(Direction.class);
+	private static boolean tempLoggedNullContext;
+
+	private static void logQueryContext(Direction context) {
+		if (context == null) {
+			if (tempLoggedNullContext)
+				return;
+			tempLoggedNullContext = true;
+			com.simibubi.create.Create.LOGGER.info("[spout] 能力被查询 context=null（不指定面）");
+			return;
+		}
+		if (TEMP_LOGGED_CONTEXTS.add(context))
+			com.simibubi.create.Create.LOGGER.info("[spout] 能力被查询 context={}", context);
 	}
 
 	@Override
