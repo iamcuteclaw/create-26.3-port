@@ -26,6 +26,10 @@ public class WindowModeFix {
 
 	private static boolean optionSynced;
 
+	/** 切换显示模式后需要补一次鼠标锁定：切模式会让窗口短暂失焦，
+	 *  而 {@code MouseHandler#grabMouse} 在窗口非激活时会直接 return ⇒ 鼠标不锁定。 */
+	private static int regrabFramesLeft;
+
 	/** 每帧调用（挂在 {@code RenderFrameEvent.Pre} 上）。 */
 	public static void enforce(Minecraft mc) {
 		if (mc == null || mc.options == null)
@@ -44,6 +48,18 @@ public class WindowModeFix {
 				Create.LOGGER.info("[window] exclusiveFullscreen option forced to true (borderless disabled)");
 			} catch (Throwable ignored) {
 			}
+			regrabFramesLeft = 40;
+		}
+
+		if (regrabFramesLeft > 0) {
+			regrabFramesLeft--;
+			if (mc.gui != null && mc.gui.screen() == null && mc.isWindowActive()) {
+				regrabFramesLeft = 0;
+				try {
+					mc.mouseHandler.grabMouse();
+				} catch (Throwable ignored) {
+				}
+			}
 		}
 
 		boolean fullscreen;
@@ -58,6 +74,7 @@ public class WindowModeFix {
 		// 还在无边框全屏：立刻切成独占（setMode 会重新应用并通知 framebufferSizeChanged）
 		try {
 			window.setExclusiveFullscreen(true);
+			regrabFramesLeft = 20;
 			Create.LOGGER.info("[window] borderless fullscreen detected → switched to exclusive");
 		} catch (Throwable ignored) {
 		}

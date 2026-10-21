@@ -90,13 +90,20 @@ public class MouseHandlerMixin {
 	}
 
 	/**
-	 * 关闭界面时（{@code grabMouse}）同理：按住键就不要立刻把光标抢回窗口中心。
+	 * 关闭界面时（{@code grabMouse}）：**一律照常锁定鼠标**，并清掉按键掩码。
+	 *
+	 * <p>曾经这里也按掩码跳过，结果引出一个更严重的回归：如果掩码里残留了某个按下位
+	 * （例如「点窗口拿焦点」那次按下没有配对的 release 事件），{@code grabMouse} 会被
+	 * 永久跳过 ⇒ <b>回到游戏后鼠标永远不锁定</b>，必须按一次 ESC 或开关背包才恢复
+	 * （那些操作会再触发一次 grabMouse）。
+	 *
+	 * <p>而"关闭界面时按键还按着"引发的拖窗问题已经通过禁用无边框全屏解决，
+	 * 所以这里没有理由再跳过。顺便把掩码清零当作自愈。
 	 */
 	@Redirect(method = "grabMouse", at = @At(value = "INVOKE",
 			target = "Lcom/mojang/blaze3d/platform/InputConstants;grabMouse(Lcom/mojang/blaze3d/platform/Window;DD)V"))
-	private static void create$grabMouseWithoutMovingCursor(Window window, double x, double y) {
-		if (create$pressedMask != 0)
-			return;
+	private static void create$grabMouseAlways(Window window, double x, double y) {
+		create$pressedMask = 0;
 		InputConstants.grabMouse(window, x, y);
 	}
 }
