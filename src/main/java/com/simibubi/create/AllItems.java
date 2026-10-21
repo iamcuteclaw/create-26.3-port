@@ -32,6 +32,7 @@ import com.simibubi.create.content.equipment.armor.DivingHelmetItem;
 import com.simibubi.create.content.equipment.armor.TrimmableArmorModelGenerator;
 import com.simibubi.create.content.equipment.blueprint.BlueprintItem;
 import com.simibubi.create.content.equipment.extendoGrip.ExtendoGripItem;
+import com.simibubi.create.content.equipment.goggles.GogglesArmorMaterial;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import com.simibubi.create.content.equipment.goggles.GogglesModel;
 import com.simibubi.create.content.equipment.potatoCannon.PotatoCannonItem;
@@ -263,7 +264,11 @@ public class AllItems {
 			.register();
 
 	public static final ItemEntry<GogglesItem> GOGGLES = REGISTRATE.item("goggles", GogglesItem::new)
-		.properties(p -> p.stacksTo(1))
+		// 26.3：佩戴外观由 ArmorMaterial + equipment 资源决定（护甲层由 vanilla 贴到脸上，
+		// 位置不用自己算）。注意 GogglesItem 构造函数里**不能**再调 equippable(slot)，
+		// 否则会覆盖掉这里写好的、带 asset 的 EQUIPPABLE 组件。
+		.properties(p -> p.stacksTo(1)
+			.humanoidArmor(GogglesArmorMaterial.GOGGLES, ArmorType.HELMET))
 		.onRegister(CreateRegistrate.itemModel(() -> GogglesModel::new))
 		.lang("Engineer's Goggles")
 		.register();

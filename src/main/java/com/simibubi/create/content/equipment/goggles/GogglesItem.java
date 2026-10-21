@@ -18,9 +18,15 @@ public class GogglesItem extends Item {
 	}
 
 	public GogglesItem(Properties properties) {
-		// 26.3：装备外观不走护甲层，而是由 GogglesModel 在 HEAD 槽位改用
-		// 方块模型渲染（与上游 1.21.1 一致）—— 见 GogglesModel / GogglesHeadRenderer。
-		super(properties.equippable(EquipmentSlot.HEAD));
+		// ⚠️ 这里**不能**再调 properties.equippable(EquipmentSlot.HEAD)：
+		// 26.3 里 `equippable(slot)` 与 `humanoidArmor(material, type)` 写的是**同一个**
+		// 组件 `DataComponents.EQUIPPABLE`：
+		//   equippable(slot)  → Equippable.builder(slot).build()                （无 asset）
+		//   humanoidArmor(..)  → Equippable.builder(slot).setAsset(..).setEquipSound(..)
+		// properties 是**先**构造好再传进构造函数的 ⇒ 这里再写一次 equippable(HEAD)
+		// 会把带 asset 的组件覆盖掉 ⇒ 装备资源丢失，护目镜变成"头顶浮着一个物品图标"。
+		// 槽位由 ArmorType.HELMET 决定（HEAD），这里什么都不用加。
+		super(properties);
 	}
 
 	public static boolean isWearingGoggles(Player player) {

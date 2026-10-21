@@ -3,7 +3,6 @@ package com.simibubi.create.content.equipment.goggles;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.multiplayer.ClientLevel;
-import com.simibubi.create.AllPartialModels;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -29,14 +28,6 @@ public class GogglesModel implements ItemModel {
 	@Override
 	public void update(ItemStackRenderState output, ItemStack item, ItemModelResolver resolver,
 		ItemDisplayContext displayContext, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
-		// 头部槽位：与上游 1.21.1 一致 —— 不画物品图标模型，改画**方块模型**
-		// （AllPartialModels.GOGGLES = models/block/goggles.json，9 个元素、带黄铜/玻璃材质）。
-		// 26.3 没有「变换后换成另一个模型」的钩子，所以挂一个特殊模型层来画。
-		if (displayContext == ItemDisplayContext.HEAD) {
-			ItemStackRenderState.LayerRenderState layer = output.newLayer();
-			layer.setupSpecialModel(GogglesHeadRenderer.INSTANCE, AllPartialModels.GOGGLES.get());
-			return;
-		}
 		template.update(output, item, resolver, displayContext, level, owner, seed);
 	}
 
