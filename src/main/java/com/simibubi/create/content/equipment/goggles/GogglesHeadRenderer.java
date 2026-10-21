@@ -6,6 +6,7 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 
 import com.simibubi.create.foundation.item.render.PartialItemModelRenderer;
 import com.simibubi.create.foundation.render.DeferredBufferSource;
@@ -61,7 +62,7 @@ public class GogglesHeadRenderer implements SpecialModelRenderer<BlockStateModel
 		// 头部槽位的变换里带了 90° 的旋转，导致镜片面朝着**玩家的左侧**（截图里是
 		// 头右边伸出来的一条黄边），而不是正对前方。
 		// 这里在头部空间里再转 90°，把镜片面转到正面（头空间 +X → -Z）。
-		poseStack.rotateY(ROTATE_Y);
+		poseStack.rotateDegrees(Axis.YP, ROTATE_Y);
 		// 再把整体挪到脸的位置：向上、向后、向右。
 		poseStack.translate(OFFSET_X, OFFSET_Y, OFFSET_Z);
 		renderer.render(model, lightCoords);
