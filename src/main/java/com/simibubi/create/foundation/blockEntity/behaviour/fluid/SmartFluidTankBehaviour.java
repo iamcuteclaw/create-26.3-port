@@ -267,14 +267,15 @@ public class SmartFluidTankBehaviour extends BlockEntityBehaviour {
 		}
 
 		public CompoundTag writeNBT(HolderLookup.Provider registries) {
-			// 26.3: LerpedFloat and FluidStack both moved to the ValueOutput/ValueInput codec API.
-			// TagValueOutput keeps the surrounding CompoundTag-shaped storage Create uses everywhere else.
+			// 26.3: 用 ValueOutput/ValueInput codec API 写罐内容。
+			// 注意 `ValueOutput#store(CompoundTag)` 的方向是<b>把传入的 tag 导入输出</b>，
+			// 导出必须用 `buildResult()` —— 之前这里写成 `out.store(空tag)`，
+			// 结果写出的是个空 CompoundTag，罐内容永远同步不到客户端
+			// （表现为：注液器/储罐不渲染液体、护目镜看不到内容）。
 			TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
 			out.store("TankContent", FluidStack.CODEC, tank.getFluid());
 			fluidLevel.write(out.child("Level"));
-			CompoundTag compound = new CompoundTag();
-			out.store(compound);
-			return compound;
+			return out.buildResult();
 		}
 
 		public void readNBT(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {

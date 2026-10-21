@@ -14,6 +14,7 @@ import net.createmod.ponder.api.client.scene.PonderScene;
 import net.createmod.ponder.impl.client.gui.PonderSceneRenderState;
 import net.createmod.ponder.impl.client.gui.PonderSceneRenderer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 
@@ -118,6 +119,7 @@ public final class PonderPipRendererFix {
 		private static void logSceneInfo(PonderScene scene) {
 			if (scene == null)
 				return;
+			Object world = scene.getWorld();
 			try {
 				Field field = PonderScene.class.getDeclaredField("elements");
 				field.setAccessible(true);
@@ -138,12 +140,12 @@ public final class PonderPipRendererFix {
 					}
 					if (isVisible)
 						visible++;
-					if (detail.length() < 400) {
+					if (detail.length() < 500) {
 						detail.append(element.getClass()
 							.getSimpleName())
 							.append(isVisible ? "(可见" : "(隐藏")
-							.append(",方块=")
-							.append(countSectionBlocks(element))
+							.append(',')
+							.append(countSectionBlocks(element, world))
 							.append(") ");
 					}
 				}
@@ -153,23 +155,38 @@ public final class PonderPipRendererFix {
 			}
 		}
 
-		/** 反射读 WorldSectionElementImpl#section（Selection 是 Iterable&lt;BlockPos&gt;）并数个数。 */
-		private static String countSectionBlocks(Object element) {
+		/**
+		 * 反射读 WorldSectionElementImpl#section（Selection 是 Iterable&lt;BlockPos&gt;）：
+		 * 统计位置数，并统计其中在虚拟世界（PonderLevel）里<b>不是空气</b>的数量。
+		 * 位置数有、非空气为 0 ⇒ schematic 的方块没被放进 PonderLevel，
+		 * 那样 buildStructureBuffer 会缓冲不到任何东西、renderLayer 静默 return。
+		 */
+		private static String countSectionBlocks(Object element, Object world) {
 			try {
 				Field field = element.getClass()
 					.getDeclaredField("section");
 				field.setAccessible(true);
 				Object section = field.get(element);
 				if (section == null)
-					return "null";
+					return "section=null";
 				if (!(section instanceof Iterable<?> iterable))
 					return "未实现Iterable";
-				int count = 0;
-				for (Object ignored : iterable) {
-					if (++count > 100000)
+
+				net.minecraft.world.level.BlockGetter getter =
+					world instanceof net.minecraft.world.level.BlockGetter bg ? bg : null;
+
+				int total = 0;
+				int nonAir = 0;
+				for (Object entry : iterable) {
+					if (++total > 20000)
 						break;
+					if (getter == null || !(entry instanceof BlockPos pos))
+						continue;
+					if (!getter.getBlockState(pos)
+						.isAir())
+						nonAir++;
 				}
-				return String.valueOf(count);
+				return "位置=" + total + ",非空气=" + nonAir;
 			} catch (NoSuchFieldException e) {
 				return "-";
 			} catch (Throwable t) {
