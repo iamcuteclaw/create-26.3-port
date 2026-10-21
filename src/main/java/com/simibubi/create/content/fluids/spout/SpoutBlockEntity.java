@@ -201,6 +201,11 @@ public class SpoutBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 	@Override
 	protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		super.write(compound, registries, clientPacket);
+		// TEMP 诊断：确认往客户端包里写进去的罐内容
+		if (clientPacket && tempWriteLogs++ < 8)
+			com.simibubi.create.Create.LOGGER.info("[spout] 写包({}) 罐内={}",
+				(level != null && level.isClientSide()) ? "client" : "server", tank.getPrimaryHandler()
+					.getFluid());
 
 		compound.putInt("ProcessingTicks", processingTicks);
 		if (sendSplash && clientPacket) {
@@ -225,6 +230,12 @@ public class SpoutBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 	@Override
 	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		super.read(compound, registries, clientPacket);
+		// TEMP 诊断：确认客户端收到的包里到底有没有罐内容
+		if (clientPacket && tempReadLogs++ < 8)
+			com.simibubi.create.Create.LOGGER.info("[spout] 收包({}) 罐内={}",
+				(level != null && level.isClientSide()) ? "client" : "server",
+				tank.getPrimaryHandler()
+					.getFluid());
 		processingTicks = compound.getIntOr("ProcessingTicks", 0);
 
 		createdChocolateBerries = compound.contains("ChocolateBerries");
@@ -237,6 +248,9 @@ public class SpoutBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 			spawnSplash(tank.getPrimaryTank()
 				.getRenderedFluid());
 	}
+
+	private static int tempReadLogs;
+	private static int tempWriteLogs;
 
 	@Override
 	public void initialize() {
