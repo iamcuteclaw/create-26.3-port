@@ -76,6 +76,11 @@ public class CreateClient {
 		IEventBus neoEventBus = NeoForge.EVENT_BUS;
 
 		modEventBus.addListener(CreateClient::clientInit);
+		// 26.3: catnip/ponder 的 ConfigValue 无法自行初始化（trySet 会 assertInitialized），
+		// 且它们的配置在 FMLClientSetupEvent 才注册，ModConfigEvent.Loading 不会再触发。
+		// 加载完成时补一次默认值，否则打开 Ponder 会崩（editingMode accessed too early）。
+		modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent event) ->
+			event.enqueueWork(com.simibubi.create.foundation.config.CatnipConfigDefaults::applyIfNeeded));
 		modEventBus.addListener(AllParticleTypes::registerFactories);
 		// 26.3: custom arm poses moved from PlayerRendererMixin to IClientItemExtensions
 		modEventBus.addListener(CreateClient::registerClientExtensions);
