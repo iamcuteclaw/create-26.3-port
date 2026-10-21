@@ -105,7 +105,7 @@ public class ContraptionControlsRenderer extends SmartBlockEntityRenderer<Contra
 		msr.translate(ctx.localPos);
 		ms.translate(0, buttondepth, 0);
 		VertexConsumer vc = buffer.getBuffer(RenderTypes.solid());
-		CreateBuffers.partialFacing(AllPartialModels.CONTRAPTION_CONTROLS_BUTTON, ctx.state, ctx.state.getValue(ContraptionControlsBlock.FACING))
+		CreateBuffers.partialFacing(AllPartialModels.CONTRAPTION_CONTROLS_BUTTON, ctx.state, ctx.state.getValue(ContraptionControlsBlock.FACING).getOpposite())
 			.light(LightHelper.getLightColor(renderWorld, ctx.localPos))
 			.useLevelLight(ctx.world, matrices.getWorld())
 			.renderInto(ms, vc);

@@ -103,7 +103,7 @@ public class HandCrankBlockEntity extends GeneratingKineticBlockEntity {
 		BlockState blockState = getBlockState();
 		Direction facing = blockState.getOptionalValue(HandCrankBlock.FACING)
 			.orElse(Direction.UP);
-		return CreateBuffers.partialFacing(AllPartialModels.HAND_CRANK_HANDLE, blockState, facing);
+		return CreateBuffers.partialFacing(AllPartialModels.HAND_CRANK_HANDLE, blockState, facing.getOpposite());
 	}
 
 	public boolean shouldRenderShaft() {
