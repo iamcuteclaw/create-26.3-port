@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.Create;
 
 import net.createmod.catnip.api.client.platform.ModClientHooksHelper;
+import net.createmod.catnip.api.client.render.PonderRenderTypes;
 import net.createmod.ponder.impl.client.gui.PonderSceneRenderState;
 import net.createmod.ponder.impl.client.gui.PonderSceneRenderer;
 import net.minecraft.client.Minecraft;
@@ -100,8 +101,16 @@ public final class PonderPipRendererFix {
 	/**
 	 * 探针：确认 {@code renderToTexture} 是否真的被 PiP 框架调用，以及拿到的画布参数。
 	 * 只在前 3 次打印，不影响渲染。
+	 *
+	 * <p>另外在画布左上角画一块半屏红方块（{@code DEBUG_QUAD}）：
+	 * <ul>
+	 *   <li>能看到红块 ⇒ PiP 纹理/提交流程是通的，问题在场景自己的几何（方块/SBB）；</li>
+	 *   <li>看不到红块 ⇒ PiP 的输出根本没被画出来（blit/纹理绑定层面）。</li>
+	 * </ul>
 	 */
 	private static final class TracingRenderer extends PonderSceneRenderer {
+
+		private static final boolean DEBUG_QUAD = true;
 
 		private static int logged;
 
@@ -115,7 +124,34 @@ public final class PonderPipRendererFix {
 					poseStack.last()
 						.pose());
 			}
+
 			super.renderToTexture(state, poseStack, collector);
+
+			if (DEBUG_QUAD)
+				debugQuad(state, poseStack, collector);
+		}
+
+		/** 用与 ponder 底座同一种 GUI 渲染类型，画一块半屏红方块作为对照。 */
+		private static void debugQuad(PonderSceneRenderState state, PoseStack poseStack,
+									  SubmitNodeCollector collector) {
+			int guiScale = Math.max(1, state.window().guiScale);
+			float maxX = state.width() * guiScale / 2f;
+			float maxY = state.height() * guiScale / 2f;
+
+			poseStack.pushPose();
+			poseStack.setIdentity();
+			collector.submitCustomGeometry(poseStack, PonderRenderTypes.gui(), (pose, consumer) -> {
+				org.joml.Matrix4f matrix = pose.pose();
+				consumer.addVertex(matrix, 0, 0, 0)
+					.setColor(0xFFFF0000);
+				consumer.addVertex(matrix, 0, maxY, 0)
+					.setColor(0xFFFF0000);
+				consumer.addVertex(matrix, maxX, maxY, 0)
+					.setColor(0xFFFF0000);
+				consumer.addVertex(matrix, maxX, 0, 0)
+					.setColor(0xFFFF0000);
+			});
+			poseStack.popPose();
 		}
 	}
 
