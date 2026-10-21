@@ -71,7 +71,7 @@
         "compat.vulkan.FrontendRenderPassAccessor",
         "compat.vulkan.RenderPipelinesAccessor",
         "compat.vulkan.KineticBlockEntityRendererMixin",
-        "compat.mc26.InputConstantsMixin"
+        "compat.mc26.MouseHandlerMixin"
     ],
     "injectors": {
         "defaultRequire": 1
