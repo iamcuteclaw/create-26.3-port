@@ -82,9 +82,6 @@ public abstract class LevelRendererFlywheelMixin {
 	private static boolean create$dispatchLogged;
 
 	@Unique
-	private static int create$timeLogCounter;
-
-	@Unique
 	@Nullable
 	private RenderPass create$renderPass;
 
@@ -104,13 +101,6 @@ public abstract class LevelRendererFlywheelMixin {
 
 		// Vulkan 路线 D：顶点上传必须在 pass 之外完成
 		VulkanProbe.prepareFrame(context);
-
-		// TEMP 诊断：确认时间源是否前进（旋转 = flw_renderSeconds * speed）
-		if (++create$timeLogCounter % 40 == 0) {
-			Create.LOGGER.info("[time] gameTime={} partial={} animTicks={}",
-				level.getGameTime(), levelRenderState.worldPartialTicks,
-				net.createmod.catnip.api.client.animation.AnimationTickHolder.getTicks());
-		}
 
 		@Nullable
 		VisualizationManager manager = VisualizationManager.get(level);
