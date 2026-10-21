@@ -115,7 +115,19 @@ public class RenderTypes {
 		RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(pipeline)
 			.withTexture(BLOCK_ATLAS_SAMPLER, TextureAtlas.LOCATION_BLOCKS, () -> RenderSystem.getSamplerCache()
 				.getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE,
-					mipmaps ? FilterMode.LINEAR : FilterMode.NEAREST, mipmaps ? FilterMode.LINEAR : FilterMode.NEAREST,
+					mipmaps ? FilterMode.LINEAR : FilterMode.NEAREST,
+					// **放大必须用 NEAREST**（最近邻）。
+					//
+					// mc26.3：原版给方块图集生成的 sampler 是
+					//   缩小 LINEAR / 放大 NEAREST（见 ReloadableTexture#setSampler：
+					//   缩小用 LINEAR，TextureContents.blur() 决定放大用 LINEAR 还是 NEAREST，
+					//   而方块图集不是 blur 的 ⇒ 放大 = NEAREST）。
+					//
+					// 端口之前在这里写死「放大也用 LINEAR」⇒ 像素 art 被线性插值 ⇒
+					// 直角变圆角 + 精灵边缘出现裂缝（相邻像素互相渗色）。
+					// 这与游戏设置里的「纹理过滤 / RGSS」无关 —— 那是**图集烘焙期**的
+					// 处理，这里是**采样期**的放大过滤，所以关掉 RGSS 也救不回来。
+					FilterMode.NEAREST,
 					mipmaps))
 			.useLightmap()
 			.useOverlay()
@@ -130,7 +142,9 @@ public class RenderTypes {
 	private static RenderType entityType(RenderPipeline pipeline, String name, boolean sortOnUpload) {
 		RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(pipeline)
 			.withTexture(BLOCK_ATLAS_SAMPLER, TextureAtlas.LOCATION_BLOCKS, () -> RenderSystem.getSamplerCache()
-				.getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.LINEAR,
+				.getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE,
+					// 缩小 LINEAR / 放大 NEAREST —— 与原版方块图集一致（见 blockType 的说明）
+					FilterMode.LINEAR, FilterMode.NEAREST,
 					true))
 			.useLightmap()
 			.useOverlay()

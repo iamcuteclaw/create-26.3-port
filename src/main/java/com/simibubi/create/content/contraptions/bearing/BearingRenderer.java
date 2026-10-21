@@ -51,11 +51,15 @@ public class BearingRenderer<T extends KineticBlockEntity & IBearingBlockEntity>
 
 	@Override
 	protected CreateBuffer getRotatedModel(KineticBlockEntity be, BlockState state) {
-		// SHAFT_HALF 的伸出方向是 +Z，轴承的轴指向 BearingBlock#FACING。
-		// （上游用 catnip 的两参 partialFacing(partial, state)，隐含的就是 state.getValue(FACING)，
-		//   所以这里不能带 getOpposite —— 带了会整整差 180°。）
+		// 上游 1.21.1：BearingRenderer 用的是
+		//   CachedBuffers.partialFacing(SHAFT_HALF, state, state.getValue(FACING).getOpposite())
+		// 也就是说**轴指向 FACING 的反方向**。
+		// （之前"统一去掉 getOpposite"的改动把这里改反了 —— 那是照着
+		//   「模型几何伸出方向 = +Z」硬推的结论，但上游的 catnip partialFacing
+		//   本身就含这层反向语义，不能凭几何另立标准。）
 		return CreateBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state,
-			state.getValue(BearingBlock.FACING));
+			state.getValue(BearingBlock.FACING)
+				.getOpposite());
 	}
 
 }

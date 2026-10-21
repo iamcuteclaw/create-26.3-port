@@ -74,17 +74,17 @@ public class CreateBuffers {
 
 	public static CreateBuffer partialFacing(PartialModel model, BlockState referenceState, Direction facing) {
 		// 模型自身轴沿 +Z（如 shaft_half：几何 from[6,6,8] to[10,10,16]）
-		CreateBuffer buffer = rotateToFace(partial(model, referenceState), facing, 0, Direction.SOUTH);
-		// 上游 1.21.1 用的是 catnip 的 CachedBuffers.partialFacing(partial, state)，
-		// 它**只做朝向、不记录模型自身轴**。于是 KineticBlockEntityRenderer#kineticRotationTransform
-		// 里的旋转动画会绕「世界轴正方向」转（= 与实际旋转同向）。
 		//
-		// 我们端口的 rotateToFace 会顺手 setModelAxis(SOUTH)，而这类模型是被摆到
-		// facing.getOpposite() 的（手摇曲柄手柄就是），于是动画绕的是 **-facing** 方向
-		// → **渲染方向与实际旋转相反**（手摇曲柄转反）。
-		// 这里清掉模型轴，恢复上游语义。
-		buffer.setModelAxis(null);
-		return buffer;
+		// mc26.3：这里**必须保留 modelAxis**。
+		// 变换叠加顺序是 getRotatedModel(rotateToFace = R_face) → kineticRotationTransform(R_spin)，
+		// PoseStack 后乘 ⇒ T = R_face · R_spin ⇒ **R_spin 作用在模型空间**。
+		// 所以动画要绕「模型自身轴」转，而不是世界方向 ——
+		// 传世界方向只在 facing 恰好与该轴重合时才碰巧正确，
+		// 其余会绕错轴（表现为「本应绕 a 轴转，变成绕 b 轴转」）。
+		//
+		// 曾经在这里 setModelAxis(null) 试图「恢复上游语义」，那会把所有
+		// partialFacing 部件的模型轴清掉，直接导致绕错轴。
+		return rotateToFace(partial(model, referenceState), facing, 0, Direction.SOUTH);
 	}
 
 	public static CreateBuffer partialFacingVertical(PartialModel model, BlockState referenceState, Direction facing) {
@@ -107,14 +107,15 @@ public class CreateBuffers {
 		transforms.rotateDegrees(Axis.YP, AngleHelper.horizontalAngle(facing));
 		transforms.rotateDegrees(Axis.XP, AngleHelper.verticalAngle(facing) + extraVertical);
 		transforms.translate(-0.5, -0.5, -0.5);
-		// 记录模型自身轴：此后旋转动画要绕它（**模型空间**）转，见 CreateBuffer#getModelAxis。
+		// 记录模型自身轴（**模型局部空间**的轴）：此后旋转动画要绕它转，
+		// 见 CreateBuffer#getModelAxis。
 		//
-		// 关键：这里记录的是「模型自身轴被 rotateToFace 摆正后**在世界中的方向**」，
-		// 也就是 **facing 本身**（rotateToFace 把模型自身轴摆到了 facing）。
-		// 之前写死成 SOUTH(+Z) / UP(+Y) —— 那是**摆正之前**的模型局部轴，
-		// 于是所有用 partialFacing 的方块都绕 +Z 转：
-		//   X+2Z+ / Y+2Z+ / Y-2Z- / X-2Z+ 全错，只有 Z 轴方块碰巧对。
-		buffer.setModelAxis(facing);
+		// 关键：这里必须记「模型在自身坐标系里的轴」，
+		// 而不是 facing（facing 是世界方向）。
+		//   partialFacing         → shaft_half 类，几何沿 +Z  ⇒ SOUTH
+		//   partialFacingVertical → 齿轮类，几何沿 +Y      ⇒ UP
+		// R_spin 作用在模型空间，用世界方向去转就会绕错轴。
+		buffer.setModelAxis(modelAxis);
 		return buffer;
 	}
 
