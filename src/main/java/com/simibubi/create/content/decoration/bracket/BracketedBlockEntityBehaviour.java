@@ -45,6 +45,8 @@ public class BracketedBlockEntityBehaviour extends BlockEntityBehaviour {
 	public void applyBracket(BlockState state) {
 		this.bracket = state;
 		reRender = true;
+		// TEMP 诊断
+		com.simibubi.create.Create.LOGGER.info("[bracket] applyBracket pos={} client={}", blockEntity.getBlockPos(), getWorld().isClientSide());
 		blockEntity.notifyUpdate();
 		Level world = getWorld();
 		if (world.isClientSide())
@@ -123,6 +125,11 @@ public class BracketedBlockEntityBehaviour extends BlockEntityBehaviour {
 			NBTHelper.putMarker(nbt, "Redraw");
 			reRender = false;
 		}
+		if (clientPacket) {
+			// TEMP 诊断
+			com.simibubi.create.Create.LOGGER.info("[bracket] write packet pos={} reRender={} hasBracket={}",
+				blockEntity.getBlockPos(), reRender, isBracketPresent());
+		}
 		super.write(nbt, registries, clientPacket);
 	}
 
@@ -138,6 +145,11 @@ public class BracketedBlockEntityBehaviour extends BlockEntityBehaviour {
 			// TEMP 诊断：确认 26.3 下 Redraw 路径已恢复
 			com.simibubi.create.Create.LOGGER.info("[bracket] Redraw 触发 client={} pos={}", getWorld().isClientSide(), getPos());
 			getWorld().sendBlockUpdated(getPos(), blockEntity.getBlockState(), blockEntity.getBlockState(), 16);
+		}
+		if (clientPacket) {
+			// TEMP 诊断
+			com.simibubi.create.Create.LOGGER.info("[bracket] read packet pos={} hasRedraw={} hasBracket={}",
+				blockEntity.getBlockPos(), nbt.contains("Redraw"), nbt.contains("Bracket"));
 		}
 		super.read(nbt, registries, clientPacket);
 	}
