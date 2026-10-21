@@ -33,9 +33,10 @@ public abstract class SyncedBlockEntity extends BlockEntity {
 
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
-		saveAdditional(output);
-		return output.buildResult();
+		// 26.3: must go through writeClient (clientPacket = true) so behaviours such as
+		// BracketedBlockEntityBehaviour write their "Redraw" marker into the update packet.
+		// Matches 1.21.1's getUpdateTag -> writeClient(...).
+		return writeClient(new CompoundTag(), registries);
 	}
 
 	@Override
@@ -98,17 +99,40 @@ public abstract class SyncedBlockEntity extends BlockEntity {
 
 	// Special handling for client update packets
 	public void readClient(CompoundTag tag, HolderLookup.Provider registries) {
-		loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, registries, tag));
+		// 26.3: the client packet path must flag clientPacket = true, otherwise behaviours such as
+		// BracketedBlockEntityBehaviour never see their "Redraw" marker and the chunk is never re-baked
+		// on the client (bracket stays invisible until a manual block update). 1.21.1 passed true here.
+		loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, registries, tag), true);
+	}
+
+	/**
+	 * Bridge so the client packet path can honour {@code clientPacket}. The default delegates to the
+	 * vanilla-shaped {@link #loadAdditional(ValueInput)} (clientPacket = false); {@code SmartBlockEntity}
+	 * overrides this to forward the flag into its {@code read} hook.
+	 */
+	protected void loadAdditional(ValueInput input, boolean clientPacket) {
+		loadAdditional(input);
 	}
 
 	// Special handling for client update packets
 	public CompoundTag writeClient(CompoundTag tag, HolderLookup.Provider registries) {
+		// 26.3: write with clientPacket = true so behaviours emit their client-only markers
+		// (e.g. BracketedBlockEntityBehaviour's "Redraw"). 1.21.1 called write(tag, registries, true).
 		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
-		saveAdditional(output);
+		saveAdditional(output, true);
 		CompoundTag written = output.buildResult();
 		for (String key : written.keySet())
 			tag.put(key, written.get(key));
 		return tag;
+	}
+
+	/**
+	 * Bridge so the client packet path can honour {@code clientPacket}. The default delegates to the
+	 * vanilla-shaped {@link #saveAdditional(ValueOutput)} (clientPacket = false); {@code SmartBlockEntity}
+	 * overrides this to forward the flag into its {@code write} hook.
+	 */
+	protected void saveAdditional(ValueOutput output, boolean clientPacket) {
+		saveAdditional(output);
 	}
 
 	public void sendData() {

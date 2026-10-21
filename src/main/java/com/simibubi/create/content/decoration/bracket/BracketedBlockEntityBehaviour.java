@@ -134,8 +134,11 @@ public class BracketedBlockEntityBehaviour extends BlockEntityBehaviour {
 			if (isBracketValid(readBlockState))
 				bracket = readBlockState;
 		}
-		if (clientPacket && nbt.contains("Redraw"))
+		if (clientPacket && nbt.contains("Redraw")) {
+			// TEMP 诊断：确认 26.3 下 Redraw 路径已恢复
+			com.simibubi.create.Create.LOGGER.info("[bracket] Redraw 触发 client={} pos={}", getWorld().isClientSide(), getPos());
 			getWorld().sendBlockUpdated(getPos(), blockEntity.getBlockState(), blockEntity.getBlockState(), 16);
+		}
 		super.read(nbt, registries, clientPacket);
 	}
 

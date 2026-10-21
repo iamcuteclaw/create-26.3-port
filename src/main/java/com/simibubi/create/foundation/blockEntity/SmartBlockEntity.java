@@ -127,6 +127,11 @@ public abstract class SmartBlockEntity extends CachedRenderBBBlockEntity
 		read(loadTag(input), registryAccess(), false);
 	}
 
+	@Override
+	protected void loadAdditional(@NotNull ValueInput input, boolean clientPacket) {
+		read(loadTag(input), registryAccess(), clientPacket);
+	}
+
 	/**
 	 * {@return the registry access needed by the tag-based {@code write}/{@code read} hooks}
 	 *
@@ -179,8 +184,12 @@ public abstract class SmartBlockEntity extends CachedRenderBBBlockEntity
 
 	@Override
 	public final void saveAdditional(ValueOutput output) {
+		saveAdditional(output, false);
+	}
+
+	protected void saveAdditional(ValueOutput output, boolean clientPacket) {
 		CompoundTag tag = new CompoundTag();
-		write(tag, registryAccess(), false);
+		write(tag, registryAccess(), clientPacket);
 		saveTag(output, tag);
 	}
 
