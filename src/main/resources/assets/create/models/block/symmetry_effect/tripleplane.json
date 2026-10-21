@@ -1,6 +1,7 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
+		"particle": "create:block/symmetry_mirror",
 		"0": "create:block/symmetry_mirror",
 		"2": "create:block/brass_block"
 	},

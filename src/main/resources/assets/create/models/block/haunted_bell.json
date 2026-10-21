@@ -2,6 +2,7 @@
 	"credit": "Made with Blockbench",
 	"parent": "block/block",
 	"textures": {
+		"particle": "create:block/bell",
 		"0": "create:block/bell_anim"
 	},
 	"elements": [

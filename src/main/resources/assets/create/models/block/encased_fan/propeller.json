@@ -2,6 +2,7 @@
 	"credit": "Made with Blockbench",
 	"render_type": "minecraft:cutout",
 	"textures": {
+		"particle": "create:block/axis_top",
 		"axis_top": "create:block/axis_top",
 		"fan_blades": "create:block/fan_blades",
 		"axis": "create:block/axis"

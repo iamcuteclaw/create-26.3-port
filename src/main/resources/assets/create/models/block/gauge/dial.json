@@ -1,5 +1,6 @@
 {
 	"textures": {
+		"particle": "create:block/gauge",
 		"2": "create:block/gauge"
 	},
 	"elements": [

@@ -2,6 +2,7 @@
 	"credit": "Made with Blockbench",
 	"parent": "block/block",
 	"textures": {
+		"particle": "create:block/mechanical_arm",
 		"5": "create:block/mechanical_arm"
 	},
 	"elements": [

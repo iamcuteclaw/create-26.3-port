@@ -1,5 +1,6 @@
 {
 	"textures": {
+		"particle": "create:block/radial_chassis_side",
 		"0": "#side"
 	},
     "elements": [

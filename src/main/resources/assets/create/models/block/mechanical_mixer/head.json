@@ -3,6 +3,7 @@
 	"parent": "block/block",
 	"ambientocclusion": false,
 	"textures": {
+		"particle": "create:block/mixer_head",
 		"6": "create:block/mixer_head"
 	},
   "render_type": "minecraft:cutout",

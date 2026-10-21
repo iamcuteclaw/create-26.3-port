@@ -1,6 +1,7 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
+		"particle": "create:block/controls",
 		"5": "create:block/controls"
 	},
 	"elements": [

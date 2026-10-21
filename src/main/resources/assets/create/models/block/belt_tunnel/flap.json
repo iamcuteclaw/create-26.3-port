@@ -1,6 +1,7 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
+		"particle": "create:block/funnel/brass_funnel",
 		"4": "create:block/funnel/brass_funnel"
 	},
 	"elements": [

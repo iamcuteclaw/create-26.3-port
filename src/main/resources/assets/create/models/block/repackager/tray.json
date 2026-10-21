@@ -2,6 +2,7 @@
 	"credit": "Made with Blockbench",
 	"render_type": "cutout",
 	"textures": {
+		"particle": "create:block/packager_details",
 		"1": "create:block/packager_details"
 	},
 	"elements": [

@@ -3,7 +3,7 @@
 	"texture_size": [128, 128],
 	"textures": {
 		"0": "create:block/track",
-		"particle": "create:block/track"
+		"particle": "create:block/track_assembly_overlay"
 	},
 	"elements": [
 		{

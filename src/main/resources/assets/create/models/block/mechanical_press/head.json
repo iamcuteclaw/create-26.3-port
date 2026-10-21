@@ -1,6 +1,7 @@
 {
 	"credit": "Model generated using MrCrayfish's Model Creator (https://mrcrayfish.com/tools?id=mc)",
 	"textures": {
+		"particle": "create:block/mechanical_press_head",
 		"mechanical_press_head": "create:block/mechanical_press_head",
 		"mechanical_press_pole": "create:block/mechanical_press_pole"
 	},

@@ -1,6 +1,7 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
+		"particle": "create:block/girder",
 		"0": "create:block/girder"
 	},
 	"elements": [

@@ -2,6 +2,7 @@
 	"credit": "Made with Blockbench",
 	"parent": "block/block",
 	"textures": {
+		"particle": "create:block/elevator_pulley",
 		"2": "create:block/elevator_pulley",
 		"3": "create:block/brass_block",
 		"5": "create:block/mechanical_arm"

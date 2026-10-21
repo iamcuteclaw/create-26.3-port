@@ -3,6 +3,7 @@
 	"parent": "block/block",
 	"ambientocclusion": false,
 	"textures": {
+		"particle": "create:block/waterwheel_metal",
 		"6": "create:block/waterwheel_metal",
 		"mechanical_press_pole": "create:block/mechanical_press_pole"
 	},

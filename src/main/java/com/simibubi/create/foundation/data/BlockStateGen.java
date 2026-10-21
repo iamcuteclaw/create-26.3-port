@@ -569,6 +569,8 @@ public class BlockStateGen {
 				faces.add(model(p, "block/" + c.getName() + "_" + suffix)
 					.parent(p.modLoc(templateModelPath + "/" + suffix))
 					.texture("side", side)
+					// mc26.3：particle 引用必须能在本模型里解析（父模型的 particle 不一定被继承）
+					.texture("particle", side)
 					.build());
 			}
 			for (Axis axis : Iterate.axes) {
@@ -576,6 +578,7 @@ public class BlockStateGen {
 				stickyFaces.add(model(p, "block/" + c.getName() + "_" + suffix + "_sticky")
 					.parent(p.modLoc(templateModelPath + "/" + suffix))
 					.texture("side", sideSticky)
+					.texture("particle", sideSticky)
 					.build());
 			}
 

@@ -2,6 +2,7 @@
 	"credit": "Made with Blockbench",
 	"parent": "block/block",
 	"textures": {
+		"particle": "create:block/signal_box",
 		"0": "create:block/signal_box",
 		"1": "create:block/signal_box_top",
 		"1_2": "create:block/indicator/6"

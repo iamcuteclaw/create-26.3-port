@@ -2,6 +2,7 @@
 	"credit": "Made with Blockbench",
 	"ambientocclusion": false,
 	"textures": {
+		"particle": "create:block/track_assembly_overlay",
 		"3": "create:block/track_assembly_overlay"
 	},
 	"elements": [

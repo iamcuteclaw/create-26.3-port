@@ -2,6 +2,7 @@
 	"credit": "Made with Blockbench",
 	"parent": "block/block",
 	"textures": {
+		"particle": "create:block/brass_casing",
 		"5": "create:block/brass_casing"
 	},
 	"elements": [

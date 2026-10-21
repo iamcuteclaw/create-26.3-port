@@ -4,6 +4,7 @@
 	"flip_v": true,
 	"model": "create:models/block/blaze_burner/blaze_rods_small.obj",
 	"textures": {
+		"particle": "create:block/blaze_super",
 		"0": "create:block/blaze_super"
 	}
 }

@@ -2,6 +2,7 @@
 	"credit": "Made with Blockbench",
 	"parent": "block/block",
 	"textures": {
+		"particle": "create:block/crafter_thingies",
 		"3": "create:block/crafter_thingies"
 	},
 	"elements": [

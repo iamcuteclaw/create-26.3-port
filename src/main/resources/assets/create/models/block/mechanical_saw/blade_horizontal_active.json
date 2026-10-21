@@ -1,6 +1,7 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
+		"particle": "block/stonecutter_saw",
 		"stonecutter_saw": "block/stonecutter_saw"
 	},
 	"elements": [

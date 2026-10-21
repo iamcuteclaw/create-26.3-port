@@ -1,6 +1,7 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
+		"particle": "create:block/contraption_controls_indicator",
 		"4": "create:block/contraption_controls_indicator"
 	},
 	"elements": [

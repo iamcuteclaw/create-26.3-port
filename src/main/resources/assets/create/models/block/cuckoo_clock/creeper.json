@@ -2,6 +2,7 @@
 	"credit": "Made with Blockbench",
 	"parent": "block/cube",
 	"textures": {
+		"particle": "create:block/cuckoo_clock",
 		"3": "create:block/cuckoo_clock"
 	},
 	"elements": [

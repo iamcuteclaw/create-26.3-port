@@ -1,5 +1,6 @@
 {
 	"textures": {
+		"particle": "create:item/extendo_grip",
 		"4": "create:item/extendo_grip"
 	},
 	"elements": [

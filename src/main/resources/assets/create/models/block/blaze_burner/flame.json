@@ -5,6 +5,7 @@
 	"model": "create:models/block/blaze_burner/blaze_flame.obj",
   "render_type": "minecraft:cutout",
   "textures": {
+  	"particle": "create:block/blaze_burner_flame",
 		"0": "create:block/blaze_burner_flame"
 	}
 }

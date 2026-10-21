@@ -2,6 +2,7 @@
 	"credit": "Made with Blockbench",
 	"parent": "block/block",
 	"textures": {
+		"particle": "create:block/spout_nozzle",
 		"2": "create:block/spout_nozzle"
 	},
 	"elements": [

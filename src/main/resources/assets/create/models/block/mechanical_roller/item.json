@@ -4,6 +4,7 @@
 	"flip_v": true,
 	"model": "create:models/block/mechanical_roller/item.obj",
 	"textures": {
+		"particle": "create:block/roller_wheel",
 		"wheel": "create:block/roller_wheel",
 		"metal": "create:block/roller_metal",
 		"casing": "create:block/roller_casing"

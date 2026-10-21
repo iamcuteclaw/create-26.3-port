@@ -1,6 +1,7 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
+		"particle": "create:block/blaze_super",
 		"1": "create:block/blaze_super"
 	},
 	"elements": [

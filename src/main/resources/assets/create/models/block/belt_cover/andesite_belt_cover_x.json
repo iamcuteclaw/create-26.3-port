@@ -1,6 +1,7 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
+		"particle": "create:block/funnel/andesite_funnel_frame",
 		"0": "create:block/funnel/andesite_funnel_frame",
 		"1": "create:block/andesite_belt_cover"
 	},

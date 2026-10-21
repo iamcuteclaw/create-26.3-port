@@ -3,6 +3,7 @@
 	"parent": "block/block",
 	"ambientocclusion": false,
 	"textures": {
+		"particle": "create:block/deployer",
 		"18": "create:block/deployer",
 		"mechanical_press_head": "create:block/mechanical_press_head",
 		"mechanical_press_pole": "create:block/mechanical_press_pole"
