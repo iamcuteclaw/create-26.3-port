@@ -30,6 +30,11 @@ public class FluidHandlerAdapter implements IFluidHandler {
 	public static @Nullable IFluidHandler wrap(@Nullable ResourceHandler<FluidResource> handler) {
 		if (handler == null)
 			return null;
+		// 26.3: Create 自己的 tank 通过 FluidHandlerResourceView 暴露成 ResourceHandler。
+		// 这里必须先拆回真正的 IFluidHandler，否则调用方对具体类型的 instanceof/强转（例如
+		// FluidTankBlock 里对 CreativeSmartFluidTank 的判断）会永远失败——创造流体储罐因此填不进液体。
+		if (handler instanceof FluidHandlerResourceView view)
+			return view.getHandler();
 		return handler instanceof IFluidHandler tankView ? tankView : new FluidHandlerAdapter(handler);
 	}
 

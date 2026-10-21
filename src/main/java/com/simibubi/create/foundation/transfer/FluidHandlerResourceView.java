@@ -27,6 +27,17 @@ public final class FluidHandlerResourceView implements ResourceHandler<FluidReso
 		return handler == null ? null : new FluidHandlerResourceView(handler);
 	}
 
+	/**
+	 * {@return the Create-side handler backing this view}
+	 *
+	 * <p>26.3 的能力系统只认 {@link ResourceHandler}，Create 的 tank 仍以 {@link IFluidHandler} 表示，
+	 * 所以两者之间架了这层视图。调用方若需要按具体 handler 类型做判断/强转
+	 * （例如 {@code FluidTankBlock} 里对 {@code CreativeSmartFluidTank} 的特判），必须先拆回这一层。
+	 */
+	public IFluidHandler getHandler() {
+		return handler;
+	}
+
 	@Override
 	public int size() {
 		return handler.getTanks();
