@@ -4,6 +4,7 @@ import com.simibubi.create.foundation.render.GlStates;
 import java.util.function.Consumer;
 
 import org.jetbrains.annotations.NotNull;
+import org.lwjgl.sdl.SDLMouse;
 import org.lwjgl.sdl.SDLVideo;
 
 import com.mojang.blaze3d.platform.Window;
@@ -83,20 +84,22 @@ public class ValueSettingsScreen extends CreateSimiScreen {
 		setCursor(coordinateOfValue);
 	}
 
+	/**
+	 * 把**光标**移到当前选中值的位置（上游用的是 {@code glfwSetCursorPos}）。
+	 *
+	 * <p>⚠️ 移植时曾错写成 {@code SDL_SetWindowPosition} —— 那是移动**窗口**！
+	 * 后果是每打开一次数值面板，整个游戏窗口就被搬到光标处（无边框全屏下尤其明显），
+	 * 并且窗口位置变化会让界面反复重算，面板内容（含 RPM 数字）画不出来。
+	 *
+	 * <p>正确等价物是 {@code SDL_WarpMouseInWindow}：参数是**相对窗口左上角**的像素坐标，
+	 * 而 {@code coordinateOfValue} 是 GUI 单位 ⇒ 只需乘 GUI 缩放，**不能**再加窗口在桌面上的位置。
+	 */
 	private void setCursor(Vec2 coordinateOfValue) {
 		Window window = minecraft.getWindow();
-		// mc26.3: GLFW no longer exists - the game moved to SDL, and
-		// org.lwjgl.glfw.GLFW is not on the runtime classpath, so calling into it threw
-		// NoClassDefFoundError as soon as a value-settings screen opened (e.g. right-clicking
-		// a stressometer with two power inputs). SDL_SetWindowPosition is the equivalent.
-		//
-		// SDL_SetWindowPosition takes a window-relative offset, while coordinateOfValue is in
-		// GUI units, so it has to be scaled by the GUI scale AND offset by the window's own
-		// position on the desktop.
 		int guiScale = window.getGuiScale();
-		int x = window.getX() + (int) (coordinateOfValue.x * guiScale);
-		int y = window.getY() + (int) (coordinateOfValue.y * guiScale);
-		SDLVideo.SDL_SetWindowPosition(window.handle(), x, y);
+		float x = (float) (coordinateOfValue.x * guiScale);
+		float y = (float) (coordinateOfValue.y * guiScale);
+		SDLMouse.SDL_WarpMouseInWindow(window.handle(), x, y);
 	}
 
 	public ValueSettings getClosestCoordinate(int mouseX, int mouseY) {
