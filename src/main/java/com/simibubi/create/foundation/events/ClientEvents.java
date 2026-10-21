@@ -299,8 +299,11 @@ public class ClientEvents {
 
 	@SubscribeEvent
 	public static void onRenderFrame(RenderFrameEvent.Pre event) {
-		// 无边框全屏下「按住右键开界面」会让系统把窗口挪到光标处，
-		// 放在帧首检查并复位：位移与复位都在本帧渲染之前完成，不会露出桌面。
+		// 无边框全屏下「按住右键开界面」会让系统把窗口挪到光标处 ——
+		// 已按要求禁用无边框全屏（只留 关 / 独占），这里每帧确保它不会被重新打开；
+		// 位置锁保留作兜底。
+		com.simibubi.create.foundation.render.WindowModeFix.enforce(net.minecraft.client.Minecraft
+			.getInstance());
 		com.simibubi.create.foundation.render.WindowPositionGuard.onRenderFrame();
 		if (!isGameActive())
 			return;
