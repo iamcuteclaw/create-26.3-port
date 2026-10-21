@@ -114,10 +114,21 @@ public class ChainConveyorBlock extends KineticBlock implements IBE<ChainConveyo
 		return super.getStateForPlacement(pContext);
 	}
 
+	/**
+	 * 碰撞箱直接用**选中框**（{@link AllShapes#CHAIN_CONVEYOR_INTERACTION}）。
+	 *
+	 * <p>上游这里返回 {@code Shapes.block()}（一整个方块），但链传动的模型实际横跨
+	 * 约 -0.6..1.6 个方块（见 {@code chain_conveyor/*.obj} 的顶点范围），
+	 * 所以用整方块时人能走进轮子里 —— 按用户要求改成与选中框一致的十字形。
+	 *
+	 * <p>代价：这个形状会向相邻方块里伸出最多 10px（另一侧 26px），
+	 * 传送带周围会有一片“看不见的墙”。若不想要这个手感，把这里改回
+	 * {@code Shapes.block()} 即可。
+	 */
 	@Override
 	public VoxelShape getCollisionShape(BlockState pState, BlockGetter pLevel, BlockPos pPos,
 		CollisionContext pContext) {
-		return Shapes.block();
+		return AllShapes.CHAIN_CONVEYOR_INTERACTION;
 	}
 
 	@Override
