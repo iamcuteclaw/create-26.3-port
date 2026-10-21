@@ -175,6 +175,8 @@ public final class PonderPipRendererFix {
 		private static String describeWorld(Object world) {
 			if (world == null)
 				return "无world";
+			net.minecraft.world.level.BlockGetter getter =
+				world instanceof net.minecraft.world.level.BlockGetter bg ? bg : null;
 			StringBuilder sb = new StringBuilder();
 			sb.append("方块表=")
 				.append(safeGet(world, "blocks", v -> v instanceof Map<?, ?> m ? String.valueOf(m.size()) : "非Map"));
@@ -184,16 +186,47 @@ public final class PonderPipRendererFix {
 				.append(safeGet(world, "bounds", String::valueOf));
 			Object blocks = rawGet(world, "blocks");
 			if (blocks instanceof Map<?, ?> map) {
-				sb.append(" 方块键样例=");
+				sb.append(" 方块内容=");
 				int i = 0;
-				for (Object key : map.keySet()) {
-					if (i++ >= 6)
+				for (Map.Entry<?, ?> e : ((Map<?, ?>) blocks).entrySet()) {
+					if (i++ >= 4)
 						break;
-					sb.append(key)
+					sb.append(e.getKey())
+						.append('=')
+						.append(e.getValue())
 						.append(' ');
 				}
+				// 自证：拿 blocks 里确有的键去 getBlockState 查一次。
+				// 若这里能查到方块，说明 getBlockState 本身没问题，那问题就在 Selection 的坐标；
+				// 若这里也返回 air，说明 getBlockState 内部（mask/bounds/映射）有问题。
+				if (!map.isEmpty()) {
+					Object firstKey = map.keySet()
+						.iterator()
+						.next();
+					BlockPos probe = toBlockPos(firstKey);
+					sb.append(" | 自证 getBlockState(")
+						.append(probe)
+						.append(")=")
+						.append(getter == null || probe == null ? "无法查询"
+							: getter.getBlockState(probe)
+								.getBlock());
+				}
 			}
+			sb.append(" | getBounds()=")
+				.append(invokeBounds(world));
 			return sb.toString();
+		}
+
+		/** 调用 getBounds() 方法（而非读字段），确认子类是否改写过它。 */
+		private static String invokeBounds(Object world) {
+			try {
+				java.lang.reflect.Method m = world.getClass()
+					.getMethod("getBounds");
+				return String.valueOf(m.invoke(world));
+			} catch (Throwable t) {
+				return "err:" + t.getClass()
+					.getSimpleName();
+			}
 		}
 
 		/** Selection 迭代出来的可能是 MutableBlockPos（未必是 BlockPos 子类），统一转成不可变 BlockPos。 */
