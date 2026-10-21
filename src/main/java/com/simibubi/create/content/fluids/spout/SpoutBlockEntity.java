@@ -16,6 +16,8 @@ import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.api.behaviour.spouting.BlockSpoutingBehaviour;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.fluids.FluidFX;
+import com.simibubi.create.content.fluids.FluidPropagator;
+import com.simibubi.create.content.fluids.FluidTransportBehaviour;
 import com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehaviour;
 import com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehaviour.ProcessingResult;
 import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
@@ -239,6 +241,25 @@ public class SpoutBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 		if (compound.contains("Splash"))
 			spawnSplash(tank.getPrimaryTank()
 				.getRenderedFluid());
+	}
+
+	@Override
+	public void initialize() {
+		super.initialize();
+		// TEMP 诊断：首次初始化时把六个邻居打一遍，确认服务端到底认不认为管道连上了注液器。
+		// （上一份日志只有客户端查询、没有 (server) 查询，怀疑服务端压根没建立连接。）
+		if (level == null || level.isClientSide())
+			return;
+		for (Direction d : Direction.values()) {
+			BlockPos neighbourPos = worldPosition.relative(d);
+			BlockState neighbour = level.getBlockState(neighbourPos);
+			FluidTransportBehaviour pipe = FluidPropagator.getPipe(level, neighbourPos);
+			boolean canFlow = pipe != null && pipe.canHaveFlowToward(neighbour, d.getOpposite());
+			boolean hasCap = FluidPropagator.hasFluidCapability(level, neighbourPos, d.getOpposite());
+			com.simibubi.create.Create.LOGGER.info(
+				"[spout] 邻居 {} = {} | 是管道={} 可流向注液器={} 邻居有流体能力={}", d, neighbour.getBlock(), pipe != null,
+				canFlow, hasCap);
+		}
 	}
 
 	public void tick() {

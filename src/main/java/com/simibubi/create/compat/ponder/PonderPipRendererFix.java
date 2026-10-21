@@ -2,46 +2,40 @@ package com.simibubi.create.compat.ponder;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.util.Collection;
 import java.util.Map;
 import java.util.function.Supplier;
+
+import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.Create;
 
 import net.createmod.catnip.api.client.platform.ModClientHooksHelper;
 import net.createmod.catnip.api.client.render.PonderRenderTypes;
+import net.createmod.catnip.api.client.render.RenderHelper;
+import net.createmod.ponder.api.client.scene.PonderScene;
 import net.createmod.ponder.impl.client.gui.PonderSceneRenderState;
 import net.createmod.ponder.impl.client.gui.PonderSceneRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 
 /**
- * 思索（Ponder）与 catnip 的 picture-in-picture 渲染器注册兜底。
+ * 思索（Ponder）与 catnip 的 picture-in-picture 渲染器注册兜底 + 场景渲染诊断。
  *
  * <h3>背景</h3>
  * 26.3 把 GUI 里的 3D 内容改成了 picture-in-picture：界面只把 *RenderState 塞进 {@code GuiRenderState}，
  * 真正画到纹理上的是按 state 类注册的 {@code PictureInPictureRenderer}。
  *
- * <p>而 {@code GuiRenderer} 的渲染器池是在 <b>{@code GameRenderer} 构造时</b> 一次性取走的：
- * <pre>
- * GameRenderer.&lt;init&gt;
- *   → ClientHooks.gatherPictureInPictureRenderers(...)
- *       → RegisterPictureInPictureRenderersEvent
- *           → 遍历 catnip 的静态表 NeoForgeClientHooksHelper.PIP_RENDERERS
- * </pre>
+ * <p>而 {@code GuiRenderer} 的渲染器池是在 <b>{@code GameRenderer} 构造时</b> 一次性取走的
+ * （{@code ClientHooks.gatherPictureInPictureRenderers} → {@code RegisterPictureInPictureRenderersEvent}），
+ * 内容来自 catnip 的静态表 {@code NeoForgeClientHooksHelper.PIP_RENDERERS}。
  * catnip 与 Ponder 都要到 {@code FMLClientSetupEvent} 才往那张表里放条目 —— 晚于该事件，
- * 于是条目在表里、却没人再交给 {@code GuiRenderer}，相关 GUI 里的 3D 内容全部空白：
- * <ul>
- *   <li>{@code PonderSceneRenderState} → 思索界面只剩外框，场景（结构/文字/底座）全无；</li>
- *   <li>{@code GuiBlockModelRenderState} / {@code GuiBlockEntityRenderState} /
- *       {@code GuiFluidStateRenderState} → 任何用 catnip 在 GUI 里画方块/方块实体/流体的地方都是空白。</li>
- * </ul>
- * 这是本项目第四次踩「注册太晚」（{@code ConfigValue}、键位、PiP 场景、PiP 方块）。
- *
- * <h3>做法</h3>
- * 在 Create 的客户端 mod 构造期（比任何客户端 setup 事件都早）把这些条目放进 catnip 的注册表。
- * {@code Map#put} 幂等，对方自己再放一次也无副作用。
+ * 于是条目在表里、却没人再交给 {@code GuiRenderer}，相关 GUI 里的 3D 内容全部空白。
+ * 这里在客户端 mod 构造期提前注册。
  */
 public final class PonderPipRendererFix {
 
@@ -99,18 +93,24 @@ public final class PonderPipRendererFix {
 	}
 
 	/**
-	 * 探针：确认 {@code renderToTexture} 是否真的被 PiP 框架调用，以及拿到的画布参数。
-	 * 只在前 3 次打印，不影响渲染。
+	 * 探针 + 对照色块。
 	 *
-	 * <p>另外在画布左上角画一块半屏红方块（{@code DEBUG_QUAD}）：
+	 * <p>已用日志确认：{@code renderToTexture} 会被框架调用、PiP 纹理是
+	 * {@code (x1-x0)*guiScale} 物理像素、投影 {@code setupOrtho(-1000, 1000, w, h, invertY)}，
+	 * 场景的 z 落在可见范围内 —— 即不是注册/变换问题，而是场景自己的几何没画出来。
+	 *
+	 * <p>所以这里画两块对照：
 	 * <ul>
-	 *   <li>能看到红块 ⇒ PiP 纹理/提交流程是通的，问题在场景自己的几何（方块/SBB）；</li>
-	 *   <li>看不到红块 ⇒ PiP 的输出根本没被画出来（blit/纹理绑定层面）。</li>
+	 *   <li><b>左上红块</b>：{@code PonderRenderTypes.gui()}（与 ponder 底座同类型）——
+	 *       已验证可见，说明 PiP 提交流程本身是通的；</li>
+	 *   <li><b>右下绿块</b>：{@code RenderHelper.convertLayerToType(ChunkSectionLayer.SOLID)}
+	 *       （与场景方块同类型）—— 若绿块不可见，说明<b>区块渲染类型在 PiP 里画不出来</b>，
+	 *       那就是场景空白的原因。</li>
 	 * </ul>
 	 */
 	private static final class TracingRenderer extends PonderSceneRenderer {
 
-		private static final boolean DEBUG_QUAD = true;
+		private static final boolean DEBUG_QUADS = true;
 
 		private static int logged;
 
@@ -119,39 +119,82 @@ public final class PonderPipRendererFix {
 									   SubmitNodeCollector collector) {
 			if (logged < 3) {
 				logged++;
-				Create.LOGGER.info("[ponder] renderToTexture #{} canvas={}x{} guiScale={} slide={} pose={}",
-					logged, state.width(), state.height(), state.window().guiScale, (int) state.slide(),
-					poseStack.last()
-						.pose());
+				Create.LOGGER.info("[ponder] renderToTexture #{} canvas={}x{} guiScale={} slide={}",
+					logged, state.width(), state.height(), state.window().guiScale, (int) state.slide());
+				logSceneInfo(state.scene());
 			}
 
 			super.renderToTexture(state, poseStack, collector);
 
-			if (DEBUG_QUAD)
-				debugQuad(state, poseStack, collector);
+			if (DEBUG_QUADS)
+				debugQuads(state, poseStack, collector);
 		}
 
-		/** 用与 ponder 底座同一种 GUI 渲染类型，画一块半屏红方块作为对照。 */
-		private static void debugQuad(PonderSceneRenderState state, PoseStack poseStack,
-									  SubmitNodeCollector collector) {
+		/** 画出两块对照色块。 */
+		private static void debugQuads(PonderSceneRenderState state, PoseStack poseStack,
+									   SubmitNodeCollector collector) {
 			int guiScale = Math.max(1, state.window().guiScale);
-			float maxX = state.width() * guiScale / 2f;
-			float maxY = state.height() * guiScale / 2f;
+			float halfW = state.width() * guiScale / 2f;
+			float halfH = state.height() * guiScale / 2f;
+			float fullW = state.width() * guiScale;
+			float fullH = state.height() * guiScale;
 
+			quad(poseStack, collector, PonderRenderTypes.gui(), 0, 0, halfW, halfH, 0xFFFF0000);
+			quad(poseStack, collector, RenderHelper.convertLayerToType(ChunkSectionLayer.SOLID), halfW, halfH,
+				fullW, fullH, 0xFF00FF00);
+		}
+
+		private static void quad(PoseStack poseStack, SubmitNodeCollector collector, RenderType type,
+								 float x0, float y0, float x1, float y1, int color) {
 			poseStack.pushPose();
 			poseStack.setIdentity();
-			collector.submitCustomGeometry(poseStack, PonderRenderTypes.gui(), (pose, consumer) -> {
-				org.joml.Matrix4f matrix = pose.pose();
-				consumer.addVertex(matrix, 0, 0, 0)
-					.setColor(0xFFFF0000);
-				consumer.addVertex(matrix, 0, maxY, 0)
-					.setColor(0xFFFF0000);
-				consumer.addVertex(matrix, maxX, maxY, 0)
-					.setColor(0xFFFF0000);
-				consumer.addVertex(matrix, maxX, 0, 0)
-					.setColor(0xFFFF0000);
+			collector.submitCustomGeometry(poseStack, type, (pose, consumer) -> {
+				Matrix4f matrix = pose.pose();
+				consumer.addVertex(matrix, x0, y0, 0)
+					.setColor(color);
+				consumer.addVertex(matrix, x0, y1, 0)
+					.setColor(color);
+				consumer.addVertex(matrix, x1, y1, 0)
+					.setColor(color);
+				consumer.addVertex(matrix, x1, y0, 0)
+					.setColor(color);
 			});
 			poseStack.popPose();
+		}
+
+		/** 打印场景里有多少元素、其中多少是可见的（全反射，只读）。 */
+		private static void logSceneInfo(PonderScene scene) {
+			if (scene == null)
+				return;
+			try {
+				Field field = PonderScene.class.getDeclaredField("elements");
+				field.setAccessible(true);
+				Object value = field.get(scene);
+				if (!(value instanceof Collection<?> elements)) {
+					Create.LOGGER.info("[ponder] 场景元素字段类型异常: {}", value);
+					return;
+				}
+				int visible = 0;
+				StringBuilder names = new StringBuilder();
+				for (Object element : elements) {
+					if (names.length() < 200)
+						names.append(element.getClass()
+							.getSimpleName())
+							.append(' ');
+					try {
+						Object result = element.getClass()
+							.getMethod("isVisible")
+							.invoke(element);
+						if (Boolean.TRUE.equals(result))
+							visible++;
+					} catch (Throwable ignored) {
+						visible++;
+					}
+				}
+				Create.LOGGER.info("[ponder] 场景元素 total={} visible={} [{}]", elements.size(), visible, names);
+			} catch (Throwable t) {
+				Create.LOGGER.warn("[ponder] 读取场景元素失败: {}", t.toString());
+			}
 		}
 	}
 
