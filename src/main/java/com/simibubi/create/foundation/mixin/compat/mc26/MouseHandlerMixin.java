@@ -2,6 +2,7 @@ package com.simibubi.create.foundation.mixin.compat.mc26;
 
 import org.lwjgl.sdl.SDLMouse;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -43,6 +44,10 @@ public class MouseHandlerMixin {
 	@Unique
 	private static int create$pressedMask;
 
+	/** 仅用于诊断日志。 */
+	@Shadow
+	private boolean mouseGrabbed;
+
 	/**
 	 * 在事件分发**之前**记录按键状态。
 	 *
@@ -70,6 +75,20 @@ public class MouseHandlerMixin {
 			return;
 		// 只在「界面还开着」时恢复：此时按键已松开，光标归位不会拖窗
 		SDLMouse.SDL_SetWindowRelativeMouseMode(window2.handle(), false);
+	}
+
+	/** 诊断：releaseMouse 是否被调用、当时 mouseGrabbed 是什么。 */
+	@Inject(method = "releaseMouse", at = @At("HEAD"))
+	private void create$logRelease(CallbackInfo ci) {
+		com.simibubi.create.Create.LOGGER.info("[mouse] releaseMouse() called grabbed={} mask={} screen={}",
+			mouseGrabbed, create$pressedMask, Minecraft.getInstance().gui.screen());
+	}
+
+	/** 诊断：grabMouse 是否被调用、当时 mouseGrabbed 是什么。 */
+	@Inject(method = "grabMouse", at = @At("HEAD"))
+	private void create$logGrab(CallbackInfo ci) {
+		com.simibubi.create.Create.LOGGER.info("[mouse] grabMouse() called grabbed={} mask={} screen={}",
+			mouseGrabbed, create$pressedMask, Minecraft.getInstance().gui.screen());
 	}
 
 	/**
