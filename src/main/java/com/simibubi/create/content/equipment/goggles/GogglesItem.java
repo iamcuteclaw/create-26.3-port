@@ -18,9 +18,16 @@ public class GogglesItem extends Item {
 	}
 
 	public GogglesItem(Properties properties) {
-		// TODO(mc26.3): ArmorItem/Equipable 已移除；26.3 用 Item.Properties.equippable(slot)
-		// 组件驱动换装，use() 与发射器行为由 Item.use / Equippable 组件自动处理
-		super(properties.equippable(EquipmentSlot.HEAD));
+		// ⚠️ 这里**不能**再调 properties.equippable(EquipmentSlot.HEAD)：
+		// 26.3 里 `equippable(slot)` 与 `humanoidArmor(material, type)` 写的是**同一个**
+		// 组件 `DataComponents.EQUIPPABLE`：
+		//   equippable(slot)  → Equippable.builder(slot).build()               （没有 asset！）
+		//   humanoidArmor(..) → Equippable.builder(slot).setAsset(...).setEquipSound(...)
+		// 而 properties 是**先**构造好、再传进构造函数的 ⇒ 构造函数里再写一次
+		// equippable(HEAD) 会把带 asset 的组件**覆盖掉** ⇒ 装备资源丢失，
+		// 护目镜就退化成"头顶浮着一个物品图标"。
+		// 槽位由 ArmorType.HELMET 决定（HEAD），这里什么都不用加。
+		super(properties);
 	}
 
 	public static boolean isWearingGoggles(Player player) {
