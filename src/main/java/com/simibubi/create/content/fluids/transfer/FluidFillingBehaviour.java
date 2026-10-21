@@ -135,8 +135,9 @@ public class FluidFillingBehaviour extends FluidManipulationBehaviour {
 		int maxRange = maxRange();
 		int maxRangeSq = maxRange * maxRange;
 		int maxBlocks = maxBlocks();
+		// 26.3: WATER_EVAPORATES 是位置相关属性，必须用带位置的 getValue（否则抛 IllegalStateException）
 		boolean evaporate = world.environmentAttributes()
-			.getDimensionValue(EnvironmentAttributes.WATER_EVAPORATES) && FluidHelper.isTag(fluid, FluidTags.WATER);
+			.getValue(EnvironmentAttributes.WATER_EVAPORATES, rootPos) && FluidHelper.isTag(fluid, FluidTags.WATER);
 		boolean canPlaceSources = AllConfigs.server().fluids.fluidFillPlaceFluidSourceBlocks.get();
 
 		if ((!fillInfinite() && infinite) || evaporate || !canPlaceSources) {

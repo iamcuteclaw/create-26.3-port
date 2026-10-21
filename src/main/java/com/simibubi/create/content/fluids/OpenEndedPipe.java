@@ -206,8 +206,10 @@ public class OpenEndedPipe extends FlowSource {
 		if (!AllConfigs.server().fluids.pipesPlaceFluidSourceBlocks.get())
 			return true;
 
+		// 26.3: WATER_EVAPORATES 是「位置相关」属性，getDimensionValue 会抛
+		// "Position must always be provided for positional attribute"，必须用带位置的 getValue
 		if (world.environmentAttributes()
-			.getDimensionValue(EnvironmentAttributes.WATER_EVAPORATES) && FluidHelper.isTag(fluid, FluidTags.WATER)) {
+			.getValue(EnvironmentAttributes.WATER_EVAPORATES, outputPos) && FluidHelper.isTag(fluid, FluidTags.WATER)) {
 			int i = outputPos.getX();
 			int j = outputPos.getY();
 			int k = outputPos.getZ();

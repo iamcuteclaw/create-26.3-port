@@ -157,9 +157,6 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		boolean onClient = level.isClientSide();
-		if (creative)
-			com.simibubi.create.Create.LOGGER.info("[tank] useItemOn pos={} stack={} client={} creativeBlock={} playerCreative={}",
-				pos, stack.getItem(), onClient, creative, player.isCreative());
 
 		if (stack.isEmpty())
 			return InteractionResult.PASS;
@@ -172,9 +169,6 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
 			return InteractionResult.FAIL;
 
 		IFluidHandler tankCapability = FluidHandlerAdapter.get(level, be.getBlockPos(), null);
-		if (creative)
-			com.simibubi.create.Create.LOGGER.info("[tank] cap={} isCreativeTank={}", tankCapability,
-				tankCapability instanceof CreativeSmartFluidTank);
 		if (tankCapability == null)
 			return InteractionResult.PASS;
 		FluidStack prevFluidInTank = tankCapability.getFluidInTank(0)
@@ -191,8 +185,6 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
 				return InteractionResult.SUCCESS;
 			return InteractionResult.PASS;
 		}
-		if (creative)
-			com.simibubi.create.Create.LOGGER.info("[tank] exchange={}", exchange);
 
 		SoundEvent soundevent = null;
 		BlockState fluidState = null;
@@ -207,9 +199,6 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
 					// ItemAccess 写回，某些情况下拿不到数量），这里直接从物品流体能力读取内容
 					fluidInItem = net.neoforged.neoforge.transfer.fluid.FluidUtil.getFirstStackContained(stack);
 				}
-				if (creative)
-					com.simibubi.create.Create.LOGGER.info("[tank] item_to_tank fluidInItem={} isCreativeTank={}",
-						fluidInItem, tankCapability instanceof CreativeSmartFluidTank);
 				if (!fluidInItem.isEmpty() && tankCapability instanceof CreativeSmartFluidTank)
 					((CreativeSmartFluidTank) tankCapability).setContainedFluid(fluidInItem);
 			}
