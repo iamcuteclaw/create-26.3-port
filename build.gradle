@@ -178,6 +178,16 @@ dependencies {
         }
     })
 
+    // catnip：Create / Ponder 的公共库。ponder 的 mods.toml 把 modId "catnip" 声明为必需依赖，
+    // 而它既不在 ponder 的 jar 里也不在我们的 jar 里（开发期靠 mavenLocal 提供）
+    // ⇒ 必须显式 jarJar，否则正式客户端启动会缺依赖。
+    jarJar(api("net.createmod.catnip:catnip-neoforge:$catnip_version") {
+        version {
+            strictly "[$catnip_version]"
+            prefer "$catnip_version"
+        }
+    })
+
     // Local dependencies - not published to consumers
     // BLOCKER: no 26.x artifact exists for Vanillin.
     localRuntimeOnly("dev.engine-room.vanillin:vanillin-neoforge:$vanillin_version")
