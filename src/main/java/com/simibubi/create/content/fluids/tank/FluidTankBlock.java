@@ -202,6 +202,11 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
 			if (creative && !onClient) {
 				FluidStack fluidInItem = GenericItemEmptying.emptyItem(level, stack, true)
 					.getFirst();
+				if (fluidInItem.isEmpty()) {
+					// 26.3 兜底：GenericItemEmptying 走的是 ResourceHandler.extract（需要对 detached
+					// ItemAccess 写回，某些情况下拿不到数量），这里直接从物品流体能力读取内容
+					fluidInItem = net.neoforged.neoforge.transfer.fluid.FluidUtil.getFirstStackContained(stack);
+				}
 				if (creative)
 					com.simibubi.create.Create.LOGGER.info("[tank] item_to_tank fluidInItem={} isCreativeTank={}",
 						fluidInItem, tankCapability instanceof CreativeSmartFluidTank);

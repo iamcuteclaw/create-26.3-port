@@ -60,9 +60,16 @@ public class GenericItemEmptying {
 		ItemStack split = stack.copy();
 		split.setCount(1);
 		IFluidHandlerItem capability = FluidHandlerAdapter.getItem(split);
-		if (capability == null)
+		if (capability == null) {
+			if (stack.is(net.minecraft.world.item.Items.WATER_BUCKET))
+				com.simibubi.create.Create.LOGGER.info("[empty] capability=null stack={}", stack);
 			return Pair.of(resultingFluid, resultingItem);
+		}
 		resultingFluid = capability.drain(1000, simulate ? FluidAction.SIMULATE : FluidAction.EXECUTE);
+		if (stack.is(net.minecraft.world.item.Items.WATER_BUCKET))
+			com.simibubi.create.Create.LOGGER.info("[empty] cap={} tanks={} tank0={} drained={}",
+				capability, capability.getTanks(),
+				capability.getTanks() > 0 ? capability.getFluidInTank(0) : "n/a", resultingFluid);
 		resultingItem = capability.getContainer()
 			.copy();
 		if (!simulate)
