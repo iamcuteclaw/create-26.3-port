@@ -52,7 +52,13 @@ public class RadialWrenchHandler {
 
 		BlockState state = level.getBlockState(blockHitResult.getBlockPos());
 
-		RadialWrenchMenu.tryCreateFor(state, blockHitResult.getBlockPos(), level).ifPresent(ScreenOpener::open);
+		RadialWrenchMenu.tryCreateFor(state, blockHitResult.getBlockPos(), level).ifPresent(menu -> {
+			// 诊断：与 MouseHandlerMixin 的 [mouse] 日志对照，
+			// 确认菜单打开时到底是「跳过 SDL 释放」还是「真的调用了 SDL 释放」
+			com.simibubi.create.Create.LOGGER.info("[radial] opening menu for {} at {}", state.getBlock(),
+				blockHitResult.getBlockPos());
+			ScreenOpener.open(menu);
+		});
 	}
 
 }
