@@ -29,5 +29,7 @@ void main() {
 
     gl_Position = ProjMat * ModelViewMat * vec4(world + ModelOffset, 1.0);
     vUV = UV0;
-    vNormal = rotateByQuat(Normal, InstanceQuat);
+    // 法线**不**随实例旋转：假方向光本该烘焙在面上（和原版方块光照一样），
+    // 跟着转的话每个面在旋转过程中会周期性地明暗闪烁 —— 就是「构件旋转时光照不对」。
+    vNormal = Normal;
 }

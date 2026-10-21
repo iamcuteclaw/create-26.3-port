@@ -260,7 +260,8 @@ public class SlidingDoorBlock extends DoorBlock implements IWrenchable, IBE<Slid
 
 	@Override
 	public RenderShape getRenderShape(BlockState pState) {
-		return pState.getValue(VISIBLE) ? RenderShape.MODEL : RenderShape.MODEL;
+		// 26.3 删了 ENTITYBLOCK_ANIMATED；不可见状态（滑开）由 BER 渲染 ⇒ 静态模型让位
+		return pState.getValue(VISIBLE) ? RenderShape.MODEL : RenderShape.INVISIBLE;
 	}
 
 	private void playSound(@Nullable Entity pSource, Level pLevel, BlockPos pPos, boolean pIsOpening) {

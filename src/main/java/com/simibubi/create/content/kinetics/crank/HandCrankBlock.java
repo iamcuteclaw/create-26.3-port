@@ -57,9 +57,17 @@ public class HandCrankBlock extends DirectionalKineticBlock
 		return 32;
 	}
 
+	/**
+	 * mc26.3：{@code RenderShape.ENTITYBLOCK_ANIMATED} 已被删除（只剩 INVISIBLE / MODEL），
+	 * 移植时统一降级成了 MODEL ⇒ **静态方块模型和 BER 的旋转模型同时渲染**。
+	 * <p>
+	 * 曲柄的模型里只有那截「轴根」（{@code Axis [6,0,6]→[10,5,10]}），
+	 * 而 BER 画的 {@code SHAFT_HALF} 正好覆盖同一位置 ⇒ 连接杆处看起来
+	 * 一半在转、一半是方块（重影）。上游本意是静态模型完全不画，全部交给 BER。
+	 */
 	@Override
 	public RenderShape getRenderShape(BlockState state) {
-		return RenderShape.MODEL;
+		return RenderShape.INVISIBLE;
 	}
 
 	@Override

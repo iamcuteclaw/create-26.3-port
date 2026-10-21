@@ -414,7 +414,9 @@ public class BeltBlock extends HorizontalKineticBlock
 
 	@Override
 	public RenderShape getRenderShape(BlockState state) {
-		return state.getValue(CASING) ? RenderShape.MODEL : RenderShape.MODEL;
+		// 26.3 删了 ENTITYBLOCK_ANIMATED：无外壳时静态模型是空壳（belt/particle），
+		// 传送带本体由 BeltRenderer 画 ⇒ 静态模型让位（否则「方块化 + 运动化」重影）。
+		return state.getValue(CASING) ? RenderShape.MODEL : RenderShape.INVISIBLE;
 	}
 
 	public static void initBelt(Level world, BlockPos pos) {
