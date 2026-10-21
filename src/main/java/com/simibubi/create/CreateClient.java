@@ -75,6 +75,11 @@ public class CreateClient {
 	public static void onCtorClient(IEventBus modEventBus) {
 		IEventBus neoEventBus = NeoForge.EVENT_BUS;
 
+		// 26.3: 思索场景用 picture-in-picture 渲染，而 GuiRenderer 的渲染器列表在 GameRenderer
+		// 构造时就取走了；Ponder 自己要到 FMLClientSetupEvent 才注册 → 场景永远画不出来（只剩 GUI）。
+		// 这里在 mod 构造期就把它补进 catnip 的注册表。
+		com.simibubi.create.compat.ponder.PonderPipRendererFix.registerEarly();
+
 		modEventBus.addListener(CreateClient::clientInit);
 		// 26.3: catnip/ponder 的 ConfigValue 无法自行初始化（trySet 会 assertInitialized），
 		// 且它们的配置在 FMLClientSetupEvent 才注册，ModConfigEvent.Loading 不会再触发。
@@ -84,6 +89,9 @@ public class CreateClient {
 		// 26.3: Ponder 键位若落地为"未绑定"，这里补回默认 W（并打一行日志便于排查）
 		modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent event) ->
 			event.enqueueWork(com.simibubi.create.foundation.config.PonderKeybindDefaults::applyIfNeeded));
+		// 诊断：确认思索场景的 PiP 渲染器是否真的进了 GuiRenderer
+		modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent event) ->
+			event.enqueueWork(com.simibubi.create.compat.ponder.PonderPipRendererFix::logState));
 		modEventBus.addListener(AllParticleTypes::registerFactories);
 		// 26.3: custom arm poses moved from PlayerRendererMixin to IClientItemExtensions
 		modEventBus.addListener(CreateClient::registerClientExtensions);
