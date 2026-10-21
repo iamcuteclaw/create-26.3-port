@@ -127,6 +127,12 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 @EventBusSubscriber(Dist.CLIENT)
 public class ClientEvents {
 	@SubscribeEvent
+	public static void onWindowGuardTick(ClientTickEvent.Post event) {
+		// 无边框全屏下「按住右键开界面」会让系统把窗口挪走，这里在随后几帧内复位
+		com.simibubi.create.foundation.render.WindowPositionGuard.onClientTick();
+	}
+
+	@SubscribeEvent
 	public static void onTickPre(ClientTickEvent.Pre event) {
 		onTick(true);
 	}

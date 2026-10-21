@@ -101,6 +101,8 @@ public class MouseHandlerMixin {
 			target = "Lcom/mojang/blaze3d/platform/InputConstants;releaseMouse(Lcom/mojang/blaze3d/platform/Window;DD)V"))
 	private static void create$releaseMouseWithoutMovingCursor(Window window, double x, double y) {
 		if (create$pressedMask != 0) {
+			// 无边框全屏下，系统会在这个瞬间把窗口挪走一格 —— 记下位置，随后几帧按住它
+			com.simibubi.create.foundation.render.WindowPositionGuard.snapshot(window);
 			// 诊断：确认这条跳过分支真的走到了（若仍然拖窗，说明问题不在 SDL 光标上）
 			com.simibubi.create.Create.LOGGER.info(
 				"[mouse] skip SDL release (mask={}) screen={} window={}x{}", create$pressedMask,
