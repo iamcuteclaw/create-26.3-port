@@ -81,8 +81,13 @@ public class MouseHandlerMixin {
 	@Redirect(method = "releaseMouse", at = @At(value = "INVOKE",
 			target = "Lcom/mojang/blaze3d/platform/InputConstants;releaseMouse(Lcom/mojang/blaze3d/platform/Window;DD)V"))
 	private static void create$releaseMouseWithoutMovingCursor(Window window, double x, double y) {
-		if (create$pressedMask != 0)
+		if (create$pressedMask != 0) {
+			// 诊断：确认这条跳过分支真的走到了（若仍然拖窗，说明问题不在 SDL 光标上）
+			com.simibubi.create.Create.LOGGER.info(
+				"[mouse] skip SDL release (mask={}) screen={} window={}x{}", create$pressedMask,
+				Minecraft.getInstance().gui.screen(), window.getWidth(), window.getHeight());
 			return;
+		}
 		InputConstants.releaseMouse(window, x, y);
 	}
 
