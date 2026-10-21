@@ -61,10 +61,14 @@ public class RenderTypes {
 	private static final Function<Identifier, RenderType> CHAIN = Util.memoize(RenderTypes::createChain);
 
 	private static RenderType createChain(Identifier texture) {
+		// ⚠️ 必须 **REPEAT**：链条的 V 坐标是 `animation .. animation + length`，
+		// length 单位是方块（可以几十），靠纹理重复来铺满整条链。
+		// 之前照搬图集那套用 CLAMP_TO_EDGE ⇒ V 超出 1 之后全被钳到边缘那一行，
+		// 整条链变成几条细线，只有长度 < 1 的一小段看着正常。
 		RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(RenderPipelines.ENTITY_CUTOUT)
 			.withTexture(BLOCK_ATLAS_SAMPLER, texture, () -> RenderSystem.getSamplerCache()
-				.getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR,
-					FilterMode.NEAREST, true))
+				.getSampler(AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.LINEAR, FilterMode.NEAREST,
+					true))
 			.useLightmap()
 			.useOverlay();
 		return RenderType.create(

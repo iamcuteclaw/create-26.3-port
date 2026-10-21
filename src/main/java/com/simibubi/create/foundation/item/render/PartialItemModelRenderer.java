@@ -79,8 +79,16 @@ public class PartialItemModelRenderer {
 
 	// --- 局部方块模型 ---
 
+	/**
+	 * 画局部模型（{@code PartialModel}）。
+	 *
+	 * <p>⚠️ 必须用**方块图集**的 RenderType：这些 partial 是通过
+	 * {@code PartialModel#get()} 按<b>方块</b>图集烘焙的，UV 是方块图集的坐标。
+	 * 之前这里用 {@code Sheets.translucentItemSheet()}（物品图集）⇒ 拿方块图集的
+	 * UV 去采样物品图集 ⇒ 完全画不出来（扳手的小齿轮就是这样消失的）。
+	 */
 	public void render(BlockStateModel model, int light) {
-		render(model, Sheets.translucentItemSheet(), light);
+		render(model, RenderTypes.cutoutMipped(), light);
 	}
 
 	public void renderSolid(BlockStateModel model, int light) {

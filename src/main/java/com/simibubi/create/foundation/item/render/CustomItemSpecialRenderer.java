@@ -28,6 +28,8 @@ public class CustomItemSpecialRenderer implements SpecialModelRenderer<CustomIte
 	public record Args(ItemStack stack, ItemDisplayContext context, ItemStackRenderState base,
 		CustomRenderedItemModelRenderer renderer, net.minecraft.client.renderer.item.ItemModel original) {}
 
+	private static boolean create$logged;
+
 	private CustomItemSpecialRenderer() {}
 
 	@Override
@@ -36,6 +38,12 @@ public class CustomItemSpecialRenderer implements SpecialModelRenderer<CustomIte
 		if (argument == null)
 			return;
 
+		if (!create$logged) {
+			create$logged = true;
+			com.simibubi.create.Create.LOGGER.info("[item] special render ctx={} collector={} base={}",
+				argument.context(), collector == null ? "null" : collector.getClass()
+					.getSimpleName(), argument.base());
+		}
 		DeferredBufferSource buffer = new DeferredBufferSource();
 		argument.renderer()
 			.renderByItem(argument.stack(), argument.context(), poseStack, buffer, argument.base(),
