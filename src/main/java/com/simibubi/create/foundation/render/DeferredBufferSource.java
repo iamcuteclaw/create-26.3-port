@@ -256,34 +256,68 @@ public class DeferredBufferSource {
 			data[base + 15] = curNX;
 			data[base + 16] = curNY;
 			data[base + 17] = curNZ;
-			data[base + 18] = mask;
+			data[base + 18] = curLineWidth;
+			data[base + 19] = mask;
 
 			vertices++;
 			mask = 0;
 			packedColorSet = false;
 		}
 
-		/// 把记录下来的顶点原样写入真实缓冲区（只写真正被设置过的属性）。
+		/// 把记录下来的顶点写入真实缓冲区。
+		///
+		/// **必须按目标 {@link RenderType#format()} 逐元素写全**：{@code BufferBuilder}
+		/// 在 {@code endLastVertex} 里会检查格式里每个元素是否都填过，少写一个就抛
+		/// {@code IllegalStateException: Missing elements in vertex}（拿扳手时崩的就是这个：
+		/// 那条渲染管线要求 Color，而记录端从没调用过 setColor）。
+		/// 记录过就用记录值，没记录就用默认值（白 / 0 / 朝上 / 线宽 1）。
 		public void replay(VertexConsumer out) {
 			flush();
+			com.mojang.renderpearl.api.vertex.VertexFormat format = type.format();
+			boolean wantColor = format.contains("Color");
+			boolean wantUv = format.contains("UV0");
+			boolean wantUv1 = format.contains("UV1");
+			boolean wantUv2 = format.contains("UV2");
+			boolean wantNormal = format.contains("Normal");
+			boolean wantLine = format.contains("LineWidth");
 			for (int i = 0; i < vertices; i++) {
 				int base = i * STRIDE;
-				int m = (int) data[base + 18];
+				int m = (int) data[base + 19];
 				out.addVertex(data[base], data[base + 1], data[base + 2]);
-				if ((m & F_COLOR) != 0)
-					out.setColor(data[base + 3], data[base + 4], data[base + 5], data[base + 6]);
-				if ((m & F_UV) != 0)
-					out.setUv(data[base + 7], data[base + 8]);
-				if ((m & F_UV1) != 0)
-					out.setUv1((int) data[base + 9], (int) data[base + 10]);
-				if ((m & F_UV2) != 0)
-					out.setUv2((int) data[base + 11], (int) data[base + 12]);
+				if (wantColor) {
+					if ((m & F_COLOR) != 0)
+						out.setColor(data[base + 3], data[base + 4], data[base + 5], data[base + 6]);
+					else
+						out.setColor(1f, 1f, 1f, 1f);
+				}
+				if (wantUv) {
+					if ((m & F_UV) != 0)
+						out.setUv(data[base + 7], data[base + 8]);
+					else
+						out.setUv(0f, 0f);
+				}
+				if (wantUv1) {
+					if ((m & F_UV1) != 0)
+						out.setUv1((int) data[base + 9], (int) data[base + 10]);
+					else
+						out.setUv1(0, 0);
+				}
+				if (wantUv2) {
+					if ((m & F_UV2) != 0)
+						out.setUv2((int) data[base + 11], (int) data[base + 12]);
+					else
+						out.setUv2(0, 0);
+				}
 				if ((m & F_UV3) != 0)
 					out.setUv3(data[base + 13], data[base + 14]);
-				if ((m & F_NORMAL) != 0)
-					out.setNormal(data[base + 15], data[base + 16], data[base + 17]);
-				if ((m & F_LINE) != 0)
-					out.setLineWidth(curLineWidth);
+				if (wantNormal) {
+					if ((m & F_NORMAL) != 0)
+						out.setNormal(data[base + 15], data[base + 16], data[base + 17]);
+					else
+						out.setNormal(0f, 1f, 0f);
+				}
+				if (wantLine)
+					out.setLineWidth((m & F_LINE) != 0 ? data[base + 18] : 1f);
 			}
 		}
 	}

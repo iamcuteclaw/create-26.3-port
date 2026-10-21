@@ -39,7 +39,10 @@ import net.minecraft.world.phys.Vec3;
 
 public class ChainConveyorRenderer extends KineticBlockEntityRenderer<ChainConveyorBlockEntity> {
 
-	public static final Identifier CHAIN_LOCATION = Identifier.withDefaultNamespace("textures/block/chain.png");
+	// mc26.3：原版 {@code minecraft:chain} 方块被移除，贴图改名为 {@code iron_chain.png}。
+	// 沿用旧路径会让链传动整块变成紫黑格（缺失贴图）。
+	public static final Identifier CHAIN_LOCATION =
+		Identifier.withDefaultNamespace("textures/block/iron_chain.png");
 	public static final int MIP_DISTANCE = 48;
 
 	public ChainConveyorRenderer(Context context) {
