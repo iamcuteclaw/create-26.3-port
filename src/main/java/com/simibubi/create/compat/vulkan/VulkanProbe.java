@@ -25,6 +25,7 @@ import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityVisual;
 import com.simibubi.create.Create;
 import com.simibubi.create.compat.flywheel.FlywheelRenderContext;
@@ -276,14 +277,16 @@ public final class VulkanProbe {
 			// 兜底剔除（正常情况下引擎已经剔过了）
 			if (frustum != null && !frustum.isVisible(new net.minecraft.world.phys.AABB(p)))
 				continue;
-			float speed = kbe.getSpeed();
-			if (speed == 0)
-				continue;
+			// ⚠️ 不能因为 speed == 0 就跳过：那样构件一失去动力源，本路径就不再画它，
+			// 而 handledPositions 少了这个位置 ⇒ BER 的 mixin 不再让位 ⇒ **同一个方块
+			// 换成了 BER 那条渲染路径**（另一套光照 + 公式里 angle 突变成 offset 角），
+			// 表现就是「失去动力源后直接方块化、没有过渡」。
+			// 静止的构件也要继续由本路径画，角度自然停在原地。
 			Direction.Axis axis = state.getValue(BlockStateProperties.AXIS);
 
-			float offset = KineticBlockEntityVisual.rotationOffset(state, axis, p)
-				+ kbe.getRotationAngleOffset(axis);
-			float angle = ((time * speed * 3f / 10 + offset) % 360) / 180 * (float) Math.PI;
+			// 角度用与 BER 完全相同的公式（含 partial tick），
+			// 这样两条路径在交接时角度一致，不会跳。
+			float angle = KineticBlockEntityRenderer.getAngleForBe(kbe, p, axis);
 
 			// 位置：方块中心，转成相机相对坐标
 			inst.putFloat((float) (p.getX() + 0.5 - camPos.x));
