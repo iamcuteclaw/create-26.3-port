@@ -89,15 +89,27 @@ public final class PonderPipRendererFix {
 	}
 
 	/**
-	 * 探针：只读地把场景内容打成一行日志，不绘制任何东西。
+	 * 探针 + 修复：把 {@code RenderSystem} 的 modelview 复位成单位矩阵。
 	 *
-	 * <p>已用日志/截图确认：{@code renderToTexture} 会被框架调用、PiP 纹理是
-	 * {@code (x1-x0)*guiScale} 物理像素、投影 {@code setupOrtho(-1000, 1000, w, h, invertY)}，
-	 * 场景 z 落在可见范围内；而且用 {@code PonderRenderTypes.gui()} 提交的几何<b>确实能画出来</b>
-	 * —— 即注册/变换/提交流程都没问题，缺的是场景自己的几何。
+	 * <h3>为什么</h3>
+	 * 26.3 的 {@code RenderType#prepare()} 会把
+	 * {@code RenderSystem.getModelViewMatrixCopy()} 烘焙进 dynamic transforms，
+	 * 而它是在 {@code prepareFrame}（也就是 {@code renderToTexture} 返回<b>之后</b>）
+	 * 才被调用的。
 	 *
-	 * <p>所以这里只统计一次：有多少元素、多少可见、每个 WorldSection 里有多少方块
-	 * （`Selection` 为空说明 schematic 没加载 —— 那种情况下 `renderLayer` 会静默 return）。
+	 * <p>而 picture-in-picture 路径下，传给 {@code renderToTexture} 的 {@code PoseStack}
+	 * 是<b>纯本地对象</b>（26.3 的 {@code PoseStack} 完全不碰 {@code RenderSystem}），
+	 * 框架自己也只是 {@code pushMatrix()} 而<b>从不重置</b>。
+	 * 于是 {@code prepareFrame} 读到的是世界/GUI 渲染遗留的矩阵。
+	 *
+	 * <p>场景的自定义几何（{@code ShadeSeparatingSuperByteBuffer#renderInto}）已经把顶点
+	 * 按 pose 预变换进 PiP framebuffer 空间，modelview 必须是<b>单位矩阵</b>，
+	 * 否则会被二次变换推飞出屏幕 —— 这正是"buffer 有 600 个顶点却什么都不显示"的原因。
+	 * 粒子（{@code PonderWorldParticles}）随后把场景 pose mul 到 modelview 上，
+	 * 所以清零对它同样正确（identity · scenePose）。
+	 *
+	 * <p>原版同类渲染器 {@code GuiSkinRenderer} 也是显式操作
+	 * {@code RenderSystem.getModelViewStack()} 的，可以印证这个约定。
 	 */
 	private static final class TracingRenderer extends PonderSceneRenderer {
 
@@ -110,8 +122,14 @@ public final class PonderPipRendererFix {
 				logged++;
 				Create.LOGGER.info("[ponder] renderToTexture #{} canvas={}x{} guiScale={} slide={}",
 					logged, state.width(), state.height(), state.window().guiScale, (int) state.slide());
-				logSceneInfo(state.scene());
+				Create.LOGGER.info("[ponder] modelview(将被烘焙进 dynamic transforms) = {}",
+					com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrixCopy());
 			}
+
+			// 见类注释：PiP 的 PoseStack 不写 RenderSystem，而 RenderType#prepare() 读的是
+			// RenderSystem 的 modelview。顶点已按 pose 预变换 ⇒ modelview 必须是单位矩阵。
+			com.mojang.blaze3d.systems.RenderSystem.getModelViewStack()
+				.identity();
 
 			super.renderToTexture(state, poseStack, collector);
 		}

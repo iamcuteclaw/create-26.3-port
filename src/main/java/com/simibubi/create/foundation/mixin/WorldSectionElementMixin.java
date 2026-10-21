@@ -7,6 +7,7 @@ import java.util.List;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -22,11 +23,11 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -63,7 +64,62 @@ public class WorldSectionElementMixin {
 		+ "Lnet/minecraft/client/renderer/chunk/ChunkSectionLayer;)"
 		+ "Lnet/createmod/catnip/api/client/render/SuperByteBuffer;";
 
+	private static final String RENDER_LAYER = "renderLayer(Lnet/createmod/ponder/api/client/level/PonderLevel;"
+		+ "Lnet/minecraft/client/renderer/chunk/ChunkSectionLayer;"
+		+ "Lnet/minecraft/client/renderer/SubmitNodeCollector;"
+		+ "Lnet/minecraft/client/Camera;"
+		+ "Lnet/minecraft/client/renderer/state/level/CameraRenderState;"
+		+ "Lcom/mojang/blaze3d/vertex/PoseStack;FF)V";
+
 	private static int logged;
+
+	private static final ThreadLocal<PoseStack> IDENTITY_POSE = ThreadLocal.withInitial(PoseStack::new);
+
+	/**
+	 * 26.3 的 {@code RenderType#prepare()} 会把 {@code RenderSystem} 的 modelview 烘焙进
+	 * dynamic transforms，而它是在 {@code prepareFrame}（{@code renderToTexture} 返回<b>之后</b>）
+	 * 才被调用的。
+	 *
+	 * <p>而 {@code ShadeSeparatingSuperByteBuffer#renderInto} 已经按传入的 pose 把顶点
+	 * <b>预变换</b>过了 —— pose 里含着整套场景变换。于是顶点被变换两次：
+	 * 一次在 CPU 上按 pose，一次在 GPU 上按 modelview。结果就是几何被推飞出屏幕，
+	 * 表现为「buffer 里有 600 个顶点却什么都不显示」。
+	 *
+	 * <p>这里把 pose 退成<b>单位矩阵</b>：顶点保持场景局部坐标，场景变换完全交给 modelview
+	 * （由 {@code PonderPipRendererFix} 负责把 modelview 复位并把粒子 mul 进去的场景 pose 留下）。
+	 * 元素自身的平移动画在 {@code transformMS} 里已经写进 buffer 的内部 transform，不受影响。
+	 */
+	@Redirect(method = RENDER_LAYER,
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitCustomGeometry"
+				+ "(Lcom/mojang/blaze3d/vertex/PoseStack;"
+				+ "Lnet/minecraft/client/renderer/rendertype/RenderType;"
+				+ "Lnet/minecraft/client/renderer/SubmitNodeCollector$CustomGeometryRenderer;)V"))
+	private void create$submitWithoutPreTransform(SubmitNodeCollector queue, PoseStack poseStack,
+												  RenderType renderType,
+												  SubmitNodeCollector.CustomGeometryRenderer renderer) {
+		queue.submitCustomGeometry(IDENTITY_POSE.get(), renderType, renderer);
+	}
+
+	@Inject(method = RENDER_LAYER, at = @At("HEAD"))
+	private void create$reportRenderLayer(PonderLevel world, ChunkSectionLayer layer,
+										  SubmitNodeCollector queue, Camera camera,
+										  CameraRenderState cameraRenderState, PoseStack poseStack,
+										  float fade, float pt,
+										  CallbackInfoReturnable<Void> cir) {
+		if (logged > 6)
+			return;
+		try {
+			net.minecraft.client.renderer.rendertype.RenderType type =
+				net.createmod.catnip.api.client.render.RenderHelper.convertLayerToType(layer);
+			Create.LOGGER.info(
+				"[ponder] renderLayer layer={} fade={} → RenderType isOutline={} hasBlending={} format={}",
+				layer, fade, type.isOutline(), type.hasBlending(), type.format());
+		} catch (Throwable t) {
+			Create.LOGGER.info("[ponder] renderLayer layer={} fade={} (RenderType 查询失败: {})",
+				layer, fade, t.toString());
+		}
+	}
 
 	@Inject(method = BUILD_BUFFER, at = @At("HEAD"))
 	private void create$probeModel(PonderLevel world, ChunkSectionLayer layer,
