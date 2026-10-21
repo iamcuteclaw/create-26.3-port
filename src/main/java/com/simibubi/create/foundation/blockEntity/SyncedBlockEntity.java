@@ -33,10 +33,12 @@ public abstract class SyncedBlockEntity extends BlockEntity {
 
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-		// 26.3: must go through writeClient (clientPacket = true) so behaviours such as
-		// BracketedBlockEntityBehaviour write their "Redraw" marker into the update packet.
-		// Matches 1.21.1's getUpdateTag -> writeClient(...).
-		return writeClient(new CompoundTag(), registries);
+		// 必须保持 CreateData 嵌套（onDataPacket 用 loadTag 读它），同时用 clientPacket = true 写入，
+		// 让 behaviour 能带上客户端专用标记（如 BracketedBlockEntityBehaviour 的 "Redraw"）。
+		// 注意：不能用 writeClient —— SmartBlockEntity#writeClient 是平铺写入，会丢掉嵌套层。
+		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+		saveAdditional(output, true);
+		return output.buildResult();
 	}
 
 	@Override
@@ -99,19 +101,7 @@ public abstract class SyncedBlockEntity extends BlockEntity {
 
 	// Special handling for client update packets
 	public void readClient(CompoundTag tag, HolderLookup.Provider registries) {
-		// 26.3: the client packet path must flag clientPacket = true, otherwise behaviours such as
-		// BracketedBlockEntityBehaviour never see their "Redraw" marker and the chunk is never re-baked
-		// on the client (bracket stays invisible until a manual block update). 1.21.1 passed true here.
-		loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, registries, tag), true);
-	}
-
-	/**
-	 * Bridge so the client packet path can honour {@code clientPacket}. The default delegates to the
-	 * vanilla-shaped {@link #loadAdditional(ValueInput)} (clientPacket = false); {@code SmartBlockEntity}
-	 * overrides this to forward the flag into its {@code read} hook.
-	 */
-	protected void loadAdditional(ValueInput input, boolean clientPacket) {
-		loadAdditional(input);
+		loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, registries, tag));
 	}
 
 	// Special handling for client update packets
