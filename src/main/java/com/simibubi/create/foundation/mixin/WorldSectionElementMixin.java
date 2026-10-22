@@ -3,6 +3,7 @@ package com.simibubi.create.foundation.mixin;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -79,6 +80,8 @@ public class WorldSectionElementMixin {
 
 	private static int logged;
 	private static int create$beLogged;
+	private static int create$modelLogged;
+	private static final java.util.Set<String> create$beSeen = new java.util.HashSet<>();
 
 	private static float create$fade = 1f;
 	private static float create$pt;
@@ -195,7 +198,9 @@ public class WorldSectionElementMixin {
 	private void create$logBlockEntity(
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderer<BlockEntity, net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> renderer,
 		net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState state) {
-		if (create$beLogged > 12)
+		String rendererName = renderer.getClass()
+			.getSimpleName();
+		if (!create$beSeen.add(rendererName))
 			return;
 		create$beLogged++;
 		BlockPos pos = create$currentBlockEntityPos;
@@ -292,64 +297,44 @@ public class WorldSectionElementMixin {
 		}
 	}
 
+	/**
+	 * 统计这个 section 里<b>每种方块</b>各多少个、首个坐标在哪。
+	 *
+	 * <p>之前只打前 4 个，25 个位置的底座就把配额用完了，真正的部件方块一个都看不到。
+	 * 现在按方块类型聚合，一次就能看全场景里都有哪些方块。
+	 */
 	@Inject(method = BUILD_BUFFER, at = @At("HEAD"))
 	private void create$probeModel(PonderLevel world, ChunkSectionLayer layer,
 								   CallbackInfoReturnable<SuperByteBuffer> cir) {
-		if (logged > 3)
+		if (create$modelLogged > 6)
 			return;
-		logged++;
+		create$modelLogged++;
 		Selection section = (Selection) create$field(this, "section");
 		if (section == null) {
 			Create.LOGGER.info("[ponder] 建模探针 section=null");
 			return;
 		}
 
-		int[] shown = { 0 };
-		int[] air = { 0 };
+		Map<String, int[]> byBlock = new java.util.LinkedHashMap<>();
 		int[] total = { 0 };
 		section.forEach(pos -> {
 			total[0]++;
-			if (shown[0] >= 4)
-				return;
 			BlockState state = world.getBlockState(pos);
-			if (state.isAir()) {
-				air[0]++;
-				if (shown[0] < 4) {
-					shown[0]++;
-					Create.LOGGER.info("[ponder] 建模 {} = AIR", pos);
-				}
-				return;
-			}
-			shown[0]++;
-			int parts = -1;
-			int quads = -1;
-			String renderShape = state.getRenderShape()
-				.name();
-			try {
-				BlockStateModel model = Minecraft.getInstance()
-					.getModelManager()
-					.getBlockStateModelSet()
-					.get(state);
-				List<BlockStateModelPart> collected = new ArrayList<>();
-				model.collectParts(RandomSource.create(state.getSeed(pos)), collected);
-				parts = collected.size();
-				quads = 0;
-				for (Direction d : Direction.values())
-					for (BlockStateModelPart part : collected)
-						quads += part.getQuads(d)
-							.size();
-				for (BlockStateModelPart part : collected)
-					quads += part.getQuads(null)
-						.size();
-			} catch (Throwable t) {
-				parts = -2;
-				quads = -2;
-			}
-			Create.LOGGER.info("[ponder] 建模 {} = {} renderShape={} parts={} quads={}",
-				pos, state.getBlock(), renderShape, parts, quads);
+			String key = state.getBlock()
+				.toString();
+			int[] entry = byBlock.computeIfAbsent(key, $ -> new int[2]);
+			entry[0]++;
+			if (entry[1] == 0)
+				entry[1] = pos.hashCode();
 		});
-		Create.LOGGER.info("[ponder] 建模小结 layer={} 位置总数={} 空气数(仅统计前4个之后的跳过)={}",
-			layer, total[0], air[0]);
+		StringBuilder sb = new StringBuilder();
+		for (Map.Entry<String, int[]> e : byBlock.entrySet())
+			sb.append(e.getKey())
+				.append("x")
+				.append(e.getValue()[0])
+				.append(' ');
+		Create.LOGGER.info("[ponder] 建模清单 layer={} 位置总数={} 方块分布: {}",
+			layer, total[0], sb);
 	}
 
 	@Inject(method = BUILD_BUFFER, at = @At("RETURN"))
