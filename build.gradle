@@ -75,6 +75,16 @@ neoForge {
                 programArguments.add("--quickPlaySingleplayer")
                 programArguments.add(project.property("quickPlayWorld").toString())
             }
+            // mc26.3: 诊断用 —— 本机是 Intel Iris Xe 集显，OpenGL 后端在「创建 GL 上下文 / SDL 窗口」
+            // 这一步会偶发挂起（日志停在 "Using graphics device extensions" 之后、
+            // "Created window using SDL video driver" 之前，无异常、无崩溃转储）。
+            // 用 `./gradlew runClient -PforceVulkan` 强制走 Vulkan 后端绕开它。
+            // 26.3 的 PreferredGraphicsApi#getBackendsToTry 在 Vulkan 模式下是 {vulkan, gl}，
+            // 万一 Vulkan 不可用会自动退回 OpenGL，不会更糟。
+            if (project.hasProperty("forceVulkan")) {
+                programArguments.add("--graphicsBackend")
+                programArguments.add("vulkan")
+            }
         }
 
         server {
