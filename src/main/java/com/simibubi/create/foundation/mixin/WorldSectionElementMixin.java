@@ -83,8 +83,9 @@ public class WorldSectionElementMixin {
 	private static float create$fade = 1f;
 	private static float create$pt;
 
-	/** {@code renderBlockEntities} 里当前正在渲染的方块实体位置（由 getBlockPos 的 redirect 捕获）。 */
+	/** {@code renderBlockEntities} 里当前正在渲染的方块实体位置/状态（由 getBlockPos 的 redirect 捕获）。 */
 	private BlockPos create$currentBlockEntityPos;
+	private net.minecraft.world.level.block.state.BlockState create$currentBlockState;
 
 	/**
 	 * 直接复用 ponder 自己的 {@code transformMS}，把 animatedOffset / animatedRotation
@@ -151,6 +152,7 @@ public class WorldSectionElementMixin {
 			target = "Lnet/minecraft/world/level/block/entity/BlockEntity;getBlockPos()Lnet/minecraft/core/BlockPos;"))
 	private BlockPos create$captureBlockEntityPos(BlockEntity blockEntity) {
 		create$currentBlockEntityPos = blockEntity.getBlockPos();
+		create$currentBlockState = blockEntity.getBlockState();
 		return create$currentBlockEntityPos;
 	}
 
@@ -198,10 +200,9 @@ public class WorldSectionElementMixin {
 		create$beLogged++;
 		BlockPos pos = create$currentBlockEntityPos;
 		Create.LOGGER.info(
-			"[ponder] BER {} @ {} renderer={} fadeVec={} animatedOffset={} animatedRotation={} center={}",
-			state == null ? "null" : state.getClass()
-				.getSimpleName(),
+			"[ponder] BER @ {} state={} renderer={} fadeVec={} animatedOffset={} animatedRotation={} center={}",
 			pos,
+			create$currentBlockState,
 			renderer.getClass()
 				.getSimpleName(),
 			create$field(this, "fadeVec"),
