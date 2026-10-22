@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -84,10 +85,59 @@ public class WorldSectionElementMixin {
 	/** {@code renderBlockEntities} 里当前正在渲染的方块实体位置（由 getBlockPos 的 redirect 捕获）。 */
 	private BlockPos create$currentBlockEntityPos;
 
+	/**
+	 * 直接复用 ponder 自己的 {@code transformMS}，把 animatedOffset / animatedRotation
+	 * 应用到我们构造的局部 pose 上。
+	 *
+	 * <p>{@code renderFirst} 原本就是把 {@code transformMS(poseStack, pt)} 的结果交给 BER 的，
+	 * 所以这里的语义与原来完全一致。
+	 */
+	@Shadow
+	public void transformMS(PoseStack ms, float pt) {
+	}
+
 	private static final String RENDER_BES = "renderBlockEntities(Lnet/createmod/ponder/api/client/level/PonderLevel;"
 		+ "Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;"
 		+ "Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/state/level/CameraRenderState;"
 		+ "Lcom/mojang/blaze3d/vertex/PoseStack;F)V";
+
+	/**
+	 * 复刻 {@code AnimatedSceneElementBase#applyFade} 的 fadeVec 平移。
+	 *
+	 * <p>{@code applyFade} 原本把 {@code fadeVec.scale(-1 + fade)} translate 进 poseStack，
+	 * 而顶点是按 pose 预变换的。我们把 pose 退掉时把这个平移一起丢了，
+	 * 导致依赖 {@code setFadeVec} 的部件位置整体偏移、滑入动画消失。
+	 */
+	private PoseStack create$fadeVecPose() {
+		PoseStack local = new PoseStack();
+		Object fadeVec = create$field(this, "fadeVec");
+		if (fadeVec instanceof net.minecraft.world.phys.Vec3 v) {
+			float scale = -1f + create$fade;
+			local.translate(v.x * scale, v.y * scale, v.z * scale);
+		}
+		return local;
+	}
+
+	/**
+	 * BER 用的局部 pose：fadeVec 平移 + {@code transformMS}（animatedOffset / animatedRotation）
+	 * + 方块位置。
+	 *
+	 * <p>顺序必须与 ponder 原本的一致：{@code renderFirst} 里先
+	 * {@code applyFade}（fadeVec），再 {@code transformMS}（animatedOffset），
+	 * 最后 {@code renderBlockEntities} 里 {@code translate(pos)}。
+	 *
+	 * <p>blocks 那边**不能**再套 transformMS —— 它的 animatedOffset 已经由
+	 * {@code renderLayer} 里的 {@code transformMS(structureBuffer.getTransforms(), pt)}
+	 * 写进 buffer 的内部 transform 了，重复套会偏移两次。
+	 */
+	private PoseStack create$blockEntityPose() {
+		PoseStack local = create$fadeVecPose();
+		transformMS(local, create$pt);
+		BlockPos pos = create$currentBlockEntityPos;
+		if (pos != null)
+			local.translate(pos.getX(), pos.getY(), pos.getZ());
+		return local;
+	}
 
 	/**
 	 * 捕获当前方块实体的位置，供下面的 submit redirect 构造局部 pose。
@@ -128,10 +178,7 @@ public class WorldSectionElementMixin {
 		PoseStack poseStack,
 		SubmitNodeCollector queue,
 		CameraRenderState camera) {
-		PoseStack local = create$localPose();
-		BlockPos pos = create$currentBlockEntityPos;
-		if (pos != null)
-			local.translate(pos.getX(), pos.getY(), pos.getZ());
+		PoseStack local = create$blockEntityPose();
 		renderer.submit(state, local, queue, camera);
 	}
 
@@ -145,9 +192,18 @@ public class WorldSectionElementMixin {
 	 * 一次在 CPU 上按 pose，一次在 GPU 上按 modelview。结果就是几何被推飞出屏幕，
 	 * 表现为「buffer 里有 600 个顶点却什么都不显示」。
 	 *
-	 * <p>这里把 pose 退成<b>单位矩阵</b>：顶点保持场景局部坐标，场景变换完全交给 modelview
+	 * <p>这里把 pose 退掉「场景变换」那一部分：顶点保持场景局部坐标，场景变换完全交给 modelview
 	 * （由 {@code PonderPipRendererFix} 负责把 modelview 复位并把粒子 mul 进去的场景 pose 留下）。
-	 * 元素自身的平移动画在 {@code transformMS} 里已经写进 buffer 的内部 transform，不受影响。
+	 *
+	 * <p>但 pose 里还有两段是**语义的一部分**，必须原样复刻，否则部件位置就错了：
+	 * <ul>
+	 *   <li>{@code applyFade} 注入的 fadeVec 平移（见 {@link #create$fadeVecPose}）</li>
+	 *   <li>blocks 的 animatedOffset —— 它由 {@code renderLayer} 里的
+	 *       {@code transformMS(structureBuffer.getTransforms(), pt)} 写进 buffer 的<b>内部 transform</b>，
+	 *       renderInto 时照样生效，所以这里<b>不要</b>再套一遍</li>
+	 *   <li>BER 的 animatedOffset —— 它在 {@code renderFirst} 里是加到 poseStack 上的，
+	 *       所以必须由 {@link #create$blockEntityPose} 补上</li>
+	 * </ul>
 	 */
 	@Redirect(method = RENDER_LAYER,
 		at = @At(value = "INVOKE",
@@ -158,7 +214,7 @@ public class WorldSectionElementMixin {
 	private void create$submitWithoutPreTransform(SubmitNodeCollector queue, PoseStack poseStack,
 												  RenderType renderType,
 												  SubmitNodeCollector.CustomGeometryRenderer renderer) {
-		queue.submitCustomGeometry(create$localPose(), renderType, renderer);
+		queue.submitCustomGeometry(create$fadeVecPose(), renderType, renderer);
 	}
 
 	@Inject(method = RENDER_LAYER, at = @At("HEAD"))
@@ -205,26 +261,6 @@ public class WorldSectionElementMixin {
 		} catch (Throwable t) {
 			create$fade = 1f;
 		}
-	}
-
-	/**
-	 * 复刻 {@code AnimatedSceneElementBase#applyFade} 丢失的 fadeVec 平移。
-	 *
-	 * <p>{@code applyFade} 原本把 {@code fadeVec.scale(-1 + fade)} translate 进 poseStack，
-	 * 而顶点是按 pose 预变换的。我们把 pose 退成 identity 时把这个平移一起丢了，
-	 * 导致依赖 {@code setFadeVec} 的部件位置整体偏移（表现为"管道不接驳"）、
-	 * 滑入动画也消失（"部件不会动"）。
-	 *
-	 * <p>这里在局部 pose 上补回同一个平移，语义与原来完全一致。
-	 */
-	private PoseStack create$localPose() {
-		PoseStack local = new PoseStack();
-		Object fadeVec = create$field(this, "fadeVec");
-		if (fadeVec instanceof net.minecraft.world.phys.Vec3 v) {
-			float scale = -1f + create$fade;
-			local.translate(v.x * scale, v.y * scale, v.z * scale);
-		}
-		return local;
 	}
 
 	@Inject(method = BUILD_BUFFER, at = @At("HEAD"))
