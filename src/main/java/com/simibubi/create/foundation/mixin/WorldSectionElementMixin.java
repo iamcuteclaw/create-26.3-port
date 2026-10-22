@@ -30,6 +30,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -78,6 +79,60 @@ public class WorldSectionElementMixin {
 	private static int logged;
 
 	private static final ThreadLocal<PoseStack> IDENTITY_POSE = ThreadLocal.withInitial(PoseStack::new);
+
+	/** {@code renderBlockEntities} 里当前正在渲染的方块实体位置（由 getBlockPos 的 redirect 捕获）。 */
+	private BlockPos create$currentBlockEntityPos;
+
+	private static final String RENDER_BES = "renderBlockEntities(Lnet/createmod/ponder/api/client/level/PonderLevel;"
+		+ "Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;"
+		+ "Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/state/level/CameraRenderState;"
+		+ "Lcom/mojang/blaze3d/vertex/PoseStack;F)V";
+
+	/**
+	 * 捕获当前方块实体的位置，供下面的 submit redirect 构造局部 pose。
+	 *
+	 * <p>{@code renderBlockEntities} 里 {@code getBlockPos()} 只被调用一次，
+	 * 且一定在 {@code submit()} 之前，所以这里存下来的值总是新鲜的。
+	 */
+	@Redirect(method = RENDER_BES,
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/level/block/entity/BlockEntity;getBlockPos()Lnet/minecraft/core/BlockPos;"))
+	private BlockPos create$captureBlockEntityPos(BlockEntity blockEntity) {
+		create$currentBlockEntityPos = blockEntity.getBlockPos();
+		return create$currentBlockEntityPos;
+	}
+
+	/**
+	 * BER 与方块模型走的是同一条病根。
+	 *
+	 * <p>{@code ModelFeatureRenderer#prepareModel} 会用 {@code submit.pose()} 渲染模型，
+	 * 即顶点已按 pose <b>预变换</b>；而 {@code getVertexBuilder} 里的
+	 * {@code RenderType#prepare()} 又把 modelview（= 粒子 mul 进去的场景pose）烘焙了一遍
+	 * ⇒ 二次变换 ⇒ 动画部件整体飞出屏幕。
+	 *
+	 * <p> ponder 原本传的 poseStack 是「场景pose · translate(方块位置)」，
+	 * 这里退成「identity · translate(方块位置)」：顶点停在场景局部坐标，
+	 * 场景变换完全交给 modelview。方块位置必须保留，否则所有 BER 会叠到原点。
+	 */
+	@Redirect(method = RENDER_BES,
+		at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderer;submit("
+				+ "Lnet/minecraft/client/renderer/blockentity/state/BlockEntityRenderState;"
+				+ "Lcom/mojang/blaze3d/vertex/PoseStack;"
+				+ "Lnet/minecraft/client/renderer/SubmitNodeCollector;"
+				+ "Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V"))
+	private void create$submitBlockEntity(
+		net.minecraft.client.renderer.blockentity.BlockEntityRenderer<BlockEntity, net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> renderer,
+		net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState state,
+		PoseStack poseStack,
+		SubmitNodeCollector queue,
+		CameraRenderState camera) {
+		PoseStack local = new PoseStack();
+		BlockPos pos = create$currentBlockEntityPos;
+		if (pos != null)
+			local.translate(pos.getX(), pos.getY(), pos.getZ());
+		renderer.submit(state, local, queue, camera);
+	}
 
 	/**
 	 * 26.3 的 {@code RenderType#prepare()} 会把 {@code RenderSystem} 的 modelview 烘焙进
