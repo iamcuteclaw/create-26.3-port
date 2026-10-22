@@ -78,7 +78,8 @@ public class WorldSectionElementMixin {
 
 	private static int logged;
 
-	private static final ThreadLocal<PoseStack> IDENTITY_POSE = ThreadLocal.withInitial(PoseStack::new);
+	private static float create$fade = 1f;
+	private static float create$pt;
 
 	/** {@code renderBlockEntities} 里当前正在渲染的方块实体位置（由 getBlockPos 的 redirect 捕获）。 */
 	private BlockPos create$currentBlockEntityPos;
@@ -127,7 +128,7 @@ public class WorldSectionElementMixin {
 		PoseStack poseStack,
 		SubmitNodeCollector queue,
 		CameraRenderState camera) {
-		PoseStack local = new PoseStack();
+		PoseStack local = create$localPose();
 		BlockPos pos = create$currentBlockEntityPos;
 		if (pos != null)
 			local.translate(pos.getX(), pos.getY(), pos.getZ());
@@ -157,7 +158,7 @@ public class WorldSectionElementMixin {
 	private void create$submitWithoutPreTransform(SubmitNodeCollector queue, PoseStack poseStack,
 												  RenderType renderType,
 												  SubmitNodeCollector.CustomGeometryRenderer renderer) {
-		queue.submitCustomGeometry(IDENTITY_POSE.get(), renderType, renderer);
+		queue.submitCustomGeometry(create$localPose(), renderType, renderer);
 	}
 
 	@Inject(method = RENDER_LAYER, at = @At("HEAD"))
@@ -166,6 +167,8 @@ public class WorldSectionElementMixin {
 										  CameraRenderState cameraRenderState, PoseStack poseStack,
 										  float fade, float pt,
 										  CallbackInfo cir) {
+		create$fade = fade;
+		create$pt = pt;
 		if (logged > 6)
 			return;
 		try {
@@ -178,6 +181,50 @@ public class WorldSectionElementMixin {
 			Create.LOGGER.info("[ponder] renderLayer layer={} fade={} (RenderType 查询失败: {})",
 				layer, fade, t.toString());
 		}
+	}
+
+	/**
+	 * 捕获 {@code renderBlockEntities} 的 partialTicks，并用它算当前的 fade 值
+	 * （与 {@code AnimatedSceneElementBase#applyFade} 完全同源），供 BER 的 redirect 补 fadeVec 平移。
+	 */
+	@Inject(method = RENDER_BES, at = @At("HEAD"))
+	private void create$captureBePt(PonderLevel world, PoseStack ms, SubmitNodeCollector queue,
+									Camera camera, CameraRenderState cameraRenderState,
+									PoseStack poseStack, float pt, CallbackInfo ci) {
+		create$pt = pt;
+		Object fade = create$field(this, "fade");
+		if (fade == null) {
+			create$fade = 1f;
+			return;
+		}
+		try {
+			create$fade = ((Number) fade.getClass()
+				.getMethod("getValue", float.class)
+				.invoke(fade, pt))
+				.floatValue();
+		} catch (Throwable t) {
+			create$fade = 1f;
+		}
+	}
+
+	/**
+	 * 复刻 {@code AnimatedSceneElementBase#applyFade} 丢失的 fadeVec 平移。
+	 *
+	 * <p>{@code applyFade} 原本把 {@code fadeVec.scale(-1 + fade)} translate 进 poseStack，
+	 * 而顶点是按 pose 预变换的。我们把 pose 退成 identity 时把这个平移一起丢了，
+	 * 导致依赖 {@code setFadeVec} 的部件位置整体偏移（表现为"管道不接驳"）、
+	 * 滑入动画也消失（"部件不会动"）。
+	 *
+	 * <p>这里在局部 pose 上补回同一个平移，语义与原来完全一致。
+	 */
+	private PoseStack create$localPose() {
+		PoseStack local = new PoseStack();
+		Object fadeVec = create$field(this, "fadeVec");
+		if (fadeVec instanceof net.minecraft.world.phys.Vec3 v) {
+			float scale = -1f + create$fade;
+			local.translate(v.x * scale, v.y * scale, v.z * scale);
+		}
+		return local;
 	}
 
 	@Inject(method = BUILD_BUFFER, at = @At("HEAD"))
