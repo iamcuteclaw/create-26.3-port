@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.blueprint;
 
+import com.simibubi.create.foundation.utility.AnimationTicks;
 import com.simibubi.create.foundation.recipe.RecipeCompat;
 import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
 import com.simibubi.create.foundation.render.GlStates;
@@ -101,7 +102,7 @@ public class BlueprintOverlayRenderer {
 		active = true;
 
 		boolean sneak = mc.player.isShiftKeyDown();
-		if (sectionAt != lastTargetedSection || AnimationTickHolder.getTicks() % 10 == 0 || lastSneakState != sneak)
+		if (sectionAt != lastTargetedSection || AnimationTicks.getTicks(mc.level) % 10 == 0 || lastSneakState != sneak)
 			rebuild(sectionAt, sneak);
 
 		lastTargetedSection = sectionAt;
@@ -406,7 +407,7 @@ public class BlueprintOverlayRenderer {
 						cycle++;
 						continue;
 					}
-					if ((AnimationTickHolder.getTicks() / 40) % cycle != i)
+					if ((AnimationTicks.getTicks(mc.level) / 40) % cycle != i)
 						continue;
 					guiGraphics.setComponentTooltipForNextFrame(mc.font, tooltipLines, mc.getWindow()
 							.getGuiScaledWidth(),
@@ -421,7 +422,7 @@ public class BlueprintOverlayRenderer {
 	public static void drawItemStack(GuiGraphicsExtractor graphics, Minecraft mc, int x, int y, ItemStack itemStack,
 									 String count) {
 		if (itemStack.getItem() instanceof FilterItem) {
-			int step = AnimationTickHolder.getTicks() / 10;
+			int step = AnimationTicks.getTicks(mc.level) / 10;
 			ItemStack[] itemsMatchingFilter = getItemsMatchingFilter(itemStack);
 			if (itemsMatchingFilter.length > 0)
 				itemStack = itemsMatchingFilter[step % itemsMatchingFilter.length];

@@ -2,6 +2,7 @@ package com.simibubi.create.content.contraptions.actors.trainControls;
 
 import java.util.Collection;
 
+import com.simibubi.create.foundation.utility.AnimationTicks;
 import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
@@ -85,7 +86,7 @@ public class ControlsMovementBehaviour implements MovementBehaviour {
 			angles.speed.chase(0, 0, Chaser.EXP);
 		}
 
-		float pt = AnimationTickHolder.getPartialTicks();
+		float pt = AnimationTicks.getPartialTicks(context.world);
 		ControlsRenderer.render(context, renderWorld, matrices, buffer, angles.equipAnimation.getValue(pt),
 			angles.speed.getValue(pt), angles.steering.getValue(pt));
 	}

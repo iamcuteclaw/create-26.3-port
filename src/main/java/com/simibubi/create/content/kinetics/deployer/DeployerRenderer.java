@@ -6,6 +6,7 @@ import static com.simibubi.create.content.kinetics.base.DirectionalKineticBlock.
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.simibubi.create.foundation.utility.AnimationTicks;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
@@ -97,7 +98,7 @@ public class DeployerRenderer extends SafeBlockEntityRenderer<DeployerBlockEntit
 			ms.translate(0, isBlockItem ? 9 / 16f : 11 / 16f, 0);
 			ms.scale(scale, scale, scale);
 			transform = ItemDisplayContext.GROUND;
-			ms.rotate(Axis.YP.rotationDegrees(AnimationTickHolder.getRenderTime()));
+			ms.rotate(Axis.YP.rotationDegrees(AnimationTicks.getRenderTime(be.getLevel())));
 
 		} else {
 			float scale = punching ? .75f : isBlockItem ? .75f - 1 / 64f : .5f;
@@ -192,7 +193,7 @@ public class DeployerRenderer extends SafeBlockEntityRenderer<DeployerBlockEntit
 			axis = def.getRotationAxis(context.state);
 		}
 
-		float time = AnimationTickHolder.getRenderTime() / 20;
+		float time = AnimationTicks.getRenderTime(context.world) / 20;
 		float angle = (time * speed) % 360;
 
 		TransformStack.of(m)

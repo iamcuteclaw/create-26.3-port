@@ -3,6 +3,7 @@ package com.simibubi.create.content.contraptions.actors.harvester;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.simibubi.create.foundation.utility.AnimationTicks;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
@@ -67,7 +68,7 @@ public class HarvesterRenderer extends SafeBlockEntityRenderer<HarvesterBlockEnt
 	public static void transform(Level world, Direction facing, CreateBuffer superBuffer, float speed, Vec3 pivot) {
 		float originOffset = 1 / 16f;
 		Vec3 rotOffset = new Vec3(0, pivot.y * originOffset, pivot.z * originOffset);
-		float time = AnimationTickHolder.getRenderTime() / 20;
+		float time = AnimationTicks.getRenderTime(world) / 20;
 		float angle = (time * speed) % 360;
 
 		superBuffer.rotateCentered(AngleHelper.rad(AngleHelper.horizontalAngle(facing)), Direction.UP)

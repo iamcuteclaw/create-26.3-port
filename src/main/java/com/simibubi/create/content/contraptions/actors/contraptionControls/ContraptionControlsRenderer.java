@@ -2,6 +2,7 @@ package com.simibubi.create.content.contraptions.actors.contraptionControls;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.simibubi.create.foundation.utility.AnimationTicks;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.contraptions.actors.contraptionControls.ContraptionControlsMovement.ElevatorFloorSelection;
@@ -99,7 +100,7 @@ public class ContraptionControlsRenderer extends SmartBlockEntityRenderer<Contra
 
 		float buttondepth = 0;
 		if (ctx.contraption.getBlockEntityClientSide(ctx.localPos) instanceof ContraptionControlsBlockEntity cbe)
-			buttondepth = -1 / 24f * cbe.button.getValue(AnimationTickHolder.getPartialTicks());
+			buttondepth = -1 / 24f * cbe.button.getValue(AnimationTicks.getPartialTicks(renderWorld));
 
 		ms.pushPose();
 		msr.translate(ctx.localPos);

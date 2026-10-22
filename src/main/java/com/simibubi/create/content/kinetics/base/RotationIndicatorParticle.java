@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.base;
 
+import com.simibubi.create.foundation.utility.AnimationTicks;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
@@ -69,7 +70,7 @@ public class RotationIndicatorParticle extends SimpleAnimatedParticle {
 	}
 
 	public void move(double x, double y, double z) {
-		float time = AnimationTickHolder.getTicks();
+		float time = AnimationTicks.getTicks(level);
 		float angle = (float) ((time * speed) % 360) - (speed / 2 * age * (((float) age) / lifetime));
 		if (speed < 0 && axis.isVertical())
 			angle += 180;

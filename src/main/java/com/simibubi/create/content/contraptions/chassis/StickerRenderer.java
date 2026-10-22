@@ -1,6 +1,7 @@
 package com.simibubi.create.content.contraptions.chassis;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.simibubi.create.foundation.utility.AnimationTicks;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
 
@@ -30,7 +31,7 @@ public class StickerRenderer extends SafeBlockEntityRenderer<StickerBlockEntity>
 
 		BlockState state = be.getBlockState();
 		CreateBuffer head = CreateBuffers.partial(AllPartialModels.STICKER_HEAD, state);
-		float offset = be.piston.getValue(AnimationTickHolder.getPartialTicks());
+		float offset = be.piston.getValue(AnimationTicks.getPartialTicks(be.getLevel()));
 
 		if (be.getLevel() != Minecraft.getInstance().level && !be.isVirtual())
 			offset = state.getValue(StickerBlock.EXTENDED) ? 1 : 0;

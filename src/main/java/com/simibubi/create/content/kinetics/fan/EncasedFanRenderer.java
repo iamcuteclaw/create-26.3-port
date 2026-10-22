@@ -4,6 +4,7 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.simibubi.create.foundation.utility.AnimationTicks;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 
@@ -43,7 +44,7 @@ public class EncasedFanRenderer extends KineticBlockEntityRenderer<EncasedFanBlo
 		CreateBuffer fanInner =
 				CreateBuffers.partialFacing(AllPartialModels.ENCASED_FAN_INNER, be.getBlockState(), direction.getOpposite());
 
-		float time = AnimationTickHolder.getRenderTime();
+		float time = AnimationTicks.getRenderTime(be.getLevel());
 		float speed = be.getSpeed() * 5;
 		if (speed > 0)
 			speed = Mth.clamp(speed, 80, 64 * 20);

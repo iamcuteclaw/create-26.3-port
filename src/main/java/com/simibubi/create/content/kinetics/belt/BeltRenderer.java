@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.simibubi.create.foundation.utility.AnimationTicks;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.AllSpriteShifts;
@@ -83,7 +84,7 @@ public class BeltRenderer extends SafeBlockEntityRenderer<BeltBlockEntity> {
 			PoseStack localTransforms = new PoseStack();
 			var msr = TransformStack.of(localTransforms);
 			VertexConsumer vb = buffer.getBuffer(RenderTypes.solid());
-			float renderTick = AnimationTickHolder.getRenderTime();
+			float renderTick = AnimationTicks.getRenderTime(be.getLevel());
 
 			msr.center()
 					.rotateYDegrees(AngleHelper.horizontalAngle(facing) + (upward ? 180 : 0) + (sideways ? 270 : 0))
