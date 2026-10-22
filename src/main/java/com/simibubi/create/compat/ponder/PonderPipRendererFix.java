@@ -122,8 +122,10 @@ public final class PonderPipRendererFix {
 				logged++;
 				Create.LOGGER.info("[ponder] renderToTexture #{} canvas={}x{} guiScale={} slide={}",
 					logged, state.width(), state.height(), state.window().guiScale, (int) state.slide());
-				Create.LOGGER.info("[ponder] modelview(将被烘焙进 dynamic transforms) = {}",
-					com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrixCopy());
+				// ⚠ 必须压成单行：joml 的 Matrix4f#toString 是多行的，log4j 的 %m 只取首行，
+				// 之前只看到第一行 (1,0,0,0)，翻转信息全在被截断的那几行里。
+				Create.LOGGER.info("[ponder] modelview(将被烘焙) = {}",
+					create$flatten(com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrixCopy()));
 			}
 
 			// 见类注释：PiP 的 PoseStack 不写 RenderSystem，而 RenderType#prepare() 读的是
@@ -132,6 +134,21 @@ public final class PonderPipRendererFix {
 				.identity();
 
 			super.renderToTexture(state, poseStack, collector);
+		}
+
+		/** 把矩阵压成单行的 16 个数，避免 log4j 把多行 toString 截断成首行。 */
+		private static String create$flatten(org.joml.Matrix4f m) {
+			StringBuilder sb = new StringBuilder(160);
+			for (int r = 0; r < 4; r++) {
+				for (int c = 0; c < 4; c++) {
+					if (c > 0)
+						sb.append(',');
+					sb.append(String.format(java.util.Locale.ROOT, "%.4f", m.get(r, c)));
+				}
+				if (r < 3)
+					sb.append(' ');
+			}
+			return sb.toString();
 		}
 
 		/** 打印场景里有多少元素、其中多少是可见的（全反射，只读）。 */

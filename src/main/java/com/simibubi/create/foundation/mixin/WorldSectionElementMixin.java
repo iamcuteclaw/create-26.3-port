@@ -78,6 +78,7 @@ public class WorldSectionElementMixin {
 		+ "Lcom/mojang/blaze3d/vertex/PoseStack;FF)V";
 
 	private static int logged;
+	private static int create$beLogged;
 
 	private static float create$fade = 1f;
 	private static float create$pt;
@@ -178,8 +179,35 @@ public class WorldSectionElementMixin {
 		PoseStack poseStack,
 		SubmitNodeCollector queue,
 		CameraRenderState camera) {
+		create$logBlockEntity(renderer, state);
 		PoseStack local = create$blockEntityPose();
 		renderer.submit(state, local, queue, camera);
+	}
+
+	/**
+	 * 打印被渲染的方块实体：类型 + 位置 + 它用的动画偏移。
+	 *
+	 * <p>用于回答「场景里那个朝向不对的部件到底是谁画的」——
+	 * 场景的 selection 里只有底座和储罐，其余可见部件全部来自 BER。
+	 */
+	private void create$logBlockEntity(
+		net.minecraft.client.renderer.blockentity.BlockEntityRenderer<BlockEntity, net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> renderer,
+		net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState state) {
+		if (create$beLogged > 12)
+			return;
+		create$beLogged++;
+		BlockPos pos = create$currentBlockEntityPos;
+		Create.LOGGER.info(
+			"[ponder] BER {} @ {} renderer={} fadeVec={} animatedOffset={} animatedRotation={} center={}",
+			state == null ? "null" : state.getClass()
+				.getSimpleName(),
+			pos,
+			renderer.getClass()
+				.getSimpleName(),
+			create$field(this, "fadeVec"),
+			create$field(this, "animatedOffset"),
+			create$field(this, "animatedRotation"),
+			create$field(this, "centerOfRotation"));
 	}
 
 	/**
