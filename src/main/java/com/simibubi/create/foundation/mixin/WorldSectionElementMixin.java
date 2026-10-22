@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -32,7 +33,7 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 思索场景「方块不显示」的定位探针。
+ * 思索场景「方块不显示」的修复 + 定位探针。
  *
  * <h3>已静态排除的假设</h3>
  * <ul>
@@ -45,16 +46,19 @@ import net.minecraft.world.level.block.state.BlockState;
  *   <li>mask / 坐标系：{@code SchematicLevel#blocks} 以本地坐标键，mask 用
  *       {@code globalPos.subtract(anchor)}，与 section 迭代出来的坐标一致</li>
  *   <li>fade / light：{@code lightCoordsFromFade} 的值域是 5..15，不存在"全黑"</li>
+ *   <li>submitCustomGeometry 分流：{@code isOutline()} 要求 {@code IS_OUTLINE}，而
+ *       {@code cutoutMovingBlock()} 只是 {@code AFFECTS_OUTLINE} ⇒ 走 solid 阶段</li>
  * </ul>
  *
- * <h3>这一轮测两件事</h3>
+ * <h3>修复</h3>
+ * 见 {@link #create$submitWithoutPreTransform}：顶点被 modelview 二次变换。
+ *
+ * <h3>探针</h3>
  * <ol>
- *   <li><b>建模上游</b>：{@code buildStructureBuffer} 里逐个方块打印
- *       {@code getRenderShape()} / {@code collectParts} 得到的 parts 数 / quad 数。
- *       全为 0 ⇒ 模型根本没被收集，与渲染无关。</li>
- *   <li><b>产出</b>：{@code buildStructureBuffer} 返回的 buffer 有多少顶点。
- *       上游有货而这里是 0 ⇒ 数据在 {@code ShadeSeparatedResultConsumer} 那条链上被丢了
- *       （pipeline 过滤 / MeshData 为 null 等）。</li>
+ *   <li>{@code buildStructureBuffer} 的 <b>HEAD</b>：逐方块打印
+ *       {@code getRenderShape()} / {@code collectParts} 的 parts 数 / quad 数</li>
+ *   <li>{@code buildStructureBuffer} 的 <b>RETURN</b>：返回 buffer 的顶点数</li>
+ *   <li>{@code renderLayer} 的 <b>HEAD</b>：{@code RenderType} 的 isOutline / hasBlending / format</li>
  * </ol>
  */
 @Mixin(WorldSectionElementImpl.class)
@@ -106,7 +110,7 @@ public class WorldSectionElementMixin {
 										  SubmitNodeCollector queue, Camera camera,
 										  CameraRenderState cameraRenderState, PoseStack poseStack,
 										  float fade, float pt,
-										  CallbackInfoReturnable<Void> cir) {
+										  CallbackInfo cir) {
 		if (logged > 6)
 			return;
 		try {
