@@ -6,8 +6,14 @@
 
 把「Flywheel 开关」和「渲染路径」两个维度彻底解耦，各自成为独立选项：
 
-- `/flywheel backend` — **None / Flywheel**（Flywheel 的 Visual 系统是否激活）
-- `/flywheel rendering` — **OpenGL / Vulkan / Vanilla**（旋转几何走哪条绘制路径）
+- `/flywheel backend` — **None / Flywheel** — 控制 **bake/数据源**：
+  - **Flywheel** = Flywheel lib bake（`Models.block/partial`）+ Flywheel Visual 收集链
+  - **None** = BER 截取 bake（`getRotatedModel` 的 `CreateBuffer`/SuperByteBuffer，Create 变换已烘进顶点）或 Create/Catnip 自 bake（`CachedBuffers` → vanilla BlockStateModel quad）
+- `/flywheel rendering` — **OpenGL / Vulkan / Vanilla** — 控制 **draw 出口**：
+  - **Vanilla** = vanilla batching（BER 的 DeferredBufferSource → renderpearl 固定管线）
+  - **OpenGL / Vulkan** = 自建管线实例化绘制（桶 + 实例缓冲）
+
+即：**backend 决定「网格从哪来」，rendering 决定「网格用什么画」**。两维正交，任一 bake 源都可配任一 draw 出口。
 
 ## 现状基线（调研结论）
 
@@ -33,14 +39,25 @@
 
 ## 原型矩阵（用户定义）
 
+**关键定位修正：现状 VulkanProbe = Flywheel+Vulkan**（FlywheelBake → VulkanDraw），不是 none 行 — 它的 bake 用的是 Flywheel lib 的 `Models.block/partial`。None 行的 bake 源换成 BER 截取 / Create 自 bake，draw 层不变。
+
 | backend \ rendering | Vanilla batching | OpenGL | Vulkan |
 |---|---|---|---|
-| **None** | ✅ none+vanilla batching | ✅/❓ none+opengl batching **or undefined** | ✅/❓ none+vulkan batching **or undefined** |
-| **Flywheel** | ❓ flywheel+vanilla **undefined** | （现状：GL 下 instancing） | ✅ flywheel+vulkan instancing（现状 VulkanProbe）+ flywheel+vulkan bake+draw |
+| **None**<br>(BER bake / Create bake) | ✅ none+vanilla batching | ✅/❓ none+opengl batching **or undefined** | ✅/❓ none+vulkan batching **or undefined**<br>(BERBake/CreateBake → VulkanDraw) |
+| **Flywheel**<br>(Flywheel lib bake) | ❓ flywheel+vanilla **undefined** | （现状：GL 下 Flywheel instancing） | ✅ **flywheel+vulkan instancing** = 现状 VulkanProbe<br>+ **flywheel+vulkan bake+draw** |
 
 用户备注：
 - none 行的两种 batching「也许可以直接从 Create 取用数据，但没大意义」。
 - 三个 Undefined 里有两个**不能简单等同于 batching** — 需要按下面各节的设计意图实现。
+
+### bake 源对照（backend 维度的实质）
+
+| | Flywheel | None |
+|---|---|---|
+| **blockstate 模型**（齿轮/轴） | `Models.block(state)` | `CachedBuffers.block(...)` 或直接读 vanilla `BlockStateModel` |
+| **partial 模型**（泵 cog/钻头/半轴） | `Models.partial(partial[, facing])` | BER 的 `CreateBuffers.partialFacing`（SuperByteBuffer，变换已应用）— 可截取其输出或复用其变换逻辑 |
+| **网格读取** | `Mesh.write(MutableVertexList)` → CpuVertexList | SuperByteBuffer 内部数组直接读，或拦截 BER 提交的顶点 |
+| **收集链** | Flywheel Visual storage（instancer 每 BE 常驻） | 自扫 `LevelRenderState.blockEntityRenderStates`（现状 VulkanProbe 的收集已与 Visual 无关，可直接沿用） |
 
 ## 各格子的设计语义
 
@@ -62,11 +79,14 @@
 
 ### ✅/❓ none + vulkan batching or undefined
 
-意图：**设备是 Vulkan、Flywheel off**（这是 Vulkan 设备的现状默认），旋转几何走 Vulkan 实例化但**不启用 Flywheel 的 Visual 系统** —— 其实就是**现状的 VulkanProbe 已实现的形态**。
+意图：**Flywheel backend=None（bake 源 = BER 截取 / Create 自 bake）+ rendering=Vulkan（draw 出口 = VulkanProbe 管线）**。即 **BERBake/CreateBake → VulkanDraw**。
 
+- 与 flywheel+vulkan 的**唯一区别在 bake 源**：draw 层（桶、实例缓冲、管线、收集链）完全共享，零改动。这正是解耦的价值 — draw 出口对 bake 源透明。
+- bake 源怎么换：
+  - **CreateBake**：Catnip `CachedBuffers.block(state)` / vanilla `BlockStateModel` 出 quad → 与 Flywheel 的 `Mesh.write()` 接口对齐一层适配（读 position/normal/uv → CpuVertexList）。依赖最少，但 partial 模型（泵 cog、钻头、半轴）要走 `CreateBuffers.partialFacing` 的变换逻辑自己烘。
+  - **BERBake**：截取 `getRotatedModel` 返回的 `CreateBuffer`（SuperByteBuffer）— 变换已烘焙好、与 BER 视觉结果**保证一致**（含 `getRotationOffsetForPosition` 等修正），代价是要给 SuperByteBuffer 的内部数组开一个只读出口。
 - 「不能简单等同于 batching」的点：它不是把 BER 输出合并批绘，而是**完整替代** BER 的旋转几何输出（bake → instance → draw），BER 其余静态部件照常。
-- 数据来源：`LevelRenderState.blockEntityRenderStates`（引擎剔除过的）+ `KineticBlockEntity` 过滤，与 Create 的 Visual 数据无关。
-- **实现建议**：已存在，只需要在解耦后把激活条件从「设备是 Vulkan」改为「rendering=Vulkan && backend=None（或 Flywheel Visual 不覆盖该 BE）」。
+- **实现建议**：draw 层已存在；工作量在 bake 适配层（一个 `MeshSource` 接口 + 两个实现：`FlywheelMeshSource` / `BerMeshSource`）。优先级低于把 flywheel+vulkan 跑稳 — none+vulkan 的现实意义是「Flywheel lib 在某平台出问题时仍能用 Vulkan 加速」。
 
 ### ❓ flywheel + vanilla undefined
 
@@ -78,31 +98,32 @@
 
 ### ✅ flywheel + vulkan instancing / bake+draw（明确支持，现状）
 
-- Flywheel backend=off（Vulkan 设备下必然）但 **Flywheel lib 的 bake 层（`Models.block/partial`）照用** → 这就是现在的 `VulkanProbe`。
-- 解耦后的正名：这条其实是「**backend=Flywheel（数据/Visual 层）+ rendering=Vulkan（绘制层）**」 — 用户原型里写的就是 `flywheel+vulkan instancing` 和 `flywheel+vulkan bake+draw` 两种模式：
-  - **instancing** = 逐 BE 实例（当前 VulkanProbe 多桶形态，实例=旋转角+位置）
-  - **bake+draw** = 静态烘焙 + 每帧只更新实例缓冲（当前已这样做了，区别只在是否复用 Flywheel 的 Visual 收集链）
-- 现状矛盾点：`supportsVisualization=false`（因为 backend off）导致 130 处回落 BER，BER 又被 `SafeBlockEntityRenderer` 的 `handles()` 让位 —— 两层让位逻辑**叠加**，是隐式巧合而非设计。解耦后应统一为：rendering=Vulkan → 旋转件 Vulkan 画；rendering≠Vulkan → 旋转件 BER/Flywheel 画，只此一个判断点。
+- **这就是现状的 VulkanProbe**：bake 用 Flywheel lib（`Models.block/partial`），draw 用自建 renderpearl 管线 — FlywheelBake → VulkanDraw。
+- 「backend=Flywheel」在这里的准确含义：**bake 层用 Flywheel lib**（不是 Flywheel 的 Visual/Engine 系统 — Vulkan 设备下 Flywheel 引擎必然 off）。解耦后 backend=Flywheel + rendering=Vulkan 的完整形态是：
+  - **instancing** = 逐 BE 实例（当前 VulkanProbe 多桶形态，实例=旋转角+位置+光照）
+  - **bake+draw** = 静态烘焙 + 每帧只更新实例缓冲（当前已这样做了；与 instancing 的区别只在收集链是否走 Flywheel Visual storage）
+- 现状矛盾点：`supportsVisualization=false`（因为 Flywheel 引擎 off）导致 130 处回落 BER，BER 又被 `SafeBlockEntityRenderer` 的 `handles()` 让位 —— 两层让位逻辑**叠加**，是隐式巧合而非设计。解耦后应统一为：rendering=Vulkan → 旋转件 Vulkan 画；rendering≠Vulkan → 旋转件 BER/Flywheel 画，只此一个判断点。
 
 ## 解耦后的判断点（目标架构）
 
 ```
 渲染入口（SafeBlockEntityRenderer.submit / LevelRendererFlywheelMixin）
     │
-    ├─ backend = None ?
+    ├─ backend = None（bake 源 = BER 截取 / Create 自 bake）
     │     └─ 所有 Visual 失效（现状行为，130 处 supportsVisualization 自动 false）
-    │         rendering 决定旋转几何：
-    │           ├─ Vanilla  → BER 画（batching）
-    │           ├─ OpenGL   → GL 实例化桶（可选实现，或 undefined 禁用）
-    │           └─ Vulkan   → VulkanProbe（bake+draw / instancing）
+    │         rendering 决定 draw 出口：
+    │           ├─ Vanilla  → BER 批绘（原生 batching）
+    │           ├─ OpenGL   → GL 桶 + 实例化（可选实现，或 undefined 禁用）
+    │           └─ Vulkan   → VulkanProbe draw 层 + BERBake/CreateBake（MeshSource 适配层）
     │
-    └─ backend = Flywheel ?
-          └─ Visual 系统激活（Flywheel 自己收集/更新实例）
-              rendering 决定 Flywheel 的绘制出口：
+    └─ backend = Flywheel（bake 源 = Flywheel lib Models.block/partial）
+          └─ rendering 决定 draw 出口：
                 ├─ OpenGL  → Flywheel GL 引擎（现状，1.21.1 行为）
-                ├─ Vulkan  → VulkanProbe 接管绘制出口（instancing / bake+draw 两种子模式）
+                ├─ Vulkan  → VulkanProbe draw 层（instancing / bake+draw 两种子模式）= 现状
                 └─ Vanilla → undefined（禁用；Flywheel 无「只更新不画」模式）
 ```
+
+draw 层（`VulkanProbe` 的桶/实例/管线）对 bake 源透明：backend 只决定 `MeshBucket` 由哪个 `MeshSource` 填充，rendering 只决定桶里的数据最后用 GL 还是 Vulkan 提交。
 
 落地要点：
 
@@ -112,7 +133,10 @@
    - `SimpleBackendMixin` 的 forceOff 或 `FlywheelReloadBridge` 的重试逻辑挂到 backend 配置上。
 3. **让位逻辑收敛**：现在有三处独立让位（`supportsVisualization` 130 处、`SafeBlockEntityRenderer.handles`、`StaticModelSuppressor`），解耦后统一成 `RenderPathResolver.shouldHandle(be)` 一个查询，内部按矩阵查表。
 4. **设备探测兜底**：启动时读 `RenderSystem.getDevice().getDeviceInfo().backendName()`，若 rendering 选项与设备不匹配（如 GL 设备选 Vulkan），强制回退并在日志里说明。
-5. **bake 层共享**：`VulkanProbe` 的 `blockBucket/partialBucket` 与未来的 GL 桶共享同一个 `MeshBucket` 缓存（key 相同），只有「上传 GPU」那一步分 GL/Vulkan 两版。
+5. **bake 源抽象**：抽一个 `MeshSource` 接口（产出顶点数据 → CpuVertexList / MeshBucket），两个实现：
+   - `FlywheelMeshSource`：现状路径，`Models.block/partial` → `Mesh.write()`
+   - `BerMeshSource`：BER 截取（`getRotatedModel` 的 SuperByteBuffer）或 `CachedBuffers` quad
+   draw 层（桶/实例/管线）完全共享；rendering 只决定上传用 GL 还是 Vulkan API。
 
 ## 未决问题（实现前要拍板）
 
