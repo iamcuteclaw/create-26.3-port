@@ -16,6 +16,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.PushReaction;
@@ -24,6 +25,17 @@ public abstract class AbstractSimpleShaftBlock extends AbstractShaftBlock implem
 
 	public AbstractSimpleShaftBlock(Properties properties) {
 		super(properties);
+	}
+
+	@Override
+	public RenderShape getRenderShape(BlockState pState) {
+		// mc26.3: 轴/齿轮整块由 BER/Flywheel 画旋转模型。静态 blockstate 模型若同时渲染，
+		// 会出现「静止态 + 旋转态」重叠（用户实测：齿轮已修、传动杆仍双重）。
+		// 覆盖放在共同基类，一次覆盖 ShaftBlock 与 CogWheelBlock 及其所有子类。
+		// 与其它旋转体（飞轮/水车/阀门）一致，静态模型让位；物品渲染不走 getRenderShape。
+		if (com.simibubi.create.foundation.render.StaticModelSuppressor.shouldSuppress())
+			return RenderShape.INVISIBLE;
+		return RenderShape.MODEL;
 	}
 
 	@Override
