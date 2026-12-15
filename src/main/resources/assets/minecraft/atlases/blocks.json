@@ -1,75 +1,27 @@
 {
   "sources": [
     {
-      "type": "single",
+      "type": "minecraft:directory",
+      "source": "item"
+    },
+    {
+      "type": "minecraft:directory",
+      "source": "entity"
+    },
+    {
+      "type": "minecraft:single",
       "resource": "create:block/factory_panel"
     },
     {
-      "type": "single",
+      "type": "minecraft:single",
       "resource": "create:block/factory_panel_connections"
     },
     {
-      "type": "single",
+      "type": "minecraft:single",
       "resource": "create:block/factory_panel_connections_animated"
     },
     {
-      "type": "single",
-      "resource": "create:entity/blueprint_large"
-    },
-    {
-      "type": "single",
-      "resource": "create:entity/blueprint_medium"
-    },
-    {
-      "type": "single",
-      "resource": "create:entity/blueprint_small"
-    },
-    {
-      "type": "single",
-      "resource": "create:entity/coupling"
-    },
-    {
-      "type": "single",
-      "resource": "create:entity/train_hat"
-    },
-    {
-      "type": "single",
-      "resource": "create:entity/logistics_hat"
-    },
-    {
-      "type": "single",
-      "resource": "create:fluid/chocolate_flow"
-    },
-    {
-      "type": "single",
-      "resource": "create:fluid/chocolate_still"
-    },
-    {
-      "type": "single",
-      "resource": "create:fluid/honey_flow"
-    },
-    {
-      "type": "single",
-      "resource": "create:fluid/honey_still"
-    },
-    {
-      "type": "single",
-      "resource": "create:fluid/potion_flow"
-    },
-    {
-      "type": "single",
-      "resource": "create:fluid/potion_still"
-    },
-    {
-      "type": "single",
-      "resource": "create:fluid/tea_flow"
-    },
-    {
-      "type": "single",
-      "resource": "create:fluid/tea_still"
-    },
-    {
-      "type": "paletted_permutations",
+      "type": "minecraft:paletted_permutations",
       "textures": [
         "create:trims/items/card_leggings_trim",
         "create:trims/items/card_chestplate_trim",
