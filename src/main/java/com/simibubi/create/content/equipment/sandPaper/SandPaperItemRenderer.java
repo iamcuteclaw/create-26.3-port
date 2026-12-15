@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.sandPaper;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.simibubi.create.foundation.item.render.ItemRenderHelper;
@@ -20,7 +21,7 @@ public class SandPaperItemRenderer extends CustomRenderedItemModelRenderer {
 
 	@Override
 	protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer,
-		ItemDisplayContext transformType, PoseStack ms, DeferredBufferSource buffer, int light, int overlay) {
+		ItemDisplayContext transformType, PoseStack ms, SubmitNodeCollector collector, int light, int overlay) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
 		float partialTicks = AnimationTickHolder.getPartialTicks();
@@ -57,7 +58,7 @@ public class SandPaperItemRenderer extends CustomRenderedItemModelRenderer {
 
 			ItemStack toPolish = stack.get(AllDataComponents.SAND_PAPER_POLISHING).item();
 			//noinspection DataFlowIssue - We call .has, toPolish won't be null
-			ItemRenderHelper.render(toPolish, ItemDisplayContext.GUI, ms, buffer, light, overlay, player.level());
+			ItemRenderHelper.render(toPolish, ItemDisplayContext.GUI, ms, collector, light, overlay, player.level());
 
 			ms.popPose();
 		}

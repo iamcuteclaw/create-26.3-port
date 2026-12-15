@@ -7,6 +7,7 @@ import com.simibubi.create.foundation.render.DeferredBufferSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -49,6 +50,18 @@ public class ItemRenderHelper {
 		if (stack.isEmpty())
 			return;
 		buffer.renderItem(ms, resolve(stack, context, level), light, overlay);
+	}
+
+	public static void render(ItemStack stack, ItemDisplayContext context, PoseStack ms, SubmitNodeCollector collector,
+		int light, int overlay) {
+		render(stack, context, ms, collector, light, overlay, null);
+	}
+	/** 物品 special 路径：直接经 collector 提交（不经 DeferredBufferSource 的二次延迟）。 */
+	public static void render(ItemStack stack, ItemDisplayContext context, PoseStack ms, SubmitNodeCollector collector,
+		int light, int overlay, @Nullable Level level) {
+		if (stack.isEmpty())
+			return;
+		resolve(stack, context, level).submit(ms, collector, light, overlay, 0);
 	}
 
 	/**

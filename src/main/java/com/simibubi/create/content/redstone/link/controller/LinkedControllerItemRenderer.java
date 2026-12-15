@@ -8,6 +8,7 @@ import com.simibubi.create.AllItems;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.redstone.link.controller.LinkedControllerClientHandler.Mode;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModelRenderer;
 import com.simibubi.create.foundation.item.render.PartialItemModelRenderer;
 
@@ -68,7 +69,7 @@ public class LinkedControllerItemRenderer extends CustomRenderedItemModelRendere
 
 	@Override
 	protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer,
-						  ItemDisplayContext transformType, PoseStack ms, DeferredBufferSource buffer, int light,
+						  ItemDisplayContext transformType, PoseStack ms, SubmitNodeCollector collector, int light,
 						  int overlay) {
 		renderNormal(stack, model, renderer, transformType, ms, light);
 	}

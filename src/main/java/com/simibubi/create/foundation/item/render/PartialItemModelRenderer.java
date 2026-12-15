@@ -1,30 +1,36 @@
 package com.simibubi.create.foundation.item.render;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.foundation.render.ModelRenderHelper;
 import com.simibubi.create.foundation.render.RenderTypes;
 
 import com.simibubi.create.foundation.render.DeferredBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 /**
  * 自绘物品渲染器的「画笔」。
- * <p>
- * 1.21 时代它直接遍历 {@code BakedModel} 的四边形列表；26.3 里物品模型是 {@link ItemModel}，
- * 只能在 {@code update} 阶段解析成 {@link ItemStackRenderState}。所以：
  * <ul>
- * <li>{@link ItemModel} 重载 = 把预先解析好的基础状态整体重放（等价于原来「画原模型」的行为）；</li>
- * <li>{@link BlockStateModel} 重载 = 直接写局部模型的四边形（等价于原来画 {@code PartialModel}）。</li>
+ * <li><b>物品 special 路径</b>（{@link #of(ItemStack, ItemDisplayContext, PoseStack, SubmitNodeCollector, int)}）：
+ * base 已由 {@link CustomRenderedItemModel#update} 原生放进 {@link ItemStackRenderState}，
+ * {@code render(ItemModel)} 因此是 no-op；partial 几何经
+ * {@code SubmitNodeCollector#submitBlockModel} 提交（BlockModelFeatureRenderer 阶段 ——
+ * 不能在 special 回调里走 submitCustomGeometry，prepare 阶段内的二次提交会被丢弃）。</li>
+ * <li><b>方块实体路径</b>（{@link #of(ItemStack, ItemDisplayContext, PoseStack, DeferredBufferSource, int, ItemStackRenderState)}）：
+ * BE 渲染发生在收集阶段，DeferredBufferSource 的延迟回放照常工作。</li>
  * </ul>
- * 副作用：原先按 RenderType 分开的 {@code renderSolid}/{@code renderGlowing} 变体，在
- * {@link ItemModel} 路径上已经无法区分（层里自带渲染类型），这里统一按基础状态提交。
  */
 public class PartialItemModelRenderer {
 
@@ -33,42 +39,63 @@ public class PartialItemModelRenderer {
 	private ItemStack stack;
 	private ItemDisplayContext transformType;
 	private PoseStack ms;
-	private DeferredBufferSource buffer;
 	private int overlay;
+
+	// BE/world 路径
+	private DeferredBufferSource buffer;
 	private ItemStackRenderState baseState;
 
-	public static PartialItemModelRenderer of(ItemStack stack, ItemDisplayContext transformType,
-		PoseStack ms, DeferredBufferSource buffer, int overlay, ItemStackRenderState baseState) {
+	// 物品 special 路径
+	private SubmitNodeCollector collector;
+
+	public static PartialItemModelRenderer of(ItemStack stack, ItemDisplayContext transformType, PoseStack ms,
+		DeferredBufferSource buffer, int overlay, ItemStackRenderState baseState) {
 		PartialItemModelRenderer instance = INSTANCE;
 		instance.stack = stack;
 		instance.transformType = transformType;
 		instance.ms = ms;
-		instance.buffer = buffer;
 		instance.overlay = overlay;
+		instance.buffer = buffer;
 		instance.baseState = baseState;
+		instance.collector = null;
+		return instance;
+	}
+
+	public static PartialItemModelRenderer of(ItemStack stack, ItemDisplayContext transformType, PoseStack ms,
+		SubmitNodeCollector collector, int overlay) {
+		PartialItemModelRenderer instance = INSTANCE;
+		instance.stack = stack;
+		instance.transformType = transformType;
+		instance.ms = ms;
+		instance.overlay = overlay;
+		instance.buffer = null;
+		instance.baseState = null;
+		instance.collector = collector;
 		return instance;
 	}
 
 	// --- 基础物品模型 ---
 
 	public void render(ItemModel model, int light) {
-		renderState(light);
+		if (buffer != null)
+			renderState(light);
+		// 物品路径：base 已由 CustomRenderedItemModel#update 原生放进渲染状态，这里无需重放
 	}
 
 	public void renderSolid(ItemModel model, int light) {
-		renderState(light);
+		render(model, light);
 	}
 
 	public void renderGlowing(ItemModel model, int light) {
-		renderState(light);
+		render(model, light);
 	}
 
 	public void renderSolidGlowing(ItemModel model, int light) {
-		renderState(light);
+		render(model, light);
 	}
 
 	public void render(ItemModel model, RenderType type, int light) {
-		renderState(light);
+		render(model, light);
 	}
 
 	private void renderState(int light) {
@@ -87,8 +114,6 @@ public class PartialItemModelRenderer {
 	 *
 	 * <p>⚠️ 必须用**方块图集**的 RenderType：这些 partial 是通过
 	 * {@code PartialModel#get()} 按<b>方块</b>图集烘焙的，UV 是方块图集的坐标。
-	 * 之前这里用 {@code Sheets.translucentItemSheet()}（物品图集）⇒ 拿方块图集的
-	 * UV 去采样物品图集 ⇒ 完全画不出来（扳手的小齿轮就是这样消失的）。
 	 */
 	public void render(BlockStateModel model, int light) {
 		render(model, RenderTypes.cutoutMipped(), light);
@@ -110,19 +135,22 @@ public class PartialItemModelRenderer {
 		if (model == null)
 			return;
 
+		List<BlockStateModelPart> parts = new ArrayList<>();
+		model.collectParts(RandomSource.create(42), parts);
+
+		if (collector != null) {
+			ms.pushPose();
+			ms.translate(-0.5D, -0.5D, -0.5D);
+			collector.submitBlockModel(ms, type, parts, null, light, overlay, 0xffffffff);
+			ms.popPose();
+			return;
+		}
+
 		ms.pushPose();
 		ms.translate(-0.5D, -0.5D, -0.5D);
 		VertexConsumer vc = buffer.getBuffer(type);
-		int before = buffer.recordedVertexCount();
 		ModelRenderHelper.renderModel(model, ms, vc, light, overlay);
-		int recorded = buffer.recordedVertexCount() - before;
-		String key = stack.getItem() + "|" + model.getClass().getSimpleName();
-		if (create$gdiag.add(key))
-			com.simibubi.create.Create.LOGGER.info("[item-gdiag] item={} model={} quads={}", key, recorded / 4);
 		ms.popPose();
 	}
-
-	/// TODO 临时诊断（确认后删除）
-	private static final java.util.Set<String> create$gdiag = new java.util.HashSet<>();
 
 }

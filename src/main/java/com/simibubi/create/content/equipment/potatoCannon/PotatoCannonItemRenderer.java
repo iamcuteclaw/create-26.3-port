@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.potatoCannon;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.simibubi.create.AllItems;
@@ -47,7 +48,7 @@ public class PotatoCannonItemRenderer extends CustomRenderedItemModelRenderer {
 
 	@Override
 	protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer,
-						  ItemDisplayContext transformType, PoseStack ms, DeferredBufferSource buffer, int light, int overlay) {
+						  ItemDisplayContext transformType, PoseStack ms, SubmitNodeCollector collector, int light, int overlay) {
 		renderer.render(model.getOriginalModel(), light);
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;

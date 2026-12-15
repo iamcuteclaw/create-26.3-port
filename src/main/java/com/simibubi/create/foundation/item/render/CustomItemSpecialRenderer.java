@@ -4,10 +4,7 @@ import java.util.function.Consumer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
-import com.simibubi.create.foundation.render.DeferredBufferSource;
-
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -15,20 +12,19 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3fc;
 
 /**
- * 把 {@link CustomRenderedItemModelRenderer} 接到 26.3 的 {@code SpecialModelRenderer} 上。
+ * 把 {@link CustomRenderedItemModelRenderer} 接到 26.3 的 {@link SpecialModelRenderer} 上。
  * <p>
- * 提交时新建一个 {@link DeferredBufferSource} 让渲染器照旧写顶点，最后统一回放到
- * {@link SubmitNodeCollector#submitCustomGeometry}。
+ * special 回调拿到的是 {@link SubmitNodeCollector}（不是 VertexConsumer），所以自定义几何
+ * 不能在这里走 {@code submitCustomGeometry}（prepare 阶段内的二次提交会被丢弃）；而是把
+ * collector 传给渲染器，由 {@link PartialItemModelRenderer} 经 {@code submitBlockModel}
+ * 提交（BlockModelFeatureRenderer 阶段，晚于 Item 阶段，vanilla 正规通道）。
  */
 public class CustomItemSpecialRenderer implements SpecialModelRenderer<CustomItemSpecialRenderer.Args> {
 
 	public static final CustomItemSpecialRenderer INSTANCE = new CustomItemSpecialRenderer();
 
 	/** 一次物品绘制的全部输入。 */
-	public record Args(ItemStack stack, ItemDisplayContext context, ItemStackRenderState base,
-		CustomRenderedItemModelRenderer renderer, net.minecraft.client.renderer.item.ItemModel original) {}
-
-	private static final java.util.Set<String> create$loggedContexts = new java.util.HashSet<>();
+	public record Args(ItemStack stack, ItemDisplayContext context, CustomRenderedItemModelRenderer renderer) {}
 
 	private CustomItemSpecialRenderer() {}
 
@@ -38,21 +34,8 @@ public class CustomItemSpecialRenderer implements SpecialModelRenderer<CustomIte
 		if (argument == null)
 			return;
 
-		boolean first = create$loggedContexts.add(argument.context().name());
-		if (first) {
-			com.simibubi.create.Create.LOGGER.info("[item] special render ctx={} collector={} base={}",
-				argument.context(), collector == null ? "null" : collector.getClass()
-					.getSimpleName(), argument.base());
-		}
-		DeferredBufferSource buffer = new DeferredBufferSource();
 		argument.renderer()
-			.renderByItem(argument.stack(), argument.context(), poseStack, buffer, argument.base(),
-				argument.original(), lightCoords, overlayCoords);
-		if (first) {
-			com.simibubi.create.Create.LOGGER.info("[item] ctx={} recorded={} (empty={})", argument.context(),
-				!buffer.isEmpty(), buffer.isEmpty());
-		}
-		buffer.submit(collector, poseStack);
+			.renderByItem(argument.stack(), argument.context(), poseStack, collector, lightCoords, overlayCoords);
 	}
 
 	@Override

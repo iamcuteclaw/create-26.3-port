@@ -40,41 +40,28 @@ public class CustomRenderedItemModel implements ItemModel {
 			return;
 		}
 
-		// GUI 界面（物品栏/创造模式/固定展示）**也走自绘**：
-		// 26.3 的 GUI 物品图标由 GuiItemAtlas.drawToSlot 离屏渲染 —— 内部就是
-		// ItemStackRenderState.submit() + FeatureRenderDispatcher.renderAllFeatures，
-		// 完整支持 special model / submitCustomGeometry 的 3D 渲染（vanilla 的
-		// 三叉戟/盾牌在 GUI 里就是这条链）。之前"GUI 只认 sprite"的判断有误，
-		// 早退分支会让之杖/加农炮等在 GUI 里丢掉 partial 部件（散架/紫黑的来源之一）。
+		// base 层直接交给 vanilla 物品管线：sprite quads 与 JSON display 变换全部原生生效。
+		// 自定义几何由追加的 special 层承担，在 submit 阶段经 SubmitNodeCollector#submitBlockModel
+		// 提交（BlockModelFeatureRenderer 阶段）。不能在 special 回调里再走 submitCustomGeometry ——
+		// 那是 prepare 阶段内的二次提交，会被丢弃（表现：手持自绘物品整体隐形/只剩扁平图标）。
+		originalModel.update(output, item, resolver, displayContext, level, owner, seed);
 
-		// 原模型单独解析一份，稍后由 PartialItemModelRenderer 原样重放。
-		// 用**真实 displayContext** 解析：这样 base 各层携带原模型 JSON display 段的
-		// ItemTransform。我们把该变换提取出来挂到 special 层（vanilla 的
-		// SpecialModelWrapper.update 末尾就是 ModelRenderProperties.applyToLayer 做的
-		// —— 缺了它 applyTransform 空转，手持/GUI 的显示变换全部丢失：
-		// 扳手"拿的位置不对、方向反了"、砂纸/塑形器握持错位的根因），
-		// 然后把 base 各层变换清成 NO_TRANSFORM —— 重放走 submitCustomGeometry，
-		// 不再经过 LayerRenderState.submit 的 applyTransform，避免二次变换；
-		// partial 部件与原模型保持同一裸坐标系。
-		ItemStackRenderState base = new ItemStackRenderState();
-		originalModel.update(base, item, resolver, displayContext, level, owner, seed);
-
+		// 把 base 首个非 NO_TRANSFORM 的 display 变换搬到 special 层，保证部件与 base 对齐
+		// （vanilla 的 SpecialModelWrapper.update 末尾就是 ModelRenderProperties.applyToLayer）。
 		ItemTransform carried = ItemTransform.NO_TRANSFORM;
-		ItemStackRenderState.LayerRenderState[] baseLayers = ((ItemStackRenderStateAccessor) (Object) base)
+		ItemStackRenderState.LayerRenderState[] baseLayers = ((ItemStackRenderStateAccessor) (Object) output)
 			.create$getLayers();
-		int count = ((ItemStackRenderStateAccessor) (Object) base).create$getActiveLayerCount();
+		int count = ((ItemStackRenderStateAccessor) (Object) output).create$getActiveLayerCount();
 		for (int i = 0; i < count && i < baseLayers.length; i++) {
 			ItemTransform t = ((LayerRenderStateAccessor) baseLayers[i]).create$getItemTransform();
-			if (t != null && t != ItemTransform.NO_TRANSFORM) {
+			if (t != null && t != ItemTransform.NO_TRANSFORM)
 				carried = t;
-			}
-			baseLayers[i].setItemTransform(ItemTransform.NO_TRANSFORM);
 		}
 
 		ItemStackRenderState.LayerRenderState layer = output.newLayer();
 		layer.setItemTransform(carried);
 		layer.setupSpecialModel(CustomItemSpecialRenderer.INSTANCE,
-			new CustomItemSpecialRenderer.Args(item, displayContext, base, renderer, originalModel));
+			new CustomItemSpecialRenderer.Args(item, displayContext, renderer));
 	}
 
 	public ItemModel getOriginalModel() {

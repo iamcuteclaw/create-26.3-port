@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.symmetryWand;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.simibubi.create.Create;
@@ -23,7 +24,7 @@ public class SymmetryWandItemRenderer extends CustomRenderedItemModelRenderer {
 
 	@Override
 	protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer, ItemDisplayContext transformType,
-		PoseStack ms, DeferredBufferSource buffer, int light, int overlay) {
+		PoseStack ms, SubmitNodeCollector collector, int light, int overlay) {
 		float worldTime = AnimationTickHolder.getRenderTime() / 20;
 		int maxLight = LightCoordsUtil.FULL_BRIGHT;
 

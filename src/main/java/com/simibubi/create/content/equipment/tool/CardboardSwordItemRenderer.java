@@ -1,5 +1,6 @@
 package com.simibubi.create.content.equipment.tool;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.Create;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
@@ -17,7 +18,7 @@ public class CardboardSwordItemRenderer extends CustomRenderedItemModelRenderer 
 
 	@Override
 	protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer,
-		ItemDisplayContext transformType, PoseStack ms, DeferredBufferSource buffer, int light, int overlay) {
+		ItemDisplayContext transformType, PoseStack ms, SubmitNodeCollector collector, int light, int overlay) {
 		if (transformType == ItemDisplayContext.GUI)
 			renderer.render(model.getOriginalModel(), light);
 		else

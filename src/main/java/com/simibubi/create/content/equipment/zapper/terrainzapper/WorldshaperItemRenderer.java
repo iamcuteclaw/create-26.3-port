@@ -2,6 +2,7 @@ package com.simibubi.create.content.equipment.zapper.terrainzapper;
 
 import static java.lang.Math.max;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.simibubi.create.Create;
@@ -28,8 +29,8 @@ public class WorldshaperItemRenderer extends ZapperItemRenderer {
 
 	@Override
 	protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer, ItemDisplayContext transformType,
-		PoseStack ms, DeferredBufferSource buffer, int light, int overlay) {
-		super.render(stack, model, renderer, transformType, ms, buffer, light, overlay);
+		PoseStack ms, SubmitNodeCollector collector, int light, int overlay) {
+		super.render(stack, model, renderer, transformType, ms, collector, light, overlay);
 
 		float pt = AnimationTickHolder.getPartialTicks();
 		float worldTime = AnimationTickHolder.getRenderTime() / 20;
