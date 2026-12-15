@@ -69,6 +69,14 @@ public class DeferredBufferSource {
 		defer(collector -> state.submit(snapshot, collector, light, overlay, 0));
 	}
 
+	/// TODO 临时诊断：各 Recorder 已录顶点数（确认后删除）
+	public int recordedVertexCount() {
+		int total = 0;
+		for (Recorder recorder : buffers.values())
+			total += recorder.vertexCount();
+		return total;
+	}
+
 	public boolean isEmpty() {
 		for (Recorder recorder : buffers.values())
 			if (!recorder.isEmpty())
@@ -138,6 +146,10 @@ public class DeferredBufferSource {
 
 		public boolean isEmpty() {
 			return vertices == 0 && !pending;
+		}
+		/// TODO 临时诊断（确认后删除）
+		public int vertexCount() {
+			return vertices + (pending ? 1 : 0);
 		}
 
 		@Override

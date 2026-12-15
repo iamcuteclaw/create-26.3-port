@@ -113,8 +113,16 @@ public class PartialItemModelRenderer {
 		ms.pushPose();
 		ms.translate(-0.5D, -0.5D, -0.5D);
 		VertexConsumer vc = buffer.getBuffer(type);
+		int before = buffer.recordedVertexCount();
 		ModelRenderHelper.renderModel(model, ms, vc, light, overlay);
+		int recorded = buffer.recordedVertexCount() - before;
+		String key = stack.getItem() + "|" + model.getClass().getSimpleName();
+		if (create$gdiag.add(key))
+			com.simibubi.create.Create.LOGGER.info("[item-gdiag] item={} model={} quads={}", key, recorded / 4);
 		ms.popPose();
 	}
+
+	/// TODO 临时诊断（确认后删除）
+	private static final java.util.Set<String> create$gdiag = new java.util.HashSet<>();
 
 }
