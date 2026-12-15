@@ -72,6 +72,6 @@ public class BrassTunnelItemHandler implements IItemHandler, Clearable {
 	}
 	@Override
 	public ResourceHandler<ItemResource> asResourceHandler() {
-		return new ItemHandlerResourceView(this);
+		return ItemHandlerResourceView.of(this);
 	}
 }

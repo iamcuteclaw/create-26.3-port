@@ -557,13 +557,6 @@ public class ArmBlockEntity extends KineticBlockEntity implements TransformableB
 		if (!clientPacket)
 			return;
 
-		// TODO 临时诊断：确认客户端 MOVE_TO_OUTPUT 阶段 outputs 数据是否完整（确认后删除）
-		if (previousPhase != phase || previousIndex != chasedPointIndex) {
-			Create.LOGGER.info("[ARM-DIAG] client phase {} -> {} idx={} progress={} inputs={} outputs={} held={}",
-				previousPhase, phase, chasedPointIndex, chasedPointProgress, inputs.size(), outputs.size(),
-				heldItem.isEmpty() ? "empty" : heldItem.getItem());
-		}
-
 		if (hadGoggles != goggles && PlatformHelper.INSTANCE.getEnv().isClient())
 			Client.queueUpdate(this);
 

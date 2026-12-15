@@ -82,7 +82,7 @@ public class ItemHandlerBeltSegment implements IItemHandler {
 
 	@Override
 	public ResourceHandler<ItemResource> asResourceHandler() {
-		return new ItemHandlerResourceView(this);
+		return ItemHandlerResourceView.of(this);
 	}
 
 }

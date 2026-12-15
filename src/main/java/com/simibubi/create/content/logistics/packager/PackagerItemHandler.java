@@ -72,6 +72,6 @@ public class PackagerItemHandler implements IItemHandlerModifiable {
 	}
 	@Override
 	public ResourceHandler<ItemResource> asResourceHandler() {
-		return new ItemHandlerResourceView(this);
+		return ItemHandlerResourceView.of(this);
 	}
 }
