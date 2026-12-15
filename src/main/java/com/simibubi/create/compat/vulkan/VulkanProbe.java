@@ -208,8 +208,11 @@ public final class VulkanProbe {
 				.withColorTargetState(new ColorTargetState(Optional.empty(), colorFormat,
 					ColorTargetState.WRITE_ALL))
 				// 26.3 用反向 Z（近=1 远=0）→ 比较是 GEQUAL。
-				// **不写深度**：写深度会让上一帧残留的深度把这一帧的齿轮挡住。
-				.withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+				// 必须写深度：不写的话同一桶内三角形互相不遮挡（画序决定层级），
+				// 表现为齿轮箱/泵的传动杆侧面盖住顶面等透视错乱。
+				// 「上一帧残留深度」只威胁 render RETURN（无深度附件）的旧绘制点，
+				// 现在实际绘制在 executeSolid RETURN（pass 内，深度是本帧固体几何刚写的）。
+				.withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true))
 				.withCull(false)
 				.build();
 			variants.put(colorFormat, variant);

@@ -74,6 +74,9 @@ public class PartialItemModelRenderer {
 	private void renderState(int light) {
 		if (stack.isEmpty() || baseState == null)
 			return;
+		// baseState 由 CustomRenderedItemModel.update 用 ItemDisplayContext.NONE 解析
+		// （与 partial 部件同样的裸坐标系；手部变换由外层 vanilla 的 special-model
+		// 提交链路统一应用）。这里直接延迟提交即可。
 		buffer.renderItem(ms, baseState, light, overlay);
 	}
 

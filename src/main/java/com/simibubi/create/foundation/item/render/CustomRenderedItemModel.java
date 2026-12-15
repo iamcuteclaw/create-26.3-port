@@ -45,9 +45,15 @@ public class CustomRenderedItemModel implements ItemModel {
 			return;
 		}
 
-		// 原模型单独解析一份，稍后由 PartialItemModelRenderer 原样重放（保留 GUI/手持等变换）
+		// 原模型单独解析一份，稍后由 PartialItemModelRenderer 原样重放。
+		// 必须用 ItemDisplayContext.NONE：partial 部件（CORE/BITS 等）走 Recorder
+		// 提交"裸"模型坐标，而 special-model 层的 poseStack 是 vanilla 在
+		// applyTransform（手部变换）之后传入的。若 base 也用真实上下文解析，
+		// submit 时会再套一次手部变换 → 原模型与 partial 部件坐标系不一致
+		// （对称之杖"各模块散成一堆"的根因）。NONE 的 ItemTransform 是
+		// NO_TRANSFORM（identity），submit 后即裸模型，两者坐标系对齐。
 		ItemStackRenderState base = new ItemStackRenderState();
-		originalModel.update(base, item, resolver, displayContext, level, owner, seed);
+		originalModel.update(base, item, resolver, ItemDisplayContext.NONE, level, owner, seed);
 
 		ItemStackRenderState.LayerRenderState layer = output.newLayer();
 		layer.setupSpecialModel(CustomItemSpecialRenderer.INSTANCE,
