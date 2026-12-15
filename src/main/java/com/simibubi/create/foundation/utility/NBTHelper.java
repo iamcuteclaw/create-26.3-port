@@ -150,8 +150,31 @@ public class NBTHelper extends net.createmod.catnip.api.nbt.NBTHelper {
 	/** 单个流体栈读取，替代被移除的 {@code FluidStack#parseOptional}。 */
 	public static FluidStack readFluidStack(HolderLookup.Provider registries, Tag tag) {
 		DynamicOps<Tag> ops = registries.createSerializationContext(NbtOps.INSTANCE);
-		return FluidStack.OPTIONAL_CODEC.parse(ops, tag)
+		// 旧 ponder schematic（1.21.1 及更早）的 FluidStack 用 {FluidName: "...", Amount: n} 存，
+		// 26.3 的 FluidStack.OPTIONAL_CODEC 读 {id: "...", Amount: n} — 没有 FluidName 键，
+		// 读出来全是 EMPTY（表现：Ponder 里储罐的水/熔岩不渲染；巧克力没事是因为
+		// 场景运行时 modifyBlockEntity 直接灌的，不走 NBT）。读前归一化。
+		Tag toParse = tag;
+		if (tag instanceof CompoundTag compound && compound.contains("FluidName") && !compound.contains("id"))
+			toParse = normalizeLegacyFluidStack(compound);
+		return FluidStack.OPTIONAL_CODEC.parse(ops, toParse)
 			.result()
 			.orElse(FluidStack.EMPTY);
+	}
+
+	/**
+	 * 把旧格式的 {@code {FluidName: "minecraft:water", Amount: n}} 改写成
+	 * {@code {id: "minecraft:water", Amount: n}}。{@code minecraft:empty}
+	 * 返回空 tag（OPTIONAL_CODEC 解析为 EMPTY）。
+	 */
+	public static CompoundTag normalizeLegacyFluidStack(CompoundTag legacy) {
+		CompoundTag fixed = legacy.copy();
+		String fluidName = fixed.getString("FluidName")
+			.orElse("");
+		fixed.remove("FluidName");
+		if (fluidName.isEmpty() || fluidName.equals("minecraft:empty"))
+			return new CompoundTag();
+		fixed.putString("id", fluidName);
+		return fixed;
 	}
 }

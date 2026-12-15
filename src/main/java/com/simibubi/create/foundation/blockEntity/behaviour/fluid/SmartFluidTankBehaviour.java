@@ -279,6 +279,17 @@ public class SmartFluidTankBehaviour extends BlockEntityBehaviour {
 		}
 
 		public void readNBT(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+			// 旧 ponder schematic 的 FluidStack 是 {FluidName, Amount}，26.3 codec 读 {id, Amount}。
+			// 与 NBTHelper.readFluidStack 同一归一化（basin/drain/spout 的 TankContent 走这条路径）。
+			if (compound.contains("TankContent")
+				&& compound.getCompound("TankContent")
+					.map(t -> t.contains("FluidName") && !t.contains("id"))
+					.orElse(false)) {
+				CompoundTag fixed = NBTHelper.normalizeLegacyFluidStack(
+					compound.getCompound("TankContent")
+						.get());
+				compound.put("TankContent", fixed);
+			}
 			ValueInput in = TagValueInput.create(ProblemReporter.DISCARDING, registries, compound);
 			in.read("TankContent", FluidStack.CODEC).ifPresent(tank::setFluid);
 			fluidLevel.read(in.childOrEmpty("Level"), clientPacket);
