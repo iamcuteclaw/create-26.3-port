@@ -14,10 +14,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+
+import org.jetbrains.annotations.Nullable;
 
 public class VerticalGearboxItem extends BlockItem {
 
@@ -35,9 +38,14 @@ public class VerticalGearboxItem extends BlockItem {
 	}
 
 	// mc26.3: BlockItem#updateCustomBlockEntityTag 变成 static (Level, Player, BlockPos, ItemStack)，
-	// 不再是实例覆写点（static 方法无法被覆写，@Override 也不允许），因此这里只能改成静态隐藏
-	public static boolean updateCustomBlockEntityTag(Level world, Player player, BlockPos pos, ItemStack stack) {
-		BlockState state = world.getBlockState(pos);
+	// vanilla 的 place() 里 invokestatic 直调 BlockItem 自己的 —— static 方法无法被覆写，
+	// 原移植把轴自适应逻辑困在没人调用的 static 方法里 → 立式齿轮箱放置时不再自动定向。
+	// 正确挂点是 BlockItemExtension#onBlockPlacedBy（ArmItem/EjectorItem 同款修法）。
+	@Override
+	public void onBlockPlacedBy(BlockPlaceContext ctx, Level world, BlockPos pos, BlockState state,
+		@Nullable Player player, ItemStack stack) {
+		if (player == null)
+			return;
 		Axis prefferedAxis = null;
 		for (Direction side : Iterate.horizontalDirections) {
 			BlockState blockState = world.getBlockState(pos.relative(side));
@@ -57,7 +65,6 @@ public class VerticalGearboxItem extends BlockItem {
 				.getClockWise()
 				.getAxis() : prefferedAxis == Axis.X ? Axis.Z : Axis.X;
 		world.setBlockAndUpdate(pos, state.setValue(BlockStateProperties.AXIS, axis));
-		return BlockItem.updateCustomBlockEntityTag(world, player, pos, stack);
 	}
 
 }
