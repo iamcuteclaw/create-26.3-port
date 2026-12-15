@@ -36,14 +36,12 @@ public class CustomRenderedItemModel implements ItemModel {
 			return;
 		}
 
-		// GUI 界面（物品栏/创造模式/固定展示）里走**普通物品模型**：
-		// GUI 的渲染管线只认 GuiRenderState（sprite/text 批次），不接受
-		// submitCustomGeometry 提交的自定义几何 ⇒ 自绘物品在 GUI 里会是空图标。
-		if (displayContext == ItemDisplayContext.GUI || displayContext == ItemDisplayContext.FIXED
-			|| displayContext == ItemDisplayContext.GROUND || displayContext == ItemDisplayContext.ON_SHELF) {
-			originalModel.update(output, item, resolver, displayContext, level, owner, seed);
-			return;
-		}
+		// GUI 界面（物品栏/创造模式/固定展示）**也走自绘**：
+		// 26.3 的 GUI 物品图标由 GuiItemAtlas.drawToSlot 离屏渲染 —— 内部就是
+		// ItemStackRenderState.submit() + FeatureRenderDispatcher.renderAllFeatures，
+		// 完整支持 special model / submitCustomGeometry 的 3D 渲染（vanilla 的
+		// 三叉戟/盾牌在 GUI 里就是这条链）。之前"GUI 只认 sprite"的判断有误，
+		// 早退分支会让之杖/加农炮等在 GUI 里丢掉 partial 部件（散架/紫黑的来源之一）。
 
 		// 原模型单独解析一份，稍后由 PartialItemModelRenderer 原样重放。
 		// 必须用 ItemDisplayContext.NONE：partial 部件（CORE/BITS 等）走 Recorder
