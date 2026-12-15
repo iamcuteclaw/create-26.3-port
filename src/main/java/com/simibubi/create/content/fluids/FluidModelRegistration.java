@@ -7,12 +7,10 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.FluidModel;
-import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.fog.environment.FogEnvironment;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluid;
 
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -64,33 +62,19 @@ public final class FluidModelRegistration {
 		return 0xffffffff;
 	}
 
+	/**
+	 * FluidModels are registered automatically by Registrate's FluidBuilder (CreateRegistrate passes
+	 * the {@code fluid/<name>_still}/{@code fluid/<name>_flow} texture ids), so this event must stay
+	 * empty - a second registration for the same fluid crashes with "Duplicate FluidModel
+	 * registration". The sprites themselves are stitched into the block atlas via
+	 * {@code assets/minecraft/atlases/blocks.json} (the {@code directory} sources REQUIRE a
+	 * {@code prefix} key on 26.3 - without it the whole atlas definition fails to parse and every
+	 * modded fluid renders with the missing sprite).
+	 */
 	@SubscribeEvent
 	public static void registerFluidModels(RegisterFluidModelsEvent event) {
-		// mc26.3: NeoForge does NOT build default FluidModels for custom fluids any more
-		// (ClientHooks.gatherFluidModels only warns "Missing FluidModel" and falls back to the
-		// missing model -> purple-black fluid quads). Register every Create fluid explicitly.
-		register(event, AllFluids.HONEY.getSource(), AllFluids.HONEY.get(), "honey");
-		register(event, AllFluids.CHOCOLATE.getSource(), AllFluids.CHOCOLATE.get(), "chocolate");
-		register(event, AllFluids.POTION.get(), AllFluids.POTION.get().getFlowing(), "potion");
-		register(event, AllFluids.TEA.get(), AllFluids.TEA.get().getFlowing(), "tea");
 	}
 
-	private static void register(RegisterFluidModelsEvent event, Fluid still, Fluid flowing, String name) {
-		Material stillMaterial = new Material(Create.asResource("fluid/" + name + "_still"));
-		Material flowingMaterial = new Material(Create.asResource("fluid/" + name + "_flow"));
-		// Create fluids have no dedicated overlay texture; reuse the still one so material
-		// validation passes (the overlay is only sampled while the player is submerged).
-		FluidModel.Unbaked unbaked = new FluidModel.Unbaked(stillMaterial, flowingMaterial, stillMaterial,
-			state -> {
-				FluidType type = state.getFluidType();
-				return type instanceof AllFluids.TintedFluidType tinted ? tinted.getTintColor(state)
-					: 0xffffffff;
-			});
-		if (still == flowing)
-			event.register(unbaked, still);
-		else
-			event.register(unbaked, still, flowing);
-	}
 
 	@SubscribeEvent
 	public static void registerFluidTypeExtensions(RegisterClientExtensionsEvent event) {

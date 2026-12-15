@@ -2,11 +2,13 @@
   "sources": [
     {
       "type": "minecraft:directory",
-      "source": "item"
+      "source": "item",
+      "prefix": "item/"
     },
     {
       "type": "minecraft:directory",
-      "source": "entity"
+      "source": "entity",
+      "prefix": "entity/"
     },
     {
       "type": "minecraft:single",
