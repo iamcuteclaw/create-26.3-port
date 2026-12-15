@@ -96,6 +96,8 @@
 2. **互斥项**：Flywheel on 时 rendering 选项锁定为 OpenGL/Vulkan，不允许 Vanilla。
 - **实现建议**：做成互斥项（选项里禁用或运行时强制改写），文档说明原因。这比 hack Flywheel 内部便宜得多。
 
+> 注：Fl 行只有 OpenGL / Vulkan 两格可用；None 行 + vanilla batching 与 Fl+Vulkan 全线均为「Bake+Draw」收集模式（静态桶 + 每帧实例缓冲），不合适的构件走 BER，详见「未决问题 → 已裁决」第 3 条。
+
 ### ✅ flywheel + vulkan instancing / bake+draw（明确支持，现状）
 
 - **这就是现状的 VulkanProbe**：bake 用 Flywheel lib（`Models.block/partial`），draw 用自建 renderpearl 管线 — FlywheelBake → VulkanDraw。
@@ -138,9 +140,20 @@ draw 层（`VulkanProbe` 的桶/实例/管线）对 bake 源透明：backend 只
    - `BerMeshSource`：BER 截取（`getRotatedModel` 的 SuperByteBuffer）或 `CachedBuffers` quad
    draw 层（桶/实例/管线）完全共享；rendering 只决定上传用 GL 还是 Vulkan API。
 
-## 未决问题（实现前要拍板）
+## 未决问题 → 已裁决（2026-12-15）
 
-- [ ] `/flywheel` 命令是挂在 Flywheel mod 的注册点上还是 Create 侧自建命令（自建则叫 `/create-render` 之类，避免和 Flywheel 自身命令混淆）。
-- [ ] none+opengl 做不做（建议：先 undefined 禁用，等 Vulkan 路径全绿再决定）。
-- [ ] flywheel+vulkan 下 instancing 与 bake+draw 的切换粒度（全局一刀切 vs 按构件类型）。
-- [ ] 三处让位逻辑收敛后，`StaticModelSuppressor` 的「flywheel:off」分支要不要跟着 backend 配置走（现在它偷看的是 Flywheel 的 isBackendOn）。
+### 1. 命令命名空间 → **A：挂在 Flywheel 的注册点上**
+
+`/flywheel backend|rendering` 两条子命令都挂 Flywheel 已有的命令注册点，不自建命名空间。
+
+### 2. none+opengl → **OFF（无效组合），钳到 vanilla batching**
+
+理由：BER 的 batching 路径走 renderpearl vanilla 管线，**与设备后端无关**（GL/Vulkan 设备行为一致）— 「GL 设备上的 batching」已被 `none+vanilla` 覆盖，GL 专属实例化路径纯属重复建设。实现：该组合标记无效 → 运行时钳到 vanilla batching + 日志警告。
+
+### 3. 收集模式 → **只有 Bake+Draw 一种，没有 Instancing 的事**
+
+全线旋转件**统一走 Bake+Draw**（静态桶烘一次 + 每帧实例缓冲），不适合的构件（锯/风扇/搅拌器等）**继续走 BER**。不存在"instancing 子模式"——之前的提法是概念混乱，删除。GPU 侧的 instanced draw（drawIndexed + divisor）只是 Bake+Draw 的实现手段，不是独立模式。
+
+### 4. StaticModelSuppressor → **并入 RenderPathResolver（非可选）**
+
+背景解释：旋转方块有两份渲染来源（chunk 静态模型 + 每帧旋转模型），`StaticModelSuppressor.shouldSuppress()` 负责在旋转模型有人画时把静态模型藏起来，否则双影。它现在的判断是偷看 Flywheel 的 `isBackendOn()` —— 解耦后这个判断**必须**与 `RenderPathResolver` 用同一张表（它决定"旋转件谁画"，Suppressor 只是它的下游），否则判断不一致会出现双影/消失。不存在独立选择，直接并入。
