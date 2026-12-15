@@ -36,8 +36,11 @@ public class BracketedKineticBlockModel extends WrappedBlockModel {
 		BracketedBlockEntityBehaviour attachmentBehaviour =
 			BlockEntityBehaviour.get(level, pos, BracketedBlockEntityBehaviour.TYPE);
 		BlockState bracket = attachmentBehaviour == null ? null : attachmentBehaviour.getBracket();
-		if (bracket == null)
+		if (bracket == null) {
+			// No bracket: fall back to the block's own model (cogwheel, shaft, ...).
+			original.collectParts(level, pos, state, random, output);
 			return;
+		}
 
 		Minecraft.getInstance()
 			.getModelManager()

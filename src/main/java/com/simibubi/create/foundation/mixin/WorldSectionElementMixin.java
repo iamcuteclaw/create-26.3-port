@@ -14,55 +14,28 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.Create;
 
 import net.createmod.catnip.api.client.render.SuperByteBuffer;
 import net.createmod.ponder.api.client.level.PonderLevel;
-import net.createmod.ponder.api.client.scene.Selection;
 import net.createmod.ponder.impl.client.element.WorldSectionElementImpl;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 思索场景「方块不显示」的修复 + 定位探针。
- *
- * <h3>已静态排除的假设</h3>
- * <ul>
- *   <li>注册 / 提交流程：粒子、弹窗、注释都能显示 ⇒ PiP 框架与 blit 完全正常</li>
- *   <li>schematic 装载：{@code NbtUtilsMixin} 修完后虚拟世界里是真方块</li>
- *   <li>顶点格式：26.3 的 {@code DefaultVertexFormat.BLOCK} = Position/Color/UV0/UV2（无 Normal），
- *       与 {@code ShadeSeparatingSuperByteBuffer#renderInto} 写的四个属性完全一致</li>
- *   <li>pipeline 过滤：{@code ChunkSectionLayer#pipeline(boolean)} 返回 final 字段，标识相等成立</li>
- *   <li>缓存 compartment：{@code PonderClient} 有注册，未注册会直接抛异常而不是静默</li>
- *   <li>mask / 坐标系：{@code SchematicLevel#blocks} 以本地坐标键，mask 用
- *       {@code globalPos.subtract(anchor)}，与 section 迭代出来的坐标一致</li>
- *   <li>fade / light：{@code lightCoordsFromFade} 的值域是 5..15，不存在"全黑"</li>
- *   <li>submitCustomGeometry 分流：{@code isOutline()} 要求 {@code IS_OUTLINE}，而
- *       {@code cutoutMovingBlock()} 只是 {@code AFFECTS_OUTLINE} ⇒ 走 solid 阶段</li>
- * </ul>
+ * 思索场景「方块不显示 / BER 位置错」的修复。
  *
  * <h3>修复</h3>
- * 见 {@link #create$submitWithoutPreTransform}：顶点被 modelview 二次变换。
- *
- * <h3>探针</h3>
- * <ol>
- *   <li>{@code buildStructureBuffer} 的 <b>HEAD</b>：逐方块打印
- *       {@code getRenderShape()} / {@code collectParts} 的 parts 数 / quad 数</li>
- *   <li>{@code buildStructureBuffer} 的 <b>RETURN</b>：返回 buffer 的顶点数</li>
- *   <li>{@code renderLayer} 的 <b>HEAD</b>：{@code RenderType} 的 isOutline / hasBlending / format</li>
- * </ol>
+ * <ul>
+ *   <li>{@link #create$submitWithoutPreTransform}：顶点被 modelview 二次变换 —
+ *       退掉 pose 里的场景变换，只保留语义性的 fadeVec 平移。</li>
+ *   <li>{@link #create$submitBlockEntity}：BER 同一病根，另需补回
+ *       animatedOffset（{@link #create$blockEntityPose}）与 fadeVec 平移。</li>
+ * </ul>
  */
 @Mixin(WorldSectionElementImpl.class)
 public class WorldSectionElementMixin {
@@ -77,11 +50,6 @@ public class WorldSectionElementMixin {
 		+ "Lnet/minecraft/client/Camera;"
 		+ "Lnet/minecraft/client/renderer/state/level/CameraRenderState;"
 		+ "Lcom/mojang/blaze3d/vertex/PoseStack;FF)V";
-
-	private static int logged;
-	private static int create$beLogged;
-	private static int create$modelLogged;
-	private static final java.util.Set<String> create$beSeen = new java.util.HashSet<>();
 
 	private static float create$fade = 1f;
 	private static float create$pt;
@@ -184,36 +152,8 @@ public class WorldSectionElementMixin {
 		PoseStack poseStack,
 		SubmitNodeCollector queue,
 		CameraRenderState camera) {
-		create$logBlockEntity(renderer, state);
 		PoseStack local = create$blockEntityPose();
 		renderer.submit(state, local, queue, camera);
-	}
-
-	/**
-	 * 打印被渲染的方块实体：类型 + 位置 + 它用的动画偏移。
-	 *
-	 * <p>用于回答「场景里那个朝向不对的部件到底是谁画的」——
-	 * 场景的 selection 里只有底座和储罐，其余可见部件全部来自 BER。
-	 */
-	private void create$logBlockEntity(
-		net.minecraft.client.renderer.blockentity.BlockEntityRenderer<BlockEntity, net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> renderer,
-		net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState state) {
-		String rendererName = renderer.getClass()
-			.getSimpleName();
-		if (!create$beSeen.add(rendererName))
-			return;
-		create$beLogged++;
-		BlockPos pos = create$currentBlockEntityPos;
-		Create.LOGGER.info(
-			"[ponder] BER @ {} state={} renderer={} fadeVec={} animatedOffset={} animatedRotation={} center={}",
-			pos,
-			create$currentBlockState,
-			renderer.getClass()
-				.getSimpleName(),
-			create$field(this, "fadeVec"),
-			create$field(this, "animatedOffset"),
-			create$field(this, "animatedRotation"),
-			create$field(this, "centerOfRotation"));
 	}
 
 	/**
@@ -252,25 +192,13 @@ public class WorldSectionElementMixin {
 	}
 
 	@Inject(method = RENDER_LAYER, at = @At("HEAD"))
-	private void create$reportRenderLayer(PonderLevel world, ChunkSectionLayer layer,
+	private void create$captureLayerParams(PonderLevel world, ChunkSectionLayer layer,
 										  SubmitNodeCollector queue, Camera camera,
 										  CameraRenderState cameraRenderState, PoseStack poseStack,
 										  float fade, float pt,
 										  CallbackInfo cir) {
 		create$fade = fade;
 		create$pt = pt;
-		if (logged > 6)
-			return;
-		try {
-			net.minecraft.client.renderer.rendertype.RenderType type =
-				net.createmod.catnip.api.client.render.RenderHelper.convertLayerToType(layer);
-			Create.LOGGER.info(
-				"[ponder] renderLayer layer={} fade={} → RenderType isOutline={} hasBlending={} format={}",
-				layer, fade, type.isOutline(), type.hasBlending(), type.format());
-		} catch (Throwable t) {
-			Create.LOGGER.info("[ponder] renderLayer layer={} fade={} (RenderType 查询失败: {})",
-				layer, fade, t.toString());
-		}
 	}
 
 	/**
@@ -295,67 +223,6 @@ public class WorldSectionElementMixin {
 		} catch (Throwable t) {
 			create$fade = 1f;
 		}
-	}
-
-	/**
-	 * 统计这个 section 里<b>每种方块</b>各多少个、首个坐标在哪。
-	 *
-	 * <p>之前只打前 4 个，25 个位置的底座就把配额用完了，真正的部件方块一个都看不到。
-	 * 现在按方块类型聚合，一次就能看全场景里都有哪些方块。
-	 */
-	@Inject(method = BUILD_BUFFER, at = @At("HEAD"))
-	private void create$probeModel(PonderLevel world, ChunkSectionLayer layer,
-								   CallbackInfoReturnable<SuperByteBuffer> cir) {
-		if (create$modelLogged > 6)
-			return;
-		create$modelLogged++;
-		Selection section = (Selection) create$field(this, "section");
-		if (section == null) {
-			Create.LOGGER.info("[ponder] 建模探针 section=null");
-			return;
-		}
-
-		Map<String, int[]> byBlock = new java.util.LinkedHashMap<>();
-		int[] total = { 0 };
-		section.forEach(pos -> {
-			total[0]++;
-			BlockState state = world.getBlockState(pos);
-			String key = state.getBlock()
-				.toString();
-			int[] entry = byBlock.computeIfAbsent(key, $ -> new int[2]);
-			entry[0]++;
-			if (entry[1] == 0)
-				entry[1] = pos.hashCode();
-		});
-		StringBuilder sb = new StringBuilder();
-		for (Map.Entry<String, int[]> e : byBlock.entrySet())
-			sb.append(e.getKey())
-				.append("x")
-				.append(e.getValue()[0])
-				.append(' ');
-		Create.LOGGER.info("[ponder] 建模清单 layer={} 位置总数={} 方块分布: {}",
-			layer, total[0], sb);
-	}
-
-	@Inject(method = BUILD_BUFFER, at = @At("RETURN"))
-	private void create$reportBuffer(PonderLevel world, ChunkSectionLayer layer,
-									 CallbackInfoReturnable<SuperByteBuffer> cir) {
-		SuperByteBuffer buffer = cir.getReturnValue();
-		if (buffer == null) {
-			Create.LOGGER.info("[ponder] buildStructureBuffer layer={} 返回 null", layer);
-			return;
-		}
-		int vertices = -1;
-		try {
-			Object template = create$field(buffer, "template");
-			vertices = (int) template.getClass()
-				.getMethod("vertexCount")
-				.invoke(template);
-		} catch (Throwable t) {
-			vertices = -2;
-		}
-		Create.LOGGER.info("[ponder] buildStructureBuffer layer={} isEmpty={} 顶点数={}",
-			layer, buffer.isEmpty(), vertices);
 	}
 
 	private static Object create$field(Object target, String name) {
