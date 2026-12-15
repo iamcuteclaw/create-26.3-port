@@ -244,10 +244,14 @@ public class SmartFluidTankBehaviour extends BlockEntityBehaviour {
 		}
 
 		public void onFluidStackChanged() {
-			if (!blockEntity.hasLevel())
-				return;
+			// mc26.3: do not gate on blockEntity.hasLevel() any more. Ponder attaches its schematic
+			// level AFTER the block entities have been loaded from the scene NBT, so during that
+			// first read the BE still has no level and the chase target plus renderedFluid were
+			// silently dropped - baked scene fluids (spout honey, smart pipe chocolate/milk, ...)
+			// never rendered. The chase and the virtual-render cache do not need a level; only the
+			// server-side data sync does.
 			fluidLevel.chase(tank.getFluidAmount() / (float) tank.getCapacity(), .25, Chaser.EXP);
-			if (!getWorld().isClientSide())
+			if (blockEntity.hasLevel() && !getWorld().isClientSide())
 				sendDataLazily();
 			if (blockEntity.isVirtual() && !tank.getFluid()
 				.isEmpty())

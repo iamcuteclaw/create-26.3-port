@@ -183,6 +183,16 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 	}
 
 	protected void onFluidStackChanged(FluidStack newFluidStack) {
+		// mc26.3: the virtual branch must run even when the BE has no level yet. Ponder attaches
+		// its schematic level AFTER loading the scene NBT, so the first read used to drop the
+		// fluid level chase here as well.
+		if (isVirtual()) {
+			if (fluidLevel == null)
+				fluidLevel = LerpedFloat.linear()
+					.startWithValue(getFillState());
+			fluidLevel.chase(getFillState(), .5f, Chaser.EXP);
+		}
+
 		if (!hasLevel())
 			return;
 
@@ -214,13 +224,6 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 		if (!level.isClientSide()) {
 			setChanged();
 			sendData();
-		}
-
-		if (isVirtual()) {
-			if (fluidLevel == null)
-				fluidLevel = LerpedFloat.linear()
-					.startWithValue(getFillState());
-			fluidLevel.chase(getFillState(), .5f, Chaser.EXP);
 		}
 	}
 
