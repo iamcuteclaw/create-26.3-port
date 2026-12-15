@@ -123,9 +123,10 @@ public class BeltBlock extends HorizontalKineticBlock
 	public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {
 		if (face.getAxis() != getRotationAxis(state))
 			return false;
-		// 上游 1.21.1 只在两端滑轮段（hasPulley）开放轴面；本端口按需求改为
-		// 中段也接受轴传动（下方轴可直接给 belt 输入/抽取动力）
-		return true;
+		// 只有装了传动杆的段（含两端滑轮段与中段加杆）才参与旋转耦合 —— 不设杆的中段
+		// 不应当能被抽取应力（mc26.3 移植曾一度全开放，已被用户否决）。
+		return getBlockEntityOptional(world, pos).map(BeltBlockEntity::hasPulley)
+			.orElse(false);
 	}
 
 	@Override
