@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.ponder;
 
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
@@ -24,6 +25,7 @@ import com.simibubi.create.content.trains.display.FlapDisplayBlockEntity;
 import com.simibubi.create.content.trains.signal.SignalBlockEntity;
 import com.simibubi.create.content.trains.station.StationBlockEntity;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.simibubi.create.foundation.blockEntity.SyncedBlockEntity;
 import com.simibubi.create.foundation.ponder.element.BeltItemElement;
 import com.simibubi.create.foundation.ponder.element.ExpandedParrotElement;
 import com.simibubi.create.foundation.ponder.instruction.AnimateBlockEntityInstruction;
@@ -44,6 +46,7 @@ import net.createmod.ponder.impl.client.element.ElementLinkImpl;
 import net.createmod.ponder.impl.client.instruction.CreateParrotInstruction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.item.DyeColor;
@@ -214,6 +217,28 @@ public class CreateSceneBuilder extends PonderSceneBuilder {
 				if (resolve != null)
 					resolve.ifPresent(tis -> tis.stack = newStack);
 			});
+		}
+
+		/**
+		 * 26.3：Create 的方块实体数据现在包在 {@code CreateData} 子节点里（见
+		 * {@link SyncedBlockEntity#saveTag}），而场景定义里的 lambda 全是按 1.21.1 的扁平布局写的
+		 * （{@code nbt.putInt("Speed", ...)} 直接写根）。
+		 *
+		 * <p>不折进去的话，lambda 写进去的键在读取时被 {@code loadTag} 整个忽略，表现为：
+		 * 管道/储罐不连接、旋转构件不转、流体不显示、朝向退化成默认值。
+		 *
+		 * <p>折进 CreateData 之后，场景 lambda 写的仍然是它以为的扁平键，实际落到正确位置，
+		 * 一处覆盖全部场景定义。
+		 */
+		@Override
+		public void modifyBlockEntityNBT(Selection selection, Class<? extends BlockEntity> teType,
+			Consumer<CompoundTag> consumer, boolean reDrawBlocks) {
+			super.modifyBlockEntityNBT(selection, teType, tag -> {
+				CompoundTag inner = tag.getCompound(SyncedBlockEntity.CREATE_DATA)
+					.orElseGet(CompoundTag::new);
+				consumer.accept(inner);
+				tag.put(SyncedBlockEntity.CREATE_DATA, inner);
+			}, reDrawBlocks);
 		}
 
 		public void setKineticSpeed(Selection selection, float speed) {

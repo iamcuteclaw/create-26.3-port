@@ -124,7 +124,11 @@ public abstract class SmartBlockEntity extends CachedRenderBBBlockEntity
 
 	@Override
 	protected void loadAdditional(@NotNull ValueInput input) {
-		read(loadTag(input), registryAccess(), false);
+		// 26.3: 这里不能走 registryAccess()——它在拿不到 level、也没有当前 server 时会直接抛
+		// IllegalStateException。Ponder 场景里方块实体刚构造、还没挂到 PonderLevel 上就调到这里，
+		// 于是整条 NBT 读取链断掉（朝向、连接状态全退化成默认值）。
+		// registriesOf(input) 是同一个三级兜底（level → server → input.lookup()），专为这种情况写的。
+		read(loadTag(input), registriesOf(input), false);
 	}
 
 	/**

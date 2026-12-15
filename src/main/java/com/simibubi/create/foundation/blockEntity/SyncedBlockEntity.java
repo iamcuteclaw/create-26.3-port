@@ -80,15 +80,36 @@ public abstract class SyncedBlockEntity extends BlockEntity {
 	 * block entity serialisation is still written around {@link CompoundTag}. Bridging through one named child
 	 * keeps both conventions intact without touching the hundreds of {@code write}/{@code read} overrides.
 	 */
-	private static final String CREATE_DATA = "CreateData";
+	public static final String CREATE_DATA = "CreateData";
 
 	protected static void saveTag(ValueOutput output, CompoundTag tag) {
 		output.store(CREATE_DATA, CompoundTag.CODEC, tag);
 	}
 
 	protected static CompoundTag loadTag(ValueInput input) {
-		return input.read(CREATE_DATA, CompoundTag.CODEC)
-			.orElseGet(CompoundTag::new);
+		// 26.3 writes Create's payload under CREATE_DATA (see saveTag). Older payloads —
+		// notably the Ponder schematics in assets/create/ponder/*.nbt — still store Create's
+		// keys flat at the root (Speed, TankContent, ...). Reading only CREATE_DATA made
+		// every such block entity load as empty: pipes/tanks lost their connections,
+		// fluids vanished and kinetics stopped. Fall back to the whole flat tag so both
+		// formats load; this mirrors unwrapTag(CompoundTag) on the tag-based path.
+		java.util.Optional<CompoundTag> nested = input.read(CREATE_DATA, CompoundTag.CODEC);
+		if (nested.isPresent())
+			return nested.get();
+
+		// Flat legacy payload: BlockEntity.loadStatic wraps the schematic's CompoundTag in
+		// a TagValueInput, so recover the backing tag. ValueInput has no whole-map decoder.
+		if (input instanceof TagValueInput) {
+			try {
+				java.lang.reflect.Field f = TagValueInput.class.getDeclaredField("input");
+				f.setAccessible(true);
+				Object raw = f.get(input);
+				if (raw instanceof CompoundTag flat)
+					return flat;
+			} catch (Throwable ignored) {
+			}
+		}
+		return new CompoundTag();
 	}
 
 	/**

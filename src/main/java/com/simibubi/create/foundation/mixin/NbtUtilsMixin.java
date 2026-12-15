@@ -34,10 +34,17 @@ public class NbtUtilsMixin {
 	@Inject(method = "readBlockState(Lnet/minecraft/core/HolderGetter;Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/level/block/state/BlockState;",
 			at = @At("HEAD"))
 	private static void create$acceptLegacyBlockName(HolderGetter<Block> blocks, CompoundTag tag,
-													 CallbackInfoReturnable<BlockState> cir) {
+												   CallbackInfoReturnable<BlockState> cir) {
 		// 26.3 的 CompoundTag#getString 返回 Optional<String>
 		if (!tag.contains("id"))
 			tag.getString("Name")
 				.ifPresent(name -> tag.putString("id", name));
+		// 旧 ponder schematic（assets/create/ponder/*.nbt）的 palette 条目用大写 Properties，
+		// 而 26.3 的 readBlockState 读小写 properties。不补的话每个方块的
+		// facing/axis/连接属性全部退成默认值 ⇒ 管道/储罐不连接、构件朝向错、传送带方向乱。
+		if (!tag.contains("properties"))
+			tag.getCompound("Properties")
+				.ifPresent(props -> tag.put("properties", props));
 	}
+
 }
