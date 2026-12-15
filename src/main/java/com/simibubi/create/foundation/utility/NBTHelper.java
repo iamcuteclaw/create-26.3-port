@@ -175,6 +175,12 @@ public class NBTHelper extends net.createmod.catnip.api.nbt.NBTHelper {
 		if (fluidName.isEmpty() || fluidName.equals("minecraft:empty"))
 			return new CompoundTag();
 		fixed.putString("id", fluidName);
+		// 1.21.1 的 FluidStack NBT 用 "Amount"，26.3 的 codec 读小写 "amount" ——
+		// 不改写的话 amount 解析为 0，整个栈被判为空（表现：烘焙进场景的流体全部消失）。
+		if (fixed.contains("Amount")) {
+			fixed.put("amount", fixed.get("Amount"));
+			fixed.remove("Amount");
+		}
 		return fixed;
 	}
 }

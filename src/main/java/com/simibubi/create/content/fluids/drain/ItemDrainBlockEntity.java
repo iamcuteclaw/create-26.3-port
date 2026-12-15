@@ -1,5 +1,7 @@
 package com.simibubi.create.content.fluids.drain;
 
+import com.simibubi.create.AllRecipeTypes;
+import com.simibubi.create.Create;
 import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
 
 import com.simibubi.create.foundation.transfer.FluidHandlerResourceView;
@@ -31,6 +33,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -226,8 +229,16 @@ public class ItemDrainBlockEntity extends SmartBlockEntity implements IHaveGoggl
 		}
 
 		if (heldItem.prevBeltPosition < .5f && heldItem.beltPosition >= .5f) {
-			if (!GenericItemEmptying.canItemBeEmptied(level, heldItem.stack))
+			// TODO 临时诊断：定位分液桶排液失效（确认后删除）
+			if (!GenericItemEmptying.canItemBeEmptied(level, heldItem.stack)) {
+				if (!level.isClientSide()) {
+					var recipe = AllRecipeTypes.EMPTYING.find(new SingleRecipeInput(heldItem.stack), level);
+					var cap = FluidHandlerAdapter.getItem(heldItem.stack.copy());
+					Create.LOGGER.info("[DRAIN-DIAG] cannot empty {} recipe={} cap={}", heldItem.stack.getItem(),
+						recipe.isPresent(), cap == null ? "null" : cap.getTanks());
+				}
 				return;
+			}
 			heldItem.beltPosition = .5f;
 			if (onClient)
 				return;

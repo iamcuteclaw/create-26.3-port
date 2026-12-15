@@ -282,7 +282,10 @@ public class PipeConnection {
 		if (connectionData.contains("Flow")) {
 			CompoundTag flowData = connectionData.getCompoundOrEmpty("Flow");
 
-			FluidStack fluid = NBTHelper.readFluidStack(registries, flowData.getCompoundOrEmpty("Fluid"));
+			// 旧版场景 NBT 的 Flow 把 FluidStack 的键直接平铺（{FluidName, Amount, In, ...}），
+			// 没有 "Fluid" 子包装 —— 读不到流体时 Flow 恒为空，管内流体整段不渲染。
+			CompoundTag fluidTag = flowData.contains("Fluid") ? flowData.getCompoundOrEmpty("Fluid") : flowData;
+			FluidStack fluid = NBTHelper.readFluidStack(registries, fluidTag);
 			boolean inbound = flowData.getBooleanOr("In", false);
 			if (flow.isEmpty()) {
 				flow = Optional.of(new Flow(inbound, fluid));
