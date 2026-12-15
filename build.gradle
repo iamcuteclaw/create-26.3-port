@@ -174,16 +174,18 @@ dependencies {
     compileOnlyApi("dev.engine-room.flywheel:flywheel-neoforge:$flywheel_version") {
         capabilities { requireCapability("dev.engine-room.flywheel:flywheel-neoforge-api") }
     }
+    // 26.3 dev snapshot: use an exact closed range so Gradle resolves from
+    // mavenLocal without scanning every remote repo's maven-metadata.xml.
     jarJar(runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge:$flywheel_version") {
         version {
-            strictly "[${flywheel_version},2.0)"
+            strictly "[$flywheel_version]"
             prefer flywheel_version
         }
     })
 
     jarJar(api("net.createmod.ponder:ponder-neoforge:$ponder_version") {
         version {
-            strictly "[$ponder_version,)"
+            strictly "[$ponder_version]"
             prefer "$ponder_version"
         }
     })
