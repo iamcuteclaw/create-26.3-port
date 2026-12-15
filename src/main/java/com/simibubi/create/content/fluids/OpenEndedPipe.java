@@ -104,13 +104,42 @@ public class OpenEndedPipe extends FlowSource {
 	}
 
 	public static OpenEndedPipe fromNBT(CompoundTag compound, HolderLookup.Provider registries, BlockPos blockEntityPos) {
+		// 旧 ponder schematic（assets/create/ponder/*.nbt）的 Location 用大写 Pos/Face 子键存
+		// BlockFace，而 26.3 的 BlockFace.CODEC 读小写 pos/direction。不归一化的话
+		// read() 返回 empty，下面的 orElseThrow() 直接把整个 Ponder 场景崩掉。
+		normalizeLegacyLocation(compound);
+
 		BlockFace fromNBT = compound.read("Location", BlockFace.CODEC)
-			.orElseThrow();
+			.orElseGet(() -> new BlockFace(blockEntityPos, Direction.UP));
 		OpenEndedPipe oep = new OpenEndedPipe(new BlockFace(blockEntityPos, fromNBT.getFace()));
 
 		oep.fluidHandler.setFluid(NBTHelper.readFluidStack(registries, compound));
 		oep.wasPulling = compound.getBooleanOr("Pulling", false);
 		return oep;
+	}
+
+	/**
+	 * 把旧格式的 {@code Location: {Pos: [...], Face: "WEST"}} 改写成
+	 * {@code {pos: [...], direction: "west"}}，让 26.3 的 BlockFace.CODEC 能读。
+	 */
+	private static void normalizeLegacyLocation(CompoundTag compound) {
+		java.util.Optional<CompoundTag> locOpt = compound.getCompound("Location");
+		if (locOpt.isEmpty())
+			return;
+		CompoundTag loc = locOpt.get();
+		if (!loc.contains("pos") && loc.contains("Pos")) {
+			// 旧 schematic 的 Pos 是 IntArrayTag：Pos:[I;-43,-43,-2]
+			if (loc.get("Pos") instanceof net.minecraft.nbt.IntArrayTag intArray) {
+				int[] xyz = intArray.getAsIntArray();
+				if (xyz.length == 3)
+					loc.store("pos", BlockPos.CODEC, new BlockPos(xyz[0], xyz[1], xyz[2]));
+			}
+		}
+		if (!loc.contains("direction") && loc.contains("Face"))
+			loc.getString("Face")
+				.map(Direction::byName)
+				.ifPresent(f -> loc.putString("direction", f.getName()));
+		// Face/Pos 旧键留着无妨；pos/direction 存在后 CODEC 即可正常解析。
 	}
 
 	private FluidStack removeFluidFromSpace(boolean simulate) {
