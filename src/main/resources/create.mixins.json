@@ -33,6 +33,8 @@
     "accessor.GameTestHelperAccessor",
     "accessor.ItemFrameAccessor",
     "accessor.ItemStackHandlerAccessor",
+    "accessor.ItemStackRenderStateAccessor",
+    "accessor.LayerRenderStateAccessor",
     "accessor.LivingEntityAccessor",
     "accessor.MappedRegistryAccessor",
     "accessor.MinecartFurnaceAccessor",

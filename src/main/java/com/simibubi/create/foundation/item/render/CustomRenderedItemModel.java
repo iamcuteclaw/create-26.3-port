@@ -6,9 +6,13 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+
+import com.simibubi.create.foundation.mixin.accessor.ItemStackRenderStateAccessor;
+import com.simibubi.create.foundation.mixin.accessor.LayerRenderStateAccessor;
 
 /**
  * 物品模型的「自定义绘制」包装。
@@ -44,16 +48,31 @@ public class CustomRenderedItemModel implements ItemModel {
 		// 早退分支会让之杖/加农炮等在 GUI 里丢掉 partial 部件（散架/紫黑的来源之一）。
 
 		// 原模型单独解析一份，稍后由 PartialItemModelRenderer 原样重放。
-		// 必须用 ItemDisplayContext.NONE：partial 部件（CORE/BITS 等）走 Recorder
-		// 提交"裸"模型坐标，而 special-model 层的 poseStack 是 vanilla 在
-		// applyTransform（手部变换）之后传入的。若 base 也用真实上下文解析，
-		// submit 时会再套一次手部变换 → 原模型与 partial 部件坐标系不一致
-		// （对称之杖"各模块散成一堆"的根因）。NONE 的 ItemTransform 是
-		// NO_TRANSFORM（identity），submit 后即裸模型，两者坐标系对齐。
+		// 用**真实 displayContext** 解析：这样 base 各层携带原模型 JSON display 段的
+		// ItemTransform。我们把该变换提取出来挂到 special 层（vanilla 的
+		// SpecialModelWrapper.update 末尾就是 ModelRenderProperties.applyToLayer 做的
+		// —— 缺了它 applyTransform 空转，手持/GUI 的显示变换全部丢失：
+		// 扳手"拿的位置不对、方向反了"、砂纸/塑形器握持错位的根因），
+		// 然后把 base 各层变换清成 NO_TRANSFORM —— 重放走 submitCustomGeometry，
+		// 不再经过 LayerRenderState.submit 的 applyTransform，避免二次变换；
+		// partial 部件与原模型保持同一裸坐标系。
 		ItemStackRenderState base = new ItemStackRenderState();
-		originalModel.update(base, item, resolver, ItemDisplayContext.NONE, level, owner, seed);
+		originalModel.update(base, item, resolver, displayContext, level, owner, seed);
+
+		ItemTransform carried = ItemTransform.NO_TRANSFORM;
+		ItemStackRenderState.LayerRenderState[] baseLayers = ((ItemStackRenderStateAccessor) (Object) base)
+			.create$getLayers();
+		int count = ((ItemStackRenderStateAccessor) (Object) base).create$getActiveLayerCount();
+		for (int i = 0; i < count && i < baseLayers.length; i++) {
+			ItemTransform t = ((LayerRenderStateAccessor) baseLayers[i]).create$getItemTransform();
+			if (t != null && t != ItemTransform.NO_TRANSFORM) {
+				carried = t;
+			}
+			baseLayers[i].setItemTransform(ItemTransform.NO_TRANSFORM);
+		}
 
 		ItemStackRenderState.LayerRenderState layer = output.newLayer();
+		layer.setItemTransform(carried);
 		layer.setupSpecialModel(CustomItemSpecialRenderer.INSTANCE,
 			new CustomItemSpecialRenderer.Args(item, displayContext, base, renderer, originalModel));
 	}
