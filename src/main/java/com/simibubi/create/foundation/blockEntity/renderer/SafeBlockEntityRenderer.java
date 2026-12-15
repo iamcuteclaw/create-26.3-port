@@ -60,6 +60,11 @@ public abstract class SafeBlockEntityRenderer<T extends BlockEntity>
 		T be = state.blockEntity;
 		if (be == null || isInvalid(be))
 			return;
+		// Vulkan 实例化路径接管：旋转运动学家族的 BER 在这里统一让位（见 VulkanProbe#prepareFrame
+		// 的 handledPositions）。放在基类比 per-renderer mixin 覆盖面大，且 Ponder / contraption
+		// 的虚拟世界本来就不进 VulkanProbe 的扫描（它只看 LevelRenderState），互不干扰。
+		if (com.simibubi.create.compat.vulkan.VulkanProbe.handles(be))
+			return;
 		DeferredBufferSource bufferSource = new DeferredBufferSource();
 		renderSafe(be, state.partialTicks, ms, bufferSource, state.lightCoords, OverlayTexture.NO_OVERLAY);
 		bufferSource.submit(collector, ms);

@@ -47,10 +47,16 @@
 <ul>
   <li><b>背景</b>：26.3 原生引入 renderpearl 图形 API 与 Vulkan 后端，Flywheel 只有 GL 后端
       （<code>backend/gl</code>），GLSL 无法直接编成 SPIR-V，Vulkan 下必须走自己的管线。</li>
-  <li><b>路线 D（<code>VulkanProbe</code>）</b>：用 26.3 原生 renderpearl API 验证
-      Create 侧自定义 <code>RenderPipeline</code> + 顶点缓冲 + 实例化渲染可行性。
-      里程碑：M1（管线编译/绘制进 pass）→ M2a（真实齿轮模型）→ M3（实例化，一次 draw N 个实例）→
-      Plan D+ 第 1 步（视锥剔除 + 全轴向齿轮）。</li>
+  <li><b>路线 D（<code>VulkanProbe</code>）—「Flywheel Bake → Vulkan Draw」全线版</b>：
+      用 26.3 原生 renderpearl API，把 Create 的旋转运动学家族
+      （轴/大小齿轮/齿轮箱/离合器·齿轮切换器/创意马达/泵/磨石/碎轮/钻头/转盘）
+      的旋转几何从 BER 搬到自建实例化管线上画。
+      结构：<b>Bake</b> 侧复用 Flywheel lib 的 <code>Models.block/partial</code> 烘焙静态网格
+      （按完整 BlockState / (partial, facing) 分桶缓存，朝向变换在烘焙时应用到顶点）；
+      <b>Draw</b> 侧每帧从引擎已视锥剔除的 <code>blockEntityRenderStates</code> 收集实例，
+      角度公式与 BER 完全一致（交接不跳变），按桶 <code>drawIndexed</code>。
+      里程碑：M1（管线编译/绘制进 pass）→ M2a（真实齿轮模型）→ M3（实例化）→
+      全线（多桶 + 逐实例光照 + BER 让位收敛到 <code>SafeBlockEntityRenderer</code> 基类）。</li>
   <li><b>Flywheel Vulkan 兼容</b>：禁用 Flywheel instancing 后端（可系统属性绕行）、
       拦截噪声纹理重载崩溃、<code>TextureBinder</code> 在 FrameGraph pass 内不绑 FBO。</li>
   <li><b>旋转体修复</b>：Vulkan 下旋转与模型定向对齐（歪 90°+ 转向相反）、

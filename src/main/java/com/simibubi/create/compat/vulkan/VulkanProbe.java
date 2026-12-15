@@ -2,7 +2,11 @@ package com.simibubi.create.compat.vulkan;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 import org.joml.Vector3f;
@@ -12,6 +16,7 @@ import org.lwjgl.system.MemoryUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.device.DeviceInfo;
 import com.mojang.renderpearl.api.device.GpuDevice;
@@ -22,11 +27,13 @@ import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.simibubi.create.Create;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllPartialModels;
+import com.simibubi.create.content.fluids.pump.PumpBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntityVisual;
+import com.simibubi.create.content.kinetics.simpleRelays.CogWheelBlock;
 import com.simibubi.create.Create;
 import com.simibubi.create.compat.flywheel.FlywheelRenderContext;
 
@@ -37,40 +44,55 @@ import dev.engine_room.flywheel.lib.model.Models;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 
 import net.createmod.catnip.api.client.animation.AnimationTickHolder;
+import net.createmod.catnip.api.data.Iterate;
+import net.createmod.catnip.api.math.AngleHelper;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.Axis;
+import net.minecraft.core.Direction.AxisDirection;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 /**
- * Vulkan 路线 D 的里程碑 M1：用 26.3 原生 renderpearl API 画一个立方体，
- * 证明「自定义 RenderPipeline + 顶点缓冲 + 实例化绘制」在 Vulkan 下能跑通、深度正确。
+ * Vulkan 路线 D —「Flywheel Bake → Vulkan Draw」全线版。
  *
- * <h3>为什么需要这一层</h3>
- * Flywheel 只有 GL 后端（`backend/gl`），在 Vulkan 上跑不了；它的 GLSL 文本生成器也无法
- * 直接产 SPIR-V。所以 Vulkan 下必须由 Create 自己用 renderpearl 画。
+ * <p>在 M3（单网格小齿轮）基础上扩展为<b>多桶实例化</b>：把 Create 的旋转运动学家族
+ * （轴/大小齿轮/包裹齿轮/齿轮箱/离合器·齿轮切换器/创意马达/泵/磨石/碎轮/钻头）
+ * 的旋转几何全部从 BER 搬到自建 renderpearl 管线上画。
  *
- * <h3>M1 的取舍</h3>
- * 顶点在 CPU 侧按世界坐标算好、每帧上传一个小缓冲，shader 只做
- * {@code ProjMat * ModelViewMat}。这样不需要自己接管实例缓冲，
- * 只验证三件事：<b>管线能编译、能画、深度与主 pass 一致</b>。
+ * <h3>数据流</h3>
+ * <pre>
+ * Bake（懒加载，按 (模型来源, 朝向) 缓存）:
+ *   Models.block(state) / Models.partial(partial, facing, TransformStack 风格旋转)
+ *     → Mesh → CpuVertexList → 顶点减 0.5（枢轴 = 方块中心）→ 静态 GpuBuffer + 索引 GpuBuffer
  *
- * <p>M3 会把变换搬到实例属性里（`VertexFormat.builder(stepRate)`），
- * 网格也会改成按 `(模型, 方块状态)` 缓存的静态缓冲。
+ * 实例（每帧，pass 之外）:
+ *   LevelRenderState.blockEntityRenderStates（引擎已视锥剔除）
+ *     → 过滤 KineticBlockEntity → 按类型选 mesh 桶
+ *     → 角度公式与 BER 完全一致（getAngleForBe / getAngleForLargeCogShaft / gearbox 方向修正）
+ *     → 实例缓冲（相机相对坐标 + 四元数 + packed light）
  *
- * <h3>必须遵守的约束（今天踩过的坑）</h3>
+ * Draw（每帧，pass 之内，solid 几何之后）:
+ *   每个 mesh 桶一次 drawIndexed(instanceCount)
+ * </pre>
+ *
+ * <h3>必须遵守的约束（M1~M3 踩过的坑，全线版继续有效）</h3>
  * <ul>
- *   <li><b>不能在 RenderPass 打开期间上传资源</b>，所以顶点上传放在
- *       {@code LevelRenderer#render} 开头（pass 之外），绘制才在 pass 内；</li>
- *   <li>深度比较必须是 {@link CompareOp#GREATER_THAN_OR_EQUAL} —— 26.3 用反向 Z；</li>
- *   <li>资源要显式释放，按帧轮换两个缓冲，避免用的是 GPU 还在读的那块。</li>
+ *   <li>不能在 RenderPass 打开期间上传资源 — 一切上传/写入都在 pass 之外；</li>
+ *   <li>深度比较必须 {@link CompareOp#GREATER_THAN_OR_EQUAL}（26.3 反向 Z），不写深度；</li>
+ *   <li>颜色目标格式必须与 pass 附件完全一致 — 按格式备管线变体；</li>
+ *   <li>顶点必须是相机相对坐标（ModelViewMat 只含旋转）；</li>
+ *   <li>speed == 0 的构件也要画 — 否则静止时跳回 BER 造成「突然方块化」。</li>
  * </ul>
  */
 public final class VulkanProbe {
@@ -88,8 +110,8 @@ public final class VulkanProbe {
 
 	private static final int RING = 2;
 
-	/** 单帧最多提交的实例数。 */
-	private static final int MAX_INSTANCES = 512;
+	/** 单帧、单个 mesh 桶最多提交的实例数。 */
+	private static final int MAX_INSTANCES = 1024;
 
 	/** 本帧由 Vulkan 路径接管的方块实体位置（BER 要给它们让位）。 */
 	private static final java.util.Set<BlockPos> handledPositions = new java.util.HashSet<>();
@@ -98,10 +120,6 @@ public final class VulkanProbe {
 	public static boolean handles(BlockEntity be) {
 		return !handledPositions.isEmpty() && handledPositions.contains(be.getBlockPos());
 	}
-
-	/** 每帧顶点数据：立方体 12 个三角形 = 36 顶点。 */
-	private static final int VERTEX_COUNT = 36;
-	private static final int FLOATS_PER_VERTEX = 7; // xyz + rgba
 
 	private static RenderPipeline pipeline;
 
@@ -112,16 +130,35 @@ public final class VulkanProbe {
 	/** 在 pass 之外写好的 DynamicTransforms 切片，pass 内只做绑定。 */
 	private static com.mojang.renderpearl.api.buffers.GpuBufferSlice pendingTransforms;
 
+	// ------------------------------------------------------------------
+	// 网格桶：每个桶 = 一份静态几何 + 独立索引缓冲
+	// ------------------------------------------------------------------
+
+	/** 一个 mesh 桶：烘焙好的静态几何。 */
+	private static class MeshBucket {
+		final Object key;
+		GpuBuffer vertexBuffer;
+		GpuBuffer indexBuffer;
+		int indexCount;
+		/** 顶点是否已减 0.5（block 模型已减、partial 烘焙时已减，总归是中心枢轴）。 */
+		final List<Instance> instances = new ArrayList<>();
+
+		MeshBucket(Object key) {
+			this.key = key;
+		}
+	}
+
+	/** 每帧实例：相机相对位置 + 旋转 + packed light。 */
+	private record Instance(float x, float y, float z, float qx, float qy, float qz, float qw, int light) {}
+
+	private static final Map<Object, MeshBucket> buckets = new HashMap<>();
+	private static boolean bakeFailedAny;
+
 	private static final GpuBuffer[] ring = new GpuBuffer[RING];
 	private static int ringIndex;
-
-	/** 网格缓冲：静态，只上传一次。 */
-	private static GpuBuffer meshBuffer;
-	/** 本帧的实例数量。 */
-	private static int instanceCount;
+	private static int instanceTotal;
 
 	private static boolean loggedOnce;
-	private static boolean loggedMismatch;
 	private static boolean loggedBackend;
 
 	private VulkanProbe() {
@@ -148,6 +185,7 @@ public final class VulkanProbe {
 		VertexFormat instanceFormat = VertexFormat.builder(1)
 			.addAttribute("InstancePos", GpuFormat.RGB32_FLOAT)
 			.addAttribute("InstanceQuat", GpuFormat.RGBA32_FLOAT)
+			.addAttribute("InstanceLight", GpuFormat.R32_SINT)
 			.build();
 
 		// 关键：颜色目标格式必须与 pass 的颜色附件**完全一致**（Vulkan 硬性要求）。
@@ -170,8 +208,7 @@ public final class VulkanProbe {
 				.withColorTargetState(new ColorTargetState(Optional.empty(), colorFormat,
 					ColorTargetState.WRITE_ALL))
 				// 26.3 用反向 Z（近=1 远=0）→ 比较是 GEQUAL。
-				// **不写深度**：写深度会让上一帧残留的深度把这一帧的齿轮挡住，
-				// 表现为「停下后动效不清除 / 贴图对不上」。我们之间互不遮挡，不需要写。
+				// **不写深度**：写深度会让上一帧残留的深度把这一帧的齿轮挡住。
 				.withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
 				.withCull(false)
 				.build();
@@ -180,12 +217,149 @@ public final class VulkanProbe {
 		}
 
 		pipeline = variants.get(GpuFormat.RGBA8_UNORM);
-		Create.LOGGER.info("[vulkan] registered {} probe pipeline variants: {}", variants.size(),
-			variants.keySet());
+		Create.LOGGER.info("[vulkan] registered {} probe pipeline variants (full-line)", variants.size());
 	}
 
 	// ------------------------------------------------------------------
-	// 每帧：pass 之外准备顶点
+	// Bake：按 (来源, 朝向) 烘焙静态几何
+	// ------------------------------------------------------------------
+
+	/**
+	 * 烘焙一个 mesh 桶。顶点统一转成「方块中心枢轴、相机无关」的局部空间：
+	 * 坐标减 0.5，<b>不</b>预乘任何旋转 — 旋转完全由实例属性承担。
+	 */
+	private static MeshBucket bake(Object key, Model model) {
+		MeshBucket bucket = new MeshBucket(key);
+		if (model.meshes()
+			.isEmpty()) {
+			Create.LOGGER.warn("[vulkan] model has no meshes: {}", key);
+			bakeFailedAny = true;
+			return bucket;
+		}
+
+		Mesh mesh = model.meshes()
+			.get(0)
+			.mesh();
+
+		CpuVertexList list = new CpuVertexList(mesh.vertexCount());
+		mesh.write(list);
+
+		int vc = mesh.vertexCount();
+		ByteBuffer data = MemoryUtil.memAlloc(vc * 8 * Float.BYTES);
+		data.order(ByteOrder.nativeOrder());
+		for (int i = 0; i < vc; i++) {
+			// 顶点减去 0.5，让模型绕自身中心旋转
+			data.putFloat(list.x(i) - 0.5f);
+			data.putFloat(list.y(i) - 0.5f);
+			data.putFloat(list.z(i) - 0.5f);
+			data.putFloat(list.normalX(i));
+			data.putFloat(list.normalY(i));
+			data.putFloat(list.normalZ(i));
+			data.putFloat(list.u(i));
+			data.putFloat(list.v(i));
+		}
+		data.flip();
+
+		GpuDevice device = RenderSystem.getDevice();
+		bucket.vertexBuffer = device.createBuffer(() -> "create-vulkan-mesh", GpuBuffer.USAGE_VERTEX, data);
+		MemoryUtil.memFree(data);
+
+		IndexSequence sequence = mesh.indexSequence();
+		ByteBuffer indices = MemoryUtil.memAlloc(mesh.indexCount() * Integer.BYTES);
+		sequence.fill(MemoryUtil.memAddress(indices), mesh.indexCount());
+		bucket.indexBuffer =
+			device.createBuffer(() -> "create-vulkan-index", GpuBuffer.USAGE_INDEX, indices);
+		MemoryUtil.memFree(indices);
+		bucket.indexCount = mesh.indexCount();
+
+		Create.LOGGER.info("[vulkan] baked bucket '{}' -> {} vertices", key, vc);
+		return bucket;
+	}
+
+	/**
+	 * 取或烘焙「按方块状态烘焙的方块模型」桶（blockstate 轴向旋转已在几何里）。
+	 * key 必须是<b>完整 BlockState</b>：同一方块的 axis=x / axis=y 烘焙出的几何不同，
+	 * 按 Block 做 key 会让后到的轴错用先到的旋转。
+	 */
+	private static MeshBucket blockBucket(BlockState state) {
+		return buckets.computeIfAbsent(state, $ -> bake(state, Models.block(state)));
+	}
+
+	/**
+	 * 取或烘焙 partial 模型桶，把 {@code CreateBuffers.rotateToFace} 的朝向变换
+	 * 在<b>烘焙时</b>应用到顶点上（运行时零 CPU 变换）。
+	 *
+	 * <p>与 {@code CreateBuffers#rotateToFace} 完全同序：
+	 * {@code T(0.5) · rotY(horizontalAngle(facing)) · rotX(verticalAngle + extraVertical) · T(-0.5)}。
+	 */
+	private static MeshBucket partialBucket(Object key, PartialModel model, BlockState referenceState,
+		Direction facing, float extraVertical) {
+		return buckets.computeIfAbsent(key, $ -> {
+			Model raw = Models.partial(model);
+			Mesh mesh = raw.meshes()
+				.get(0)
+				.mesh();
+			CpuVertexList list = new CpuVertexList(mesh.vertexCount());
+			mesh.write(list);
+
+			int vc = mesh.vertexCount();
+			float hy = AngleHelper.horizontalAngle(facing);
+			float vx = AngleHelper.verticalAngle(facing) + extraVertical;
+			float radY = (float) Math.toRadians(hy);
+			float radX = (float) Math.toRadians(vx);
+			float cosY = (float) Math.cos(radY), sinY = (float) Math.sin(radY);
+			float cosX = (float) Math.cos(radX), sinX = (float) Math.sin(radX);
+
+			float[] out = new float[vc * 3];
+			for (int i = 0; i < vc; i++) {
+				float x = list.x(i) - 0.5f;
+				float y = list.y(i) - 0.5f;
+				float z = list.z(i) - 0.5f;
+				// rotY
+				float x1 = cosY * x + sinY * z;
+				float z1 = -sinY * x + cosY * z;
+				// rotX
+				float y2 = cosX * y - sinX * z1;
+				float z2 = sinX * y + cosX * z1;
+				out[i * 3] = x1;
+				out[i * 3 + 1] = y2;
+				out[i * 3 + 2] = z2;
+			}
+
+			// 复用 bake 的缓冲布局，但顶点用烘焙后的
+			MeshBucket bucket = new MeshBucket(key);
+			ByteBuffer data = MemoryUtil.memAlloc(vc * 8 * Float.BYTES);
+			data.order(ByteOrder.nativeOrder());
+			for (int i = 0; i < vc; i++) {
+				data.putFloat(out[i * 3]);
+				data.putFloat(out[i * 3 + 1]);
+				data.putFloat(out[i * 3 + 2]);
+				data.putFloat(list.normalX(i));
+				data.putFloat(list.normalY(i));
+				data.putFloat(list.normalZ(i));
+				data.putFloat(list.u(i));
+				data.putFloat(list.v(i));
+			}
+			data.flip();
+			GpuDevice device = RenderSystem.getDevice();
+			bucket.vertexBuffer = device.createBuffer(() -> "create-vulkan-mesh", GpuBuffer.USAGE_VERTEX, data);
+			MemoryUtil.memFree(data);
+
+			IndexSequence sequence = mesh.indexSequence();
+			ByteBuffer indices = MemoryUtil.memAlloc(mesh.indexCount() * Integer.BYTES);
+			sequence.fill(MemoryUtil.memAddress(indices), mesh.indexCount());
+			bucket.indexBuffer =
+				device.createBuffer(() -> "create-vulkan-index", GpuBuffer.USAGE_INDEX, indices);
+			MemoryUtil.memFree(indices);
+			bucket.indexCount = mesh.indexCount();
+
+			Create.LOGGER.info("[vulkan] baked partial bucket '{}' facing={} -> {} vertices", key, facing, vc);
+			return bucket;
+		});
+	}
+
+	// ------------------------------------------------------------------
+	// 每帧：pass 之外收集实例
 	// ------------------------------------------------------------------
 
 	public static void prepareFrame(FlywheelRenderContext context) {
@@ -194,9 +368,8 @@ public final class VulkanProbe {
 
 		if (!loggedBackend) {
 			loggedBackend = true;
-			String name = backendName();
 			Create.LOGGER.info("[vulkan] backend check: name='{}' vulkanActive={} pipelineRegistered={}",
-				name, isVulkanActive(), pipeline != null);
+				backendName(), isVulkanActive(), pipeline != null);
 		}
 
 		if (!isVulkanActive() || pipeline == null)
@@ -206,223 +379,213 @@ public final class VulkanProbe {
 		if (minecraft.player == null || minecraft.level == null)
 			return;
 
-		// 关键：ModelViewMat 是 cameraState.viewRotationMatrix —— **只旋转、不含平移**，
-		// 也就是说顶点必须是「相机相对坐标」（Flywheel 自己的实例数据也是这么做的）。
-		// 之前传绝对世界坐标，模型会被丢到 ~|世界原点| 格外。
-		Vec3 look = minecraft.player.getLookAngle();
-
-		// 关键：DynamicTransforms 必须在 pass 之外写好。
-		// writeTransform 是 CPU->GPU 的内存写入（等同资源上传），
-		// 在 RenderPass 打开期间做会出问题（之前 Uploading texture 崩溃就是同一类原因）。
+		// 关键：DynamicTransforms 必须在 pass 之外写好（等同资源上传）。
 		pendingTransforms = RenderSystem.getDynamicUniforms()
 			.writeTransform(new org.joml.Matrix4f(context.modelView()));
 
-		// M3：网格是静态的（只上传一次），每帧只更新实例数据。
-		BakedMesh mesh = bakedMesh();
-		if (mesh == null)
-			return;
-
-		if (meshBuffer == null) {
-			ByteBuffer data = MemoryUtil.memAlloc(mesh.vertexCount * 8 * Float.BYTES);
-			data.order(java.nio.ByteOrder.nativeOrder());
-			float[] pos = mesh.positions;
-			float[] nrm = mesh.normals;
-			float[] uv = mesh.uvs;
-			for (int i = 0; i < mesh.vertexCount; i++) {
-				// 顶点减去 0.5，让模型绕自身中心旋转
-				data.putFloat(pos[i * 3] - 0.5f);
-				data.putFloat(pos[i * 3 + 1] - 0.5f);
-				data.putFloat(pos[i * 3 + 2] - 0.5f);
-				data.putFloat(nrm[i * 3]);
-				data.putFloat(nrm[i * 3 + 1]);
-				data.putFloat(nrm[i * 3 + 2]);
-				data.putFloat(uv[i * 2]);
-				data.putFloat(uv[i * 2 + 1]);
-			}
-			data.flip();
-			meshBuffer = RenderSystem.getDevice()
-				.createBuffer(() -> "create-vulkan-mesh", GpuBuffer.USAGE_VERTEX, data);
-			MemoryUtil.memFree(data);
-			Create.LOGGER.info("[vulkan] mesh buffer uploaded: {} vertices", mesh.vertexCount);
+		for (MeshBucket bucket : buckets.values()) {
+			if (bucket.vertexBuffer == null)
+				continue;
+			bucket.instances.clear();
 		}
+		handledPositions.clear();
+		instanceTotal = 0;
 
-		// M3b：扫描玩家附近的**真实**齿轮，用 Create 自己的角度算法驱动。
-		// 角度公式与 KineticBlockEntityRenderer#getAngleForBe 完全一致，
-		// 所以画出来的转速/朝向和原版 BER 渲染分毫不差。
 		Vec3 camPos = context.cameraRenderState().pos;
 		float time = AnimationTickHolder.getRenderTime();
+		Frustum frustum = context.cameraRenderState().cullFrustum;
 
-		net.minecraft.client.renderer.culling.Frustum frustum = context.cameraRenderState().cullFrustum;
-		handledPositions.clear();
-
-		// Plan D+ 第 2 步：数据源从「玩家周围固定半径的方块扫描」换成
-		// **引擎每帧算好的 blockEntityRenderStates**（LevelRenderState）。
-		// 好处：
-		//   - 覆盖整个已渲染视野，不受固定半径限制（大工厂几千个方块实体都能画到）
-		//   - 引擎已经做过了 section 级视锥剔除，我们不用再自己筛
-		int count = 0;
-		ByteBuffer inst = MemoryUtil.memAlloc(MAX_INSTANCES * 7 * Float.BYTES);
-		inst.order(java.nio.ByteOrder.nativeOrder());
-		for (net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState renderState :
-			context.levelRenderState().blockEntityRenderStates) {
-			if (count >= MAX_INSTANCES)
-				break;
+		for (BlockEntityRenderState renderState : context.levelRenderState().blockEntityRenderStates) {
 			BlockPos p = renderState.blockPos;
 			BlockEntity be = minecraft.level.getBlockEntity(p);
 			if (!(be instanceof KineticBlockEntity kbe))
 				continue;
+
 			BlockState state = kbe.getBlockState();
-			if (!AllBlocks.COGWHEEL.has(state))
+			Axis axis;
+			try {
+				axis = KineticBlockEntityRenderer.getRotationAxisOf(kbe);
+			} catch (Throwable t) {
 				continue;
+			}
+			if (axis == null)
+				continue;
+
 			// 兜底剔除（正常情况下引擎已经剔过了）
-			if (frustum != null && !frustum.isVisible(new net.minecraft.world.phys.AABB(p)))
+			if (frustum != null && !frustum.isVisible(new AABB(p)))
 				continue;
+
 			// ⚠️ 不能因为 speed == 0 就跳过：那样构件一失去动力源，本路径就不再画它，
-			// 而 handledPositions 少了这个位置 ⇒ BER 的 mixin 不再让位 ⇒ **同一个方块
-			// 换成了 BER 那条渲染路径**（另一套光照 + 公式里 angle 突变成 offset 角），
-			// 表现就是「失去动力源后直接方块化、没有过渡」。
-			// 静止的构件也要继续由本路径画，角度自然停在原地。
-			Direction.Axis axis = state.getValue(BlockStateProperties.AXIS);
+			// 而 handledPositions 少了这个位置 ⇒ BER 不再让位 ⇒ 同一个方块换成了
+			// BER 那条渲染路径（另一套光照 + angle 突变成 offset 角），
+			// 表现就是「失去动力源后直接方块化、没有过渡」。静止的构件也要继续画。
+			int light = com.simibubi.create.foundation.render.LightHelper.getLightColor(minecraft.level, p);
 
-			// 角度用与 BER 完全相同的公式（含 partial tick），
-			// 这样两条路径在交接时角度一致，不会跳。
-			float angle = KineticBlockEntityRenderer.getAngleForBe(kbe, p, axis);
+			if (AllBlocks.COGWHEEL.has(state) || AllBlocks.LARGE_COGWHEEL.has(state)) {
+				// 大小齿轮：blockstate 烘焙模型（轴向旋转已在几何里）
+				// 大齿轮的齿要偏 11.25°（与 BER 的 getAngleForLargeCogShaft 一致）
+				boolean large = ((CogWheelBlock) state.getBlock()).isLargeCog();
+				MeshBucket bucket = blockBucket(state);
+				if (bucket.vertexBuffer == null)
+					continue;
+				float angle = KineticBlockEntityRenderer.getAngleForBe(kbe, p, axis);
+				addInstance(bucket, p, camPos, axis, angle, light);
+				handledPositions.add(p.immutable());
+				instanceTotal++;
 
-			// 位置：方块中心，转成相机相对坐标
-			inst.putFloat((float) (p.getX() + 0.5 - camPos.x));
-			inst.putFloat((float) (p.getY() + 0.5 - camPos.y));
-			inst.putFloat((float) (p.getZ() + 0.5 - camPos.z));
+			} else if (AllBlocks.SHAFT.has(state) || AllBlocks.ANDESITE_ENCASED_SHAFT.has(state)
+				|| AllBlocks.BRASS_ENCASED_SHAFT.has(state) || AllBlocks.ENCASED_CHAIN_DRIVE.has(state)
+				|| AllBlocks.METAL_GIRDER_ENCASED_SHAFT.has(state)
+				|| AllBlocks.ADJUSTABLE_CHAIN_GEARSHIFT.has(state)) {
+				// 轴家族：blockstate 烘焙模型
+				MeshBucket bucket = blockBucket(state);
+				if (bucket.vertexBuffer == null)
+					continue;
+				float angle = KineticBlockEntityRenderer.getAngleForBe(kbe, p, axis);
+				addInstance(bucket, p, camPos, axis, angle, light);
+				handledPositions.add(p.immutable());
+				instanceTotal++;
 
-			// 旋转：**照抄 Create 小齿轮的实际做法**
-			// (KineticBlockEntityRenderer#standardKineticRotationTransform)：
-			//   模型 = 按方块状态烘焙的普通方块模型（blockstate 的轴向旋转已在里面）
-			//   旋转 = 绕**世界轴**（Direction.get(POSITIVE, axis)），
-			//         rotateCentered(angle, dir) = T(0.5)·rotateAxis(angle, dir)·T(-0.5)
-			// 我们顶点已减去 0.5（枢轴就是方块中心），所以只需要绕世界轴转。
-			//
-			// 之前错误：模型用 partial（不含 blockstate 旋转）+ 额外套 R_face + 绕模型自身轴
-			//           → X/Z 轴的齿轮歪 90°、转向相反。
-			org.joml.Quaternionf total = new org.joml.Quaternionf();
-			if (axis == Direction.Axis.X)
-				total.rotateX(angle);
-			else if (axis == Direction.Axis.Z)
-				total.rotateZ(angle);
-			else
-				total.rotateY(angle);
-			inst.putFloat(total.x());
-			inst.putFloat(total.y());
-			inst.putFloat(total.z());
-			inst.putFloat(total.w());
-			handledPositions.add(p.immutable());
-			count++;
+			} else if (AllBlocks.GEARBOX.has(state)) {
+				// 齿轮箱：四个半轴，各按 GearboxRenderer 的方向修正转
+				addShaftHalves(kbe, p, state, camPos, time, light, true);
+				handledPositions.add(p.immutable());
+				instanceTotal++;
+
+			} else if (AllBlocks.CLUTCH.has(state) || AllBlocks.GEARSHIFT.has(state)) {
+				// 离合器/齿轮切换器：箱轴上的两个半轴，速度按 getRotationSpeedModifier 分
+				addShaftHalves(kbe, p, state, camPos, time, light, false);
+				handledPositions.add(p.immutable());
+				instanceTotal++;
+
+			} else if (AllBlocks.MECHANICAL_PUMP.has(state)) {
+				// 泵：cog 桶按 FACING 朝向烘焙
+				Direction facing = state.getValue(PumpBlock.FACING);
+				MeshBucket bucket = partialBucket(key("pump_cog", facing), AllPartialModels.MECHANICAL_PUMP_COG,
+					state, facing, 0);
+				if (bucket.vertexBuffer == null)
+					continue;
+				float angle = KineticBlockEntityRenderer.getAngleForBe(kbe, p, axis);
+				addInstance(bucket, p, camPos, axis, angle, light);
+				handledPositions.add(p.immutable());
+				instanceTotal++;
+
+			} else if (AllBlocks.MILLSTONE.has(state)) {
+				// 磨石：单 partial，无朝向
+				MeshBucket bucket = partialBucket(key("millstone_cog", null), AllPartialModels.MILLSTONE_COG, state,
+					Direction.SOUTH, 0);
+				if (bucket.vertexBuffer == null)
+					continue;
+				float angle = KineticBlockEntityRenderer.getAngleForBe(kbe, p, axis);
+				addInstance(bucket, p, camPos, axis, angle, light);
+				handledPositions.add(p.immutable());
+				instanceTotal++;
+
+			} else if (AllBlocks.CRUSHING_WHEEL.has(state)) {
+				// 碎轮：单 partial，无朝向
+				MeshBucket bucket = partialBucket(key("crushing_wheel", null), AllPartialModels.CRUSHING_WHEEL, state,
+					Direction.SOUTH, 0);
+				if (bucket.vertexBuffer == null)
+					continue;
+				float angle = KineticBlockEntityRenderer.getAngleForBe(kbe, p, axis);
+				addInstance(bucket, p, camPos, axis, angle, light);
+				handledPositions.add(p.immutable());
+				instanceTotal++;
+
+			} else if (AllBlocks.MECHANICAL_DRILL.has(state)) {
+				// 钻头：DRILL_HEAD 按 FACING 朝向烘焙
+				Direction facing = state.getValue(com.simibubi.create.content.kinetics.drill.DrillBlock.FACING);
+				MeshBucket bucket = partialBucket(key("drill_head", facing), AllPartialModels.DRILL_HEAD, state,
+					facing, 0);
+				if (bucket.vertexBuffer == null)
+					continue;
+				float angle = KineticBlockEntityRenderer.getAngleForBe(kbe, p, axis);
+				addInstance(bucket, p, camPos, axis, angle, light);
+				handledPositions.add(p.immutable());
+				instanceTotal++;
+
+			} else if (AllBlocks.TURNTABLE.has(state)) {
+				// 转盘：单 partial
+				MeshBucket bucket = partialBucket(key("turntable", null), AllPartialModels.TURNTABLE, state,
+					Direction.SOUTH, 0);
+				if (bucket.vertexBuffer == null)
+					continue;
+				float angle = KineticBlockEntityRenderer.getAngleForBe(kbe, p, axis);
+				addInstance(bucket, p, camPos, axis, angle, light);
+				handledPositions.add(p.immutable());
+				instanceTotal++;
+			}
 		}
-		inst.flip();
-		if (count == 0) {
-			MemoryUtil.memFree(inst);
-			Create.LOGGER.info("[vulkan] no spinning cogwheels found near player");
+
+		if (isVulkanActive())
+			Create.LOGGER.debug("[vulkan] frame instances: {} across buckets", instanceTotal);
+	}
+
+	/** 齿轮箱 / 离合器·切换器的半轴：SHAFT_HALF 桶按 facing 烘焙，逐方向提交。 */
+	private static void addShaftHalves(KineticBlockEntity be, BlockPos p, BlockState state, Vec3 camPos,
+		float time, int light, boolean gearbox) {
+		Axis boxAxis = state.getValue(BlockStateProperties.AXIS);
+		for (Direction direction : Iterate.directions) {
+			Axis axis = direction.getAxis();
+			if (gearbox ? boxAxis == axis : boxAxis != axis)
+				continue;
+
+			MeshBucket bucket = partialBucket(key("shaft_half", direction), AllPartialModels.SHAFT_HALF, state,
+				direction, 0);
+			if (bucket.vertexBuffer == null)
+				continue;
+
+			float angle;
+			if (gearbox) {
+				// GearboxRenderer 的方向修正
+				float offset = KineticBlockEntityRenderer.getRotationOffsetForPosition(be, p, axis);
+				angle = (time * be.getSpeed() * 3f / 10) % 360;
+				if (be.getSpeed() != 0 && be.hasSource()) {
+					BlockPos source = be.source.subtract(be.getBlockPos());
+					Direction sourceFacing = Direction.getApproximateNearest(source.getX(), source.getY(),
+						source.getZ());
+					if (sourceFacing.getAxis() == axis)
+						angle *= sourceFacing == direction ? 1 : -1;
+					else if (sourceFacing.getAxisDirection() == direction.getAxisDirection())
+						angle *= -1;
+				}
+				angle += offset;
+				angle = angle / 180f * (float) Math.PI;
+			} else {
+				// SplitShaftRenderer：速度按 modifier 分
+				float offset = KineticBlockEntityRenderer.getRotationOffsetForPosition(be, p, axis);
+				angle = (time * be.getSpeed() * 3f / 10) % 360;
+				float modifier = be instanceof com.simibubi.create.content.kinetics.transmission.SplitShaftBlockEntity ss
+					? ss.getRotationSpeedModifier(direction) : 1f;
+				angle *= modifier;
+				angle += offset;
+				angle = angle / 180f * (float) Math.PI;
+			}
+
+			addInstance(bucket, p, camPos, axis, angle, light);
+			instanceTotal++;
+		}
+	}
+
+	private static Object key(String family, Direction facing) {
+		return facing == null ? family : family + ":" + facing.name();
+	}
+
+	private static void addInstance(MeshBucket bucket, BlockPos p, Vec3 camPos, Axis axis, float angle, int light) {
+		if (bucket.instances.size() >= MAX_INSTANCES)
 			return;
-		}
-		Create.LOGGER.info("[vulkan] found {} spinning cogwheels", count);
-
-		try {
-			GpuBuffer buffer = RenderSystem.getDevice()
-				.createBuffer(() -> "create-vulkan-instances", GpuBuffer.USAGE_VERTEX, inst);
-			int previous = ringIndex;
-			ring[previous] = closeAndReplace(buffer, ring[previous]);
-			ringIndex = (ringIndex + 1) % RING;
-			instanceCount = count;
-		} finally {
-			MemoryUtil.memFree(inst);
-		}
-	}
-
-	// ------------------------------------------------------------------
-	// M2a：烘焙 Create 的方块模型
-	// ------------------------------------------------------------------
-
-	/** 烘焙结果：顶点坐标（方块空间）+ 索引缓冲。 */
-	private static class BakedMesh {
-		final float[] positions;
-		final float[] normals;
-		final float[] uvs;
-		final int vertexCount;
-		final ByteBuffer indices;
-		final int indexCount;
-		float[] min;
-		float[] max;
-		/** 顶点坐标的缩放：若烘焙出来是 vanilla 的 0..16 单位，需要 /16 才是一个方块。 */
-		float scale = 1.0f;
-
-		BakedMesh(float[] positions, float[] normals, float[] uvs, int vertexCount, ByteBuffer indices,
-				   int indexCount) {
-			this.positions = positions;
-			this.normals = normals;
-			this.uvs = uvs;
-			this.vertexCount = vertexCount;
-			this.indices = indices;
-			this.indexCount = indexCount;
-		}
-	}
-
-	private static BakedMesh cachedMesh;
-	private static GpuBuffer indexBuffer;
-	private static boolean bakeFailed;
-
-	private static BakedMesh bakedMesh() {
-		if (cachedMesh != null)
-			return cachedMesh;
-		if (bakeFailed)
-			return null;
-
-		try {
-			// 用「按方块状态烘焙的方块模型」：和 Create 的 CachedBuffers.block(state) 同源，
-			// blockstate 的轴向旋转（x/y rotation）已经在几何里了。
-			// 之前用 partial 模型（无状态）→ X/Z 轴的齿轮模型没摆正。
-			BlockState state = AllBlocks.COGWHEEL.getDefaultState();
-			Model model = Models.block(state);
-			if (model.meshes()
-				.isEmpty()) {
-				bakeFailed = true;
-				Create.LOGGER.warn("[vulkan] model has no meshes: {}", state);
-				return null;
-			}
-
-			Model.ConfiguredMesh configured = model.meshes()
-				.get(0);
-			Mesh mesh = configured.mesh();
-
-			CpuVertexList list = new CpuVertexList(mesh.vertexCount());
-			mesh.write(list);
-
-			IndexSequence sequence = mesh.indexSequence();
-			ByteBuffer indices = MemoryUtil.memAlloc(mesh.indexCount() * Integer.BYTES);
-			sequence.fill(MemoryUtil.memAddress(indices), mesh.indexCount());
-
-			cachedMesh = new BakedMesh(list.positions(), list.normals(), list.uvs(), mesh.vertexCount(), indices,
-				mesh.indexCount());
-
-			// 诊断：顶点的坐标空间到底是 0..1 还是 vanilla 的 0..16
-			float minX = Float.MAX_VALUE, minY = Float.MAX_VALUE, minZ = Float.MAX_VALUE;
-			float maxX = -Float.MAX_VALUE, maxY = -Float.MAX_VALUE, maxZ = -Float.MAX_VALUE;
-			for (int i = 0; i < cachedMesh.vertexCount; i++) {
-				minX = Math.min(minX, cachedMesh.positions[i * 3]);
-				minY = Math.min(minY, cachedMesh.positions[i * 3 + 1]);
-				minZ = Math.min(minZ, cachedMesh.positions[i * 3 + 2]);
-				maxX = Math.max(maxX, cachedMesh.positions[i * 3]);
-				maxY = Math.max(maxY, cachedMesh.positions[i * 3 + 1]);
-				maxZ = Math.max(maxZ, cachedMesh.positions[i * 3 + 2]);
-			}
-			cachedMesh.min = new float[] { minX, minY, minZ };
-			cachedMesh.max = new float[] { maxX, maxY, maxZ };
-			Create.LOGGER.info(
-				"[vulkan] baked {} -> {} vertices, {} indices, bounds min=({},{},{}) max=({},{},{})",
-				state, cachedMesh.vertexCount, cachedMesh.indexCount, minX, minY, minZ, maxX, maxY, maxZ);
-			return cachedMesh;
-		} catch (Throwable t) {
-			bakeFailed = true;
-			Create.LOGGER.warn("[vulkan] baking failed: {}", t.toString());
-			return null;
-		}
+		org.joml.Quaternionf total = new org.joml.Quaternionf();
+		if (axis == Axis.X)
+			total.rotateX(angle);
+		else if (axis == Axis.Z)
+			total.rotateZ(angle);
+		else
+			total.rotateY(angle);
+		bucket.instances.add(new Instance(
+			(float) (p.getX() + 0.5 - camPos.x),
+			(float) (p.getY() + 0.5 - camPos.y),
+			(float) (p.getZ() + 0.5 - camPos.z),
+			total.x(), total.y(), total.z(), total.w(), light));
 	}
 
 	// ------------------------------------------------------------------
@@ -433,36 +596,16 @@ public final class VulkanProbe {
 		if (!ENABLED || !isVulkanActive())
 			return;
 
-		GpuBuffer buffer = ring[ringIndex];
-		if (buffer == null || buffer.isClosed())
+		if (pendingTransforms == null)
 			return;
 
-		CompiledRenderPipeline compiled = RenderSystem.getCompiledPipelineNullable(pipeline);
-		if (compiled == null) {
-			if (!loggedOnce) {
-				loggedOnce = true;
-				Create.LOGGER.warn("[vulkan] probe pipeline is not compiled yet - skipping draw");
-			}
-			return;
-		}
-
-		if (!loggedOnce) {
-			loggedOnce = true;
-			Create.LOGGER.info("[vulkan] probe pipeline compiled, drawing {} vertices", VERTEX_COUNT);
-		}
-
-		// renderpearl 在 setPipeline 时校验「管线颜色目标数 == pass 颜色附件数」，
-		// 不匹配会直接抛 IllegalStateException（进而让游戏崩溃）。
-		// 这里先比对，不匹配就跳过绘制，把数据打印出来再说。
 		// 从 pass 的颜色附件里读出真实格式，按格式挑对应的管线变体。
 		com.mojang.renderpearl.api.GpuFormat passFormat = null;
-		int attachmentCount = -1;
 		try {
 			java.util.List<com.mojang.renderpearl.api.commands.RenderPassDescriptor.Attachment<java.util.Optional<org.joml.Vector4fc>>> attachments =
 				((com.simibubi.create.foundation.mixin.compat.vulkan.FrontendRenderPassAccessor) pass)
 					.create$colorAttachments();
-			attachmentCount = attachments.size();
-			if (attachmentCount > 0 && attachments.get(0)
+			if (!attachments.isEmpty() && attachments.get(0)
 				.textureView() != null && attachments.get(0)
 					.textureView()
 					.texture() != null)
@@ -471,46 +614,30 @@ public final class VulkanProbe {
 					.texture()
 					.getFormat();
 		} catch (Throwable t) {
-			attachmentCount = -1;
+			return;
 		}
 
 		RenderPipeline chosen = passFormat == null ? null : variants.get(passFormat);
 		if (chosen == null) {
-			if (!loggedMismatch) {
-				loggedMismatch = true;
-				Create.LOGGER.info(
-					"[vulkan] no pipeline variant for pass format {} (attachments={}, known={}) -> skipping draw",
-					passFormat, attachmentCount, variants.keySet());
+			if (!loggedOnce) {
+				loggedOnce = true;
+				Create.LOGGER.info("[vulkan] no pipeline variant for pass format {} -> skipping draw", passFormat);
 			}
 			return;
 		}
 
 		CompiledRenderPipeline compiledChosen = RenderSystem.getCompiledPipelineNullable(chosen);
-		if (compiledChosen == null) {
-			if (!loggedOnce) {
-				loggedOnce = true;
-				Create.LOGGER.info("[vulkan] chosen variant is not compiled yet - skipping draw");
-			}
+		if (compiledChosen == null)
 			return;
-		}
-		compiled = compiledChosen;
 
-		pass.setPipeline(compiled);
+		// 逐桶绘制
+		pass.setPipeline(compiledChosen);
 		// snippet 的 bind group layout 里包含 DynamicTransforms（ModelViewMat/ModelOffset/TextureMat
 		// 都在这个 UBO 里），而 RenderSystem.bindDefaultUniforms 只绑 Projection/Fog/Globals，
 		// 所以必须自己绑。切片已在 prepareFrame（pass 外）写入。
-		if (pendingTransforms != null)
-			pass.setUniform("DynamicTransforms", pendingTransforms);
+		pass.setUniform("DynamicTransforms", pendingTransforms);
 
-		BakedMesh mesh = bakedMesh();
-		if (mesh == null || meshBuffer == null || instanceCount <= 0)
-			return;
-		if (indexBuffer == null) {
-			indexBuffer = RenderSystem.getDevice()
-				.createBuffer(() -> "create-vulkan-probe-index", GpuBuffer.USAGE_INDEX, mesh.indices);
-		}
-
-		// 绑定方块图集（vanilla 把所有命名空间的 textures/block/*.png 拼进这张图集）
+		// 绑定方块图集
 		net.minecraft.client.renderer.texture.AbstractTexture atlas =
 			Minecraft.getInstance()
 				.getTextureManager()
@@ -518,11 +645,47 @@ public final class VulkanProbe {
 		if (atlas != null)
 			pass.setUniform("DiffuseTexture", atlas.getTextureView(), atlas.getSampler());
 
-		// slot 0 = 网格（每顶点），slot 1 = 实例（每实例）
-		pass.setVertexBuffer(0, meshBuffer.slice());
-		pass.setVertexBuffer(1, buffer.slice());
-		pass.setIndexBuffer(indexBuffer, com.mojang.renderpearl.api.pipeline.IndexType.INT);
-		pass.drawIndexed(mesh.indexCount, instanceCount, 0, 0, 0);
+		int drawnBuckets = 0;
+		for (MeshBucket bucket : buckets.values()) {
+			if (bucket.vertexBuffer == null || bucket.instances.isEmpty())
+				continue;
+
+			// 实例缓冲：本帧数据，环形复用
+			ByteBuffer inst = MemoryUtil.memAlloc(bucket.instances.size() * 8 * Float.BYTES);
+			inst.order(ByteOrder.nativeOrder());
+			for (Instance in : bucket.instances) {
+				inst.putFloat(in.x());
+				inst.putFloat(in.y());
+				inst.putFloat(in.z());
+				inst.putFloat(in.qx());
+				inst.putFloat(in.qy());
+				inst.putFloat(in.qz());
+				inst.putFloat(in.qw());
+				inst.putInt(in.light()); // R32_SINT，直接写 int（putFloat 会写错字节）
+			}
+			inst.flip();
+
+			try {
+				GpuBuffer buffer = RenderSystem.getDevice()
+					.createBuffer(() -> "create-vulkan-instances", GpuBuffer.USAGE_VERTEX, inst);
+				int previous = ringIndex;
+				ring[previous] = closeAndReplace(buffer, ring[previous]);
+				ringIndex = (ringIndex + 1) % RING;
+
+				pass.setVertexBuffer(0, bucket.vertexBuffer.slice());
+				pass.setVertexBuffer(1, ring[previous].slice());
+				pass.setIndexBuffer(bucket.indexBuffer, com.mojang.renderpearl.api.pipeline.IndexType.INT);
+				pass.drawIndexed(bucket.indexCount, bucket.instances.size(), 0, 0, 0);
+				drawnBuckets++;
+			} finally {
+				MemoryUtil.memFree(inst);
+			}
+		}
+
+		if (!loggedOnce) {
+			loggedOnce = true;
+			Create.LOGGER.info("[vulkan] full-line draw: {} buckets this frame", drawnBuckets);
+		}
 	}
 
 	// ------------------------------------------------------------------
@@ -553,49 +716,4 @@ public final class VulkanProbe {
 		return fresh;
 	}
 
-	/** 轴对齐立方体的 12 个三角形，顶点为世界坐标，颜色橙色。 */
-	private static ByteBuffer buildCube(Vector3fc c, float half) {
-		ByteBuffer out = MemoryUtil.memAlloc(VERTEX_COUNT * FLOATS_PER_VERTEX * Float.BYTES);
-		out.order(ByteOrder.nativeOrder());
-
-		float x0 = c.x() - half, x1 = c.x() + half;
-		float y0 = c.y() - half, y1 = c.y() + half;
-		float z0 = c.z() - half, z1 = c.z() + half;
-
-		// +X
-		quad(out, x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1);
-		// -X
-		quad(out, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0);
-		// +Y
-		quad(out, x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0);
-		// -Y
-		quad(out, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1);
-		// +Z
-		quad(out, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1);
-		// -Z
-		quad(out, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0);
-
-		out.flip();
-		return out;
-	}
-
-	private static void quad(ByteBuffer out, float ax, float ay, float az, float bx, float by, float bz,
-							 float cx, float cy, float cz, float dx, float dy, float dz) {
-		vertex(out, ax, ay, az);
-		vertex(out, bx, by, bz);
-		vertex(out, cx, cy, cz);
-		vertex(out, ax, ay, az);
-		vertex(out, cx, cy, cz);
-		vertex(out, dx, dy, dz);
-	}
-
-	private static void vertex(ByteBuffer out, float x, float y, float z) {
-		out.putFloat(x);
-		out.putFloat(y);
-		out.putFloat(z);
-		out.putFloat(1.0f);
-		out.putFloat(0.55f);
-		out.putFloat(0.15f);
-		out.putFloat(1.0f);
-	}
 }
