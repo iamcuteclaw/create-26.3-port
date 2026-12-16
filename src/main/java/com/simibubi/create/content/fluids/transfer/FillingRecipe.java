@@ -29,8 +29,8 @@ public class FillingRecipe extends StandardProcessingRecipe<SingleRecipeInput> i
 	}
 
 	@Override
-	public boolean matches(SingleRecipeInput inv, Level p_77569_2_) {
-		return ingredients.get(0)
+	public boolean matches(SingleRecipeInput inv, Level level) {
+		return !ingredients.isEmpty() && !fluidIngredients.isEmpty() && ingredients.getFirst()
 			.test(inv.getItem(0));
 	}
 

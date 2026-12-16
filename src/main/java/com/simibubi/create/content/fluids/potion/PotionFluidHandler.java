@@ -6,14 +6,15 @@ import java.util.function.Consumer;
 
 import com.google.common.collect.Lists;
 import com.simibubi.create.AllDataComponents;
+import com.simibubi.create.AllFluids;
 import com.simibubi.create.AllTags.AllItemTags;
 import com.simibubi.create.content.fluids.potion.PotionFluid.BottleType;
-import com.simibubi.create.foundation.fluid.FluidHelper;
 
 import net.createmod.catnip.api.data.Pair;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -57,9 +58,14 @@ public class PotionFluidHandler {
 	}
 
 	public static SizedFluidIngredient potionIngredient(Holder<Potion> potion, int amount) {
-		FluidStack stack = FluidHelper.copyStackWithAmount(PotionFluidHandler
-			.getFluidFromPotionItem(PotionContents.createItemStack(Items.POTION, potion)), amount);
-		return new SizedFluidIngredient(DataComponentFluidIngredient.of(false, stack), amount);
+		if (potion.is(Potions.WATER))
+			return SizedFluidIngredient.of(Fluids.WATER, amount);
+		var components = DataComponentExactPredicate.builder()
+			.expect(DataComponents.POTION_CONTENTS, new PotionContents(potion))
+			.expect(AllDataComponents.POTION_FLUID_BOTTLE_TYPE, BottleType.REGULAR)
+			.build();
+		return new SizedFluidIngredient(
+			DataComponentFluidIngredient.of(false, components, AllFluids.POTION.get().getSource()), amount);
 	}
 
 	public static FluidStack getFluidFromPotionItem(ItemStack stack) {

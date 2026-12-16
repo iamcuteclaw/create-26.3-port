@@ -1,7 +1,6 @@
 package com.simibubi.create.foundation.data.recipe;
 
 
-import com.simibubi.create.foundation.recipe.CreateIngredients;
 import com.simibubi.create.AllFluids;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.AllTags.AllFluidTags;
@@ -60,38 +59,17 @@ public final class CreateFillingRecipeGen extends FillingRecipeGen {
 		.require(Items.DIRT)
 		.output(Items.GRASS_BLOCK)),
 
-	GUNPOWDER = create("gunpowder", b -> {
-		// mc26.3: potionIngredient builds an ItemStack/FluidStack, neither of which can be
-		// constructed while data generation runs. Skipped for now (see the TODO in
-		// ProcessingRecipeBuilder#output(Fluid, int)); the recipe is absent from the JSON.
-		if (CreateIngredients.isDatagen())
-			return b;
-		return b.require(PotionFluidHandler.potionIngredient(Potions.HARMING, 25))
-			.require(AllItems.CINDER_FLOUR.get())
-			.output(Items.GUNPOWDER);
-	}),
+	GUNPOWDER = create("gunpowder", b -> b.require(PotionFluidHandler.potionIngredient(Potions.HARMING, 25))
+		.require(AllItems.CINDER_FLOUR.get())
+		.output(Items.GUNPOWDER)),
 
-	REDSTONE = create("redstone", b -> {
-		// mc26.3: potionIngredient builds an ItemStack/FluidStack, neither of which can be
-		// constructed while data generation runs. Skipped for now (see the TODO in
-		// ProcessingRecipeBuilder#output(Fluid, int)); the recipe is absent from the JSON.
-		if (CreateIngredients.isDatagen())
-			return b;
-		return b.require(PotionFluidHandler.potionIngredient(Potions.STRENGTH, 25))
-			.require(AllItems.CINDER_FLOUR.get())
-			.output(Items.REDSTONE);
-	}),
+	REDSTONE = create("redstone", b -> b.require(PotionFluidHandler.potionIngredient(Potions.STRENGTH, 25))
+		.require(AllItems.CINDER_FLOUR.get())
+		.output(Items.REDSTONE)),
 
-	GLOWSTONE = create("glowstone", b -> {
-		// mc26.3: potionIngredient builds an ItemStack/FluidStack, neither of which can be
-		// constructed while data generation runs. Skipped for now (see the TODO in
-		// ProcessingRecipeBuilder#output(Fluid, int)); the recipe is absent from the JSON.
-		if (CreateIngredients.isDatagen())
-			return b;
-		return b.require(PotionFluidHandler.potionIngredient(Potions.NIGHT_VISION, 25))
-			.require(AllItems.CINDER_FLOUR.get())
-			.output(Items.GLOWSTONE_DUST);
-	}),
+	GLOWSTONE = create("glowstone", b -> b.require(PotionFluidHandler.potionIngredient(Potions.NIGHT_VISION, 25))
+		.require(AllItems.CINDER_FLOUR.get())
+		.output(Items.GLOWSTONE_DUST)),
 
 
 	AM_LAVA = create(Mods.AM.recipeId("lava_bottle"), b -> b.require(Fluids.LAVA, 250)

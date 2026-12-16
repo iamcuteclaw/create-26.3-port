@@ -1,17 +1,17 @@
 package com.simibubi.create.content.fluids.spout;
 
-import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.content.fluids.transfer.FillingRecipe;
 import com.simibubi.create.content.fluids.transfer.GenericItemFilling;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
+import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
@@ -47,14 +47,12 @@ public class FillingBySpout {
 				return requiredFluid.amount();
 		}
 
-		for (RecipeHolder<Recipe<SingleRecipeInput>> recipe : CreateRecipeAccess
-			.<Recipe<SingleRecipeInput>>allRecipesFor(world, AllRecipeTypes.FILLING.getType())) {
-			FillingRecipe fillingRecipe = (FillingRecipe) recipe.value();
-			SizedFluidIngredient requiredFluid = fillingRecipe.getRequiredFluid();
-			if (requiredFluid.ingredient().test(availableFluid))
-				return requiredFluid.amount();
-		}
-		return GenericItemFilling.getRequiredAmountForItem(world, stack, availableFluid);
+		return matchingRecipes(world, input)
+			.map(recipe -> recipe.value().getRequiredFluid())
+			.filter(requiredFluid -> requiredFluid.ingredient().test(availableFluid))
+			.findFirst()
+			.map(SizedFluidIngredient::amount)
+			.orElseGet(() -> GenericItemFilling.getRequiredAmountForItem(world, stack, availableFluid));
 	}
 
 	public static ItemStack fillItem(Level level, int requiredAmount, ItemStack stack, FluidStack availableFluid) {
@@ -68,16 +66,10 @@ public class FillingBySpout {
 				matchItemAndFluid(level, availableFluid, input))
 			.filter(fr -> fr.value().getRequiredFluid()
 					.test(toFill))
-				.orElseGet(() -> {
-					for (RecipeHolder<Recipe<SingleRecipeInput>> recipe : CreateRecipeAccess
-						.<Recipe<SingleRecipeInput>>allRecipesFor(level, AllRecipeTypes.FILLING.getType())) {
-						FillingRecipe fr = (FillingRecipe) recipe.value();
-						SizedFluidIngredient requiredFluid = fr.getRequiredFluid();
-						if (requiredFluid.test(toFill))
-							return new RecipeHolder<>(recipe.id(), fr);
-					}
-					return null;
-				});
+			.or(() -> matchingRecipes(level, input)
+				.filter(recipe -> recipe.value().getRequiredFluid().test(toFill))
+				.findFirst())
+			.orElse(null);
 
 		if (fillingRecipe != null) {
 			List<ItemStack> results = fillingRecipe.value().rollResults(level.getRandom());
@@ -92,6 +84,10 @@ public class FillingBySpout {
 	private static Predicate<RecipeHolder<FillingRecipe>> matchItemAndFluid(Level world, FluidStack availableFluid, SingleRecipeInput input) {
 		return r -> r.value().matches(input, world) && r.value().getRequiredFluid()
 			.test(availableFluid);
+	}
+
+	private static Stream<RecipeHolder<FillingRecipe>> matchingRecipes(Level level, SingleRecipeInput input) {
+		return CreateRecipeAccess.of(level).recipeMap().getRecipesFor(AllRecipeTypes.FILLING.getType(), input, level);
 	}
 
 }

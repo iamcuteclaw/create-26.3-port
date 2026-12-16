@@ -1,5 +1,25 @@
 {
   "type": "create:filling",
-  "ingredients": [],
-  "results": []
+  "ingredients": [
+    "create:cinder_flour",
+    {
+      "type": "neoforge:components",
+      "amount": 25,
+      "ingredient": {
+        "neoforge:ingredient_type": "neoforge:components",
+        "components": {
+          "create:potion_fluid_bottle_type": "regular",
+          "minecraft:potion_contents": {
+            "potion": "minecraft:strength"
+          }
+        },
+        "fluids": "create:potion"
+      }
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:redstone"
+    }
+  ]
 }
