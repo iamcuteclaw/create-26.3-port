@@ -482,7 +482,7 @@ public class BuilderTransformers {
 				if (style.rare())
 					AssetLookup.itemDraft(p, c.getName())
 						.parent(p.modLoc("item/package/custom" + size))
-						.texture("2", p.modLoc("item/package/" + style.type()))
+						.texture("2", p.modLoc("block/package/" + style.type()))
 						.build(c.getEntry());
 				else
 					AssetLookup.itemDraft(p, c.getName())
