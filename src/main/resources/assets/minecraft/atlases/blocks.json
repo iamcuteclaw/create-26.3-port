@@ -1,61 +1,75 @@
 {
   "sources": [
     {
-      "type": "minecraft:directory",
-      "source": "item",
-      "prefix": "item/"
-    },
-    {
-      "type": "minecraft:directory",
-      "source": "entity",
-      "prefix": "entity/"
-    },
-    {
-      "type": "minecraft:single",
+      "type": "single",
       "resource": "create:block/factory_panel"
     },
     {
-      "type": "minecraft:single",
+      "type": "single",
       "resource": "create:block/factory_panel_connections"
     },
     {
-      "type": "minecraft:single",
+      "type": "single",
       "resource": "create:block/factory_panel_connections_animated"
     },
     {
-      "type": "minecraft:single",
+      "type": "single",
+      "resource": "create:entity/blueprint_large"
+    },
+    {
+      "type": "single",
+      "resource": "create:entity/blueprint_medium"
+    },
+    {
+      "type": "single",
+      "resource": "create:entity/blueprint_small"
+    },
+    {
+      "type": "single",
+      "resource": "create:entity/coupling"
+    },
+    {
+      "type": "single",
+      "resource": "create:entity/train_hat"
+    },
+    {
+      "type": "single",
+      "resource": "create:entity/logistics_hat"
+    },
+    {
+      "type": "single",
       "resource": "create:fluid/chocolate_flow"
     },
     {
-      "type": "minecraft:single",
+      "type": "single",
       "resource": "create:fluid/chocolate_still"
     },
     {
-      "type": "minecraft:single",
+      "type": "single",
       "resource": "create:fluid/honey_flow"
     },
     {
-      "type": "minecraft:single",
+      "type": "single",
       "resource": "create:fluid/honey_still"
     },
     {
-      "type": "minecraft:single",
+      "type": "single",
       "resource": "create:fluid/potion_flow"
     },
     {
-      "type": "minecraft:single",
+      "type": "single",
       "resource": "create:fluid/potion_still"
     },
     {
-      "type": "minecraft:single",
+      "type": "single",
       "resource": "create:fluid/tea_flow"
     },
     {
-      "type": "minecraft:single",
+      "type": "single",
       "resource": "create:fluid/tea_still"
     },
     {
-      "type": "minecraft:paletted_permutations",
+      "type": "paletted_permutations",
       "textures": [
         "create:trims/items/card_leggings_trim",
         "create:trims/items/card_chestplate_trim",
