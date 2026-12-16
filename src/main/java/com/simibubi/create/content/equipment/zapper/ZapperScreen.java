@@ -3,16 +3,14 @@ package com.simibubi.create.content.equipment.zapper;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.gui.AllIcons;
+import com.simibubi.create.foundation.gui.CreateSimiScreen;
 import com.simibubi.create.foundation.gui.widget.IconButton;
+import com.simibubi.create.foundation.utility.BlockHelper;
 import com.simibubi.create.foundation.utility.CreateLang;
 
-import com.simibubi.create.foundation.gui.CreateSimiScreen;
-import net.createmod.catnip.api.network.NetworkHelper;
 import net.createmod.catnip.api.client.network.ClientNetworkHelper;
 import net.createmod.catnip.api.client.gui.element.GuiGameElement;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -20,7 +18,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 public abstract class ZapperScreen extends CreateSimiScreen {
@@ -127,18 +124,16 @@ public abstract class ZapperScreen extends CreateSimiScreen {
 	}
 
 	protected void renderBlock(GuiGraphicsExtractor graphics, int x, int y) {
-		PoseStack ms = new PoseStack();
-		ms.pushPose();
-		ms.translate(x + 32, y + 42, 120);
-		ms.rotate(Axis.XP.rotationDegrees(-25f));
-		ms.rotate(Axis.YP.rotationDegrees(-45f));
-		ms.scale(20, 20, 20);
+		BlockState state = zapper.get(AllDataComponents.SHAPER_BLOCK_USED);
+		if (state == null || state.isAir())
+			return;
 
-		BlockState state = zapper.getOrDefault(AllDataComponents.SHAPER_BLOCK_USED, Blocks.AIR.defaultBlockState());;
-
-		GuiGameElement.of(state)
-			.submit(graphics);
-		ms.popPose();
+		var pose = graphics.pose();
+		pose.pushMatrix();
+		pose.translate(x + 20, y + 27);
+		pose.scale(1.5f);
+		graphics.item(BlockHelper.getRequiredItem(state), 0, 0);
+		pose.popMatrix();
 	}
 
 	protected abstract ConfigureZapperPacket getConfigurationPacket();
