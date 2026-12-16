@@ -1,10 +1,10 @@
-{
+﻿{
 	"credit": "Made with Blockbench",
-	"parent": "create:item/potato_cannon/item",
+	"parent": "create:block/potato_cannon/item",
 	"texture_size": [32, 32],
 	"textures": {
-		"1": "create:item/potato_cannon",
-		"particle": "create:item/copper_casing"
+		"1": "create:block/potato_cannon",
+		"particle": "create:block/copper_casing"
 	},
 	"elements": [
 		{

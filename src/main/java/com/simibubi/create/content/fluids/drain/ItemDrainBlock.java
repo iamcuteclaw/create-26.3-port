@@ -10,6 +10,7 @@ import com.simibubi.create.foundation.advancement.AdvancementBehaviour;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.blockEntity.ComparatorUtil;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.Create;
 import com.simibubi.create.foundation.fluid.FluidHelper;
 import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
 
@@ -98,6 +99,14 @@ public class ItemDrainBlock extends Block implements IWrenchable, IBE<ItemDrainB
 
 	protected InteractionResult tryExchange(Level worldIn, Player player, InteractionHand handIn, ItemStack heldItem,
 											ItemDrainBlockEntity be) {
+		// TODO 临时诊断：右键分液池排液失效（确认后删除）
+		if (!worldIn.isClientSide()) {
+			var cap = FluidHandlerAdapter.getItem(heldItem.copy());
+			Create.LOGGER.info("[DRAIN-DIAG] right-click item={} canEmpty={} capTanks={} tryEmptyInto={}", heldItem.getItem(),
+				GenericItemEmptying.canItemBeEmptied(worldIn, heldItem), cap == null ? "null" : cap.getTanks(),
+				FluidHelper.tryEmptyItemIntoBE(worldIn, player, handIn, heldItem.copy(), be));
+		}
+
 		if (FluidHelper.tryEmptyItemIntoBE(worldIn, player, handIn, heldItem, be))
 			return InteractionResult.SUCCESS;
 		if (GenericItemEmptying.canItemBeEmptied(worldIn, heldItem))
