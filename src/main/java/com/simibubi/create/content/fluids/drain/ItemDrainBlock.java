@@ -35,6 +35,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import net.minecraft.util.Prediction;
 
@@ -110,9 +114,33 @@ public class ItemDrainBlock extends Block implements IWrenchable, IBE<ItemDrainB
 			}
 			return InteractionResult.SUCCESS;
 		}
+		if (tryFillHeldItem(worldIn, player, handIn, be))
+			return InteractionResult.SUCCESS;
 		if (GenericItemEmptying.canItemBeEmptied(worldIn, heldItem))
 			return InteractionResult.SUCCESS;
 		return InteractionResult.PASS;
+	}
+
+	private boolean tryFillHeldItem(Level level, Player player, InteractionHand hand, ItemDrainBlockEntity be) {
+		var access = ItemAccess.forPlayerInteraction(player, hand).oneByOne();
+		var item = access.getCapability(Capabilities.Fluid.ITEM);
+		if (item == null)
+			return false;
+
+		try (Transaction transaction = Transaction.openRoot()) {
+			var tank = be.internalTank.getPrimaryHandler().asResourceHandler();
+			var moved = ResourceHandlerUtil.moveFirst(tank, item, fluid -> true, Integer.MAX_VALUE, transaction);
+			if (moved == null)
+				return false;
+
+			if (!level.isClientSide()) {
+				transaction.commit();
+				var sound = FluidHelper.getFillSound(moved.resource().toStack(moved.amount()));
+				level.playSound(null, be.getBlockPos(), sound, SoundSource.BLOCKS, 0.5f, 1);
+				be.notifyUpdate();
+			}
+			return true;
+		}
 	}
 
 	@Override
