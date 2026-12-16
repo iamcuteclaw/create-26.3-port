@@ -57,12 +57,12 @@ public class GenericItemEmptying {
 			return Pair.of(resultingFluid, resultingItem);
 		}
 
-		ItemStack split = stack.copy();
-		split.setCount(1);
-		IFluidHandlerItem capability = FluidHandlerAdapter.getItem(split);
+		IFluidHandlerItem capability = FluidHandlerAdapter.getItem(stack);
 		if (capability == null)
 			return Pair.of(resultingFluid, resultingItem);
 		resultingFluid = capability.drain(1000, simulate ? FluidAction.SIMULATE : FluidAction.EXECUTE);
+		if (resultingFluid.isEmpty())
+			return Pair.of(FluidStack.EMPTY, ItemStack.EMPTY);
 		resultingItem = capability.getContainer()
 			.copy();
 		if (!simulate)

@@ -10,12 +10,12 @@ import com.simibubi.create.foundation.advancement.AdvancementBehaviour;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.blockEntity.ComparatorUtil;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.Create;
 import com.simibubi.create.foundation.fluid.FluidHelper;
 import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -51,9 +51,13 @@ public class ItemDrainBlock extends Block implements IWrenchable, IBE<ItemDrainB
 
 		return onBlockEntityUseItemOn(level, pos, be -> {
 			if (!stack.isEmpty()) {
+				InteractionResult tryExchange;
 				be.internalTank.allowInsertion();
-				InteractionResult tryExchange = tryExchange(level, player, hand, stack, be);
-				be.internalTank.forbidInsertion();
+				try {
+					tryExchange = tryExchange(level, player, hand, stack, be);
+				} finally {
+					be.internalTank.forbidInsertion();
+				}
 				if (tryExchange.consumesAction())
 					return tryExchange;
 			}
@@ -99,16 +103,13 @@ public class ItemDrainBlock extends Block implements IWrenchable, IBE<ItemDrainB
 
 	protected InteractionResult tryExchange(Level worldIn, Player player, InteractionHand handIn, ItemStack heldItem,
 											ItemDrainBlockEntity be) {
-		// TODO 临时诊断：右键分液池排液失效（确认后删除）
-		if (!worldIn.isClientSide()) {
-			var cap = FluidHandlerAdapter.getItem(heldItem.copy());
-			Create.LOGGER.info("[DRAIN-DIAG] right-click item={} canEmpty={} capTanks={} tryEmptyInto={}", heldItem.getItem(),
-				GenericItemEmptying.canItemBeEmptied(worldIn, heldItem), cap == null ? "null" : cap.getTanks(),
-				FluidHelper.tryEmptyItemIntoBE(worldIn, player, handIn, heldItem.copy(), be));
-		}
-
-		if (FluidHelper.tryEmptyItemIntoBE(worldIn, player, handIn, heldItem, be))
+		if (FluidHelper.tryEmptyItemIntoBE(worldIn, player, handIn, heldItem, be)) {
+			if (!worldIn.isClientSide()) {
+				var fluid = be.internalTank.getPrimaryHandler().getFluidInTank(0);
+				worldIn.playSound(null, be.getBlockPos(), FluidHelper.getEmptySound(fluid), SoundSource.BLOCKS, 0.5f, 1);
+			}
 			return InteractionResult.SUCCESS;
+		}
 		if (GenericItemEmptying.canItemBeEmptied(worldIn, heldItem))
 			return InteractionResult.SUCCESS;
 		return InteractionResult.PASS;

@@ -132,13 +132,16 @@ public class FluidHelper {
 		IFluidHandler capability = FluidHandlerAdapter.get(worldIn, be.getBlockPos(), null);
 		FluidStack fluidStack = emptyingResult.getFirst();
 
-		if (capability == null || fluidStack.getAmount() != capability.fill(fluidStack, FluidAction.SIMULATE))
+		if (fluidStack.isEmpty() || capability == null
+			|| fluidStack.getAmount() != capability.fill(fluidStack, FluidAction.SIMULATE))
 			return false;
 		if (worldIn.isClientSide())
 			return true;
 
 		ItemStack copyOfHeld = heldItem.copy();
 		emptyingResult = GenericItemEmptying.emptyItem(worldIn, copyOfHeld, false);
+		if (!FluidStack.matches(fluidStack, emptyingResult.getFirst()))
+			return false;
 		capability.fill(fluidStack, FluidAction.EXECUTE);
 
 		if (!player.isCreative() && !(be instanceof CreativeFluidTankBlockEntity)) {

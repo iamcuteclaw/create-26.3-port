@@ -13,6 +13,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
@@ -38,21 +40,17 @@ public class FluidHandlerAdapter implements IFluidHandler {
 		return handler instanceof IFluidHandler tankView ? tankView : new FluidHandlerAdapter(handler);
 	}
 
-	/** Wraps the given handler as belonging to an item, returning it unchanged when it is already item-aware. */
-	public static @Nullable IFluidHandlerItem wrapItem(@Nullable ResourceHandler<FluidResource> handler,
-		ItemStack container) {
-		if (handler == null)
-			return null;
-		return handler instanceof IFluidHandlerItem itemView ? itemView : new ItemAdapter(handler, container);
-	}
-
-	/** {@return the fluid handler of an item stack, or {@code null} if it exposes none} */
+	/** {@return the fluid handler for one item, with any replacement available via {@link IFluidHandlerItem#getContainer()}} */
 	public static @Nullable IFluidHandlerItem getItem(ItemStack stack) {
 		if (stack.isEmpty())
 			return null;
-		ResourceHandler<FluidResource> handler =
-			ItemAccess.forStack(stack).oneByOne().getCapability(Capabilities.Fluid.ITEM);
-		return wrapItem(handler, stack);
+
+		// Buckets replace the item in the slot when filled or emptied.
+		ItemStacksResourceHandler slot = new ItemStacksResourceHandler(1);
+		slot.set(0, ItemResource.of(stack), 1);
+		ItemAccess access = ItemAccess.forHandlerIndexStrict(slot, 0).oneByOne();
+		ResourceHandler<FluidResource> handler = access.getCapability(Capabilities.Fluid.ITEM);
+		return handler == null ? null : new ItemAdapter(handler, access);
 	}
 
 	@Override
@@ -177,16 +175,16 @@ public class FluidHandlerAdapter implements IFluidHandler {
 	}
 
 	private static final class ItemAdapter extends FluidHandlerAdapter implements IFluidHandlerItem {
-		private final ItemStack container;
+		private final ItemAccess access;
 
-		private ItemAdapter(ResourceHandler<FluidResource> handler, ItemStack container) {
+		private ItemAdapter(ResourceHandler<FluidResource> handler, ItemAccess access) {
 			super(handler);
-			this.container = container;
+			this.access = access;
 		}
 
 		@Override
 		public ItemStack getContainer() {
-			return container;
+			return access.getResource().toStack(access.getAmount());
 		}
 	}
 }

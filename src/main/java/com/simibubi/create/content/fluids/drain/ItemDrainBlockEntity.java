@@ -1,7 +1,5 @@
 package com.simibubi.create.content.fluids.drain;
 
-import com.simibubi.create.AllRecipeTypes;
-import com.simibubi.create.Create;
 import com.simibubi.create.foundation.transfer.FluidHandlerAdapter;
 
 import com.simibubi.create.foundation.transfer.FluidHandlerResourceView;
@@ -33,7 +31,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -116,6 +113,9 @@ public class ItemDrainBlockEntity extends SmartBlockEntity implements IHaveGoggl
 		transportedStack.prevSideOffset = transportedStack.sideOffset;
 		transportedStack.prevBeltPosition = transportedStack.beltPosition;
 		setHeldItem(transportedStack, side);
+		if (side.getAxis().isVertical() && (!level.isClientSide() || isVirtual())
+			&& GenericItemEmptying.canItemBeEmptied(level, inserted))
+			processingTicks = FILLING_TIME;
 		setChanged();
 		sendData();
 
@@ -229,16 +229,8 @@ public class ItemDrainBlockEntity extends SmartBlockEntity implements IHaveGoggl
 		}
 
 		if (heldItem.prevBeltPosition < .5f && heldItem.beltPosition >= .5f) {
-			// TODO 临时诊断：定位分液桶排液失效（确认后删除）
-			if (!GenericItemEmptying.canItemBeEmptied(level, heldItem.stack)) {
-				if (!level.isClientSide()) {
-					var recipe = AllRecipeTypes.EMPTYING.find(new SingleRecipeInput(heldItem.stack), level);
-					var cap = FluidHandlerAdapter.getItem(heldItem.stack.copy());
-					Create.LOGGER.info("[DRAIN-DIAG] cannot empty {} recipe={} cap={}", heldItem.stack.getItem(),
-						recipe.isPresent(), cap == null ? "null" : cap.getTanks());
-				}
+			if (!GenericItemEmptying.canItemBeEmptied(level, heldItem.stack))
 				return;
-			}
 			heldItem.beltPosition = .5f;
 			if (onClient)
 				return;
@@ -258,20 +250,22 @@ public class ItemDrainBlockEntity extends SmartBlockEntity implements IHaveGoggl
 
 		Pair<FluidStack, ItemStack> emptyItem = GenericItemEmptying.emptyItem(level, heldItem.stack, true);
 		FluidStack fluidFromItem = emptyItem.getFirst();
+		if (fluidFromItem.isEmpty())
+			return false;
 
-		if (processingTicks > 5) {
-			internalTank.allowInsertion();
-			if (internalTank.getPrimaryHandler()
-				.fill(fluidFromItem, FluidAction.SIMULATE) != fluidFromItem.getAmount()) {
-				internalTank.forbidInsertion();
-				processingTicks = FILLING_TIME;
-				return true;
-			}
-			internalTank.forbidInsertion();
+		internalTank.allowInsertion();
+		int accepted = internalTank.getPrimaryHandler().fill(fluidFromItem, FluidAction.SIMULATE);
+		internalTank.forbidInsertion();
+		if (accepted != fluidFromItem.getAmount()) {
+			processingTicks = FILLING_TIME;
 			return true;
 		}
+		if (processingTicks > 5)
+			return true;
 
 		emptyItem = GenericItemEmptying.emptyItem(level, heldItem.stack.copy(), false);
+		if (!FluidStack.matches(fluidFromItem, emptyItem.getFirst()))
+			return false;
 		award(AllAdvancements.DRAIN);
 
 		// Process finished
