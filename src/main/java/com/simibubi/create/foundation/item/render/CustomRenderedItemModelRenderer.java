@@ -18,6 +18,10 @@ public abstract class CustomRenderedItemModelRenderer {
 
 	public CustomRenderedItemModelRenderer() {}
 
+	protected boolean rendersOriginalModel(ItemDisplayContext context) {
+		return true;
+	}
+
 	public void renderByItem(ItemStack stack, ItemDisplayContext transformType, PoseStack ms,
 		SubmitNodeCollector collector, int light, int overlay) {
 		CustomRenderedItemModel mainModel = new CustomRenderedItemModel(null, this);

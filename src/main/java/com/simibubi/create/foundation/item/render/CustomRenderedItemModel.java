@@ -44,15 +44,16 @@ public class CustomRenderedItemModel implements ItemModel {
 		// 自定义几何由追加的 special 层承担，在 submit 阶段经 SubmitNodeCollector#submitBlockModel
 		// 提交（BlockModelFeatureRenderer 阶段）。不能在 special 回调里再走 submitCustomGeometry ——
 		// 那是 prepare 阶段内的二次提交，会被丢弃（表现：手持自绘物品整体隐形/只剩扁平图标）。
-		originalModel.update(output, item, resolver, displayContext, level, owner, seed);
+		ItemStackRenderState base = renderer.rendersOriginalModel(displayContext) ? output : new ItemStackRenderState();
+		ItemStackRenderStateAccessor baseState = (ItemStackRenderStateAccessor) (Object) base;
+		int firstLayer = baseState.create$getActiveLayerCount();
+		originalModel.update(base, item, resolver, displayContext, level, owner, seed);
 
-		// 把 base 首个非 NO_TRANSFORM 的 display 变换搬到 special 层，保证部件与 base 对齐
-		// （vanilla 的 SpecialModelWrapper.update 末尾就是 ModelRenderProperties.applyToLayer）。
+		// Carry the base model's display transform to the special layer, even when it replaces the base geometry.
 		ItemTransform carried = ItemTransform.NO_TRANSFORM;
-		ItemStackRenderState.LayerRenderState[] baseLayers = ((ItemStackRenderStateAccessor) (Object) output)
-			.create$getLayers();
-		int count = ((ItemStackRenderStateAccessor) (Object) output).create$getActiveLayerCount();
-		for (int i = 0; i < count && i < baseLayers.length; i++) {
+		ItemStackRenderState.LayerRenderState[] baseLayers = baseState.create$getLayers();
+		int count = baseState.create$getActiveLayerCount();
+		for (int i = firstLayer; i < count; i++) {
 			ItemTransform t = ((LayerRenderStateAccessor) baseLayers[i]).create$getItemTransform();
 			if (t != null && t != ItemTransform.NO_TRANSFORM)
 				carried = t;

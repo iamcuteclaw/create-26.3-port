@@ -26,17 +26,11 @@ public class CustomItemSpecialRenderer implements SpecialModelRenderer<CustomIte
 	/** 一次物品绘制的全部输入。 */
 	public record Args(ItemStack stack, ItemDisplayContext context, CustomRenderedItemModelRenderer renderer) {}
 
-	private static final java.util.Set<String> create$contexts = new java.util.HashSet<>();
-
 	private CustomItemSpecialRenderer() {}
 
 	@Override
 	public void submit(@Nullable Args argument, PoseStack poseStack, SubmitNodeCollector collector, int lightCoords,
 		int overlayCoords, boolean hasFoil, int outlineColor) {
-		// TODO 临时诊断：确认 GUI PiP 路径是否触达 special submit（确认后删除）
-		if (create$contexts.add(argument.context().name()))
-			com.simibubi.create.Create.LOGGER.info("[item] special submit ctx={} collector={}", argument.context(),
-				collector == null ? "null" : collector.getClass().getSimpleName());
 		if (argument == null)
 			return;
 
