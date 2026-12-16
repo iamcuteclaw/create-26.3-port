@@ -24,7 +24,7 @@ public class Label extends AbstractSimiWidget {
 		super(x, y, Minecraft.getInstance().font.width(text), 10);
 		font = Minecraft.getInstance().font;
 		this.text = Component.literal("Label");
-		color = 0xFFFFFF;
+		color = 0xFFFFFFFF;
 		hasShadow = false;
 		suffix = "";
 	}

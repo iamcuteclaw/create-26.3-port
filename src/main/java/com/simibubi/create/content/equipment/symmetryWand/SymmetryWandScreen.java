@@ -128,7 +128,7 @@ public class SymmetryWandScreen extends CreateSimiScreen {
 
 		background.render(graphics, x, y);
 		graphics.text(font, wand.getHoverName(),
-			x + (background.getWidth() - font.width(wand.getHoverName())) / 2, y + 4, 0x592424, false);
+			x + (background.getWidth() - font.width(wand.getHoverName())) / 2, y + 4, 0xFF592424, false);
 
 		renderBlock(graphics, x, y);
 		GuiGameElement.of(wand)
@@ -136,6 +136,7 @@ public class SymmetryWandScreen extends CreateSimiScreen {
 			.rotate(-70, 20, 20)
 			.at(x + 178, y + 448, -150)
 			.submit(graphics);
+		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 	}
 
 	protected void renderBlock(GuiGraphicsExtractor graphics, int x, int y) {

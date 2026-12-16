@@ -47,7 +47,7 @@ public abstract class ZapperScreen extends CreateSimiScreen {
 		this.hand = hand;
 		title = CommonComponents.EMPTY;
 		brightColor = 0xFEFEFE;
-		fontColor = AllGuiTextures.FONT_COLOR;
+		fontColor = 0xFF000000 | AllGuiTextures.FONT_COLOR;
 
 		currentPattern = zapper.getOrDefault(AllDataComponents.PLACEMENT_PATTERN, PlacementPatterns.Solid);
 	}
@@ -99,10 +99,11 @@ public abstract class ZapperScreen extends CreateSimiScreen {
 
 		renderBlock(graphics, x, y);
 		renderZapper(graphics, x, y);
+		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 	}
 
 	protected void drawOnBackground(GuiGraphicsExtractor graphics, int x, int y) {
-		graphics.text(font, title, x + (background.getWidth() - font.width(title)) / 2, y + 4, 0x54214F, false);
+		graphics.text(font, title, x + (background.getWidth() - font.width(title)) / 2, y + 4, 0xFF54214F, false);
 	}
 
 	@Override
