@@ -72,10 +72,10 @@
 </code></pre>
 <p>默认离线构建（依赖已入 mavenLocal / Gradle 缓存）；Vanillin 与本分支适配版
 <code>1.1.3-mc26.3</code> 位于本地 Maven 仓库。</p>
-<p>发布包不再内嵌 Create 的美术资源。把 <code>create-1.21.1-neoforge*.jar</code>
-放到 <code>mods/create-assets</code>、<code>resourcepacks</code>，或在
-<code>config/create-external-assets.txt</code> 里写一行 jar 路径即可。若想避免
-NeoForge 把旧 jar 当作 mod 扫描，可以使用 <code>.jar.disabled</code> 后缀。</p>
+<p>本移植版及后续所有 Release 都不内嵌 Create 的美术资源。需要玩家另外提供
+<code>create-1.21.1-neoforge*.jar</code>（推荐 Create 6.0.10 for MC 1.21.1）。
+把它放到 <code>mods/create-assets</code>、<code>resourcepacks</code>，或在
+<code>config/create-external-assets.txt</code> 里写一行 jar 路径。若想避免 NeoForge 把旧 jar 当作 mod 扫描，可以使用 <code>.jar.disabled</code> 后缀。</p>
 
 <h2>上游信息</h2>
 <p align="center">
