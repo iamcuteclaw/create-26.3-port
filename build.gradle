@@ -287,6 +287,8 @@ sourceSets.main {
 }
 
 jar {
+    // Art assets intentionally ship in the user-supplied create-1.21.1-neoforge jar.
+    exclude("assets/create/**")
     from("LICENSE.md") {
         rename { "${mod_name}_${it}" }
     }

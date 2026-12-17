@@ -60,6 +60,7 @@ import com.simibubi.create.foundation.data.RuntimeDataGenerator;
 import com.simibubi.create.foundation.map.StationMapDecorationRenderer;
 import com.simibubi.create.foundation.pack.DynamicPack;
 import com.simibubi.create.foundation.pack.DynamicPackSource;
+import com.simibubi.create.foundation.resource.ExternalAssetPackSource;
 import com.simibubi.create.foundation.recipe.RecipeFinder;
 import com.simibubi.create.foundation.recipe.trie.RecipeTrieFinder;
 import com.simibubi.create.foundation.utility.ServerSpeedProvider;
@@ -235,6 +236,7 @@ public class CommonEvents {
 	public static class ModBusEvents {
 		@SubscribeEvent
 		public static void addPackFinders(AddPackFindersEvent event) {
+			ExternalAssetPackSource.register(event);
 			// Uncomment and rename pack to add built in resource packs
 //			if (event.getPackType() == PackType.CLIENT_RESOURCES) {
 //				IModFileInfo modFileInfo = ModList.get().getModFileById(Create.ID);
