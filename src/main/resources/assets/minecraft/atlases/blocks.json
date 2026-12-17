@@ -5,6 +5,11 @@
       "resource": "create:block/factory_panel"
     },
     {
+      "type": "directory",
+      "source": "item",
+      "prefix": "item/"
+    },
+    {
       "type": "single",
       "resource": "create:block/factory_panel_connections"
     },
